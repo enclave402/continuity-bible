@@ -28,6 +28,7 @@ One registry file holds every character's name once; every source holds `{{id}}`
 - [Enforce story invariants, affordances, and layered wardrobe](2-how-to/HOW-TO-ENFORCE-STORY-INVARIANTS-AND-AFFORDANCES.md): stop AI from reintroducing banished plot points, prevent backwards phones, decompose garment layers, and declare multi-angle [turnaround](4-explanation/concepts/CHARACTER-CARD.md) sheets.
 - [Track props and wardrobe](2-how-to/HOW-TO-TRACK-PROPS-AND-WARDROBE.md): build the prop index, check it, write layered outfits and a four-view turnaround, and keep a companion as a collar-tag token.
 - [Lock each lead's signature wardrobe](2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md): rule SIG-LOCK-001 as card data and a check: no character wears another lead's signature item, leads never overlap, live violations are tracked to a task, one engine shared across repositories.
+- [Keep a product repo in sync with the bible](2-how-to/HOW-TO-SYNC-A-PRODUCT-REPO.md): one manifest pins a bible commit and a sha256 per copied file; CI fails on a copy edited in place; a changed schema moves the pin together with a migration.
 
 ## 3. Look up (`3-reference/`)
 
@@ -43,6 +44,8 @@ One registry file holds every character's name once; every source holds `{{id}}`
 - [Variant names and the applied record](3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md): the variants file, the four step shapes and every refusal, the commands, what apply does in order, the slot record, the banner, the applied record field by field.
 - [Research layers](3-reference/RESEARCH-LAYERS.md): card front matter, findings schema, sources schema, retrieval pack contract, configuration.
 - [Camera and look explainers, groups A to D](3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md): 73 plain-language entries for look development, lens and optics, camera position and framing, and camera movement: what each term means, what it does to the picture, when to pick it, the safe default, a sketch to draw, two beginner mistakes, the source checked. Read-checked at grade 7.1 or below.
+- [Wardrobe exclusivity invariant](3-reference/WARDROBE-EXCLUSIVITY-INVARIANT.md): one owner per signature item; every other character carries it in their avoid list; the troubleshooting ladder.
+- [Universal facial DNA](3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md): the five facial fields every person in the registry carries, no two alike, and the troubleshooting ladder.
 - [Concept index](3-reference/CONCEPT-INDEX.md): every process term this repository explains, by its plain word, with the industry words for it. Each term has one page; a doc links to it the first time it uses the term, and `scripts/check-docs.mjs` checks that.
 - [Launch readiness, 2026-10-20](3-reference/LAUNCH-READINESS-2026-10-20.md): the proposed repository description and topics, the launch steps in order, and the decisions left to the owner.
 
