@@ -5,8 +5,12 @@ triadic_leg: diataxis
 diataxis_mode: lookup
 canonical_path: docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md
 status: active
-last_reviewed: 2026-10-17
+last_reviewed: 2026-11-02
 canonical: true
+what: Every field of the continuity cards and the shot sheet, and the film fields for camera, timing and text.
+why: So you can fill in a card or a shot without guessing what a field means or what values it takes.
+how: Find the file you are editing, then find the field in its table.
+next: Fill in one shot, then run node scripts/check.mjs to check it.
 ---
 
 # Continuity card and shot sheet fields
@@ -198,6 +202,131 @@ The character comes first and the setting after, because text encoders weight ea
 
 `--json` prints the same shots as data (`characters[].in_hand` as ids, `avoid`, `changes`, `surface` with its `id`, `name`, `keep`, `avoid` and `continuity`, `block`). `--out` writes built output and says so; edit the sheet, never the output. The whole gate runs first: nothing is compiled from a sheet the gate fails. Exit 0 on success, 1 on a named problem, 2 on usage.
 
+## Film fields (optional)
+
+A shot sheet for a short film or an animatic can add the blocks below. Every one is optional: a still story leaves them all out and passes as before. Why they look like this: [ADR-009](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md). The full example: `examples/motion/shot-sheet.json`. What each camera word means, and the safe value to type when you are not sure: [CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md).
+
+```json
+{
+  "edit": { "frame_rate": 24, "resolution": "1920x1080", "aspect": "16:9", "target_runtime_s": 12, "reading_wps": 3, "scale": { "scene_scale": "1:87", "min_subject_px": 180 } },
+  "grades": { "late-night-kitchen": { "key_light": "warm-amber", "practicals": "lamp-tungsten", "saturation": "sat-low", "contrast": "contrast-soft" } },
+  "scenes": {
+    "14-read-at-1152": {
+      "grade": "late-night-kitchen",
+      "lighting": { "regime": "night-practical", "key_direction": "top center, from the lamp over the table", "practicals": ["cracked-phone"] },
+      "shots": [
+        {
+          "id": "14a", "size": "medium two-shot",
+          "camera": { "elevation_deg": -15, "azimuth_deg": 45, "height_m": 1.6, "lens_equiv_mm": 50, "focus_plane": { "position": 0.4, "height": 0.33 }, "dof_falloff": { "top": "medium", "bottom": "medium" }, "camera_move": "push-in", "move_speed": "slow", "easing": "in-out" },
+          "timing": { "duration_s": 5, "motion_cadence": "twos", "time_scale": 1, "transition_in": "fade", "transition_out": "cut", "transition_s": 0.5 },
+          "overlays": [{ "id": "14a-1", "type": "caption", "in_s": 0.5, "out_s": 3.5, "anchor": { "offset": "lower-third" }, "text_ref": "copy/film.json#s14-caption-1" }]
+        }
+      ]
+    }
+  }
+}
+```
+
+### Edit: the film as a whole (top of the sheet)
+
+| Field | Meaning |
+|---|---|
+| `edit.frame_rate` | frames per second for every shot: 24, 25, 30. A shot's `timing.frame_rate` overrides it |
+| `edit.resolution` | delivery size in pixels, `WIDTHxHEIGHT` (`1920x1080`). `min_subject_px` is measured at this size |
+| `edit.aspect` | delivery aspect ratio: `16:9`, `9:16`, `2.39:1` |
+| `edit.target_runtime_s` | the running time you aim for. The real runtime is summed from the shots by a script, never typed |
+| `edit.order[]` | the cut order as `<scene>/<shot id>`, when it differs from reading order: the edit decision list (EDL). Left out, the cut follows the sheet |
+| `edit.reading_wps` | reading speed for overlays, in words per second |
+| `edit.scale` | the film's default scale (below) |
+
+### Grades: the color script (top of the sheet)
+
+`grades.<id>` holds one look, and a scene header names it with `grade`. Every value except `lut` and `why` is a design-token name from your palette: lower case, digits, dots, dashes. A hex code such as `#ffaa00` fails; the palette owns the colors.
+
+| Field | Meaning |
+|---|---|
+| `key_light` | the main light's color token |
+| `practicals` | the color token of lamps and screens seen in frame |
+| `saturation`, `contrast` | tokens for how strong the colors are and how hard the light is |
+| `lift`, `gamma`, `gain` | tokens for the intent in the shadows, mid-tones and highlights |
+| `lut` | a look-up table (LUT) file or id, when one is used |
+| `why` | what the grade says about the story here; never printed |
+
+### Scene header
+
+| Field | Meaning |
+|---|---|
+| `grade` | a key of `grades` |
+| `lighting.regime` | one of `day-hard`, `day-soft`, `overcast`, `golden-hour`, `blue-hour`, `night-moonlight`, `night-practical`, `interior-practical`, `mixed` |
+| `lighting.key_direction` | where the main light comes from, in screen words |
+| `lighting.practicals[]` | prop ids of light sources seen in frame (a lamp, a phone screen) |
+
+### Camera (per shot)
+
+| Field | Meaning | Allowed |
+|---|---|---|
+| `camera.elevation_deg` | tilt up or down. 0 is level, down is minus | -90 to 90 |
+| `camera.azimuth_deg` | where the camera stands around the main subject. 0 is in front, 90 the subject's own left, 180 behind, 270 their right | 0 up to 360 |
+| `camera.roll_deg` | sideways roll (Dutch angle); 0 is level | -180 to 180 |
+| `camera.height_m` | camera height in story-world meters, before any `scene_scale` | 0 or more |
+| `camera.lens_equiv_mm` | 35 mm-equivalent focal length: 24 wide, 50 normal, 85 close | above 0 |
+| `camera.projection` | `perspective` (default) or `orthographic` | |
+| `camera.focus_plane.position` | the middle of the sharp band, 0 at the bottom of the frame to 1 at the top. Required when `focus_plane` is set | 0 to 1 |
+| `camera.focus_plane.height` | how tall the band is, as a share of the frame | above 0, up to 1 |
+| `camera.dof_falloff.top`, `.bottom` | how fast the blur grows above and below the band | `none`, `soft`, `medium`, `hard` |
+| `camera.bokeh` | notes on out-of-focus highlights | |
+| `camera.camera_move` | `static`, `drift`, `push-in`, `pull-out`, `pan`, `tilt`, `truck`, `pedestal`, `crane`, `orbit`, `zoom`, `rack-focus`, `handheld`, `aerial` | |
+| `camera.move_speed` | `slow`, `medium`, `fast`, or story-world meters per second | |
+| `camera.easing` | `none`, `in`, `out`, `in-out` | |
+
+### Timing (per shot)
+
+| Field | Meaning | Allowed |
+|---|---|---|
+| `timing.duration_s` | how long the shot is on screen | above 0 |
+| `timing.tc_in`, `timing.tc_out` | where the shot starts and ends in the cut, as timecode `HH:MM:SS:FF`; a `;` before the frames marks drop-frame | |
+| `timing.frame_rate` | when this shot differs from `edit.frame_rate` | above 0 |
+| `timing.motion_cadence` | `ones` (a new drawing every frame), `twos`, `threes`, `stepped` (held poses), `mixed` | |
+| `timing.time_scale` | the speed of the world's own action, apart from the camera: 1 real time, 10 time-lapse, 0.5 slow motion | above 0 |
+| `timing.transition_in`, `timing.transition_out` | `cut`, `dissolve`, `fade`, `whip`, `wipe`, `match-cut`, `smash-cut` | |
+| `timing.transition_s` | how long a dissolve, fade or wipe lasts | 0 or more |
+
+### Scale (on `edit`, and per shot to override)
+
+| Field | Meaning | Allowed |
+|---|---|---|
+| `scale.scene_scale` | the model scale the world reads as: `1:87` (HO), `1:160` (N gauge), `1:1` life size | `1:N` |
+| `scale.min_subject_px` | the smallest on-screen height, in pixels at `edit.resolution`, of a character who speaks or must be recognized | 1 or more |
+
+### Overlays: timed text (per shot)
+
+Speech bubbles, captions and lower-thirds are records on a text track, never drawn into the picture. That keeps them in line with a surface's `no_text` and an `exclude` of speech bubbles. The words live in the copy source; an overlay holds only `text_ref`. The schema refuses a `text` field.
+
+| Field | Meaning |
+|---|---|
+| `overlays[].id` | short and unique within the shot; required |
+| `overlays[].type` | `bubble`, `thought`, `caption`, `lower-third` or `title`; required |
+| `overlays[].speaker` | who says it, as a token (`{{sam-hayes}}`); left out for a caption with no speaker |
+| `overlays[].anchor` | `{ who, offset }`: the token the bubble points at, and where in screen words (`above-left`, `lower-third`) |
+| `overlays[].in_s`, `overlays[].out_s` | when it appears and leaves, in seconds from the start of the shot; required |
+| `overlays[].text_ref` | where the words live in the copy source (`copy/film.json#s14-bubble-1`); required |
+
+### Render surfaces for film
+
+A render surface may add these fields in `character-registry.json`:
+
+| Field | Meaning |
+|---|---|
+| `medium` | `still` (default) or `video`, for a shot sent to an image-to-video tool |
+| `resolution`, `fps`, `codec` | the delivery spec of a video surface |
+| `look_dev.style_frames[]` | `{ ref, shows, status, license?, reference_only? }`: the pictures that set the look, the one trait each shows, and `draft`, `approved` or `rejected` |
+| `look_dev.approved_test_frames[]` | paths of in-house test frames approved as the target |
+| `reference_policy.reference_only[]` | outside works a prompt may never name; their pictures never ship |
+
+### What is checked now, and what is not yet
+
+The schema checks every shape above: unknown fields, allowed words, number ranges, timecode, `1:N` scale, resolution and token-name forms. `test/motion.test.mjs` proves each one and proves a still sheet is unchanged. The gates that compare values across files (speakers are tokens, `text_ref` resolves, reading time, grade keys, the reference-only phrase check, CAMERA and TIMING lines in the compiled block) are listed in ADR-009 under *What it does not do yet*. The compiled block ignores the film blocks until then.
+
 ## Left out on purpose
 
-Shoot days and call times (these stories are drawn, the story day governs the picture); takes; page eighths; lens and camera height; eyeline angles in degrees. A field for any of these can be added to a shot as a note (`_camera`) without the gate caring. If a need for one of them is confirmed by the continuity-norms research (`research/corpus/prompts/continuity-norms-and-structures-prompt.md`), it enters the schema with a decision record.
+Shoot days and call times (these stories are drawn, the story day governs the picture); takes; page eighths. Lens, camera height and camera angles in degrees were on this list until [ADR-009](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md) added them as the optional film fields above. Any other field can still be added to a shot as a note (`_camera`) without the gate caring. If a need for one is confirmed by the continuity-norms research (`research/corpus/prompts/continuity-norms-and-structures-prompt.md`), it enters the schema with a decision record.
