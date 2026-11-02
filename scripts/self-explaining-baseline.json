@@ -101,7 +101,6 @@
   "scripts/tokenize.mjs": "abc2a91a66cba235",
   "scripts/variants.v1.schema.json": "371d445a8d31879c",
   "scripts/visual-continuity.v1.schema.json": "465b635295dbb820",
-  "scripts/wardrobe-and-props.v1.schema.json": "d79860b0f95a1c06",
   "SECURITY.md": "5d9ec91b79ce6e6a",
   "test/affordance.test.mjs": "6788678eab0f8d12",
   "test/anchor.test.mjs": "ce1b1d05cd068c67",
