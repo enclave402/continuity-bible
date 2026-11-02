@@ -79,4 +79,5 @@ It runs the names gate, tests, story gates, publish gate, research index and doc
 - **Add, never replace.** When art is missing or wanted, add it. Never delete or overwrite a picture, panel, slot or prompt. A new version gets a new file name. The old one stays.
 - Never edit a test to pass it. Never make up story data or names.
 - Docs go under `docs/` by what the reader wants to do. The rules are in `CONTRIBUTING.md`. Decisions go in `docs/4-explanation/decisions/`.
+- Scratch goes only in `.context/scratch/` (never the repo root, never another temp folder); it is never committed, the pre-commit scratch guard refuses it, and a daily cleanup deletes files there older than 48 hours.
 - A research claim traces to a card in `research/`. Ask `node scripts/research/ask.mjs "<question>"` before you open a card.
