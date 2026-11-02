@@ -5,7 +5,7 @@ triadic_leg: diataxis
 diataxis_mode: lookup
 canonical_path: docs/3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md
 status: active
-last_reviewed: 2026-10-28
+last_reviewed: 2026-11-02
 canonical: true
 what: Plain answers for camera and look words, such as lens, camera height, shot size and camera move.
 why: A field may ask for a camera word you do not know. This page tells you what to type and why.
@@ -697,6 +697,34 @@ Time and motion, editing, scale, light, colour, captions and delivery are separa
 - **Sketch** A speed curve shaped like a gentle hill next to a boxy curve with sharp corners labeled "no easing".
 - **Mistakes** Turning it off, so moves snap. Easing so long the camera never reaches speed.
 - **Source** Lasseter 1987 (slow in and slow out); Brown 2016 (camera movement).
+
+## Which field each term fills
+
+The shot sheet has a field for most terms on this page. The fields are all optional; a still story leaves them out. Field rules and allowed values: [CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md), section *Film fields*. Why they exist: [ADR-009](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md).
+
+| Term on this page | Field | Type |
+|---|---|---|
+| Style frame, Approval status, License note, Reference-only provenance | `look_dev.style_frames[]` with `ref`, `shows`, `status`, `license`, `reference_only`, on a render surface | in the registry |
+| Style lock | `style_lock` on a render surface | in the registry |
+| Reference-only provenance (the names a prompt may not use) | `reference_policy.reference_only[]` on a render surface | in the registry |
+| Color key | `grades.<id>` and a scene's `grade` | design-token names |
+| 35 mm-equivalent focal length | `camera.lens_equiv_mm` | number |
+| Projection | `camera.projection` | `perspective` or `orthographic` |
+| Focus band position, Focus band height | `camera.focus_plane.position`, `camera.focus_plane.height` | 0 to 1 |
+| Blur falloff | `camera.dof_falloff.top`, `camera.dof_falloff.bottom` | `none`, `soft`, `medium`, `hard` |
+| Bokeh | `camera.bokeh` | text |
+| Miniature faking | `scale.scene_scale` with a focus band | `1:N` |
+| Camera height | `camera.height_m` | meters |
+| Elevation / tilt angle, High angle, Low angle, Bird's-eye, Top-down | `camera.elevation_deg` | -90 to 90, down is minus |
+| Azimuth | `camera.azimuth_deg` | 0 up to 360, 90 is the subject's own left |
+| Dutch angle (roll) | `camera.roll_deg` | -180 to 180 |
+| Shot sizes, Insert, Two-shot, OTS, POV | `size` (as before) | text |
+| Eyeline | `characters[].eyeline` (as before) | text |
+| Pan, Tilt, Dolly push-in, Dolly pull-out, Truck, Pedestal, Crane / jib, Arc / orbit, Zoom, Rack focus, Handheld, Locked-off, Drone / aerial | `camera.camera_move`: `pan`, `tilt`, `push-in`, `pull-out`, `truck`, `pedestal`, `crane`, `orbit`, `zoom`, `rack-focus`, `handheld`, `static`, `aerial` | one word |
+| Move speed | `camera.move_speed` | `slow`, `medium`, `fast`, or meters per second |
+| Easing | `camera.easing` | `none`, `in`, `out`, `in-out` |
+
+Terms with no field yet (aperture, T-stop, focus distance, circle of confusion, hyperfocal distance, lens distortion, headroom, lead room, rule of thirds, the 180-degree rule) can go in a shot as a note, such as `_camera`, which the checker skips.
 
 ## Sources
 

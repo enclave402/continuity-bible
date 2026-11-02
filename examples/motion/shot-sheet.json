@@ -1,0 +1,80 @@
+{
+  "_about": {
+    "what": "An example shot sheet for a short film. It is the kitchen scene from examples/continuity, planned as moving shots.",
+    "why": "It shows every optional film block from ADR-009 in one place: edit, grades, lighting, camera, timing, scale and overlays.",
+    "how": "Copy the blocks you need into your own shot sheet. Leave out any block your story does not use. A still story needs none of them.",
+    "next": "Read docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md, section Film fields, for what each field means."
+  },
+  "edit": {
+    "frame_rate": 24,
+    "resolution": "1920x1080",
+    "aspect": "16:9",
+    "target_runtime_s": 12,
+    "reading_wps": 3,
+    "scale": { "scene_scale": "1:87", "min_subject_px": 180 }
+  },
+  "grades": {
+    "late-night-kitchen": {
+      "key_light": "warm-amber",
+      "practicals": "lamp-tungsten",
+      "saturation": "sat-low",
+      "contrast": "contrast-soft",
+      "lift": "shadow-cool",
+      "gamma": "mid-neutral",
+      "gain": "highlight-warm",
+      "why": "the one lamp is the only warmth left in the night"
+    }
+  },
+  "locations": {
+    "kitchen": { "look": "a small galley kitchen, chipped green tiles, one lamp over a square table" }
+  },
+  "scenes": {
+    "14-read-at-1152": {
+      "surface": "story-scene",
+      "story_day": "day-1",
+      "time_of_day": "evening",
+      "location": "kitchen",
+      "stage": "adult",
+      "grade": "late-night-kitchen",
+      "lighting": { "regime": "night-practical", "key_direction": "top center, from the lamp over the table", "practicals": ["cracked-phone"] },
+      "shots": [
+        {
+          "id": "14a",
+          "size": "medium two-shot",
+          "camera": {
+            "elevation_deg": -15,
+            "azimuth_deg": 45,
+            "height_m": 1.6,
+            "lens_equiv_mm": 50,
+            "projection": "perspective",
+            "focus_plane": { "position": 0.4, "height": 0.33 },
+            "dof_falloff": { "top": "medium", "bottom": "medium" },
+            "camera_move": "push-in",
+            "move_speed": "slow",
+            "easing": "in-out"
+          },
+          "timing": { "duration_s": 5, "motion_cadence": "twos", "time_scale": 1, "transition_in": "fade", "transition_out": "cut", "transition_s": 0.5 },
+          "characters": [
+            { "who": "{{sam-hayes}}", "action": "sits at the table with the phone face up", "eyeline": "at the phone", "position": "seated, left", "holding": ["cracked-phone"] }
+          ],
+          "overlays": [
+            { "id": "14a-1", "type": "caption", "in_s": 0.5, "out_s": 3.5, "anchor": { "offset": "lower-third" }, "text_ref": "copy/film.json#s14-caption-1" }
+          ]
+        },
+        {
+          "id": "14b",
+          "size": "close-up",
+          "camera": { "elevation_deg": 0, "azimuth_deg": 30, "lens_equiv_mm": 85, "camera_move": "static" },
+          "timing": { "duration_s": 7, "motion_cadence": "twos", "transition_in": "cut", "transition_out": "dissolve", "transition_s": 1 },
+          "scale": { "min_subject_px": 400 },
+          "characters": [
+            { "who": "{{sam-hayes}}", "action": "reads the message again", "eyeline": "at the phone", "position": "center", "holding": ["cracked-phone"] }
+          ],
+          "overlays": [
+            { "id": "14b-1", "type": "bubble", "speaker": "{{sam-hayes}}", "anchor": { "who": "{{sam-hayes}}", "offset": "above-left" }, "in_s": 1, "out_s": 5, "text_ref": "copy/film.json#s14-bubble-1" }
+          ]
+        }
+      ]
+    }
+  }
+}

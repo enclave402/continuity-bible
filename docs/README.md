@@ -67,6 +67,7 @@ One registry file holds every character's name once; every source holds `{{id}}`
   - [ADR-006 The story is records and editions, and a retirement is never a deletion](4-explanation/decisions/ADR-006-story-as-records-and-editions.md)
   - [ADR-007 A change to the words is a named variant of the rendered text, written back by the machine that measured it; a new spread is a slot whose words are the author's](4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md)
   - [ADR-008 Simulated panel checks verify quotes, a no-read control and a paired difference, and do not decide the winner](4-explanation/decisions/ADR-008-simulated-panel-checks.md)
+  - [ADR-009 Film fields for camera, timing, scale, grade, lighting and overlays enter the shot sheet as optional blocks](4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md)
 
 ## Not here
 
