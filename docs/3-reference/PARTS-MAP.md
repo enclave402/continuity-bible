@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-162 parts. 49 explain themselves. The rest are in the baseline and get their header when next changed.
+165 parts. 53 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -108,7 +108,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-006-story-as-records-and-editions.md](../4-explanation/decisions/ADR-006-story-as-records-and-editions.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md](../4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/decisions/ADR-008-simulated-panel-checks.md](../4-explanation/decisions/ADR-008-simulated-panel-checks.md) | *no header yet (in the baseline)* |
-| [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | *no header yet (in the baseline)* |
+| [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | The reasons behind the rules in AGENTS.md, one section per rule. |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | the search goal for this repository, stated as a single term with the surfaces it must appear on. Not a marketing plan — a register, so the phrase is planted once, in the right places, and never open to negotiation again. *(header not finished; in the baseline)* |
 | [docs/CONTRIBUTING.md](../CONTRIBUTING.md) | a pointer for contributing docs, so the docs folder still leads to its placement rules. |
 | [docs/README.md](../README.md) | the front door to this repo's docs, sorted by what you want to do. |
@@ -118,6 +118,8 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | Part | What this is |
 |---|---|
 | [scripts/anchor.mjs](../../scripts/anchor.mjs) | *no header yet (in the baseline)* |
+| [scripts/art-manifest-slot.v1.schema.json](../../scripts/art-manifest-slot.v1.schema.json) | the shape of one slot in an art manifest. A slot is one place a picture goes, and the manifest lists every slot under 'slots'. |
+| [scripts/art-manifest.mjs](../../scripts/art-manifest.mjs) | the art list builder. It reads an art manifest (one slot per picture) and writes the list people read. |
 | [scripts/build.mjs](../../scripts/build.mjs) | *no header yet (in the baseline)* |
 | [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/check-affordance.mjs](../../scripts/check-affordance.mjs) | *no header yet (in the baseline)* |
@@ -187,6 +189,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 |---|---|
 | [test/affordance.test.mjs](../../test/affordance.test.mjs) | *no header yet (in the baseline)* |
 | [test/anchor.test.mjs](../../test/anchor.test.mjs) | *no header yet (in the baseline)* |
+| [test/art-manifest.test.mjs](../../test/art-manifest.test.mjs) | tests for scripts/art-manifest.mjs, the builder that writes an art list from an art manifest. |
 | [test/coherence.test.mjs](../../test/coherence.test.mjs) | *no header yet (in the baseline)* |
 | [test/compile-prop-index.test.mjs](../../test/compile-prop-index.test.mjs) | *no header yet (in the baseline)* |
 | [test/concept-links.test.mjs](../../test/concept-links.test.mjs) | *no header yet (in the baseline)* |

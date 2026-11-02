@@ -5,6 +5,8 @@ Thumbs.db
 
 # Node
 node_modules/
+# a node_modules symlink (not a folder) in a worktree is ignored too
+node_modules
 npm-debug.log*
 *.log
 

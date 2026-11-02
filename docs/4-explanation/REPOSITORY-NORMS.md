@@ -5,13 +5,17 @@ triadic_leg: diataxis
 diataxis_mode: understand
 canonical_path: docs/4-explanation/REPOSITORY-NORMS.md
 status: active
-last_reviewed: 2026-10-17
+last_reviewed: 2026-11-02
 canonical: true
+what: The reasons behind the rules in AGENTS.md, one section per rule.
+why: A rule with its reason gets kept; a bare rule gets worked around.
+how: Read the section for the rule you are about to follow or question.
+next: If a rule here and AGENTS.md disagree, AGENTS.md is the binding one; open a merge request on origin to fix this page.
 ---
 
 # Repository norms
 
-How this public [single-source-of-truth](concepts/ONE-HOME-FOR-EACH-FACT.md) repository is run, and why. The short, binding version for agents is `AGENTS.md`; this page is the reasoning. Decision record: [ADR-001](decisions/ADR-001-public-repository-norms.md).
+How this [single-source-of-truth](concepts/ONE-HOME-FOR-EACH-FACT.md) repository is run, and why. The short, binding version for agents is `AGENTS.md`; this page is the reasoning. Decision record: [ADR-001](decisions/ADR-001-public-repository-norms.md).
 
 ## 1. Public by default, private by construction
 
@@ -45,7 +49,7 @@ The product core is files, git and gates. `AGENTS.md`, `CLAUDE.md` and `.context
 
 Work happens on `<agent>/<task>` or `<you>/<task>` branches, for agents in a linked worktree under `.worktrees/` so the root tree stays on `main`. Files are staged by name. Commits follow Conventional Commits, carry an `Agent: <name>` trailer when an agent wrote them, and `CHANGELOG.md` is generated from them. Every change ships as a pull request that a maintainer merges.
 
-When a pull request conflicts with `main`, merge `origin/main` in the worktree (`git fetch origin main && git merge origin/main`): keep `main`'s newer wording where both sides touched a line, add the branch's lines beside it, and run `npm run verify`. An agent app's own base-branch sync may refuse a worktree the agent created; the manual merge is the path.
+The source of record is GitLab (`coachhype/continuity-bible`, named `origin`); merge requests open there with `glab mr create`. GitHub (`github.com/enclave402/continuity-bible`, named `github`) is the publish target and receives finished `main` through the publish step only; it is private until the owner opens it (Owner, 2026-11-02: "I'm not ready to make the repo public yet. So we should be using GitLab."). When a merge request conflicts with `main`, merge `origin/main` in the worktree (`git fetch origin main && git merge origin/main`): keep `main`'s newer wording where both sides touched a line, add the branch's lines beside it, and run `npm run verify`. An agent app's own base-branch sync may refuse a worktree the agent created; the manual merge is the path.
 
 ## 9. Evidence before claims
 
