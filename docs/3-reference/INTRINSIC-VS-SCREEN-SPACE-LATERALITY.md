@@ -13,6 +13,8 @@ canonical: true
 
 > **Core Philosophy (Andrej Karpathy Transparency Standard):**  
 > *"Every data structure and continuity schema in this repository must self-announce its own WHY, WHAT, and HOW. Zero magic, zero hidden heuristics. If a developer, creator, or buyer inspects this repository, the system must immediately declare what failure mode it eliminates and the mathematical coordinate logic governing it."*
+>
+> **Companion Standard:** For handheld devices, screens, and tabletop documents (preventing backwards screens and upside-down notebooks), see [The Who-Is-Using-It Rule: Prop and Screen Orientation Standard](AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md).
 
 ---
 
