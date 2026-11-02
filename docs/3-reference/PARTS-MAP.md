@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-165 parts. 53 explain themselves. The rest are in the baseline and get their header when next changed.
+169 parts. 59 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -39,7 +39,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [GEMINI.md](../../GEMINI.md) | the file Gemini tools load first in this repo. |
 | [package.json](../../package.json) | The package file. It names this project and lists the commands you can run with npm. |
 | [PRODUCT.md](../../PRODUCT.md) | the list of what this repo ships, who it is for, and when each piece is done. |
-| [README.md](../../README.md) | *no header yet (in the baseline)* |
+| [README.md](../../README.md) | a free tool that keeps the people in an AI story the same from the first picture to the last. One file says who they are; a checker catches the slip. |
 | [SECURITY.md](../../SECURITY.md) | *no header yet (in the baseline)* |
 
 ## docs/
@@ -143,7 +143,8 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/continuity-cards.v1.schema.json](../../scripts/continuity-cards.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/edition.v1.schema.json](../../scripts/edition.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/git-hooks/pre-commit](../../scripts/git-hooks/pre-commit) | the checks git runs on your machine before each commit. |
-| [scripts/git-hooks/pre-push](../../scripts/git-hooks/pre-push) | *no header yet (in the baseline)* |
+| [scripts/git-hooks/pre-push](../../scripts/git-hooks/pre-push) | the checks git runs on your machine before each push. |
+| [scripts/guard-publish-target.mjs](../../scripts/guard-publish-target.mjs) | the check git runs before a push to GitHub. It reads the remote name and the refs being pushed. |
 | [scripts/install-git-hooks.sh](../../scripts/install-git-hooks.sh) | *no header yet (in the baseline)* |
 | [scripts/jev-narrative-linter.mjs](../../scripts/jev-narrative-linter.mjs) | *no header yet (in the baseline)* |
 | [scripts/jev-system-one.v1.schema.json](../../scripts/jev-system-one.v1.schema.json) | *no header yet (in the baseline)* |
@@ -155,7 +156,9 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/panel.mjs](../../scripts/panel.mjs) | *no header yet (in the baseline)* |
 | [scripts/parts-map.mjs](../../scripts/parts-map.mjs) | the tool that writes the parts map. The map lists every script, schema, data file and doc, each with its own "What this is" line. |
 | [scripts/prop-index.v1.schema.json](../../scripts/prop-index.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/publish-to-github.sh](../../scripts/publish-to-github.sh) | the one script that sends finished main to GitHub. Nothing else pushes there. |
 | [scripts/reading-grade.mjs](../../scripts/reading-grade.mjs) | the shared reading grade tool. It gives a school grade for a piece of text. |
+| [scripts/remotes.config.json](../../scripts/remotes.config.json) | The two remotes of this repo and the job each one has. The record is GitLab origin. The publish target is GitHub. |
 | [scripts/render.mjs](../../scripts/render.mjs) | *no header yet (in the baseline)* |
 | [scripts/research/ask.mjs](../../scripts/research/ask.mjs) | *no header yet (in the baseline)* |
 | [scripts/research/card.mjs](../../scripts/research/card.mjs) | *no header yet (in the baseline)* |
@@ -204,6 +207,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/panel.test.mjs](../../test/panel.test.mjs) | *no header yet (in the baseline)* |
 | [test/prop-continuity.test.mjs](../../test/prop-continuity.test.mjs) | *no header yet (in the baseline)* |
 | [test/prop-index.test.mjs](../../test/prop-index.test.mjs) | *no header yet (in the baseline)* |
+| [test/publish-guard.test.mjs](../../test/publish-guard.test.mjs) | tests for the publish guard. Each case makes a tiny git repo with a fake github remote and pushes to it. |
 | [test/self-explaining.test.mjs](../../test/self-explaining.test.mjs) | tests for the self-explaining parts check. Each case builds a tiny repo in a temp folder and runs it. |
 | [test/showcase.test.mjs](../../test/showcase.test.mjs) | *no header yet (in the baseline)* |
 | [test/signature-lock.test.mjs](../../test/signature-lock.test.mjs) | *no header yet (in the baseline)* |
