@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-156 parts. 42 explain themselves. The rest are in the baseline and get their header when next changed.
+162 parts. 49 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -58,6 +58,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md](../2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md](../2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-RESOLVE-CHARACTER-DRIFT.md](../2-how-to/HOW-TO-RESOLVE-CHARACTER-DRIFT.md) | *no header yet (in the baseline)* |
+| [docs/2-how-to/HOW-TO-SYNC-A-PRODUCT-REPO.md](../2-how-to/HOW-TO-SYNC-A-PRODUCT-REPO.md) | A way to copy files from this bible into a product repo and keep the copies in sync. |
 | [docs/2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md](../2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-TRACK-PROPS-AND-WARDROBE.md](../2-how-to/HOW-TO-TRACK-PROPS-AND-WARDROBE.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md](../2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md) | *no header yet (in the baseline)* |
@@ -65,6 +66,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/CONCEPT-INDEX.md](CONCEPT-INDEX.md) | the list of every process term this repository explains, each with its own page. |
 | [docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/CONTINUITY-ISSUE-CLASSES.md](CONTINUITY-ISSUE-CLASSES.md) | *no header yet (in the baseline)* |
+| [docs/3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md](FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md) | The facial DNA rule. Every person in the registry has five written face facts, and no two people share them. |
 | [docs/3-reference/INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md](INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/LAUNCH-READINESS-2026-10-20.md](LAUNCH-READINESS-2026-10-20.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/NAMING.md](NAMING.md) | the record of what this project is called, why, what was rejected, what is still free, and what to do about a domain if that day ever comes. It exists so nobody re-runs the research. *(header not finished; in the baseline)* |
@@ -76,6 +78,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/SCENE-AND-EDITION-FIELDS.md](SCENE-AND-EDITION-FIELDS.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/SINGLE-MUTATION-GATE-ARCHITECTURE.md](SINGLE-MUTATION-GATE-ARCHITECTURE.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md](VARIANTS-AND-THE-APPLIED-RECORD.md) | *no header yet (in the baseline)* |
+| [docs/3-reference/WARDROBE-EXCLUSIVITY-INVARIANT.md](WARDROBE-EXCLUSIVITY-INVARIANT.md) | The wardrobe exclusivity rule. Each signature item has one owner, and no one else may wear it. |
 | [docs/4-explanation/BEFORE-AND-AFTER-A-DRIFTED-LEAD.md](../4-explanation/BEFORE-AND-AFTER-A-DRIFTED-LEAD.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/concepts/APPROVAL-STEPS.md](../4-explanation/concepts/APPROVAL-STEPS.md) | The stages a picture moves through, such as draft, approved and rejected, and what has to be true to move to the next one. |
 | [docs/4-explanation/concepts/ASSET-LIBRARY.md](../4-explanation/concepts/ASSET-LIBRARY.md) | The one place where finished pictures and other files are kept, each with a name, a version and details you can search. |
@@ -171,11 +174,12 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/signature-lock.v1.schema.json](../../scripts/signature-lock.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/story-variants.mjs](../../scripts/story-variants.mjs) | *no header yet (in the baseline)* |
 | [scripts/story.mjs](../../scripts/story.mjs) | *no header yet (in the baseline)* |
+| [scripts/sync-continuity-ssot.mjs](../../scripts/sync-continuity-ssot.mjs) | the sync check. It keeps a product repo's copies of bible files the same as one pinned bible version. |
 | [scripts/tag.mjs](../../scripts/tag.mjs) | *no header yet (in the baseline)* |
 | [scripts/tokenize.mjs](../../scripts/tokenize.mjs) | *no header yet (in the baseline)* |
 | [scripts/variants.v1.schema.json](../../scripts/variants.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/visual-continuity.v1.schema.json](../../scripts/visual-continuity.v1.schema.json) | *no header yet (in the baseline)* |
-| [scripts/wardrobe-and-props.v1.schema.json](../../scripts/wardrobe-and-props.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/wardrobe-and-props.v1.schema.json](../../scripts/wardrobe-and-props.v1.schema.json) | the shape of the wardrobe and props file. It holds each character's clothes in layers, how cloth falls, and where each prop sits. |
 
 ## test/
 
@@ -187,6 +191,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/compile-prop-index.test.mjs](../../test/compile-prop-index.test.mjs) | *no header yet (in the baseline)* |
 | [test/concept-links.test.mjs](../../test/concept-links.test.mjs) | *no header yet (in the baseline)* |
 | [test/continuity.test.mjs](../../test/continuity.test.mjs) | *no header yet (in the baseline)* |
+| [test/facial-dna-invariants.test.mjs](../../test/facial-dna-invariants.test.mjs) | a test that every person in the registry has facial DNA, and no two people share the same face facts. |
 | [test/gate.test.mjs](../../test/gate.test.mjs) | *no header yet (in the baseline)* |
 | [test/invariants.test.mjs](../../test/invariants.test.mjs) | *no header yet (in the baseline)* |
 | [test/jev-narrative-linter.test.mjs](../../test/jev-narrative-linter.test.mjs) | *no header yet (in the baseline)* |
@@ -201,4 +206,5 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/signature-lock.test.mjs](../../test/signature-lock.test.mjs) | *no header yet (in the baseline)* |
 | [test/story-variants.test.mjs](../../test/story-variants.test.mjs) | *no header yet (in the baseline)* |
 | [test/story.test.mjs](../../test/story.test.mjs) | *no header yet (in the baseline)* |
+| [test/sync-continuity-ssot.test.mjs](../../test/sync-continuity-ssot.test.mjs) | tests for scripts/sync-continuity-ssot.mjs, the pinned-manifest sync between the bible and a product repo. |
 | [test/tokens.test.mjs](../../test/tokens.test.mjs) | *no header yet (in the baseline)* |

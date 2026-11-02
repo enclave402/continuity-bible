@@ -26,11 +26,26 @@ npm-debug.log*
 dist/
 build/
 
-# BEGIN repo-context-lifecycle (ephemeral AI scratch; see .context/README-less tiers in .context/_index.md)
+# BEGIN repo-context-lifecycle (agent scratch: one place, .context/scratch/, never committed; see .context/_index.md)
+# One list, two uses: this file, and the scratch check in scripts/git-hooks/pre-commit, which refuses a staged path it lists.
 .context/**/*.tmp
 .context/**/.claude-tmp-*
 # any env file that strays into scratch
 .context/**/*.env
+# Scratch outside .context is not a place to write; it is listed so it is never committed
+scratch/
+scratchpad/
+.scratch/
+*.tmp
+.claude-tmp-*
+# Cleanup stamps
+.last-cleanup
+# .context/scratch: everything is scratch except README.md and .gitkeep.
+# Order matters: re-include the folder that scratch/ above excludes, then exclude its contents.
+!.context/scratch/
+.context/scratch/*
+!.context/scratch/README.md
+!.context/scratch/.gitkeep
 # END repo-context-lifecycle
 
 # Research: derived, regenerable artifacts (npm run research:pack / research:ask -- --build)

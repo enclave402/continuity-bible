@@ -26,7 +26,7 @@ Under 300 words, flat routes, no rules dump. Root `AGENTS.md`, `CLAUDE.md` and `
 
 1. **Routing** (this file): always loaded, thin.
 2. **Skills** (`.context/skills/`): on-demand payloads, one per file, loaded only when the task matches.
-3. **Scratch** (`.context/**/*.tmp`): ephemeral. Gitignored, vacuumed by `scripts/cleanup_scratch.sh`, by the pre-commit hook, and by any host scheduler you add. Never read an orphaned `.tmp` as truth in a later session.
+3. **Scratch** (`.context/scratch/` and `.context/**/*.tmp`): ephemeral. Gitignored, refused by the pre-commit hook, vacuumed by `scripts/cleanup_scratch.sh`, by the pre-commit hook, and by any host scheduler you add. Never read an orphaned `.tmp` as truth in a later session.
 
 ## Gates
 

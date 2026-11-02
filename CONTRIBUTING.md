@@ -19,7 +19,7 @@ Thank you for helping keep names, continuity and research honest. This is a publ
 ```bash
 git clone <your fork>
 cd narrative-token-ssot
-bash scripts/install-git-hooks.sh   # pre-commit: publication gate; pre-push: full verify
+bash scripts/install-git-hooks.sh   # pre-commit: scratch check, publication gate; pre-push: full verify
 git switch -c <you>/<short-task>    # one branch per task; never commit on main
 npm run verify                      # names gate, tests, story gates, publication gate, research index, docs registry
 ```

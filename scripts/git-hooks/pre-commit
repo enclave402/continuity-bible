@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# pre-commit: nothing private or secret enters a public repository; ephemeral scratch never gets committed.
+# pre-commit: scratch never gets committed; nothing private or secret enters a public repository.
 # What this is: the checks git runs on your machine before each commit.
 # Why it exists: a slip is cheapest to fix before the commit is made. Nothing private may reach this public repo.
 # How to use it: install it once with bash scripts/install-git-hooks.sh. Then git runs it on every commit.
@@ -9,6 +9,17 @@
 #   gate: docs/4-explanation/concepts/GATE.md
 set -u
 ROOT="$(git rev-parse --show-toplevel)"
+# Scratch is never committed. Refuse a staged add or change in a path that the repo-context-lifecycle block in
+# .gitignore lists. A deletion passes, so untracking old scratch with `git rm --cached` always commits.
+scratch_rules="$(awk '/^# BEGIN repo-context-lifecycle/{f=1} f{print} /^# END repo-context-lifecycle/{f=0}' "$ROOT/.gitignore")"
+staged_scratch="$(comm -12 <(git diff --cached --name-only --diff-filter=ACMR | LC_ALL=C sort) \
+  <(git ls-files --cached --ignored --exclude-from=<(printf '%s\n' "$scratch_rules") | LC_ALL=C sort))"
+if [ -n "$staged_scratch" ]; then
+  echo "pre-commit refused: scratch is never committed. These staged paths are scratch:" >&2
+  printf '%s\n' "$staged_scratch" | sed 's/^/  /' >&2
+  echo "Fix: unstage it (git restore --staged -- <path>). Real work goes to scripts/ or docs/ (git mv). Scratch git already tracks: git rm --cached -- <path> (the file stays on disk)." >&2
+  exit 1
+fi
 node "$ROOT/scripts/cleanup-context-scratch.mjs" >/dev/null 2>&1 || true
 node "$ROOT/scripts/check-private.mjs" --staged || exit 1
 # A registry or example change must still pass the gate and the tests.
