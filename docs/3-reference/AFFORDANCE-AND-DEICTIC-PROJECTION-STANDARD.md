@@ -43,6 +43,24 @@ Whenever you stage or prompt a scene with a handheld item or open document, run 
 * **The Rule:** If a character is looking at a phone or tablet, the screen must point toward their eyes. 
 * **If you want the audience to see the screen too (The Cheated-Out Turn):** Angle the phone halfway (a 45-degree angle) so both the character and the camera can see it at the same time. The top speaker of the phone must still point toward the character's chin, and the bottom edge with the keyboard must sit naturally between their thumbs.
 
+```text
+CORRECT CHEATED-OUT PHONE GEOMETRY (Side View):
+
+        Milo's Face [Eyes]
+              \  (Gaze Vector)
+               \
+                v  [Top Notch]
+                /| 
+     [Screen]  / | [Phone Back]
+              /  |
+             /   |
+   [Keyboard]    v
+   [Milo's Thumbs]
+         ^
+         |  (Camera Sightline at 45 degrees)
+       Camera
+```
+
 ### Test 2: The Table Test (Notebooks, Letters, and Papers)
 * **The Question:** Who opened the book?
 * **The Rule:** If a character is sitting across a desk from the camera writing in a notebook, the notebook belongs to them, not to the viewer.
@@ -51,6 +69,20 @@ Whenever you stage or prompt a scene with a handheld item or open document, run 
   2. The bottom of the notebook page faces the camera.
   3. The handwriting flows from the writer's seat—which means to the person holding the camera across the table, the handwriting appears **upside-down (flipped 180 degrees)**.
   4. The bullet points sit on the writer's left, not the viewer's left.
+
+```text
+CORRECT TABLETOP NOTEBOOK GEOMETRY (Top-Down Desk View):
+
+                 [ Milo Sitting Here ]
+         ====================================== (Far Edge of Desk)
+         [ Top Margin / Page Headers / Head ]
+         |  1. First Line of Milo's Notes   |
+         |  2. Second Line                  |  <-- Text right-side-up to Milo
+         |  3. Third Line                   |  <-- Text upside-down to Viewer
+         [ Bottom of Page / Tail / Foot     ]
+         ====================================== (Near Edge of Desk)
+                 [ Camera / Viewer Here ]
+```
 
 ---
 
