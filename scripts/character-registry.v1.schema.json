@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/enclave402/narrative-token-ssot/blob/main/scripts/character-registry.v1.schema.json",
   "title": "Character registry (authority file), version 1",
-  "description": "One entry per character, companion, voice, group or prop. The only place a canonical name is written. Every other file holds {{id}} tokens or is checked against it. Field reference: docs/3-reference/REGISTRY-FIELDS.md",
+  "description": "What this is: the shape of the character registry, the one file that holds every name. Why it exists: so a name is written once, and a typo in a field fails at once. How to use it: check.mjs reads it. Field help is in docs/3-reference/REGISTRY-FIELDS.md. Next step: add an entry, then run npm run verify. One entry per character, companion, voice, group or prop. The only place a canonical name is written. Every other file holds {{id}} tokens or is checked against it. Field reference: docs/3-reference/REGISTRY-FIELDS.md",
   "type": "object",
   "required": [
     "registry_version",
@@ -11,14 +11,17 @@
   "additionalProperties": false,
   "properties": {
     "$schema": {
-      "type": "string"
+      "type": "string",
+      "description": "The link to this schema, so editors can check the file as you type."
     },
     "_about": {
-      "type": "object"
+      "type": "object",
+      "description": "Notes for people: what the file is, why, how and the next step. Never checked."
     },
     "registry_version": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "description": "The version of this file's shape. Start at 1."
     },
     "visual_continuity": {
       "type": "string",
@@ -79,7 +82,8 @@
         "additionalProperties": false,
         "properties": {
           "file": {
-            "type": "string"
+            "type": "string",
+            "description": "The file, relative to the registry."
           },
           "type": {
             "type": "string",
@@ -94,7 +98,8 @@
             "description": "scenes, names, headings, prose: files whose labels must resolve. continuity-cards: how each character starts each story day (scripts/continuity-cards.v1.schema.json). shot-sheet: a story's scenes and shots in reading order, carrying the cards' state shot by shot (scripts/shot-sheet.v1.schema.json); one of each per story."
           },
           "story": {
-            "type": "string"
+            "type": "string",
+            "description": "The story id whose characters this file may name."
           },
           "root": {
             "type": "string",
@@ -112,10 +117,14 @@
             ],
             "properties": {
               "field": {
-                "type": "string"
+                "type": "string",
+                "description": "The field to test."
               },
-              "equals": {}
-            }
+              "equals": {
+                "description": "The value it must equal."
+              }
+            },
+            "description": "Check only the records whose field equals a value."
           },
           "fields": {
             "type": "array",
@@ -209,7 +218,8 @@
                   "description": "The file (or builder) that owns the field; the builder reads it from there."
                 },
                 "why": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Why this key may not appear here."
                 }
               }
             },
@@ -254,14 +264,16 @@
                   "description": "True when a scene without the field fails instead of being skipped."
                 },
                 "why": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Why these words belong to one value only."
                 }
               }
             },
             "description": "Declared vocabularies that may not mix: a scene labelled morning may not describe lamplight. On a shot sheet the other values' words also become the compiled block's AVOID line. Nothing is hardcoded; the words are yours."
           }
         }
-      }
+      },
+      "description": "The files that use names, each checked against this registry."
     },
     "characters": {
       "type": "object",
@@ -492,12 +504,30 @@
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "front": { "type": "string", "description": "Front-view reference comp or anchor image path." },
-                "back": { "type": "string", "description": "Rear-view reference comp (hood drape, hair back, coat line)." },
-                "profile_left": { "type": "string", "description": "Left profile view reference comp." },
-                "profile_right": { "type": "string", "description": "Right profile view reference comp." },
-                "sheet": { "type": "string", "description": "Combined turnaround model sheet image path." },
-                "notes": { "type": "string", "description": "Key multi-angle continuity notes (e.g. hood attaches to outer coat collar, palazzo hem length)." }
+                "front": {
+                  "type": "string",
+                  "description": "Front-view reference comp or anchor image path."
+                },
+                "back": {
+                  "type": "string",
+                  "description": "Rear-view reference comp (hood drape, hair back, coat line)."
+                },
+                "profile_left": {
+                  "type": "string",
+                  "description": "Left profile view reference comp."
+                },
+                "profile_right": {
+                  "type": "string",
+                  "description": "Right profile view reference comp."
+                },
+                "sheet": {
+                  "type": "string",
+                  "description": "Combined turnaround model sheet image path."
+                },
+                "notes": {
+                  "type": "string",
+                  "description": "Key multi-angle continuity notes (e.g. hood attaches to outer coat collar, palazzo hem length)."
+                }
               },
               "description": "Multi-angle model sheet anchor references ensuring 360-degree character and wardrobe continuity across scene camera angles."
             },
@@ -505,12 +535,33 @@
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "bone_structure": { "type": "string", "description": "Face shape, jawline, cheekbones, chin." },
-                "skin_phenotype": { "type": "string", "description": "Skin tone, undertone and finish." },
-                "eyes_and_brows": { "type": "string", "description": "Eye colour and shape, brows, marks such as a brow scar." },
-                "nose_and_mouth": { "type": "string", "description": "Nose bridge, lips, teeth, facial hair." },
-                "rooted_hair": { "type": "string", "description": "Hair length, colour and texture." },
-                "negative_drift_tokens": { "type": "array", "items": { "type": "string" }, "description": "Looks this face drifts toward and must never take." }
+                "bone_structure": {
+                  "type": "string",
+                  "description": "Face shape, jawline, cheekbones, chin."
+                },
+                "skin_phenotype": {
+                  "type": "string",
+                  "description": "Skin tone, undertone and finish."
+                },
+                "eyes_and_brows": {
+                  "type": "string",
+                  "description": "Eye colour and shape, brows, marks such as a brow scar."
+                },
+                "nose_and_mouth": {
+                  "type": "string",
+                  "description": "Nose bridge, lips, teeth, facial hair."
+                },
+                "rooted_hair": {
+                  "type": "string",
+                  "description": "Hair length, colour and texture."
+                },
+                "negative_drift_tokens": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Looks this face drifts toward and must never take."
+                }
               },
               "description": "The fixed face of a person, written once for prompt compilers so no two characters share a face. The one-line prompt form is forms.face ({{id:face}})."
             },
@@ -520,7 +571,8 @@
           }
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "One entry per character, companion, voice, group or prop, keyed by id."
     },
     "records": {
       "type": "array",
@@ -556,23 +608,29 @@
         "additionalProperties": false,
         "properties": {
           "file": {
-            "type": "string"
+            "type": "string",
+            "description": "The file the known problem is in."
           },
           "text": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "The text that fails."
           },
           "owner": {
-            "type": "string"
+            "type": "string",
+            "description": "Who will fix it."
           },
           "task": {
-            "type": "string"
+            "type": "string",
+            "description": "The task that tracks the fix."
           },
           "date": {
-            "type": "string"
+            "type": "string",
+            "description": "When it was logged."
           },
           "why": {
-            "type": "string"
+            "type": "string",
+            "description": "Why it is allowed to stay for now."
           }
         }
       },
@@ -590,7 +648,8 @@
         "properties": {
           "file": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "A file whose strings hold tokens."
           },
           "other_placeholders": {
             "type": "boolean",
@@ -604,7 +663,8 @@
             "description": "Keys whose strings are not checked: a label the file defines, printed text of a physical object, a dated note."
           },
           "why": {
-            "type": "string"
+            "type": "string",
+            "description": "Why this file is a token source."
           }
         }
       }
@@ -629,7 +689,8 @@
       "description": "Every tracked text file is a surface, a token source, a record, or ignored here. A file that is none of those and names a character is reported, so the gate can never be silent about a file."
     },
     "drift_resolution": {
-      "$ref": "#/$defs/drift_resolution"
+      "$ref": "#/$defs/drift_resolution",
+      "description": "How to settle a look that drifted between pictures."
     },
     "render_surfaces": {
       "type": "object",
@@ -713,6 +774,106 @@
           "continuity": {
             "type": "boolean",
             "description": "False for a surface that carries no story continuity (a product card, a cover): its scenes need no story_day, location or time_of_day, its shots need no cast, and its blocks carry no CHANGED line. Default true."
+          },
+          "medium": {
+            "type": "string",
+            "enum": [
+              "still",
+              "video"
+            ],
+            "description": "still for a picture, video for a moving shot sent to an image-to-video tool. Default still (ADR-009)."
+          },
+          "resolution": {
+            "type": "string",
+            "pattern": "^[0-9]+x[0-9]+$",
+            "description": "Delivery size in pixels, width x height, such as 1920x1080."
+          },
+          "fps": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Frames per second for a video surface: 24, 25 or 30."
+          },
+          "codec": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The file format the video is delivered in, such as H.264 or ProRes 422."
+          },
+          "look_dev": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Look development for this surface: the style frames that show the target look, each with where it came from, what it shows, its license and whether it is approved (ADR-009).",
+            "properties": {
+              "style_frames": {
+                "type": "array",
+                "description": "Pictures that set the look. Kept internal; never shipped unless approved and owned.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "ref",
+                    "shows",
+                    "status"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "A file path or link to the picture."
+                    },
+                    "shows": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The one trait this frame shows: the palette, the line, the light."
+                    },
+                    "license": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Who owns it and what you may do with it. Unknown means reference only, do not ship."
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "approved",
+                        "rejected"
+                      ],
+                      "description": "draft, approved or rejected. Only approved frames guide new work."
+                    },
+                    "reference_only": {
+                      "type": "boolean",
+                      "description": "True for an outside picture you may study but never copy or ship."
+                    }
+                  }
+                }
+              },
+              "approved_test_frames": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Paths of test frames made in-house and approved as the target look."
+              }
+            }
+          },
+          "reference_policy": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Outside works used only as reference. A prompt may never name them, and their pictures never ship (ADR-009).",
+            "properties": {
+              "reference_only": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Names of outside works, studios or characters that a prompt must never name."
+              },
+              "why": {
+                "type": "string",
+                "description": "Why these stay reference only. Never printed."
+              }
+            }
           }
         }
       }

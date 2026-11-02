@@ -218,6 +218,14 @@
       "status": "active"
     },
     {
+      "doc_id": "adr-009-motion-cinematography-and-overlays",
+      "title": "ADR-009 Film fields for camera, timing, scale, grade, lighting and overlays enter the shot sheet as optional blocks",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md",
+      "status": "active"
+    },
+    {
       "doc_id": "explain-before-and-after-a-drifted-lead",
       "title": "Before and after: a drifted lead",
       "triadic_leg": "diataxis",

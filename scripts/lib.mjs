@@ -4,6 +4,11 @@
  * A registry is an authority file: one entry per character, one canonical name, explicit aliases, retired forms.
  * Surfaces are the files that use names. Each label on a surface must resolve, by exact match only, to exactly one entry
  * whose story allows that surface. No fuzzy matching. Nothing here invents a name.
+ *
+ * What this is: the shared lib of helpers that check.mjs and the other gates load.
+ * Why it exists: so each rule is written once, in one file, and every gate reads the same code.
+ * How to use it: import what you need, such as validate or carryContinuity. Do not run this file on its own.
+ * Next step: run npm run verify after any change here, since every gate leans on it.
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -71,6 +76,10 @@ export function validate(schema, value, at = "$") {
   }
   if (schema.enum && !schema.enum.includes(value)) problems.push(`${at}: must be one of ${schema.enum.join(", ")}`);
   if (schema.minimum !== undefined && value < schema.minimum) problems.push(`${at}: below ${schema.minimum}`);
+  if (schema.exclusiveMinimum !== undefined && kind === "number" && value <= schema.exclusiveMinimum) problems.push(`${at}: must be above ${schema.exclusiveMinimum}`);
+  if (schema.maximum !== undefined && kind === "number" && value > schema.maximum) problems.push(`${at}: above ${schema.maximum}`);
+  if (schema.exclusiveMaximum !== undefined && kind === "number" && value >= schema.exclusiveMaximum) problems.push(`${at}: must be below ${schema.exclusiveMaximum}`);
+  if (typeof schema.pattern === "string" && kind === "string" && !new RegExp(schema.pattern).test(value)) problems.push(`${at}: "${value}" does not match the expected form${schema.description ? ` (${schema.description.split(". ")[0]})` : ""}`);
   if (schema.minLength !== undefined && String(value).length < schema.minLength) problems.push(`${at}: empty`);
   if (kind === "object") {
     for (const key of schema.required || []) if (!(key in value)) problems.push(`${at}: missing ${key}`);

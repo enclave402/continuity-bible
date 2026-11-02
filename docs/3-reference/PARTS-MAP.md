@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-162 parts. 49 explain themselves. The rest are in the baseline and get their header when next changed.
+164 parts. 55 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -64,7 +64,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md](../2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md) | Plain answers for camera and look words, such as lens, camera height, shot size and camera move. |
 | [docs/3-reference/CONCEPT-INDEX.md](CONCEPT-INDEX.md) | the list of every process term this repository explains, each with its own page. |
-| [docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md) | *no header yet (in the baseline)* |
+| [docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md) | Every field of the continuity cards and the shot sheet, and the film fields for camera, timing and text. |
 | [docs/3-reference/CONTINUITY-ISSUE-CLASSES.md](CONTINUITY-ISSUE-CLASSES.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md](FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md) | The facial DNA rule. Every person in the registry has five written face facts, and no two people share them. |
 | [docs/3-reference/INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md](INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md) | *no header yet (in the baseline)* |
@@ -108,6 +108,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-006-story-as-records-and-editions.md](../4-explanation/decisions/ADR-006-story-as-records-and-editions.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md](../4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/decisions/ADR-008-simulated-panel-checks.md](../4-explanation/decisions/ADR-008-simulated-panel-checks.md) | *no header yet (in the baseline)* |
+| [docs/4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md) | The decision to add film fields to the shot sheet and the registry. They cover the camera, timing, scale, color, light and timed text. |
 | [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | the search goal for this repository, stated as a single term with the surfaces it must appear on. Not a marketing plan — a register, so the phrase is planted once, in the right places, and never open to negotiation again. *(header not finished; in the baseline)* |
 | [docs/CONTRIBUTING.md](../CONTRIBUTING.md) | a pointer for contributing docs, so the docs folder still leads to its placement rules. |
@@ -119,7 +120,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 |---|---|
 | [scripts/anchor.mjs](../../scripts/anchor.mjs) | *no header yet (in the baseline)* |
 | [scripts/build.mjs](../../scripts/build.mjs) | *no header yet (in the baseline)* |
-| [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | the shape of the character registry, the one file that holds every name. |
 | [scripts/check-affordance.mjs](../../scripts/check-affordance.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-docs.mjs](../../scripts/check-docs.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-private.config.json](../../scripts/check-private.config.json) | *no header yet (in the baseline)* |
@@ -146,7 +147,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/jev-narrative-linter.mjs](../../scripts/jev-narrative-linter.mjs) | *no header yet (in the baseline)* |
 | [scripts/jev-system-one.v1.schema.json](../../scripts/jev-system-one.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/lessons-feed.mjs](../../scripts/lessons-feed.mjs) | *no header yet (in the baseline)* |
-| [scripts/lib.mjs](../../scripts/lib.mjs) | *no header yet (in the baseline)* |
+| [scripts/lib.mjs](../../scripts/lib.mjs) | the shared lib of helpers that check.mjs and the other gates load. |
 | [scripts/mutate.mjs](../../scripts/mutate.mjs) | *no header yet (in the baseline)* |
 | [scripts/names.mjs](../../scripts/names.mjs) | *no header yet (in the baseline)* |
 | [scripts/new-character.mjs](../../scripts/new-character.mjs) | *no header yet (in the baseline)* |
@@ -169,7 +170,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/self-explaining-baseline.json](../../scripts/self-explaining-baseline.json) | The parts that had no full header when the self-explaining check began, each with a fingerprint of its text. |
 | [scripts/self-explaining.config.json](../../scripts/self-explaining.config.json) | The rules for the self-explaining parts check. It says which files count as parts, what their header must hold, and the grade limit. |
 | [scripts/sheet.mjs](../../scripts/sheet.mjs) | *no header yet (in the baseline)* |
-| [scripts/shot-sheet.v1.schema.json](../../scripts/shot-sheet.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/shot-sheet.v1.schema.json](../../scripts/shot-sheet.v1.schema.json) | the shape of a shot sheet. It lists a story's scenes and shots in order. |
 | [scripts/showcase.mjs](../../scripts/showcase.mjs) | *no header yet (in the baseline)* |
 | [scripts/signature-lock.v1.schema.json](../../scripts/signature-lock.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/story-variants.mjs](../../scripts/story-variants.mjs) | *no header yet (in the baseline)* |
@@ -196,6 +197,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/invariants.test.mjs](../../test/invariants.test.mjs) | *no header yet (in the baseline)* |
 | [test/jev-narrative-linter.test.mjs](../../test/jev-narrative-linter.test.mjs) | *no header yet (in the baseline)* |
 | [test/lessons-feed.test.mjs](../../test/lessons-feed.test.mjs) | *no header yet (in the baseline)* |
+| [test/motion.test.mjs](../../test/motion.test.mjs) | tests for the motion and film blocks. They must fit the shot sheet and registry schemas, and a bad value fails by name. |
 | [test/mutate.test.mjs](../../test/mutate.test.mjs) | *no header yet (in the baseline)* |
 | [test/new-character.test.mjs](../../test/new-character.test.mjs) | *no header yet (in the baseline)* |
 | [test/panel.test.mjs](../../test/panel.test.mjs) | *no header yet (in the baseline)* |
