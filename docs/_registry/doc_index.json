@@ -530,6 +530,14 @@
       "diataxis_mode": "reference",
       "canonical_path": "docs/3-reference/CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md",
       "status": "active"
+    },
+    {
+      "doc_id": "how-to-plan-a-diorama-film",
+      "title": "How to plan a diorama film with speech balloons",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "solve",
+      "canonical_path": "docs/2-how-to/HOW-TO-PLAN-A-DIORAMA-FILM.md",
+      "status": "active"
     }
   ]
 }
