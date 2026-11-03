@@ -1,0 +1,121 @@
+/*
+What this is: the stylesheet of the film's balloon page: speech balloons, thought clouds, captions and titles as CSS only, timed by custom properties the shot sheet sets.
+Why it exists: the words never live in a frame. Drawn in CSS they stay crisp at any size, readable by a screen reader, translatable, and one rule tells a {{the-coach}} line from a doll's line: the {{the-coach}} balloon alone carries the gold rim and the avatar chip (the visual differentiator).
+How to use it: balloons.html sets --start and --dur on each cut and --in and --out on each balloon. Tick Play to run; with prefers-reduced-motion every cut sits in a strip and nothing moves. No script, no images.
+Next step: change colours only through the tokens at the top; the balloon shapes stay as they are so every film reads the same.
+*/
+:root {
+  --paper: #f6f1e7;
+  --ink: #1c1a17;
+  --ink-soft: #4a443c;
+  --cloud: #ffffff;
+  --coach-gold: #c99a3a;
+  --coach-gold-deep: #8a6420;
+  --coach-black: #141414;
+  --caption-bg: rgba(20, 20, 20, 0.78);
+  --caption-ink: #fbf7ef;
+  --frame-sky: #d9d4c7;
+  --frame-ground: #8d8577;
+  --focus-band: rgba(255, 255, 255, 0.14);
+  --radius: 14px;
+  --tail: 14px;
+  --gap: 16px;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --paper: #15130f; --ink: #f1ebdf; --ink-soft: #c9c0b1; --cloud: #262219; --caption-bg: rgba(0, 0, 0, 0.72); --frame-sky: #3b3a35; --frame-ground: #23221e; }
+}
+:root[data-theme="dark"] { --paper: #15130f; --ink: #f1ebdf; --ink-soft: #c9c0b1; --cloud: #262219; --caption-bg: rgba(0, 0, 0, 0.72); --frame-sky: #3b3a35; --frame-ground: #23221e; }
+
+* { box-sizing: border-box; }
+html { color-scheme: light dark; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.45; }
+::selection { background: var(--coach-gold); color: var(--coach-black); }
+:focus-visible { outline: 3px solid var(--coach-gold); outline-offset: 3px; }
+
+.player { max-width: 960px; margin: 0 auto; padding: 24px var(--gap) 64px; }
+.player h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.6rem, 4vw, 2.4rem); letter-spacing: -0.02em; margin: 0 0 8px; }
+.lede { color: var(--ink-soft); margin: 0 0 16px; }
+.skip { display: inline-block; margin-left: 12px; color: var(--ink-soft); min-height: 44px; line-height: 44px; }
+
+/* One control, 44px tall, keyboard reachable: a checkbox drives every animation's play state. */
+.play-toggle { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.play-label { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--ink); color: var(--paper); cursor: pointer; font-weight: 600; }
+.play-toggle:focus-visible + .play-label { outline: 3px solid var(--coach-gold); outline-offset: 3px; }
+.play-label__pause, .play-toggle:checked + .play-label .play-label__play { display: none; }
+.play-toggle:checked + .play-label .play-label__pause { display: inline; }
+
+/* The stage holds every cut on top of each other. Each cut turns on at --start and is covered at --start + --dur.
+   Every animation is a one-frame jump with a delay, so the timing lives in the delay and the sheet sets the delay.
+   Play once; Play/Pause holds every delay too, so a paused film stays paused. Reload to start over. */
+.stage { position: relative; aspect-ratio: 16 / 9; margin-top: 16px; border-radius: var(--radius); overflow: hidden; background: var(--frame-ground); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+.shot { position: absolute; inset: 0; opacity: 0; isolation: isolate; animation: on 0.3s ease-out var(--start) 1 forwards paused; }
+.shot::before { content: ""; position: absolute; inset: 0; background: var(--frame-ground); opacity: 0; z-index: 3; pointer-events: none; animation: on 0.3s ease-in calc(var(--start) + var(--dur)) 1 forwards paused; }
+.play-toggle:checked ~ .stage .shot, .play-toggle:checked ~ .stage .shot::before, .play-toggle:checked ~ .stage .balloon { animation-play-state: running; }
+@keyframes on { to { opacity: 1; } }
+@keyframes off { to { opacity: 0; } }
+
+/* A placeholder frame: sky, ground, and the narrow sharp band of a tilt-shift lens. The rendered still replaces it. */
+.frame { position: absolute; inset: 0; background: linear-gradient(var(--frame-sky) 0 42%, var(--frame-ground) 42% 100%); filter: saturate(0.8); }
+.frame__band { position: absolute; left: 0; right: 0; top: 38%; height: 24%; background: var(--focus-band); border-top: 1px solid rgba(255, 255, 255, 0.25); border-bottom: 1px solid rgba(255, 255, 255, 0.25); }
+.frame__label { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: rgba(255, 255, 255, 0.7); letter-spacing: 0.04em; }
+
+/* Balloons. Each one sits in a named place, appears at --in and leaves at --out, counted from its cut's start. */
+.balloon { position: absolute; margin: 0; max-width: 46%; padding: 12px 16px; font-size: clamp(0.95rem, 2vw, 1.15rem); line-height: 1.35; color: var(--ink); background: var(--cloud); border-radius: var(--radius); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22); opacity: 0; z-index: 2; animation: on 0.25s ease-out calc(var(--start) + var(--in)) 1 forwards paused, off 0.25s ease-in calc(var(--start) + var(--out)) 1 forwards paused; }
+.balloon::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; z-index: -1; }
+.balloon__text { position: relative; }
+
+/* Speech: a solid tail toward the doll. Thought: a dotted cloud with two small circles for a tail. */
+.balloon--bubble::after { content: ""; position: absolute; width: 0; height: 0; border: var(--tail) solid transparent; border-top-color: var(--cloud); bottom: calc(-2 * var(--tail) + 1px); left: 28px; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.12)); }
+.balloon--thought { border: 2px dashed var(--ink-soft); border-radius: 48% 52% 50% 50% / 55% 55% 45% 45%; }
+.balloon--thought::after { content: ""; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--cloud); border: 2px dashed var(--ink-soft); bottom: -18px; left: 24px; box-shadow: -12px 14px 0 -4px var(--cloud); }
+.pos-above-left::after { left: auto; right: 28px; }
+
+/* The one visual differentiator: {{the-coach}} alone gets the gold rim and the avatar chip. Nothing else on the page is gold. */
+.balloon--coach { border: 2px solid var(--coach-gold); padding-left: 56px; box-shadow: 0 0 0 3px rgba(201, 154, 58, 0.18), 0 8px 22px rgba(0, 0, 0, 0.25); }
+.balloon--coach::after { border-top-color: var(--coach-gold); }
+.coach-chip { position: absolute; left: 10px; top: 50%; width: 36px; height: 36px; margin-top: -18px; border-radius: 50%; background: radial-gradient(circle at 50% 42%, #f1d9a8 0 30%, var(--coach-black) 31% 100%); border: 2px solid var(--coach-gold); box-shadow: inset 0 0 0 2px var(--coach-gold-deep); }
+.coach-chip::before { content: "COACH"; position: absolute; left: 50%; top: 2px; transform: translateX(-50%); font-size: 6px; font-weight: 800; letter-spacing: 0.08em; color: var(--coach-gold); line-height: 1; }
+.coach-chip::after { content: ""; position: absolute; left: 50%; top: 58%; width: 10px; height: 4px; margin-left: -5px; border-radius: 0 0 6px 6px; border-bottom: 2px solid var(--coach-black); }
+
+/* Captions and titles: the history lines, on a dark band so they read over any frame. */
+.balloon--caption, .balloon--lower-third { background: var(--caption-bg); color: var(--caption-ink); max-width: 72%; box-shadow: none; border-radius: 8px; }
+.balloon--caption::before, .balloon--lower-third::before { background: var(--caption-bg); }
+.balloon--title { background: transparent; color: var(--caption-ink); font-family: var(--font-display); font-size: clamp(1.2rem, 3.4vw, 2rem); font-weight: 600; letter-spacing: -0.02em; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); box-shadow: none; max-width: 80%; text-align: center; }
+.balloon--title::before { background: transparent; }
+
+/* Places, in screen words from the sheet. */
+.pos-top-center { top: 7%; left: 50%; transform: translateX(-50%); }
+.pos-top-left { top: 7%; left: 5%; }
+.pos-top-right { top: 7%; right: 5%; }
+.pos-above-left { top: 12%; left: 6%; }
+.pos-above-right { top: 12%; right: 6%; }
+.pos-lower-third { bottom: 8%; left: 50%; transform: translateX(-50%); }
+.pos-center { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+/* Transcript: the same words, in order, for the eye that reads instead of watches. */
+.transcript { margin-top: 32px; }
+.transcript h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; margin: 0 0 6px; }
+.transcript ol { padding-left: 1.4em; }
+.transcript li { margin: 6px 0; }
+.transcript small { color: var(--ink-soft); }
+
+/* Reduced motion: no stage, nothing moves. Every cut is a card: its frame, then its balloons in reading order under it.
+   The control is hidden because there is nothing to play; the Skip link stays. */
+@media (prefers-reduced-motion: reduce) {
+  .play-toggle, .play-label { display: none; }
+  .stage { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--gap); aspect-ratio: auto; background: transparent; box-shadow: none; overflow: visible; }
+  .shot { position: relative; inset: auto; display: flex; flex-direction: column; gap: 8px; opacity: 1; animation: none; }
+  .shot::before { display: none; }
+  .frame { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; }
+  .balloon { position: relative; inset: auto; transform: none; max-width: none; margin: 0; opacity: 1; animation: none; box-shadow: none; }
+  .balloon::before, .balloon::after { display: none; }
+  .balloon--thought { border-radius: var(--radius); }
+  .balloon--title { text-align: left; text-shadow: none; color: var(--ink); font-size: 1.1rem; }
+}
+@media (max-width: 600px) {
+  .balloon { max-width: 70%; font-size: 0.9rem; padding: 8px 10px; }
+  .balloon--coach { padding-left: 46px; }
+  .coach-chip { width: 28px; height: 28px; margin-top: -14px; }
+}

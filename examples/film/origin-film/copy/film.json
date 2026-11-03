@@ -1,0 +1,147 @@
+{
+  "_about": {
+    "what": "What this is: every word the origin film shows on screen, one entry per balloon, thought or caption, with the source behind each history line.",
+    "why": "Why it exists: the pictures carry no text (a surface with no_text). The words live here once, so they stay readable, editable and translatable, and a shot's overlay only points at an id.",
+    "how": "How to use it: a shot's overlay names an entry as copy/film.json#<id>. A history line lists source_keys that must exist in research/SOURCES.json. A character's words go in the speaker's voice; the coach speaks only in a coach balloon.",
+    "next": "Next step: node scripts/film-shot-list.mjs examples/film/origin-film renders the shot list and the balloon page from this file and the shot sheet."
+  },
+  "film": {
+    "title": "Someone To Come Back",
+    "first_screen": "silent",
+    "reading_wps": 3
+  },
+  "lines": {
+    "t01-title": {
+      "kind": "title",
+      "text": "London, 1 September 1939",
+      "source_keys": [
+        "huxford-2019-operation-pied-piper-at-80"
+      ]
+    },
+    "c01-sent-away": {
+      "kind": "caption",
+      "text": "Over a million left the cities to be safe from the bombs. Eight hundred thousand were children.",
+      "source_keys": [
+        "huxford-2019-operation-pied-piper-at-80"
+      ]
+    },
+    "b01-why-fall-apart": {
+      "kind": "bubble",
+      "speaker": "{{the-coach}}",
+      "text": "They were kept safe from the bombs. Why did so many still fall apart?"
+    },
+    "c02-warning": {
+      "kind": "caption",
+      "text": "December 1939. Three London doctors warned: take small children from their mothers and it may do lasting harm.",
+      "source_keys": [
+        "bowlby-miller-winnicott-1939-evacuation-of-small-children"
+      ]
+    },
+    "c03-forty-four": {
+      "kind": "caption",
+      "text": "1944. Forty-four young thieves, compared with forty-four others. The ones in trouble had been separated early.",
+      "source_keys": [
+        "bowlby-1944-forty-four-juvenile-thieves"
+      ]
+    },
+    "c04-who-report": {
+      "kind": "caption",
+      "text": "1951. The World Health Organization asked what homeless children need. Its report: a warm, close bond with a mother.",
+      "source_keys": [
+        "bowlby-1951-maternal-care-review-milbank"
+      ]
+    },
+    "b02-someone-to-come-back": {
+      "kind": "bubble",
+      "speaker": "{{the-coach}}",
+      "text": "Children need more than food and a bed. They need someone to come back."
+    },
+    "c05-film": {
+      "kind": "caption",
+      "text": "1952. A film of one two-year-old in hospital, away from her mother, helped open the wards to parents.",
+      "source_keys": [
+        "lindsay-2003-two-year-old-film-reappraisal",
+        "bowlby-1952-two-year-old-goes-to-hospital-psc"
+      ]
+    },
+    "c06-playroom-and-love": {
+      "kind": "caption",
+      "text": "1978. A playroom test found the patterns in one-year-olds. 1987. The same patterns showed up in adult love.",
+      "source_keys": [
+        "ainsworth-blehar-waters-wall-1978-patterns-of-attachment",
+        "hazan-shaver-1987-romantic-love-attachment"
+      ]
+    },
+    "t02-today": {
+      "kind": "title",
+      "text": "Today"
+    },
+    "th01-what-did-i-do": {
+      "kind": "thought",
+      "speaker": "{{devin-okoro}}",
+      "text": "What did I do?"
+    },
+    "d01-anxiety-question": {
+      "kind": "dial",
+      "text": "Are they leaving?",
+      "dial": "anxiety"
+    },
+    "th02-are-they-leaving": {
+      "kind": "thought",
+      "speaker": "{{june-ferris}}",
+      "text": "Are they leaving?"
+    },
+    "th03-too-close": {
+      "kind": "thought",
+      "speaker": "{{cal-bram}}",
+      "text": "This is too close."
+    },
+    "d02-avoidance-question": {
+      "kind": "dial",
+      "text": "This is too close.",
+      "dial": "avoidance"
+    },
+    "c07-same-alarm": {
+      "kind": "caption",
+      "text": "Same alarm. Different room.",
+      "source_keys": [
+        "warnock-ju-katz-2024-attachment-at-work-meta-analysis"
+      ]
+    },
+    "th04-bill": {
+      "kind": "thought",
+      "speaker": "{{devin-okoro}}",
+      "text": "If I ask about the money, they leave."
+    },
+    "b03-two-dials": {
+      "kind": "bubble",
+      "speaker": "{{the-coach}}",
+      "text": "Two dials. One asks: are they leaving? The other asks: is this too close?"
+    },
+    "b04-fish": {
+      "kind": "bubble",
+      "speaker": "{{devin-okoro}}",
+      "text": "I need to say the hard thing out loud. Here it is."
+    },
+    "c08-fish-credit": {
+      "kind": "caption",
+      "text": "Put the fish on the table: George Kohlrieser, 2006.",
+      "source_keys": [
+        "kohlrieser-2006-hostage-at-the-table-review"
+      ]
+    },
+    "b05-ahead": {
+      "kind": "bubble",
+      "speaker": "{{the-coach}}",
+      "text": "The person who reads attachment is ahead."
+    },
+    "t03-cta": {
+      "kind": "title",
+      "text": "Read your two dials. 3 minutes. Nothing leaves your browser.",
+      "reads": {
+        "3": "the product's quiz data value for the estimated minutes; bind it there, never retype it"
+      }
+    }
+  },
+  "transcript_note": "The transcript below the player is this file read in overlay order; a screen reader gets the same words the eye gets."
+}

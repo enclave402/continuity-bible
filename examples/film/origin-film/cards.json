@@ -1,0 +1,194 @@
+{
+  "_about": {
+    "what": "What this is: the continuity cards of the origin film: what each doll wears, how its hair sits, what it carries, on each story day it appears.",
+    "why": "Why it exists: the film jumps from 1939 to today across fifteen cuts. A card per doll per day lets the gate carry wardrobe, hair and props forward and catch a prop in the wrong hand (docs/2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md).",
+    "how": "How to use it: story_days names each day the film visits; cards holds one record per doll per day. A doll that holds a prop in a shot carries it on that day's card, or a change in an earlier shot hands it over.",
+    "next": "Next step: when a cut adds a prop to a doll's hand, add it to carries here first, then to the shot."
+  },
+  "story_days": {
+    "1939-09-01": {
+      "label": "The platform",
+      "weather": "overcast, damp"
+    },
+    "1939-12-16": {
+      "label": "The warning",
+      "weather": "blackout, rain"
+    },
+    "1951-01-01": {
+      "label": "The report",
+      "weather": "pale winter sun"
+    },
+    "1952-11-01": {
+      "label": "The film",
+      "weather": "indoors, evening"
+    },
+    "1978-01-01": {
+      "label": "The playroom",
+      "weather": "bright, indoors"
+    },
+    "today": {
+      "label": "Today",
+      "weather": "flat office daylight, then one lamp"
+    }
+  },
+  "cards": {
+    "nell-ashby": {
+      "1939-09-01": {
+        "wardrobe": {
+          "outer": "grey wool coat two sizes too big",
+          "top": "knitted jumper",
+          "bottom": "pleated skirt",
+          "shoes": "brown lace-up shoes, long socks"
+        },
+        "hair": "short dark plaits with ribbon ends",
+        "accessories": [
+          "gas-mask box on a cord"
+        ],
+        "marks": [],
+        "carries": [
+          "name-tag"
+        ]
+      }
+    },
+    "ada-ashby": {
+      "1939-09-01": {
+        "wardrobe": {
+          "outer": "belted 1939 coat",
+          "top": "print blouse",
+          "bottom": "calf-length skirt",
+          "shoes": "low heels"
+        },
+        "hair": "pinned under a felt hat",
+        "accessories": [
+          "felt hat",
+          "gloves"
+        ],
+        "marks": [],
+        "carries": []
+      },
+      "1952-11-01": {
+        "wardrobe": {
+          "outer": "plain dark coat",
+          "top": "cardigan",
+          "bottom": "calf-length skirt",
+          "shoes": "flat shoes"
+        },
+        "hair": "pinned under a headscarf",
+        "accessories": [
+          "headscarf",
+          "handbag"
+        ],
+        "marks": [],
+        "carries": []
+      }
+    },
+    "the-clinician": {
+      "1939-12-16": {
+        "wardrobe": {
+          "outer": "tweed jacket",
+          "top": "white shirt and knitted tie",
+          "bottom": "grey flannel trousers",
+          "shoes": "brown brogues"
+        },
+        "hair": "grey, side-parted",
+        "accessories": [
+          "round glasses"
+        ],
+        "marks": [],
+        "carries": []
+      },
+      "1951-01-01": {
+        "wardrobe": {
+          "outer": "tweed jacket",
+          "top": "white shirt and knitted tie",
+          "bottom": "grey flannel trousers",
+          "shoes": "brown brogues"
+        },
+        "hair": "greyer, side-parted",
+        "accessories": [
+          "round glasses"
+        ],
+        "marks": [],
+        "carries": []
+      }
+    },
+    "the-infant": {
+      "1978-01-01": {
+        "wardrobe": {
+          "outer": "",
+          "top": "red romper",
+          "bottom": "red romper",
+          "shoes": "bare feet"
+        },
+        "hair": "a few dark wisps",
+        "accessories": [],
+        "marks": [],
+        "carries": []
+      }
+    },
+    "marla-quint": {
+      "today": {
+        "wardrobe": {
+          "outer": "navy blazer",
+          "top": "cream shell top",
+          "bottom": "charcoal trousers",
+          "shoes": "black flats"
+        },
+        "hair": "silver bob",
+        "accessories": [
+          "reading glasses pushed up"
+        ],
+        "marks": [],
+        "carries": []
+      }
+    },
+    "devin-okoro": {
+      "today": {
+        "wardrobe": {
+          "outer": "",
+          "top": "white shirt, green knit tie",
+          "bottom": "grey trousers",
+          "shoes": "brown shoes"
+        },
+        "hair": "close-cropped",
+        "accessories": [],
+        "marks": [],
+        "carries": [
+          "the-fish"
+        ]
+      }
+    },
+    "june-ferris": {
+      "today": {
+        "wardrobe": {
+          "outer": "mustard cardigan",
+          "top": "white tee",
+          "bottom": "jeans",
+          "shoes": "socks, no shoes"
+        },
+        "hair": "copper hair in a loose bun",
+        "accessories": [],
+        "marks": [],
+        "carries": [
+          "pocket-phone"
+        ]
+      }
+    },
+    "cal-bram": {
+      "today": {
+        "wardrobe": {
+          "outer": "grey hoodie",
+          "top": "black tee",
+          "bottom": "joggers",
+          "shoes": "socks, no shoes"
+        },
+        "hair": "sandy, unbrushed",
+        "accessories": [],
+        "marks": [
+          "freckles"
+        ],
+        "carries": []
+      }
+    }
+  }
+}

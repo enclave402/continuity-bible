@@ -1,0 +1,1195 @@
+{
+  "_about": {
+    "what": "What this is: the shot sheet of the origin film: twelve cuts in three acts, each with its camera, focus band, lighting, scale, doll staging and timed overlays.",
+    "why": "Why it exists: a tilt-shift doll film is made shot by shot by different tools (a still maker, a motion tool, a letterer). One sheet tells every tool the same thing, and the gate checks it.",
+    "how": "How to use it: read edit for the film as a whole, grades for the looks, then each scene's shots in order. Overlays only point at copy/film.json; the words live there. node scripts/film-shot-list.mjs examples/film/origin-film renders SHOT-LIST.md and balloons.html from this sheet.",
+    "next": "Next step: give each shot's staging block and the KEEP and AVOID lines of the diorama-film surface to the still maker, one shot at a time."
+  },
+  "edit": {
+    "frame_rate": 24,
+    "resolution": "1920x1080",
+    "aspect": "16:9",
+    "target_runtime_s": 88.5,
+    "reading_wps": 3,
+    "scale": {
+      "scene_scale": "1:24",
+      "min_subject_px": 160
+    }
+  },
+  "grades": {
+    "platform-1939": {
+      "key_light": "cool-grey",
+      "practicals": "none",
+      "saturation": "sat-low",
+      "contrast": "contrast-soft",
+      "lift": "shadow-cool",
+      "gamma": "mid-warm",
+      "gain": "highlight-cream",
+      "why": "a damp September morning seen through old newsprint: colour drained, warmth only in the coats and the paper tags"
+    },
+    "desk-1940s": {
+      "key_light": "warm-amber",
+      "practicals": "lamp-tungsten",
+      "saturation": "sat-low",
+      "contrast": "contrast-medium",
+      "lift": "shadow-brown",
+      "gamma": "mid-warm",
+      "gain": "highlight-warm",
+      "why": "one desk lamp in a dark room; the notebook is the brightest thing"
+    },
+    "ward-1952": {
+      "key_light": "cool-white",
+      "practicals": "projector-beam",
+      "saturation": "sat-low",
+      "contrast": "contrast-medium",
+      "lift": "shadow-neutral",
+      "gamma": "mid-neutral",
+      "gain": "highlight-cool",
+      "why": "a hospital corridor and a projector beam; the beam is the only warmth"
+    },
+    "playroom-1978": {
+      "key_light": "soft-daylight",
+      "practicals": "none",
+      "saturation": "sat-medium",
+      "contrast": "contrast-soft",
+      "lift": "shadow-neutral",
+      "gamma": "mid-neutral",
+      "gain": "highlight-cream",
+      "why": "a bright toy room; colour comes back as the story reaches the measured patterns"
+    },
+    "office-today": {
+      "key_light": "cool-fluorescent",
+      "practicals": "none",
+      "saturation": "sat-medium",
+      "contrast": "contrast-medium",
+      "lift": "shadow-cool",
+      "gamma": "mid-neutral",
+      "gain": "highlight-cool",
+      "why": "flat office light; nothing warm until {{the-fish}} goes on the table"
+    },
+    "couch-tonight": {
+      "key_light": "warm-amber",
+      "practicals": "lamp-tungsten",
+      "saturation": "sat-medium",
+      "contrast": "contrast-soft",
+      "lift": "shadow-warm",
+      "gamma": "mid-warm",
+      "gain": "highlight-warm",
+      "why": "one lamp and one phone screen in a dark living room"
+    },
+    "the-edge": {
+      "key_light": "warm-amber",
+      "practicals": "none",
+      "saturation": "sat-medium",
+      "contrast": "contrast-soft",
+      "lift": "shadow-warm",
+      "gamma": "mid-warm",
+      "gain": "highlight-cream",
+      "why": "the office light lifted and warmed once the hard thing is said; the close of the film is the warmest frame"
+    }
+  },
+  "locations": {
+    "london-platform": {
+      "look": "a miniature 1939 railway platform under a glass roof, a steam train at the near edge, a crowd of child dolls with paper tags, mothers behind a rope"
+    },
+    "clinic-desk": {
+      "look": "a miniature 1940s consulting room: a desk with a green lamp, a pocket notebook, a filing cabinet, blackout curtain half drawn"
+    },
+    "report-desk": {
+      "look": "the same consulting room in 1951, a thick typed report on the desk, a globe on the cabinet"
+    },
+    "hospital-corridor": {
+      "look": "a miniature 1952 hospital corridor with a film projector on a trolley, a cot through a doorway, a mother doll waiting at the door"
+    },
+    "playroom": {
+      "look": "a miniature 1978 playroom: a rug, a toy box, a chair, a door that a mother doll comes back through"
+    },
+    "office-table": {
+      "look": "a miniature open-plan office corner: a square meeting table, two chairs, a window, a yellow pad on the table"
+    },
+    "living-room": {
+      "look": "a miniature living room at night: a two-seat couch, a lamp, a phone, a bill by the lamp"
+    },
+    "kitchen-table": {
+      "look": "the same living room by the kitchen counter, a bill under a mug"
+    }
+  },
+  "scenes": {
+    "act1-platform": {
+      "surface": "diorama-film",
+      "story_day": "1939-09-01",
+      "time_of_day": "morning",
+      "location": "london-platform",
+      "grade": "platform-1939",
+      "lighting": {
+        "regime": "overcast",
+        "key_direction": "top, through the glass roof, soft and even",
+        "practicals": []
+      },
+      "shots": [
+        {
+          "id": "1a",
+          "size": "extreme wide",
+          "camera": {
+            "elevation_deg": -50,
+            "azimuth_deg": 20,
+            "height_m": 9,
+            "lens_equiv_mm": 90,
+            "projection": "perspective",
+            "focus_plane": {
+              "position": 0.45,
+              "height": 0.22
+            },
+            "dof_falloff": {
+              "top": "hard",
+              "bottom": "hard"
+            },
+            "camera_move": "drift",
+            "move_speed": "slow",
+            "easing": "in-out"
+          },
+          "timing": {
+            "duration_s": 7,
+            "motion_cadence": "twos",
+            "time_scale": 1,
+            "transition_in": "fade",
+            "transition_out": "cut",
+            "transition_s": 1
+          },
+          "characters": [
+            {
+              "who": "{{nell-ashby}}",
+              "action": "stands in the crowd at the carriage door, tag on her coat",
+              "eyeline": "up at the carriage",
+              "position": "center, in the focus band",
+              "holding": [
+                "name-tag"
+              ]
+            },
+            {
+              "who": "{{ada-ashby}}",
+              "action": "behind the rope with the other mothers, hand up",
+              "eyeline": "at the child",
+              "position": "lower right, just below the focus band"
+            }
+          ],
+          "action": "the crowd shuffles toward the train; steam drifts across the roof glass; nobody runs",
+          "overlays": [
+            {
+              "id": "1a-1",
+              "type": "title",
+              "in_s": 0.5,
+              "out_s": 2.5,
+              "anchor": {
+                "offset": "top-center"
+              },
+              "text_ref": "copy/film.json#t01-title"
+            },
+            {
+              "id": "1a-2",
+              "type": "caption",
+              "in_s": 1.2,
+              "out_s": 7,
+              "anchor": {
+                "offset": "lower-third"
+              },
+              "text_ref": "copy/film.json#c01-sent-away"
+            }
+          ]
+        },
+        {
+          "id": "1b",
+          "size": "medium two-shot",
+          "camera": {
+            "elevation_deg": -35,
+            "azimuth_deg": 330,
+            "height_m": 3,
+            "lens_equiv_mm": 100,
+            "projection": "perspective",
+            "focus_plane": {
+              "position": 0.5,
+              "height": 0.3
+            },
+            "dof_falloff": {
+              "top": "hard",
+              "bottom": "medium"
+            },
+            "camera_move": "push-in",
+            "move_speed": "slow",
+            "easing": "in-out"
+          },
+          "timing": {
+            "duration_s": 5,
+            "motion_cadence": "twos",
+            "time_scale": 1,
+            "transition_in": "cut",
+            "transition_out": "dissolve",
+            "transition_s": 1
+          },
+          "scale": {
+            "min_subject_px": 320
+          },
+          "characters": [
+            {
+              "who": "{{nell-ashby}}",
+              "action": "turns on the carriage step to look back",
+              "eyeline": "at her mother",
+              "position": "left, on the step",
+              "holding": [
+                "name-tag"
+              ]
+            },
+            {
+              "who": "{{ada-ashby}}",
+              "action": "waves once, then holds the hand still in the air",
+              "eyeline": "at the child",
+              "position": "right, behind the rope"
+            }
+          ],
+          "action": "the carriage door closes between them on the last frame",
+          "overlays": [
+            {
+              "id": "1b-1",
+              "type": "bubble",
+              "speaker": "{{the-coach}}",
+              "anchor": {
+                "offset": "top-right"
+              },
+              "in_s": 0.3,
+              "out_s": 5,
+              "text_ref": "copy/film.json#b01-why-fall-apart"
+            }
+          ]
+        }
+      ]
+    },
+    "act1-clinic": {
+      "surface": "diorama-film",
+      "story_day": "1939-12-16",
+      "time_of_day": "evening",
+      "location": "clinic-desk",
+      "grade": "desk-1940s",
+      "lighting": {
+        "regime": "night-practical",
+        "key_direction": "frame left, from the desk lamp, low and warm",
+        "practicals": []
+      },
+      "shots": [
+        {
+          "id": "1c",
+          "size": "medium",
+          "camera": {
+            "elevation_deg": -40,
+            "azimuth_deg": 45,
+            "height_m": 2.2,
+            "lens_equiv_mm": 85,
+            "projection": "perspective",
+            "focus_plane": {
+              "position": 0.4,
+              "height": 0.25
+            },
+            "dof_falloff": {
+              "top": "hard",
+              "bottom": "hard"
+            },
+            "camera_move": "static",
+            "easing": "none"
+          },
+          "timing": {
+            "duration_s": 6.5,
+            "motion_cadence": "twos",
+            "time_scale": 1,
+            "transition_in": "dissolve",
+            "transition_out": "cut",
+            "transition_s": 1
+          },
+          "scale": {
+            "min_subject_px": 300
+          },
+          "characters": [
+            {
+              "who": "{{the-clinician}}",
+              "action": "writes in the pocket notebook; the page top faces him, the writing is upside down to the camera",
+              "eyeline": "down at the notebook",
+              "position": "center, behind the desk"
+            }
+          ],
+          "action": "the lamp is the only light; the blackout curtain moves once",
+          "overlays": [
+            {
+              "id": "1c-1",
+              "type": "caption",
+              "in_s": 0.3,
+              "out_s": 6.5,
+              "anchor": {
+                "offset": "lower-third"
+              },
+              "text_ref": "copy/film.json#c02-warning"
+            }
+          ]
+        },
+        {
+          "id": "1d",
+          "size": "insert",
+          "camera": {
+            "elevation_deg": -65,
+            "azimuth_deg": 180,
+            "height_m": 1.4,
+            "lens_equiv_mm": 100,
+            "projection": "perspective",
+            "focus_plane": {
+              "position": 0.5,
+              "height": 0.35
+            },
+            "dof_falloff": {
+              "top": "medium",
+              "bottom": "medium"
+            },
+            "camera_move": "tilt",
+            "move_speed": "slow",
+            "easing": "in-out"
+          },
+          "timing": {
+            "duration_s": 6,
+            "motion_cadence": "twos",
+            "time_scale": 1,
+            "transition_in": "cut",
+            "transition_out": "dissolve",
+            "transition_s": 1
+          },
+          "scale": {
+            "min_subject_px": 500
+          },
+          "characters": [
+            {
+              "who": "{{the-clinician}}",
+              "action": "the hand makes tally marks, four and a stroke, eleven times",
+              "eyeline": "down at the notebook",
+              "position": "hand only, from over his shoulder"
+            }
+          ],
+          "action": "seen from behind the writer, so the page reads the right way up; a stamp on the folder reads as a date, not as words",
+          "overlays": [
+            {
+              "id": "1d-1",
+              "type": "caption",
+              "in_s": 0.3,
+              "out_s": 6,
+              "anchor": {
+                "offset": "lower-third"
+              },
+              "text_ref": "copy/film.json#c03-forty-four"
+            }
+          ]
+        }
+      ]
+    },
+    "act1-report": {
+      "surface": "diorama-film",
+      "story_day": "1951-01-01",
+      "time_of_day": "morning",
+      "location": "report-desk",
+      "grade": "desk-1940s",
+      "lighting": {
+        "regime": "interior-practical",
+        "key_direction": "frame right, window light, lamp off",
+        "practicals": []
+      },
+      "shots": [
+        {
+          "id": "1e",
+          "size": "medium",
+          "camera": {
+            "elevation_deg": -45,
+            "azimuth_deg": 300,
+            "height_m": 2.4,
+            "lens_equiv_mm": 85,
+            "projection": "perspective",
+            "focus_plane": {
+              "position": 0.45,
+              "height": 0.25
+            },
+            "dof_falloff": {
+              "top": "hard",
+              "bottom": "hard"
+            },
+            "camera_move": "push-in",
+            "move_speed": "slow",
+            "easing": "in-out"
+          },
+          "timing": {
+            "duration_s": 7,
+            "motion_cadence": "twos",
+            "time_scale": 1,
+            "transition_in": "dissolve",
+            "transition_out": "cut",
+            "transition_s": 1
+          },
+          "scale": {
+            "min_subject_px": 300
+          },
+          "characters": [
+            {
+              "who": "{{the-clinician}}",
+              "action": "closes the thick report and rests both hands on it",
+              "eyeline": "at the globe",
+              "position": "center, behind the desk"
+            }
+          ],
+          "action": "the globe turns a quarter turn on its own, as if someone had spun it",
+          "overlays": [
+            {
+              "id": "1e-1",
+              "type": "caption",
+              "in_s": 0.3,
+              "out_s": 7,
+              "anchor": {
+                "offset": "lower-third"
+              },
+              "text_ref": "copy/film.json#c04-who-report"
+            }
+          ]
+        }
+      ]
+    },
+    "act1-ward": {
+      "surface": "diorama-film",
+      "story_day": "1952-11-01",
+      "time_of_day": "evening",
+      "location": "hospital-corridor",
+      "grade": "ward-1952",
+      "lighting": {
+        "regime": "night-practical",
+        "key_direction": "from behind the camera, the projector beam",
+        "practicals": []
+      },
+      "shots": [
+        {
+          "id": "1f",
+          "size": "wide",
+          "camera": {
+            "elevation_deg": -30,
+            "azimuth_deg": 0,
+            "height_m": 2.6,
+            "lens_equiv_mm": 70,
+            "projection": "perspective",
+            "focus_plane": {
+              "position": 0.5,
+              "height": 0.3
+            },
+            "dof_falloff": {
+              "top": "medium",
+              "bottom": "hard"
+            },
+            "camera_move": "truck",
+            "move_speed": "slow",
+            "easing": "in-out"
+          },
+          "timing": {
+            "duration_s": 7,
+            "motion_cadence": "twos",
+            "time_scale": 1,
+            "transition_in": "cut",
+            "transition_out": "fade",
+            "transition_s": 1
+          },
+          "characters": [
+            {
+              "who": "{{ada-ashby}}",
+              "action": "stands at the ward door, then is waved through by a nurse's hand",
+              "eyeline": "at the cot through the doorway",
+              "position": "right, in the doorway"
+            }
+          ],
+          "action": "the projector throws a square of light on the corridor wall; the mother doll crosses into the ward on the last second",
+          "overlays": [
+            {
+              "id": "1f-1",
+              "type": "caption",
+              "in_s": 0.3,
+              "out_s": 6.5,
+              "anchor": {
+                "offset": "lower-third"
+              },
+              "text_ref": "copy/film.json#c05-film"
+            },
+            {
+              "id": "1f-2",
+              "type": "bubble",
+              "speaker": "{{the-coach}}",
+              "anchor": {
+                "offset": "top-right"
+              },
+              "in_s": 2.0,
+              "out_s": 7,
+              "text_ref": "copy/film.json#b02-someone-to-come-back"
+            }
+          ]
+        }
+      ]
+    },
+    "act2-playroom": {
+      "surface": "diorama-film",
+      "story_day": "1978-01-01",
+      "time_of_day": "morning",
+      "location": "playroom",
+      "grade": "playroom-1978",
+      "lighting": {
+        "regime": "day-soft",
+        "key_direction": "top left, a big window",
+        "practicals": []
+      },
+      "shots": [
+        {
+          "id": "2a",
+          "size": "wide",
+          "camera": {
+            "elevation_deg": -55,
+            "azimuth_deg": 30,
+            "height_m": 3.2,
+            "lens_equiv_mm": 90,
+            "projection": "perspective",
+            "focus_plane": {
+              "position": 0.5,
+              "height": 0.28
+            },
+            "dof_falloff": {
+              "top": "hard",
+              "bottom": "hard"
+            },
+            "camera_move": "static",
+            "easing": "none"
+          },
+          "timing": {
+            "duration_s": 6.5,
+            "motion_cadence": "twos",
+            "time_scale": 1,
+            "transition_in": "fade",
+            "transition_out": "cut",
+            "transition_s": 1
+          },
+          "characters": [
+            {
+              "who": "{{the-infant}}",
+              "action": "sits on the rug and turns to the opening door; {{dial-pair}} appears above her for the first time",
+              "eyeline": "at the door",
+              "position": "center, on the rug"
+            }
+          ],
+          "props": [
+            "dial-pair"
+          ],
+          "action": "the door opens; the picture holds on the turn of the head; a mother doll is in the doorway",
+          "overlays": [
+            {
+              "id": "2a-1",
+              "type": "caption",
+              "in_s": 0.3,
+              "out_s": 6.5,
+              "anchor": {
+                "offset": "lower-third"
+              },
+              "text_ref": "copy/film.json#c06-playroom-and-love"
+            }
+          ]
+        }
+      ]
+    },
+    "act2-office": {
+      "surface": "diorama-film",
+      "story_day": "today",
+      "time_of_day": "morning",
+      "location": "office-table",
+      "grade": "office-today",
+      "lighting": {
+        "regime": "day-soft",
+        "key_direction": "top, flat ceiling panels, a cool window at frame right",
+        "practicals": []
+      },
+      "shots": [
+        {
+          "id": "2b",
+          "size": "medium two-shot",
+          "camera": {
+            "elevation_deg": -45,
+            "azimuth_deg": 90,
+            "height_m": 2.4,
+            "lens_equiv_mm": 85,
+            "projection": "perspective",
+            "focus_plane": {
+              "position": 0.5,
+              "height": 0.26
+            },
+            "dof_falloff": {
+              "top": "hard",
+              "bottom": "hard"
+            },
+            "camera_move": "push-in",
+            "move_speed": "slow",
+            "easing": "in-out"
+          },
+          "timing": {
+            "duration_s": 7,
+            "motion_cadence": "twos",
+            "time_scale": 1,
+            "transition_in": "cut",
+            "transition_out": "cut",
+            "transition_s": 0.5
+          },
+          "scale": {
+            "min_subject_px": 300
+          },
+          "characters": [
+            {
+              "who": "{{marla-quint}}",
+              "action": "slides {{yellow-pad}} across the table with two fingers and waits; its writing stays turned toward her",
+              "eyeline": "at the employee",
+              "position": "left, seated"
+            },
+            {
+              "who": "{{devin-okoro}}",
+              "action": "sits very still; the anxiety dial above him climbs",
+              "eyeline": "at the pad, then at the boss",
+              "position": "right, seated"
+            }
+          ],
+          "props": [
+            "yellow-pad",
+            "dial-pair"
+          ],
+          "action": "nothing else moves; the pad crosses the table in the first two seconds and the dial needle climbs for the rest",
+          "overlays": [
+            {
+              "id": "2b-1",
+              "type": "title",
+              "in_s": 0,
+              "out_s": 1.5,
+              "anchor": {
+                "offset": "top-center"
+              },
+              "text_ref": "copy/film.json#t02-today"
+            },
+            {
+              "id": "2b-2",
+              "type": "thought",
+              "speaker": "{{devin-okoro}}",
+              "anchor": {
+                "who": "{{devin-okoro}}",
+                "offset": "above-right"
+              },
+              "in_s": 2.5,
+              "out_s": 5,
+              "text_ref": "copy/film.json#th01-what-did-i-do"
+            },
+            {
+              "id": "2b-3",
+              "type": "caption",
+              "in_s": 4.5,
+              "out_s": 7,
+              "anchor": {
+                "who": "{{devin-okoro}}",
+                "offset": "above-right"
+              },
+              "text_ref": "copy/film.json#d01-anxiety-question"
+            }
+          ]
+        }
+      ]
+    },
+    "act2-couch": {
+      "surface": "diorama-film",
+      "story_day": "today",
+      "time_of_day": "evening",
+      "location": "living-room",
+      "grade": "couch-tonight",
+      "lighting": {
+        "regime": "night-practical",
+        "key_direction": "frame left, the lamp; a second cool fill from the phone screen",
+        "practicals": [
+          "pocket-phone"
+        ]
+      },
+      "shots": [
+        {
+          "id": "2c",
+          "size": "medium two-shot",
+          "camera": {
+            "elevation_deg": -40,
+            "azimuth_deg": 0,
+            "height_m": 2.2,
+            "lens_equiv_mm": 85,
+            "projection": "perspective",
+            "focus_plane": {
+              "position": 0.48,
+              "height": 0.26
+            },
+            "dof_falloff": {
+              "top": "hard",
+              "bottom": "hard"
+            },
+            "camera_move": "drift",
+            "move_speed": "slow",
+            "easing": "in-out"
+          },
+          "timing": {
+            "duration_s": 7,
+            "motion_cadence": "twos",
+            "time_scale": 1,
+            "transition_in": "cut",
+            "transition_out": "cut",
+            "transition_s": 0.5
+          },
+          "scale": {
+            "min_subject_px": 300
+          },
+          "characters": [
+            {
+              "who": "{{june-ferris}}",
+              "action": "types a third text; the phone is cheated 45 degrees so both she and the camera see the lit screen, top edge toward her chin",
+              "eyeline": "down at the phone",
+              "position": "left end of the couch",
+              "holding": [
+                "pocket-phone"
+              ]
+            },
+            {
+              "who": "{{cal-bram}}",
+              "action": "leans an inch away each time the phone buzzes; the avoidance dial above him climbs",
+              "eyeline": "at the lamp, away from her",
+              "position": "right end of the couch"
+            }
+          ],
+          "props": [
+            "dial-pair"
+          ],
+          "action": "three buzzes, three inches; the lamp does not flicker",
+          "overlays": [
+            {
+              "id": "2c-1",
+              "type": "thought",
+              "speaker": "{{june-ferris}}",
+              "anchor": {
+                "who": "{{june-ferris}}",
+                "offset": "above-left"
+              },
+              "in_s": 1,
+              "out_s": 3.5,
+              "text_ref": "copy/film.json#th02-are-they-leaving"
+            },
+            {
+              "id": "2c-2",
+              "type": "thought",
+              "speaker": "{{cal-bram}}",
+              "anchor": {
+                "who": "{{cal-bram}}",
+                "offset": "above-right"
+              },
+              "in_s": 3.5,
+              "out_s": 6,
+              "text_ref": "copy/film.json#th03-too-close"
+            },
+            {
+              "id": "2c-3",
+              "type": "caption",
+              "in_s": 5.5,
+              "out_s": 7,
+              "anchor": {
+                "who": "{{cal-bram}}",
+                "offset": "above-right"
+              },
+              "text_ref": "copy/film.json#d02-avoidance-question"
+            }
+          ]
+        },
+        {
+          "id": "2d",
+          "size": "wide",
+          "camera": {
+            "elevation_deg": -60,
+            "azimuth_deg": 0,
+            "height_m": 4,
+            "lens_equiv_mm": 70,
+            "projection": "perspective",
+            "focus_plane": {
+              "position": 0.5,
+              "height": 0.3
+            },
+            "dof_falloff": {
+              "top": "hard",
+              "bottom": "hard"
+            },
+            "camera_move": "pull-out",
+            "move_speed": "slow",
+            "easing": "out"
+          },
+          "timing": {
+            "duration_s": 4,
+            "motion_cadence": "twos",
+            "time_scale": 1,
+            "transition_in": "cut",
+            "transition_out": "cut",
+            "transition_s": 0.5
+          },
+          "characters": [
+            {
+              "who": "{{june-ferris}}",
+              "action": "holds the phone to her chest",
+              "eyeline": "at him",
+              "position": "left"
+            },
+            {
+              "who": "{{cal-bram}}",
+              "action": "holds still",
+              "eyeline": "at the lamp",
+              "position": "right"
+            }
+          ],
+          "props": [
+            "dial-pair"
+          ],
+          "action": "the pull-out shows {{dial-pair}} above each doll, one needle high on each; the office table from 2b is visible through the wall as a cutaway set",
+          "overlays": [
+            {
+              "id": "2d-1",
+              "type": "caption",
+              "in_s": 0.5,
+              "out_s": 4,
+              "anchor": {
+                "offset": "lower-third"
+              },
+              "text_ref": "copy/film.json#c07-same-alarm"
+            }
+          ]
+        }
+      ]
+    },
+    "act2-money": {
+      "surface": "diorama-film",
+      "story_day": "today",
+      "time_of_day": "evening",
+      "location": "kitchen-table",
+      "grade": "couch-tonight",
+      "lighting": {
+        "regime": "night-practical",
+        "key_direction": "top right, the counter light",
+        "practicals": []
+      },
+      "shots": [
+        {
+          "id": "2e",
+          "size": "insert",
+          "camera": {
+            "elevation_deg": -70,
+            "azimuth_deg": 180,
+            "height_m": 1.5,
+            "lens_equiv_mm": 100,
+            "projection": "perspective",
+            "focus_plane": {
+              "position": 0.5,
+              "height": 0.3
+            },
+            "dof_falloff": {
+              "top": "medium",
+              "bottom": "medium"
+            },
+            "camera_move": "static",
+            "easing": "none"
+          },
+          "timing": {
+            "duration_s": 4,
+            "motion_cadence": "twos",
+            "time_scale": 1,
+            "transition_in": "cut",
+            "transition_out": "fade",
+            "transition_s": 1
+          },
+          "scale": {
+            "min_subject_px": 400
+          },
+          "characters": [
+            {
+              "who": "{{devin-okoro}}",
+              "action": "slides a bill under a mug so it cannot be seen",
+              "eyeline": "down at the mug",
+              "position": "hands only, from over his shoulder"
+            }
+          ],
+          "props": [
+            "dial-pair"
+          ],
+          "action": "the same needle, now over the kitchen; the bill's printed side faces the person who put it there",
+          "overlays": [
+            {
+              "id": "2e-1",
+              "type": "thought",
+              "speaker": "{{devin-okoro}}",
+              "anchor": {
+                "offset": "top-center"
+              },
+              "in_s": 1,
+              "out_s": 4,
+              "text_ref": "copy/film.json#th04-bill"
+            }
+          ]
+        }
+      ]
+    },
+    "act3-edge": {
+      "surface": "diorama-film",
+      "story_day": "today",
+      "time_of_day": "morning",
+      "location": "office-table",
+      "grade": "the-edge",
+      "lighting": {
+        "regime": "day-soft",
+        "key_direction": "top right, the window, warmer than in 2b",
+        "practicals": []
+      },
+      "shots": [
+        {
+          "id": "3a",
+          "size": "wide",
+          "camera": {
+            "elevation_deg": -55,
+            "azimuth_deg": 90,
+            "height_m": 3.4,
+            "lens_equiv_mm": 85,
+            "projection": "perspective",
+            "focus_plane": {
+              "position": 0.5,
+              "height": 0.3
+            },
+            "dof_falloff": {
+              "top": "hard",
+              "bottom": "hard"
+            },
+            "camera_move": "static",
+            "easing": "none"
+          },
+          "timing": {
+            "duration_s": 6,
+            "motion_cadence": "twos",
+            "time_scale": 1,
+            "transition_in": "fade",
+            "transition_out": "cut",
+            "transition_s": 1
+          },
+          "characters": [
+            {
+              "who": "{{marla-quint}}",
+              "action": "sits with {{yellow-pad}} in front of her, its writing still turned toward her",
+              "eyeline": "at the employee",
+              "position": "left, seated"
+            },
+            {
+              "who": "{{devin-okoro}}",
+              "action": "sits with both hands on the table",
+              "eyeline": "at the boss",
+              "position": "right, seated"
+            }
+          ],
+          "props": [
+            "yellow-pad",
+            "dial-pair"
+          ],
+          "action": "{{dial-pair}} is drawn above both dolls; the needles hold high while {{the-coach}} speaks",
+          "overlays": [
+            {
+              "id": "3a-1",
+              "type": "bubble",
+              "speaker": "{{the-coach}}",
+              "anchor": {
+                "offset": "top-center"
+              },
+              "in_s": 0.5,
+              "out_s": 6,
+              "text_ref": "copy/film.json#b03-two-dials"
+            }
+          ]
+        },
+        {
+          "id": "3b",
+          "size": "medium two-shot",
+          "camera": {
+            "elevation_deg": -40,
+            "azimuth_deg": 60,
+            "height_m": 2.2,
+            "lens_equiv_mm": 85,
+            "projection": "perspective",
+            "focus_plane": {
+              "position": 0.48,
+              "height": 0.26
+            },
+            "dof_falloff": {
+              "top": "hard",
+              "bottom": "hard"
+            },
+            "camera_move": "push-in",
+            "move_speed": "slow",
+            "easing": "in-out"
+          },
+          "timing": {
+            "duration_s": 6,
+            "motion_cadence": "twos",
+            "time_scale": 1,
+            "transition_in": "cut",
+            "transition_out": "dissolve",
+            "transition_s": 1
+          },
+          "scale": {
+            "min_subject_px": 320
+          },
+          "characters": [
+            {
+              "who": "{{devin-okoro}}",
+              "action": "sets {{the-fish}} down on the table between them, flat, and leaves his hand beside it",
+              "eyeline": "at the boss",
+              "position": "right, seated",
+              "holding": [
+                "the-fish"
+              ]
+            },
+            {
+              "who": "{{marla-quint}}",
+              "action": "looks at {{the-fish}}, then at him; pushes her glasses up",
+              "eyeline": "at {{the-fish}}, then at him",
+              "position": "left, seated"
+            }
+          ],
+          "props": [
+            "yellow-pad",
+            "dial-pair"
+          ],
+          "action": "both needles settle toward the middle over the last three seconds; the grade warms a step",
+          "overlays": [
+            {
+              "id": "3b-1",
+              "type": "bubble",
+              "speaker": "{{devin-okoro}}",
+              "anchor": {
+                "who": "{{devin-okoro}}",
+                "offset": "above-right"
+              },
+              "in_s": 0.3,
+              "out_s": 4.5,
+              "text_ref": "copy/film.json#b04-fish"
+            },
+            {
+              "id": "3b-2",
+              "type": "caption",
+              "in_s": 3.0,
+              "out_s": 6,
+              "anchor": {
+                "offset": "lower-third"
+              },
+              "text_ref": "copy/film.json#c08-fish-credit"
+            }
+          ]
+        },
+        {
+          "id": "3c",
+          "size": "close-up",
+          "camera": {
+            "elevation_deg": -25,
+            "azimuth_deg": 45,
+            "height_m": 1.8,
+            "lens_equiv_mm": 100,
+            "projection": "perspective",
+            "focus_plane": {
+              "position": 0.5,
+              "height": 0.35
+            },
+            "dof_falloff": {
+              "top": "medium",
+              "bottom": "medium"
+            },
+            "camera_move": "static",
+            "easing": "none"
+          },
+          "timing": {
+            "duration_s": 5,
+            "motion_cadence": "twos",
+            "time_scale": 1,
+            "transition_in": "dissolve",
+            "transition_out": "cut",
+            "transition_s": 1
+          },
+          "scale": {
+            "min_subject_px": 500
+          },
+          "characters": [
+            {
+              "who": "{{devin-okoro}}",
+              "action": "breathes out; the settled {{dial-pair}} sits above him",
+              "eyeline": "at the boss, level",
+              "position": "center"
+            }
+          ],
+          "props": [
+            "dial-pair"
+          ],
+          "action": "the warmest frame of the film; nothing moves but the needles coming to rest",
+          "overlays": [
+            {
+              "id": "3c-1",
+              "type": "bubble",
+              "speaker": "{{the-coach}}",
+              "anchor": {
+                "offset": "top-right"
+              },
+              "in_s": 0.5,
+              "out_s": 5,
+              "text_ref": "copy/film.json#b05-ahead"
+            }
+          ]
+        },
+        {
+          "id": "3d",
+          "size": "title card",
+          "camera": {
+            "elevation_deg": -90,
+            "azimuth_deg": 0,
+            "height_m": 1.2,
+            "lens_equiv_mm": 50,
+            "projection": "orthographic",
+            "focus_plane": {
+              "position": 0.5,
+              "height": 1
+            },
+            "dof_falloff": {
+              "top": "none",
+              "bottom": "none"
+            },
+            "camera_move": "static",
+            "easing": "none"
+          },
+          "timing": {
+            "duration_s": 4.5,
+            "motion_cadence": "twos",
+            "time_scale": 1,
+            "transition_in": "cut",
+            "transition_out": "fade",
+            "transition_s": 1
+          },
+          "characters": [],
+          "props": [
+            "dial-pair"
+          ],
+          "action": "{{dial-pair}} alone on the warm tabletop, needles at rest, seen straight down; the test's start control sits under the title",
+          "overlays": [
+            {
+              "id": "3d-1",
+              "type": "title",
+              "in_s": 0.3,
+              "out_s": 4.5,
+              "anchor": {
+                "offset": "center"
+              },
+              "text_ref": "copy/film.json#t03-cta"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,25 @@
 {
  "_about": "Checked sources: each entry was loaded from its primary location by scripts/research/verify.mjs. A `checked` finding in FINDINGS.jsonl names a key here.",
  "sources": {
+  "ainsworth-blehar-waters-wall-1978-patterns-of-attachment": {
+   "kind": "doi",
+   "id": "10.4324/9780203758045",
+   "url": "https://doi.org/10.4324/9780203758045",
+   "title": "Patterns of Attachment",
+   "authors": [
+    "Mary D. Salter Ainsworth",
+    "Mary C. Blehar",
+    "Everett Waters",
+    "Sally N. Wall"
+   ],
+   "year": "2015",
+   "venue": "Psychology Press",
+   "abstract_excerpt": "",
+   "checked_how": "crossref",
+   "checked_at": "2026-11-03T10:32:13.445Z",
+   "finding_used": "Ainsworth's Strange Situation sorted one-year-olds' behaviour on reunion with the mother into secure, avoidant and ambivalent patterns.",
+   "caveat": "DOI is the 2015 Psychology Press reissue of the 1978 Erlbaum book."
+  },
   "arxiv-2107-11721": {
    "kind": "arxiv",
    "id": "2107.11721",
@@ -417,6 +436,90 @@
    "finding_used": "Perspective camera shrinks distant objects; orthographic keeps size constant and parallel lines parallel; lens set in mm or FOV degrees; depth of field via focus object or distance, F-Stop (lower = more blur), blades shape bokeh",
    "caveat": "One software camera's manual; field names differ in other tools"
   },
+  "bowlby-1944-forty-four-juvenile-thieves": {
+   "kind": "doi",
+   "id": "10.4324/9780203779958-9",
+   "url": "https://doi.org/10.4324/9780203779958-9",
+   "title": "Forty-Four Juvenile Thieves: Their Characters and Home-Life",
+   "authors": [],
+   "year": "2013",
+   "venue": "The Mark of Cain",
+   "abstract_excerpt": "",
+   "checked_how": "crossref",
+   "checked_at": "2026-11-03T10:32:14.188Z",
+   "finding_used": "Bowlby's 1944 study of forty-four young thieves linked early, prolonged separation from the mother to later emotional detachment.",
+   "caveat": "DOI is the 2013 Routledge reprint of the 1944 paper (International Journal of Psycho-Analysis, 25, 19-52 and 107-127); a clinic case series with a comparison group, not a controlled trial."
+  },
+  "bowlby-1951-maternal-care-review-milbank": {
+   "kind": "doi",
+   "id": "10.2307/3348276",
+   "url": "https://doi.org/10.2307/3348276",
+   "title": "Maternal Care and Mental Health",
+   "authors": [
+    "Katherine Simon",
+    "John Bowlby"
+   ],
+   "year": "1951",
+   "venue": "The Milbank Memorial Fund Quarterly",
+   "abstract_excerpt": "",
+   "checked_how": "crossref",
+   "checked_at": "2026-11-03T10:32:13.578Z",
+   "finding_used": "Bowlby's 1951 WHO monograph, commissioned after the UN Social Commission asked about homeless children, held that a child's mental health depends on an intimate and warm relationship with the mother.",
+   "caveat": "A 1951 review of the monograph; the monograph itself has no DOI. The WHO text is also in the WHO library."
+  },
+  "bowlby-1952-two-year-old-goes-to-hospital-psc": {
+   "kind": "doi",
+   "id": "10.1080/00797308.1952.11823154",
+   "url": "https://doi.org/10.1080/00797308.1952.11823154",
+   "title": "A Two-Year-Old Goes to Hospital",
+   "authors": [
+    "John Bowlby",
+    "James Robertson",
+    "Dina Rosenbluth"
+   ],
+   "year": "1952",
+   "venue": "The Psychoanalytic Study of the Child",
+   "abstract_excerpt": "",
+   "checked_how": "crossref",
+   "checked_at": "2026-11-03T10:32:13.171Z",
+   "finding_used": "Robertson and Bowlby's 1952 film record of a two-year-old's hospital stay showed the child's distress at separation from her mother.",
+   "caveat": "A single filmed case, made to show clinicians what separation looks like."
+  },
+  "bowlby-miller-winnicott-1939-evacuation-of-small-children": {
+   "kind": "doi",
+   "id": "10.1136/bmj.2.4119.1202-b",
+   "url": "https://doi.org/10.1136/bmj.2.4119.1202-b",
+   "title": "Evacuation of Small Children",
+   "authors": [
+    "J. Bowlby",
+    "E. Miller",
+    "D. W. Winnicott"
+   ],
+   "year": "1939",
+   "venue": "BMJ",
+   "abstract_excerpt": "",
+   "checked_how": "crossref",
+   "checked_at": "2026-11-03T10:32:13.039Z",
+   "finding_used": "In December 1939, three London clinicians warned in the BMJ that evacuating children under five away from their mothers could do lasting harm.",
+   "caveat": "A letter, not a study; its claim was clinical opinion at the time."
+  },
+  "bowlby-robertson-1953-two-year-old-goes-to-hospital-rsm": {
+   "kind": "doi",
+   "id": "10.1177/003591575304600603",
+   "url": "https://doi.org/10.1177/003591575304600603",
+   "title": "A Two-Year-Old Goes to Hospital",
+   "authors": [
+    "John Bowlby",
+    "James Robertson"
+   ],
+   "year": "1953",
+   "venue": "Proceedings of the Royal Society of Medicine",
+   "abstract_excerpt": "",
+   "checked_how": "crossref",
+   "checked_at": "2026-11-03T10:32:13.311Z",
+   "finding_used": "The film was presented to the Royal Society of Medicine in 1953 as a scientific film.",
+   "caveat": "Proceedings note, not a study."
+  },
   "brown-cinematography-theory-practice-2016": {
    "kind": "doi",
    "id": "10.4324/9781315667829",
@@ -579,6 +682,23 @@
    "finding_used": "Policy as code writes policies as code in text files so they get version control and automated testing",
    "note": "COA-138 concept page source; read 2026-10-30"
   },
+  "hazan-shaver-1987-romantic-love-attachment": {
+   "kind": "doi",
+   "id": "10.1037/0022-3514.52.3.511",
+   "url": "https://doi.org/10.1037/0022-3514.52.3.511",
+   "title": "Romantic love conceptualized as an attachment process.",
+   "authors": [
+    "Cindy Hazan",
+    "Phillip Shaver"
+   ],
+   "year": "1987",
+   "venue": "Journal of Personality and Social Psychology",
+   "abstract_excerpt": "",
+   "checked_how": "crossref",
+   "checked_at": "2026-11-03T10:32:12.891Z",
+   "finding_used": "Adult romantic love shows the same three attachment patterns found in infants (secure, avoidant, anxious/ambivalent), in about the same proportions.",
+   "caveat": "Self-report survey of newspaper readers plus a student sample; the three-category model was later refined to two dimensions."
+  },
   "hunt-thomas-dry-principle-2003": {
    "kind": "url",
    "id": "https://www.artima.com/articles/orthogonality-and-the-dry-principle",
@@ -592,6 +712,20 @@
    "checked_at": "2026-10-30T20:30:26.802Z",
    "finding_used": "DRY (Hunt and Thomas): every piece of system knowledge should have one authoritative, unambiguous representation, including schemas, test plans, build and docs",
    "note": "COA-138 concept page primary source; read 2026-10-30; interview by Bill Venners, 2003-03-10, with the authors of The Pragmatic Programmer"
+  },
+  "huxford-2019-operation-pied-piper-at-80": {
+   "kind": "url",
+   "id": "https://history.blog.gov.uk/2019/08/30/child-evacuees-in-the-second-world-war-operation-pied-piper-at-80/",
+   "url": "https://history.blog.gov.uk/2019/08/30/child-evacuees-in-the-second-world-war-operation-pied-piper-at-80/",
+   "title": "Child Evacuees in the Second World War: Operation Pied Piper at 80 &#8211; History of government",
+   "authors": [],
+   "year": "",
+   "venue": "history.blog.gov.uk",
+   "abstract_excerpt": "On 1 September 1939, with war imminent, the government had initiated Operation Pied Piper, which would see the evacuation of over 1.5 million people from urban",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-03T10:32:13.910Z",
+   "finding_used": "Operation Pied Piper began on 1 September 1939 and moved over 1.5 million people from urban target areas, 800,000 of them children, some with name tags round their necks.",
+   "caveat": "A government history blog post, not the archive record itself."
   },
   "ibm-what-is-dam": {
    "kind": "url",
@@ -607,6 +741,36 @@
    "finding_used": "A DAM is a searchable, centralized repository with versioning, metadata, access control and rule-driven workflows",
    "caveat": "Vendor explainer page",
    "note": "COA-138 concept page primary source; read 2026-10-30; cited by the Wikipedia article on digital asset management"
+  },
+  "kincaid-1975-derivation-readability-formulas": {
+   "kind": "url",
+   "id": "https://stars.library.ucf.edu/istlibrary/56/",
+   "url": "https://stars.library.ucf.edu/istlibrary/56/",
+   "title": "\"Derivation Of New Readability Formulas (Automated Readability Index, F\" by J. Peter Kincaid, Robert P. Fishburne Jr. et al.",
+   "authors": [],
+   "year": "",
+   "venue": "stars.library.ucf.edu",
+   "abstract_excerpt": "Three readability formulas were recalculated to be more suitable for Navy use. The three formulas are the Automated Readability Index (ARI), Fog Count, and Flesch Reading Ease Formula. They were derived from test results of 531 Navy enlisted personnel enrolled in four technical training schools at two Navy bases: Naval Air Station at Memphis, and Great Lakes Navy Training Center. Personnel were te",
+   "checked_how": "http 200",
+   "checked_at": "2026-10-30T20:35:10.067Z",
+   "finding_used": "Kincaid, Fishburne, Rogers and Chissom (1975, Research Branch Report 8-75) recalculated the Flesch Reading Ease formula and two others as grade-level formulas, from tests of 531 Navy enlisted personnel on 18 passages from Navy training manuals",
+   "caveat": "Opened the university library's record page (title, authors, abstract, contents) on 2026-10-30. The full-text PDF answered HTTP 403 behind a bot check, so the formula's numbers are confirmed from wikipedia-flesch-kincaid-readability-tests, not from the report"
+  },
+  "kohlrieser-2006-hostage-at-the-table-review": {
+   "kind": "doi",
+   "id": "10.1177/036215370703700111",
+   "url": "https://doi.org/10.1177/036215370703700111",
+   "title": "Book Review: Hostage at the Table: How Leaders Can Overcome Conflict, Influence Others, and Raise Performance",
+   "authors": [
+    "Ann Heathcote"
+   ],
+   "year": "2007",
+   "venue": "Transactional Analysis Journal",
+   "abstract_excerpt": "",
+   "checked_how": "crossref",
+   "checked_at": "2026-11-03T10:35:05.270Z",
+   "finding_used": "George Kohlrieser's 2006 book Hostage at the Table is the source of the phrase 'put the fish on the table': raise the hard issue openly rather than leave it to rot.",
+   "caveat": "Checked record is a 2007 book review in Transactional Analysis Journal; the book itself (Jossey-Bass, 2006) has no DOI."
   },
   "lasseter-1987-principles-traditional-animation": {
    "kind": "doi",
@@ -641,6 +805,22 @@
    "finding_used": "New errors may be introduced by a correction or design change; regression testing reuses previous test cases and retests modified parts",
    "caveat": "Read from the abstract (OpenAlex); full paper behind IEEE paywall",
    "note": "COA-138 concept page primary source; read 2026-10-30; cited by the Wikipedia article on software regression"
+  },
+  "lindsay-2003-two-year-old-film-reappraisal": {
+   "kind": "doi",
+   "id": "10.1177/1367493503007001672",
+   "url": "https://doi.org/10.1177/1367493503007001672",
+   "title": "‘A 2-Year-Old Goes to Hospital’: A 50th Anniversary Reappraisal of the Impact of James Robertson‘s Film",
+   "authors": [
+    "Bruce Lindsay"
+   ],
+   "year": "2003",
+   "venue": "Journal of Child Health Care",
+   "abstract_excerpt": "James Robertson’s film, ‘A 2-year-old Goes to Hospital’, premiered in November 1952, is seen as a seminal influence on the development of hospital care for children. Its importance is amplified by a belief that Robertson’s work represented a wholly new perspective on such care, challenging an orthodoxy that had remained unchanged over the previous 100 years and that completely excluded parents fro",
+   "checked_how": "crossref",
+   "checked_at": "2026-11-03T10:32:13.726Z",
+   "finding_used": "The film premiered in November 1952 and is seen as a seminal influence on children's hospital care, though thinking had begun to change before it.",
+   "caveat": "Reappraisal 50 years on; argues the film communicated rather than started the change."
   },
   "mercado-filmmakers-eye-2013": {
    "kind": "doi",
@@ -730,6 +910,38 @@
    "finding_used": "Recognition is easier than recall; interfaces should make information visible so users need not remember it",
    "note": "COA-138 concept page source; read 2026-10-30"
   },
+  "qntm-2021-ratchets-software-development": {
+   "kind": "url",
+   "id": "https://qntm.org/ratchet",
+   "url": "https://qntm.org/ratchet",
+   "title": "Ratchets in software development @ Things Of Interest",
+   "authors": [],
+   "year": "",
+   "venue": "qntm.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-10-30T20:35:10.619Z",
+   "finding_used": "A ratchet is a lint-time script that counts instances of a pattern a team has stopped using: too many fails with the reason, too few fails and asks you to lower the expected count, so the count only goes down",
+   "caveat": "One practitioner's blog post (2021-11-21), not a study; it describes one team's practice"
+  },
+  "warnock-ju-katz-2024-attachment-at-work-meta-analysis": {
+   "kind": "doi",
+   "id": "10.1007/s10869-024-09960-9",
+   "url": "https://doi.org/10.1007/s10869-024-09960-9",
+   "title": "A Meta-analysis of Attachment at Work",
+   "authors": [
+    "Kate N. Warnock",
+    "Christina S. Ju",
+    "Ian M. Katz"
+   ],
+   "year": "2024",
+   "venue": "Journal of Business and Psychology",
+   "abstract_excerpt": "Abstract This meta-analysis aimed to confirm and clarify the relationships between attachment style and various workplace correlates, including job performance, burnout, personality, and job satisfaction ( K = 109 independent samples, N = 32,278 participants). Results provided the strongest support for the relationships between attachment style and the Big Five personality traits, burnout, and job",
+   "checked_how": "crossref",
+   "checked_at": "2026-11-03T10:32:14.053Z",
+   "finding_used": "A 2024 meta-analysis found adult attachment relates to how people do at work, including job performance.",
+   "caveat": "Correlational meta-analysis; effect sizes are modest."
+  },
   "wikipedia-acceptance-testing": {
    "kind": "url",
    "id": "https://en.wikipedia.org/wiki/Acceptance_testing",
@@ -799,6 +1011,20 @@
    "checked_at": "2026-10-30T20:22:39.392Z",
    "finding_used": "DAM indexes assets with metadata for retrieval and reuse, tracks lifecycle states (creation, approval, live, archived) and keeps versions",
    "note": "COA-138 concept page source; read 2026-10-30"
+  },
+  "wikipedia-flesch-kincaid-readability-tests": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Flesch%E2%80%93Kincaid_readability_tests",
+   "url": "https://en.wikipedia.org/wiki/Flesch%E2%80%93Kincaid_readability_tests",
+   "title": "Flesch–Kincaid readability tests - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-10-30T20:35:10.217Z",
+   "finding_used": "The Flesch-Kincaid grade level is 0.39 x (words per sentence) + 11.8 x (syllables per word) - 15.59, and it weighs sentence length more than word length",
+   "caveat": "A secondary source, used only for the formula's numbers because the primary report's full text could not be opened"
   },
   "wikipedia-model-sheet": {
    "kind": "url",
@@ -942,48 +1168,6 @@
    "checked_at": "2026-10-28T06:02:06.234Z",
    "finding_used": "Barrel distortion bows straight lines outward (common on wide lenses); pincushion bends them inward (common on telephoto); mustache mixes both",
    "caveat": "A lens maker's technical paper; the plain-language shapes are the explainer's summary"
-  },
-  "kincaid-1975-derivation-readability-formulas": {
-   "kind": "url",
-   "id": "https://stars.library.ucf.edu/istlibrary/56/",
-   "url": "https://stars.library.ucf.edu/istlibrary/56/",
-   "title": "\"Derivation Of New Readability Formulas (Automated Readability Index, F\" by J. Peter Kincaid, Robert P. Fishburne Jr. et al.",
-   "authors": [],
-   "year": "",
-   "venue": "stars.library.ucf.edu",
-   "abstract_excerpt": "Three readability formulas were recalculated to be more suitable for Navy use. The three formulas are the Automated Readability Index (ARI), Fog Count, and Flesch Reading Ease Formula. They were derived from test results of 531 Navy enlisted personnel enrolled in four technical training schools at two Navy bases: Naval Air Station at Memphis, and Great Lakes Navy Training Center. Personnel were te",
-   "checked_how": "http 200",
-   "checked_at": "2026-10-30T20:35:10.067Z",
-   "finding_used": "Kincaid, Fishburne, Rogers and Chissom (1975, Research Branch Report 8-75) recalculated the Flesch Reading Ease formula and two others as grade-level formulas, from tests of 531 Navy enlisted personnel on 18 passages from Navy training manuals",
-   "caveat": "Opened the university library's record page (title, authors, abstract, contents) on 2026-10-30. The full-text PDF answered HTTP 403 behind a bot check, so the formula's numbers are confirmed from wikipedia-flesch-kincaid-readability-tests, not from the report"
-  },
-  "qntm-2021-ratchets-software-development": {
-   "kind": "url",
-   "id": "https://qntm.org/ratchet",
-   "url": "https://qntm.org/ratchet",
-   "title": "Ratchets in software development @ Things Of Interest",
-   "authors": [],
-   "year": "",
-   "venue": "qntm.org",
-   "abstract_excerpt": "",
-   "checked_how": "http 200",
-   "checked_at": "2026-10-30T20:35:10.619Z",
-   "finding_used": "A ratchet is a lint-time script that counts instances of a pattern a team has stopped using: too many fails with the reason, too few fails and asks you to lower the expected count, so the count only goes down",
-   "caveat": "One practitioner's blog post (2021-11-21), not a study; it describes one team's practice"
-  },
-  "wikipedia-flesch-kincaid-readability-tests": {
-   "kind": "url",
-   "id": "https://en.wikipedia.org/wiki/Flesch%E2%80%93Kincaid_readability_tests",
-   "url": "https://en.wikipedia.org/wiki/Flesch%E2%80%93Kincaid_readability_tests",
-   "title": "Flesch–Kincaid readability tests - Wikipedia",
-   "authors": [],
-   "year": "",
-   "venue": "en.wikipedia.org",
-   "abstract_excerpt": "",
-   "checked_how": "http 200",
-   "checked_at": "2026-10-30T20:35:10.217Z",
-   "finding_used": "The Flesch-Kincaid grade level is 0.39 x (words per sentence) + 11.8 x (syllables per word) - 15.59, and it weighs sentence length more than word length",
-   "caveat": "A secondary source, used only for the formula's numbers because the primary report's full text could not be opened"
   }
  }
 }
