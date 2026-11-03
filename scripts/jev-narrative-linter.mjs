@@ -1,6 +1,12 @@
-// WHAT THIS IS: A fast, calibrated System One storycraft linter evaluating 8th-grade readability, validation-first ethos, and dual-audience balance.
-// WHY IT MATTERS: Autoregressive generators drift into pop-psychology buzzwords and unanchored advice; calibrated Jev questions catch drift deterministically before publication.
-// HOW TO USE IT: node scripts/jev-narrative-linter.mjs <file-or-prose> [--check] [--model jev-latest]
+#!/usr/bin/env node
+/**
+ * jev-narrative-linter.mjs: fast customer simulation and story linter.
+ *
+ * What this is: the Jev narrative linter, a fast tool that checks story text and lines against customer mindsets and reading grade.
+ * Why it exists: AI writers drift into preachy therapy talk and cheap comfort. This script stops bad lines fast.
+ * How to use it: node scripts/jev-narrative-linter.mjs <file-or-prose> [--check] [--model jev-latest]
+ * Next step: test your draft lines before you commit them to a batch.
+ */
 
 import { readFileSync, existsSync } from 'node:fs';
 
@@ -45,6 +51,52 @@ export const NARRATIVE_QUESTIONS = {
     criteria: {
       true: 'The characters interact with real physical items in specific concrete rooms, desks, or streetscapes.',
       false: 'The scene is disembodied, relying purely on abstract thoughts, metaphors, or floating headspace.'
+    }
+  },
+  is_believable: {
+    type: 'noul',
+    instructions: 'Does this text read as grounded, authentic, and believable without hype, unearned overclaims, or artificial reassurance?',
+    criteria: {
+      true: 'The line reads as genuine, emotionally grounded, and believable.',
+      false: 'The line reads as hype, preachy, artificial, or an unearned overclaim.'
+    }
+  },
+  avoids_patronizing: {
+    type: 'noul',
+    instructions: 'Does this text speak with direct adult dignity without coddling, patronizing reassurance, or unsolicited therapy soothing?',
+    criteria: {
+      true: 'The text respects the reader as a capable adult with straight sensory language.',
+      false: 'The text uses coddling phrases, forced comfort, or patronizing pep-talk jargon.'
+    }
+  }
+};
+
+/**
+ * Customer simulation questions: evaluates prose from distinct customer nervous-system perspectives.
+ */
+export const CUSTOMER_SIMULATION_QUESTIONS = {
+  anxious_adhd_clarity: {
+    type: 'noul',
+    instructions: 'Does this text provide immediate, grounding clarity without rambling, ambiguity, or triggering cognitive overwhelm?',
+    criteria: {
+      true: 'Immediate, punchy, concrete clarity.',
+      false: 'Ambiguous, circular, or overwhelming.'
+    }
+  },
+  avoidant_boundary_respect: {
+    type: 'noul',
+    instructions: 'Does this text respect personal space and boundaries without emotional manipulation, pressure, or demanding invasive vulnerability?',
+    criteria: {
+      true: 'Objective, respectful of space, and non-invasive.',
+      false: 'Emotionally demanding, guilt-tripping, or boundary-crossing.'
+    }
+  },
+  hypervigilant_safety: {
+    type: 'noul',
+    instructions: 'Does this text read as reliable, straightforward, and safe without hidden traps or bait-and-switch shifts?',
+    criteria: {
+      true: 'Consistent, direct, and free of hidden conditions.',
+      false: 'Suspicious, contradictory, or manipulative.'
     }
   }
 };

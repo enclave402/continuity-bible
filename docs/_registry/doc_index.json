@@ -514,6 +514,22 @@
       "diataxis_mode": "understand",
       "canonical_path": "docs/4-explanation/concepts/SHRINK-ONLY-LIST.md",
       "status": "active"
+    },
+    {
+      "doc_id": "ref-who-is-using-it-prop-orientation",
+      "title": "The Who-Is-Using-It Rule: Prop and Screen Orientation Standard",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "reference",
+      "canonical_path": "docs/3-reference/AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "ref-customer-simulation-framework",
+      "title": "Customer Simulation and Rapid Testing Framework",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "reference",
+      "canonical_path": "docs/3-reference/CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md",
+      "status": "active"
     }
   ]
 }

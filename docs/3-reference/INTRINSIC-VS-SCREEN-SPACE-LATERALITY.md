@@ -7,12 +7,18 @@ canonical_path: docs/3-reference/INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md
 status: active
 last_reviewed: 2026-10-21
 canonical: true
+what: A rule that keeps props and watches on the same wrist across all panels.
+why: Image models flip left and right sides randomly between pictures.
+how: Name the character's own body side for each prop in your card and prompt.
+next: Run node scripts/check-prop-continuity.mjs to test your scenes.
 ---
 
 # Self-Announcing Architecture: Intrinsic Anatomical Laterality and Camera-Space Projection Matrix
 
 > **Core Philosophy (Andrej Karpathy Transparency Standard):**  
 > *"Every data structure and continuity schema in this repository must self-announce its own WHY, WHAT, and HOW. Zero magic, zero hidden heuristics. If a developer, creator, or buyer inspects this repository, the system must immediately declare what failure mode it eliminates and the mathematical coordinate logic governing it."*
+>
+> **Companion Standard:** For handheld devices, screens, and tabletop documents (preventing backwards screens and upside-down notebooks), see [The Who-Is-Using-It Rule: Prop and Screen Orientation Standard](AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md).
 
 ---
 
