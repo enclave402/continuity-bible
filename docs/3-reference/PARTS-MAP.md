@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-164 parts. 55 explain themselves. The rest are in the baseline and get their header when next changed.
+166 parts. 59 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -62,12 +62,14 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md](../2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-TRACK-PROPS-AND-WARDROBE.md](../2-how-to/HOW-TO-TRACK-PROPS-AND-WARDROBE.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md](../2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md) | *no header yet (in the baseline)* |
+| [docs/3-reference/AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md](AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md) | A rule that keeps handheld tools and screens turned toward the character who uses them. |
 | [docs/3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md) | Plain answers for camera and look words, such as lens, camera height, shot size and camera move. |
 | [docs/3-reference/CONCEPT-INDEX.md](CONCEPT-INDEX.md) | the list of every process term this repository explains, each with its own page. |
 | [docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md) | Every field of the continuity cards and the shot sheet, and the film fields for camera, timing and text. |
 | [docs/3-reference/CONTINUITY-ISSUE-CLASSES.md](CONTINUITY-ISSUE-CLASSES.md) | *no header yet (in the baseline)* |
+| [docs/3-reference/CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md](CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md) | A fast tool that checks story text and lines against customer mindsets. It runs in half a second. |
 | [docs/3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md](FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md) | The facial DNA rule. Every person in the registry has five written face facts, and no two people share them. |
-| [docs/3-reference/INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md](INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md) | *no header yet (in the baseline)* |
+| [docs/3-reference/INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md](INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md) | A rule that keeps props and watches on the same wrist across all panels. |
 | [docs/3-reference/LAUNCH-READINESS-2026-10-20.md](LAUNCH-READINESS-2026-10-20.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/NAMING.md](NAMING.md) | the record of what this project is called, why, what was rejected, what is still free, and what to do about a domain if that day ever comes. It exists so nobody re-runs the research. *(header not finished; in the baseline)* |
 | [docs/3-reference/operator/CONTINUITY-ISSUE-CLASSES.md](operator/CONTINUITY-ISSUE-CLASSES.md) | *no header yet (in the baseline)* |
@@ -144,7 +146,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/git-hooks/pre-commit](../../scripts/git-hooks/pre-commit) | the checks git runs on your machine before each commit. |
 | [scripts/git-hooks/pre-push](../../scripts/git-hooks/pre-push) | *no header yet (in the baseline)* |
 | [scripts/install-git-hooks.sh](../../scripts/install-git-hooks.sh) | *no header yet (in the baseline)* |
-| [scripts/jev-narrative-linter.mjs](../../scripts/jev-narrative-linter.mjs) | *no header yet (in the baseline)* |
+| [scripts/jev-narrative-linter.mjs](../../scripts/jev-narrative-linter.mjs) | the Jev narrative linter, a fast tool that checks story text and lines against customer mindsets and reading grade. |
 | [scripts/jev-system-one.v1.schema.json](../../scripts/jev-system-one.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/lessons-feed.mjs](../../scripts/lessons-feed.mjs) | *no header yet (in the baseline)* |
 | [scripts/lib.mjs](../../scripts/lib.mjs) | the shared lib of helpers that check.mjs and the other gates load. |

@@ -7,6 +7,10 @@ canonical_path: docs/3-reference/AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md
 status: active
 last_reviewed: 2026-11-01
 canonical: true
+what: A rule that keeps handheld tools and screens turned toward the character who uses them.
+why: Image models turn phones and books around to face the camera like backward signs.
+how: Follow the two plain tests for eye line and desk tables when writing prompts.
+next: Check your scene pictures with node scripts/check-affordance.mjs.
 aliases:
   - "[Deictic-Intrinsic Affordance Projection Standard]"
   - "[Prop Affordance and Staging Standard]"
@@ -15,7 +19,7 @@ aliases:
 
 # The Who-Is-Using-It Rule: How to Keep Props, Phones, and Books Facing the Character
 
-> **The Amnesiac Rule (Andrej Karpathy Standard):**  
+> **The [Amnesiac](../4-explanation/concepts/SELF-EXPLAINING-PART.md) Rule (Andrej Karpathy Standard):**  
 > *"If a creator, buyer, or new AI agent wakes up with zero memory and lands on this page, they must understand within thirty seconds what failure mode this rule stops, why it happens, and how to write a prompt that never breaks it."*
 
 ---
