@@ -11,6 +11,10 @@ Human front door to this repository's documentation. Placement policy: [Where do
 
 One registry file holds every character's name once; every source holds `{{id}}` tokens; a gate fails drift before it ships. Around that core: the story itself as one record per scene and one list per reading order, so a spread moves, is told from another character first, or is retired without a page being touched or a picture lost; a change to the words tested as a named variant of the text and written back as tokens by the machine that measured it, with a new spread left as a slot for the author; continuity cards and a shot sheet that carry wardrobe, props, marks, place and time from one shot to the next and compile into a pasteable block; a research process any agent can run on a local model; and a policy engine for choosing a visual anchor after a character has already drifted. WHAT: [`../PRODUCT.md`](../PRODUCT.md). HOW: [`../AGENTS.md`](../AGENTS.md).
 
+## Where this repo lives
+
+The record is GitLab `coachhype/continuity-bible` (the remote named `origin`): every branch, merge request and merge happens there. GitHub `github.com/enclave402/continuity-bible` (the remote named `github`) is the publish target: it receives finished `main` from `bash scripts/publish-to-github.sh` and nothing else, and it stays private until the owner opens it (Owner, 2026-11-02: "I'm not ready to make the repo public yet. So we should be using GitLab."). Going public is one command when he does: `gh repo edit enclave402/continuity-bible --visibility public`. Reasons: [Repository norms](4-explanation/REPOSITORY-NORMS.md) section 8.
+
 ## 1. Learn (`1-tutorials/`)
 
 - [Start here: one scene, two characters, a browser chatbot](1-tutorials/START-HERE.md): write two characters into the registry, write a scene with tokens, render the prompt sheet, paste it into a chatbot, name and tag the pictures by hand, run the anchor policies, record the anchor. No API, no model.

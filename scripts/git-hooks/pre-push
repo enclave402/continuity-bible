@@ -1,16 +1,31 @@
 #!/usr/bin/env bash
 # pre-push: the full gate before anything leaves this machine; direct pushes to main are refused.
-# Set ALLOW_MAIN_PUSH=1 only for an explicitly authorised promotion.
+# What this is: the checks git runs on your machine before each push.
+# Why it exists: nothing half done may leave this machine, and nothing but finished main may reach the publish target on GitHub.
+# How to use it: install it once with bash scripts/install-git-hooks.sh. Then git runs it on every push.
+# Next step: if it stops a push, read the line it prints, fix that, and push again.
+#
+# Terms, each with its concept page in the continuity bible:
+#   gate: docs/4-explanation/concepts/GATE.md
+#
+# Set ALLOW_MAIN_PUSH=1 only for an explicitly authorised promotion (scripts/publish-to-github.sh sets it for its one push).
 set -u
-ROOT="$(git rev-parse --show-toplevel)"
+# In a linked worktree git runs hooks with GIT_DIR set, and show-toplevel refuses; the hook always starts at the tree's top.
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+REMOTE_NAME="${1:-}"
+REMOTE_URL="${2:-}"
+REFS="$(cat)"
+# The publish target (GitHub) takes main from the publish script and nothing else. The guard reads scripts/remotes.config.json.
+printf '%s\n' "$REFS" | node "$ROOT/scripts/guard-publish-target.mjs" "$REMOTE_NAME" "$REMOTE_URL" || exit 1
 while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -n "$remote_ref" ] || continue
   case "$remote_ref" in
     refs/heads/main|refs/heads/master)
       if [ "${ALLOW_MAIN_PUSH:-0}" != "1" ]; then
-        echo "pre-push: direct push to ${remote_ref#refs/heads/} refused. Open a pull request from a feature branch." >&2
+        echo "pre-push: direct push to ${remote_ref#refs/heads/} refused. Open a merge request on origin from a feature branch." >&2
         exit 1
       fi;;
   esac
-done
+done <<< "$REFS"
 (cd "$ROOT" && npm run --silent verify) || exit 1
 exit 0
