@@ -1,0 +1,702 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/continuity-bible/blob/main/schemas/customer-simulation.v1.schema.json",
+  "title": "Customer simulation run, version 1",
+  "description": "What this is: the shape of one simulated reader run. It holds the reader cards, the run settings and, once the run is done, the findings. Why it exists: every run is then written the same way, so two runs can be compared and a made-up quote or a quiz that needs no reading is caught. How to use it: write a run file to this shape and check it against docs/3-reference/CUSTOMER-SIMULATION-FRAMEWORK.md. Next step: set status to planned, fill personas and config, run the readers, then add results and set status to complete.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "simulated",
+    "run_id",
+    "status",
+    "personas",
+    "config"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "customer-simulation.v1",
+      "description": "the version of this shape; a change that breaks old files gets a new version"
+    },
+    "simulated": {
+      "const": true,
+      "description": "always true. A simulated panel is not a human audience, and every file says so"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "a short id for the run, in lower case with dashes. Name it by slot and version, not by a person"
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "complete"
+      ],
+      "description": "planned means no reader has answered yet. complete means results is filled in"
+    },
+    "personas": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": false,
+      "description": "the reader cards, one per simulated reader. Include at least one no-read control (read is false)",
+      "items": {
+        "$ref": "#/$defs/persona"
+      }
+    },
+    "config": {
+      "$ref": "#/$defs/config"
+    },
+    "results": {
+      "$ref": "#/$defs/results"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "results"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "score5": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "fraction": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "token_text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "free text. Write any character name as a {{id}} token from the character registry, never as a typed name"
+    },
+    "persona": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "read",
+        "demographics",
+        "attachment_style",
+        "reading_patience",
+        "skepticism_level",
+        "card"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "unique reader id, such as a role and a dial position. A fictional reader, never a real person"
+        },
+        "read": {
+          "type": "boolean",
+          "description": "false marks the no-read control: a reader who answers the quiz cold, without the story"
+        },
+        "edition": {
+          "type": "string",
+          "minLength": 1,
+          "description": "which reading order this reader gets, such as the first and second edition ids in the story record. Counterbalance across the panel"
+        },
+        "demographics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "age"
+          ],
+          "properties": {
+            "age": {
+              "type": "integer",
+              "minimum": 13,
+              "maximum": 120,
+              "description": "the reader's age in years"
+            },
+            "occupation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "the reader's job, in a few words"
+            },
+            "region": {
+              "type": "string",
+              "minLength": 1,
+              "description": "where the reader lives, in a few words"
+            },
+            "monthly_budget_usd": {
+              "type": "number",
+              "minimum": 0,
+              "description": "money the reader has to spend each month; price answers are judged against it"
+            },
+            "device": {
+              "enum": [
+                "phone",
+                "tablet",
+                "laptop",
+                "print"
+              ],
+              "description": "how the reader reads"
+            }
+          },
+          "description": "who the reader is on paper: age, work, place, money and device"
+        },
+        "attachment_style": {
+          "enum": [
+            "anxious",
+            "avoidant",
+            "fearful-avoidant",
+            "secure",
+            "unknown"
+          ],
+          "description": "how the reader tends to act when a person they care about gets close or pulls away"
+        },
+        "reading_patience": {
+          "$ref": "#/$defs/score5",
+          "description": "1 = quits at the first dense block, 5 = reads every word"
+        },
+        "skepticism_level": {
+          "$ref": "#/$defs/score5",
+          "description": "1 = takes the page at its word, 5 = checks every claim and expects to be sold to"
+        },
+        "card": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the short card the blind reader plays, in the reader's own situation. Names as {{id}} tokens"
+        },
+        "reading_habits": {
+          "type": "string",
+          "minLength": 1,
+          "description": "how the reader moves through text: bursts, skims, rereads"
+        }
+      }
+    },
+    "jev_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "kind",
+        "instructions",
+        "threshold",
+        "direction"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "the question key, such as therapy_speak. The text of the question lives in one question file, not here"
+        },
+        "kind": {
+          "enum": [
+            "noul",
+            "choice",
+            "score"
+          ],
+          "description": "the Jev answer type: a probability that a statement is true, a pick from options, or a rubric point"
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the one yes-or-no statement Jev scores. It must stand alone"
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "the cut-off between 0 and 1 that the gate compares the score to"
+        },
+        "direction": {
+          "enum": [
+            "flag-at-or-above",
+            "flag-below"
+          ],
+          "description": "which side of the threshold sends the copy back to the writer"
+        },
+        "calibrated_on_rows": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "how many real rows the threshold was tuned on. Under 20 means the threshold is a draft"
+        }
+      }
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phases",
+        "counterbalance",
+        "sandbox",
+        "jev_gates",
+        "model_routing",
+        "quote_check",
+        "control"
+      ],
+      "properties": {
+        "phases": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "read",
+              "delayed",
+              "title",
+              "offer",
+              "interview"
+            ]
+          },
+          "description": "which stages run. read comes first; delayed runs the retention quiz later, from the reader's own notes only"
+        },
+        "seed": {
+          "type": "string",
+          "description": "text that seeds every shuffle, so a run can be repeated exactly"
+        },
+        "delayed_days": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "days the delayed phase says have passed. The reader gets only its own notes as memory"
+        },
+        "counterbalance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "editions",
+            "assign"
+          ],
+          "properties": {
+            "editions": {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "the reading orders to alternate between"
+            },
+            "assign": {
+              "enum": [
+                "alternate-by-persona",
+                "seeded-shuffle"
+              ],
+              "description": "how readers are split across the orders. Each order must get a near-equal share"
+            }
+          },
+          "description": "how the reading orders are split across the readers"
+        },
+        "sandbox": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amnesiac",
+            "blind",
+            "one_folder_per_reader",
+            "answer_key_outside_sandbox",
+            "final_message"
+          ],
+          "properties": {
+            "amnesiac": {
+              "const": true,
+              "description": "the reader has no memory of any other reader or any earlier run"
+            },
+            "blind": {
+              "const": true,
+              "description": "the reader is never told which text is the variant or which is the base"
+            },
+            "one_folder_per_reader": {
+              "const": true,
+              "description": "each reader opens only its own folder"
+            },
+            "answer_key_outside_sandbox": {
+              "const": true,
+              "description": "the quiz key is never copied into a reader folder"
+            },
+            "final_message": {
+              "const": "one-json-object",
+              "description": "the reader's last message is one JSON object and nothing else"
+            }
+          },
+          "description": "the rules that keep each reader blind and amnesiac"
+        },
+        "jev_gates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "prescreen",
+            "grading"
+          ],
+          "properties": {
+            "prescreen": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/jev_gate"
+              },
+              "description": "gates that run on the copy before any reader sees it. Copy that trips one goes back to the writer"
+            },
+            "grading": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/jev_gate"
+              },
+              "description": "gates that score reader answers, such as concept_retention, in place of a free-form model judge"
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1,
+              "description": "the Jev model id. Pin a versioned id once thresholds are tuned, not an alias"
+            }
+          },
+          "description": "the Jev gates for pre-screening copy and grading answers"
+        },
+        "model_routing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mechanical",
+            "reader"
+          ],
+          "properties": {
+            "mechanical": {
+              "type": "string",
+              "minLength": 1,
+              "description": "the tier for parsing, quote checks and counting: a script or a local model. No paid reader model"
+            },
+            "reader": {
+              "type": "string",
+              "minLength": 1,
+              "description": "the tier for the isolated reader runs. Fresh session, no shared context"
+            },
+            "judge": {
+              "type": "string",
+              "minLength": 1,
+              "description": "the tier that checks the readers' work. It must differ from the tier that wrote the copy"
+            }
+          },
+          "description": "which tier does which step"
+        },
+        "quote_check": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "min_words",
+            "max_words"
+          ],
+          "properties": {
+            "mode": {
+              "const": "verbatim-substring-in-named-spread",
+              "description": "how the quote check works"
+            },
+            "min_words": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "fewest words a quote may have"
+            },
+            "max_words": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "most words a quote may have"
+            }
+          },
+          "description": "how a quote is checked against the text"
+        },
+        "control": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_quiz_correct"
+          ],
+          "properties": {
+            "max_quiz_correct": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "most quiz items a no-read reader may answer right. Above this the quiz is thrown out"
+            }
+          },
+          "description": "the no-read control result"
+        },
+        "price": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ladder": {
+              "enum": [
+                "van-westendorp"
+              ],
+              "description": "the four price questions: too cheap, a bargain, getting expensive, too expensive"
+            },
+            "price_source": {
+              "type": "string",
+              "minLength": 1,
+              "description": "the file that holds the real price. Never type the price into the run file"
+            }
+          },
+          "description": "how price questions are asked"
+        }
+      }
+    },
+    "quote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reader",
+        "spread",
+        "text",
+        "kind",
+        "verbatim"
+      ],
+      "properties": {
+        "reader": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the tier or the id of the reader"
+        },
+        "spread": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "the spread number"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the quoted words, copied exactly"
+        },
+        "kind": {
+          "enum": [
+            "eye-roll",
+            "recognition",
+            "confusing",
+            "stop-point",
+            "first-impression"
+          ],
+          "description": "what kind of item this is"
+        },
+        "verbatim": {
+          "type": "boolean",
+          "description": "set by the script that checked it, never by the reader"
+        }
+      }
+    },
+    "friction_point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spread",
+        "kind",
+        "readers"
+      ],
+      "properties": {
+        "spread": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "the spread number"
+        },
+        "kind": {
+          "enum": [
+            "eye-roll",
+            "confusing",
+            "dense",
+            "therapy-speak",
+            "contradiction",
+            "repeat",
+            "other"
+          ],
+          "description": "what kind of item this is"
+        },
+        "readers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "ids of the readers who hit it"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "a short note in plain words"
+        }
+      }
+    },
+    "fold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fold",
+        "spread_from",
+        "spread_to",
+        "readers_reaching",
+        "bounce_rate",
+        "mean_interest",
+        "mean_clarity"
+      ],
+      "properties": {
+        "fold": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "the chunk the reader gets in one sitting, counted from 1"
+        },
+        "spread_from": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "first spread in the fold"
+        },
+        "spread_to": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "last spread in the fold"
+        },
+        "readers_reaching": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "how many readers reached the fold"
+        },
+        "bounce_rate": {
+          "$ref": "#/$defs/fraction",
+          "description": "share of readers who reached this fold and said they would stop here or sooner. Computed by script from the readers' stop points"
+        },
+        "mean_interest": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "average interest, 1 to 5"
+        },
+        "mean_clarity": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "average clarity, 1 to 5"
+        }
+      }
+    },
+    "results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "heatmap",
+        "retention",
+        "control",
+        "friction_points",
+        "quotes",
+        "disclaimer"
+      ],
+      "properties": {
+        "heatmap": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/fold"
+          },
+          "description": "one row per fold, in order"
+        },
+        "retention": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "immediate_pct",
+            "delayed_pct"
+          ],
+          "properties": {
+            "immediate_pct": {
+              "$ref": "#/$defs/pct",
+              "description": "share of key concepts the readers recalled right after reading"
+            },
+            "delayed_pct": {
+              "$ref": "#/$defs/pct",
+              "description": "share recalled after the delay, from notes only"
+            },
+            "per_concept": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "concept",
+                  "immediate_pct",
+                  "delayed_pct"
+                ],
+                "properties": {
+                  "concept": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the key concept, in plain words"
+                  },
+                  "immediate_pct": {
+                    "$ref": "#/$defs/pct"
+                  },
+                  "delayed_pct": {
+                    "$ref": "#/$defs/pct"
+                  }
+                }
+              },
+              "description": "recall for each key concept"
+            }
+          },
+          "description": "how much readers recalled"
+        },
+        "control": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "readers",
+            "max_quiz_correct_seen",
+            "quiz_valid"
+          ],
+          "properties": {
+            "readers": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "the readers counted or named"
+            },
+            "max_quiz_correct_seen": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "highest quiz score a no-read reader got"
+            },
+            "quiz_valid": {
+              "type": "boolean",
+              "description": "false means the no-read reader scored above the ceiling and the quiz is thrown out"
+            }
+          },
+          "description": "the no-read control result"
+        },
+        "friction_points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/friction_point"
+          },
+          "description": "places where readers got stuck"
+        },
+        "quotes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/quote"
+          },
+          "description": "the verbatim quote log. A quote that failed the check stays in the log with verbatim false"
+        },
+        "disclaimer": {
+          "const": "Simulated. This is not a human audience. The script does not decide which text wins.",
+          "description": "the same words scripts/panel.mjs prints on every report"
+        }
+      }
+    }
+  }
+}

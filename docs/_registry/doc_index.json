@@ -564,6 +564,14 @@
       "status": "active"
     },
     {
+      "doc_id": "ref-customer-simulation-ssot",
+      "title": "Customer Simulation Framework (the one standard)",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "reference",
+      "canonical_path": "docs/3-reference/CUSTOMER-SIMULATION-FRAMEWORK.md",
+      "status": "active"
+    },
+    {
       "doc_id": "how-to-plan-a-short-film",
       "title": "How to plan a short film in the shot sheet",
       "triadic_leg": "diataxis",

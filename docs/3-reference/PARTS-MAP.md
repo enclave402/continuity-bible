@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-193 parts. 94 explain themselves. The rest are in the baseline and get their header when next changed.
+196 parts. 97 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -70,6 +70,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md) | Every field of the continuity cards and the shot sheet, and the film fields for camera, timing and text. |
 | [docs/3-reference/CONTINUITY-ISSUE-CLASSES.md](CONTINUITY-ISSUE-CLASSES.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md](CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md) | A fast tool that checks story text and lines against customer mindsets. It runs in half a second. |
+| [docs/3-reference/CUSTOMER-SIMULATION-FRAMEWORK.md](CUSTOMER-SIMULATION-FRAMEWORK.md) | The one standard for a simulated reader run. It joins the full dry-run method with this repo's checks and the Jev System One gates. |
 | [docs/3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md](FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md) | The facial DNA rule. Every person in the registry has five written face facts, and no two people share them. |
 | [docs/3-reference/FILM-TERMS-GLOSSARY.md](FILM-TERMS-GLOSSARY.md) | Every film word the shot sheet uses, in plain words, with a safe answer and a small sketch for each. |
 | [docs/3-reference/INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md](INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md) | A rule that keeps props and watches on the same wrist across all panels. |
@@ -121,6 +122,12 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | the search goal for this repository, stated as a single term with the surfaces it must appear on. Not a marketing plan — a register, so the phrase is planted once, in the right places, and never open to negotiation again. *(header not finished; in the baseline)* |
 | [docs/CONTRIBUTING.md](../CONTRIBUTING.md) | a pointer for contributing docs, so the docs folder still leads to its placement rules. |
 | [docs/README.md](../README.md) | the front door to this repo's docs, sorted by what you want to do. |
+
+## schemas/
+
+| Part | What this is |
+|---|---|
+| [schemas/customer-simulation.v1.schema.json](../../schemas/customer-simulation.v1.schema.json) | the shape of one simulated reader run. It holds the reader cards, the run settings and, once the run is done, the findings. |
 
 ## scripts/
 
@@ -216,6 +223,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/compile-prop-index.test.mjs](../../test/compile-prop-index.test.mjs) | *no header yet (in the baseline)* |
 | [test/concept-links.test.mjs](../../test/concept-links.test.mjs) | *no header yet (in the baseline)* |
 | [test/continuity.test.mjs](../../test/continuity.test.mjs) | *no header yet (in the baseline)* |
+| [test/customer-simulation-schema.test.mjs](../../test/customer-simulation-schema.test.mjs) | tests for schemas/customer-simulation.v1.schema.json, the shape of one simulated reader run. |
 | [test/facial-dna-invariants.test.mjs](../../test/facial-dna-invariants.test.mjs) | a test that every person in the registry has facial DNA, and no two people share the same face facts. |
 | [test/film-sketches.test.mjs](../../test/film-sketches.test.mjs) | the proof that every film word in the glossary has one sketch, that each sketch is safe, plain SVG, and that the lens, easing and distortion math behind the drawings is right. |
 | [test/film-terms.test.mjs](../../test/film-terms.test.mjs) | tests that every film field explains itself: in the schema, in the guided questions and in each error. |

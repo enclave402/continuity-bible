@@ -100,12 +100,13 @@
  "scope": {
   "include": [
    "scripts/",
+   "schemas/",
    "test/",
    "docs/",
    "*.md",
    "*.json"
   ],
-  "include_why": "Every script, test, schema, data file and doc a person meets when they open the repo.",
+  "include_why": "Every script, test, schema, data file and doc a person meets when they open the repo. schemas/ holds the schemas for run files that are not tied to one script.",
   "skip_dirs": [
    "node_modules",
    ".git",
