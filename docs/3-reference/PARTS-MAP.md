@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-186 parts. 84 explain themselves. The rest are in the baseline and get their header when next changed.
+193 parts. 94 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -39,7 +39,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [GEMINI.md](../../GEMINI.md) | the file Gemini tools load first in this repo. |
 | [package.json](../../package.json) | The package file. It names this project and lists the commands you can run with npm. |
 | [PRODUCT.md](../../PRODUCT.md) | the list of what this repo ships, who it is for, and when each piece is done. |
-| [README.md](../../README.md) | *no header yet (in the baseline)* |
+| [README.md](../../README.md) | a free tool that keeps the people in an AI story the same from the first picture to the last. One file says who they are; a checker catches the slip. |
 | [SECURITY.md](../../SECURITY.md) | *no header yet (in the baseline)* |
 
 ## docs/
@@ -117,7 +117,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-008-simulated-panel-checks.md](../4-explanation/decisions/ADR-008-simulated-panel-checks.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md) | The decision to add film fields to the shot sheet and the registry. They cover the camera, timing, scale, color, light and timed text. |
 | [docs/4-explanation/decisions/ADR-010-film-fields-explain-themselves.md](../4-explanation/decisions/ADR-010-film-fields-explain-themselves.md) | The decision to make every film field explain itself, in the schema, in a guided mode, in every error and in a glossary with a sketch per word. |
-| [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | *no header yet (in the baseline)* |
+| [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | The reasons behind the rules in AGENTS.md, one section per rule. |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | the search goal for this repository, stated as a single term with the surfaces it must appear on. Not a marketing plan — a register, so the phrase is planted once, in the right places, and never open to negotiation again. *(header not finished; in the baseline)* |
 | [docs/CONTRIBUTING.md](../CONTRIBUTING.md) | a pointer for contributing docs, so the docs folder still leads to its placement rules. |
 | [docs/README.md](../README.md) | the front door to this repo's docs, sorted by what you want to do. |
@@ -127,6 +127,8 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | Part | What this is |
 |---|---|
 | [scripts/anchor.mjs](../../scripts/anchor.mjs) | *no header yet (in the baseline)* |
+| [scripts/art-manifest-slot.v1.schema.json](../../scripts/art-manifest-slot.v1.schema.json) | the shape of one slot in an art manifest. A slot is one place a picture goes, and the manifest lists every slot under 'slots'. |
+| [scripts/art-manifest.mjs](../../scripts/art-manifest.mjs) | the art list builder. It reads an art manifest (one slot per picture) and writes the list people read. |
 | [scripts/build.mjs](../../scripts/build.mjs) | *no header yet (in the baseline)* |
 | [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | the shape of the character registry, the one file that holds every name. |
 | [scripts/check-affordance.mjs](../../scripts/check-affordance.mjs) | an affordance checker (an "affordance" is what a tool lets a person do, such as reading a screen) that stops phones, screens and writing from facing the camera instead of the character. |
@@ -159,7 +161,8 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/film-terms.v1.schema.json](../../scripts/film-terms.v1.schema.json) | the shape of the film terms glossary, scripts/film-terms.v1.json. |
 | [scripts/film-timing-match.mjs](../../scripts/film-timing-match.mjs) | the scorer for a timing dry run. It compares the frame rate, model scale, shot lengths, time scales and joins a beginner chose with a reference file that was written before the run. |
 | [scripts/git-hooks/pre-commit](../../scripts/git-hooks/pre-commit) | the checks git runs on your machine before each commit. |
-| [scripts/git-hooks/pre-push](../../scripts/git-hooks/pre-push) | *no header yet (in the baseline)* |
+| [scripts/git-hooks/pre-push](../../scripts/git-hooks/pre-push) | the checks git runs on your machine before each push. |
+| [scripts/guard-publish-target.mjs](../../scripts/guard-publish-target.mjs) | the check git runs before a push to GitHub. It reads the remote name and the refs being pushed. |
 | [scripts/install-git-hooks.sh](../../scripts/install-git-hooks.sh) | *no header yet (in the baseline)* |
 | [scripts/jev-narrative-linter.mjs](../../scripts/jev-narrative-linter.mjs) | the Jev narrative linter, a fast tool that checks story text and lines against customer mindsets and reading grade. |
 | [scripts/jev-system-one.v1.schema.json](../../scripts/jev-system-one.v1.schema.json) | *no header yet (in the baseline)* |
@@ -172,7 +175,9 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/parts-map.mjs](../../scripts/parts-map.mjs) | the tool that writes the parts map. The map lists every script, schema, data file and doc, each with its own "What this is" line. |
 | [scripts/plan-film.mjs](../../scripts/plan-film.mjs) | the guided way to fill the film fields of a shot sheet. Before each question it shows what the word means and a safe answer. |
 | [scripts/prop-index.v1.schema.json](../../scripts/prop-index.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/publish-to-github.sh](../../scripts/publish-to-github.sh) | the one script that sends finished main to GitHub. Nothing else pushes there. |
 | [scripts/reading-grade.mjs](../../scripts/reading-grade.mjs) | the shared reading grade tool. It gives a school grade for a piece of text. |
+| [scripts/remotes.config.json](../../scripts/remotes.config.json) | The two remotes of this repo and the job each one has. The record is GitLab origin. The publish target is GitHub. |
 | [scripts/render.mjs](../../scripts/render.mjs) | *no header yet (in the baseline)* |
 | [scripts/research/ask.mjs](../../scripts/research/ask.mjs) | *no header yet (in the baseline)* |
 | [scripts/research/card.mjs](../../scripts/research/card.mjs) | *no header yet (in the baseline)* |
@@ -206,6 +211,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 |---|---|
 | [test/affordance.test.mjs](../../test/affordance.test.mjs) | tests for the affordance gate, which checks that phones, screens and writing face the character. |
 | [test/anchor.test.mjs](../../test/anchor.test.mjs) | *no header yet (in the baseline)* |
+| [test/art-manifest.test.mjs](../../test/art-manifest.test.mjs) | tests for scripts/art-manifest.mjs, the builder that writes an art list from an art manifest. |
 | [test/coherence.test.mjs](../../test/coherence.test.mjs) | *no header yet (in the baseline)* |
 | [test/compile-prop-index.test.mjs](../../test/compile-prop-index.test.mjs) | *no header yet (in the baseline)* |
 | [test/concept-links.test.mjs](../../test/concept-links.test.mjs) | *no header yet (in the baseline)* |
@@ -225,6 +231,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/panel.test.mjs](../../test/panel.test.mjs) | *no header yet (in the baseline)* |
 | [test/prop-continuity.test.mjs](../../test/prop-continuity.test.mjs) | *no header yet (in the baseline)* |
 | [test/prop-index.test.mjs](../../test/prop-index.test.mjs) | *no header yet (in the baseline)* |
+| [test/publish-guard.test.mjs](../../test/publish-guard.test.mjs) | tests for the publish guard. Each case makes a tiny git repo with a fake github remote and pushes to it. |
 | [test/self-explaining.test.mjs](../../test/self-explaining.test.mjs) | tests for the self-explaining parts check. Each case builds a tiny repo in a temp folder and runs it. |
 | [test/showcase.test.mjs](../../test/showcase.test.mjs) | *no header yet (in the baseline)* |
 | [test/signature-lock.test.mjs](../../test/signature-lock.test.mjs) | *no header yet (in the baseline)* |

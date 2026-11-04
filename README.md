@@ -1,5 +1,10 @@
 # Continuity Bible
 
+**What this is:** a free tool that keeps the people in an AI story the same from the first picture to the last. One file says who they are; a checker catches the slip.
+**Why it exists:** AI drifts. A face, a name or a coat changes from page to page, and nothing tells you until a reader does.
+**How to use it:** write each character once in the registry, put `{{tokens}}` where their names go, and run one command before you paste a prompt. Start with [Start here](docs/1-tutorials/START-HERE.md).
+**Next step:** read [Where this repo lives](#where-this-repo-lives) if you will change the repo, or the quick start below if you will use it.
+
 > *Previously named Narrative Token SSOT.* A continuity bible is the living record a production keeps so a long series does not drift out of its own facts. Why this name, what was rejected, what is still free and whether to buy a domain: [Naming, availability and the parked domain decision](docs/3-reference/NAMING.md).
 
 > Keep your characters the same people from the first picture to the last. One file says who they are. Your story pages and picture prompts point at that file instead of repeating it. A checker catches the slip before you paste.
@@ -353,6 +358,19 @@ dropped: across-town (was spread 3 of 5; retired in every edition when applied)
 - **You need Node 18 or newer and a terminal.** There is no app and no web version. The steps were tested on a Mac only.
 - **Skip it for a single picture**, or when your image tool's own character reference already holds your character and you never rename anyone.
 - **Shot-to-shot continuity is the newest part.** It was built before its research on professional continuity norms was run. The open questions are listed in [ADR-005](docs/4-explanation/decisions/ADR-005-continuity-card-and-shot-sheet.md#open-loops-the-continuity-norms-research-should-confirm-or-correct).
+
+## Where this repo lives
+
+Two remotes, two jobs. Each one is named in `scripts/remotes.config.json`, and every script reads it from there.
+
+- **The record is GitLab:** `coachhype/continuity-bible`, the remote named `origin`. Every branch, merge request and merge happens there. Push your branch to `origin` and open a merge request with `glab mr create`.
+- **The publish target is GitHub:** `github.com/enclave402/continuity-bible`, the remote named `github`. It receives finished `main` from `bash scripts/publish-to-github.sh` and nothing else. The script refuses unless you are on a clean `main` at the tip of `origin/main`, runs the publication gate and `npm run verify`, then pushes `main` fast-forward only. A pre-push guard (`scripts/guard-publish-target.mjs`) refuses any other push to `github`.
+- **Private until the owner opens it.** Owner, 2026-11-02: "I'm not ready to make the repo public yet. So we should be using GitLab." When he does, going public is one command: `gh repo edit enclave402/continuity-bible --visibility public`.
+- **If they ever differ:** `git fetch --all && git rev-list --count origin/main..github/main && git rev-list --count github/main..origin/main`. Both numbers should be 0 after a publish. If the first is not, merge `github/main` into a branch from `origin/main`, verify, and open a merge request on `origin`. Never merge on GitHub.
+
+The reasons: [REPOSITORY-NORMS.md](docs/4-explanation/REPOSITORY-NORMS.md) section 8. The binding rules for agents: [AGENTS.md](AGENTS.md).
+
+---
 
 ## For developers
 

@@ -1,0 +1,33 @@
+{
+  "_about": {
+    "what": "The two remotes of this repo and the job each one has. The record is GitLab origin. The publish target is GitHub.",
+    "why": "Every script and hook that touches a remote reads this one file. Then the rule lives in one place and the two remotes cannot drift apart again.",
+    "how": "Do not edit by hand unless a remote really moves. scripts/publish-to-github.sh and scripts/guard-publish-target.mjs read it.",
+    "next": "Read docs/4-explanation/REPOSITORY-NORMS.md section 8 for the reason behind the rule.",
+    "terms": {
+      "one home for each fact (no hard coding)": "docs/4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md"
+    }
+  },
+  "record": {
+    "remote": "origin",
+    "host": "GitLab",
+    "project": "coachhype/continuity-bible",
+    "url": "https://gitlab.com/coachhype/continuity-bible.git",
+    "branch": "main",
+    "job": "the private source of record: every branch, merge request and merge happens here"
+  },
+  "publish": {
+    "remote": "github",
+    "host": "GitHub",
+    "project": "enclave402/continuity-bible",
+    "url": "https://github.com/enclave402/continuity-bible.git",
+    "url_match": "github\\.com[/:]enclave402/continuity-bible",
+    "branch": "main",
+    "job": "the publish target: it receives finished main from scripts/publish-to-github.sh and nothing else",
+    "visibility": "private until the owner opens it",
+    "open_command": "gh repo edit enclave402/continuity-bible --visibility public",
+    "owner_words": "Owner, 2026-11-02: \"I'm not ready to make the repo public yet. So we should be using GitLab.\""
+  },
+  "publish_env": "BIBLE_PUBLISH",
+  "publish_env_why": "The publish script sets this to 1 for its one push. A push to the publish target without it is refused by scripts/guard-publish-target.mjs."
+}
