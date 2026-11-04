@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-196 parts. 97 explain themselves. The rest are in the baseline and get their header when next changed.
+196 parts. 98 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -140,7 +140,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | the shape of the character registry, the one file that holds every name. |
 | [scripts/check-affordance.mjs](../../scripts/check-affordance.mjs) | an affordance checker (an "affordance" is what a tool lets a person do, such as reading a screen) that stops phones, screens and writing from facing the camera instead of the character. |
 | [scripts/check-docs.mjs](../../scripts/check-docs.mjs) | *no header yet (in the baseline)* |
-| [scripts/check-private.config.json](../../scripts/check-private.config.json) | *no header yet (in the baseline)* |
+| [scripts/check-private.config.json](../../scripts/check-private.config.json) | the config for check-private.mjs, listing regex patterns for private data. |
 | [scripts/check-private.mjs](../../scripts/check-private.mjs) | check-private.mjs, the publication gate. |
 | [scripts/check-prop-continuity.mjs](../../scripts/check-prop-continuity.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-self-explaining.mjs](../../scripts/check-self-explaining.mjs) | a check that every part of the repo explains itself. A part is a script, schema, data file or doc. |

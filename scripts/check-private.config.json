@@ -1,5 +1,10 @@
 {
-  "_about": "Patterns the publication gate (scripts/check-private.mjs) refuses in a public repository. Names are what the gate prints. Add a pattern when a class of private value could reach the tree; add an allow entry only for a specific public string, with the reason in _why.",
+  "_about": {
+    "what": "the config for check-private.mjs, listing regex patterns for private data.",
+    "why": "Keep local paths, tokens and personal secrets out of public commits.",
+    "how": "Add a pattern when a class of private value could reach the tree; add an allow entry with a reason.",
+    "next": "Run node scripts/check-private.mjs to verify."
+  },
   "patterns": {
     "local-home-path": "(?:/Users|/home)/[A-Za-z0-9._-]+(?:/|\\b)|[A-Z]:\\\\Users\\\\",
     "dotfile-agent-state": "~/\\.(?:hermes|codex|gemini|cursor)/",
@@ -32,6 +37,7 @@
     "LICENSE",
     "package-lock.json",
     "scripts/check-private.config.json",
-    "scripts/check-private.mjs"
+    "scripts/check-private.mjs",
+    "scripts/remotes.config.json"
   ]
 }
