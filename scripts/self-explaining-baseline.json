@@ -50,7 +50,6 @@
   "scripts/check-affordance.mjs": "6d3bdd500c696e59",
   "scripts/check-docs.mjs": "cca0b9ddadd32ce1",
   "scripts/check-private.config.json": "5fe2c093145bceba",
-  "scripts/check-private.mjs": "064074bc21edb9d4",
   "scripts/check-prop-continuity.mjs": "47ef606725bcf707",
   "scripts/check-signature-lock.mjs": "313d46be6101a3bc",
   "scripts/check-story-art.mjs": "db07b9aa7dfdf9ef",

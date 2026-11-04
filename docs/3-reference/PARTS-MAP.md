@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-169 parts. 62 explain themselves. The rest are in the baseline and get their header when next changed.
+169 parts. 63 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -127,7 +127,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/check-affordance.mjs](../../scripts/check-affordance.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-docs.mjs](../../scripts/check-docs.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-private.config.json](../../scripts/check-private.config.json) | *no header yet (in the baseline)* |
-| [scripts/check-private.mjs](../../scripts/check-private.mjs) | *no header yet (in the baseline)* |
+| [scripts/check-private.mjs](../../scripts/check-private.mjs) | check-private.mjs, the publication gate. |
 | [scripts/check-prop-continuity.mjs](../../scripts/check-prop-continuity.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-self-explaining.mjs](../../scripts/check-self-explaining.mjs) | a check that every part of the repo explains itself. A part is a script, schema, data file or doc. |
 | [scripts/check-signature-lock.mjs](../../scripts/check-signature-lock.mjs) | *no header yet (in the baseline)* |
