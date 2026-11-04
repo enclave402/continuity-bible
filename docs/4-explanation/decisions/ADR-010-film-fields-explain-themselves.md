@@ -16,7 +16,7 @@ next: Run node scripts/plan-film.mjs --ask and plan one shot.
 # ADR-010: every film field explains itself
 
 **Status:** accepted, 2026-11-04.
-**Task:** COA-74. Parent: COA-69 (the film fields, [ADR-009](ADR-009-motion-cinematography-and-overlays.md)). Uses the explainer research of COA-71 (groups A to D, done); COA-73 (H to K) checked its groups on 2026-11-04 ([record](../../3-reference/LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md)); COA-72 (E to G) is still open, see *What it does not do yet*.
+**Task:** COA-74. Parent: COA-69 (the film fields, [ADR-009](ADR-009-motion-cinematography-and-overlays.md)). Uses the explainer research of COA-71 (groups A to D, done); COA-73 (H to K) checked its groups on 2026-11-04 ([record](../../3-reference/LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md)), and so did COA-72 (E to G) ([record](../../3-reference/TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md)).
 
 ## Context
 
@@ -142,8 +142,8 @@ The 73 entries moved from the A to D page into the glossary data word for word, 
 
 ## What it does not do yet
 
-- **Groups E to G are first drafts.** (Groups H to K were checked by COA-73 on 2026-11-04: [record](../../3-reference/LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md).) The time, editing, scale, light, color, caption and delivery entries were written for this task in the same plain words. Where a checked source backs them (reading speed, timecode, the edit list, ones and twos, the color script, caption timing), they cite it. The rest say UNVERIFIED and name the task that will research them: COA-72 (E to G) and COA-73 (H to K). Those tasks now write into `scripts/film-terms.v1.json`.
-- **Toy town's long lens and four-times speed** are in the task brief, not in a checked source. The preset says so.
+- **Every group is now checked.** Groups E to G were checked by COA-72 on 2026-11-04 ([record](../../3-reference/TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md)), and H to K by COA-73 the same day ([record](../../3-reference/LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md)). Each entry cites the sources it was checked against, in `scripts/film-terms.v1.json`.
+- **Toy town's long lens** is in the task brief, not in a checked source. The preset says so. Its four-times speed is now checked (COA-72: video run faster looks more like a model).
 - **The compiled block does not print the light or the grade yet.** The gate checks them; `compile-shot.mjs` does not say them in the prompt. That is COA-371.
 - **No reader panel yet.** Like the A to D page, no panel of real readers has gone through the entries line by line.
 

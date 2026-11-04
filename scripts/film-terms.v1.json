@@ -34,18 +34,27 @@
   },
   "E": {
    "name": "Time and motion",
-   "also_called": "frame rate, cadence, time-lapse",
-   "task": "COA-72"
+   "also_called": "frame rate, shutter angle, cadence, time-lapse, speed ramp",
+   "task": "COA-72",
+   "needs": [
+    "feels_to_watch"
+   ]
   },
   "F": {
    "name": "Editing: length, order and joins",
-   "also_called": "editorial, EDL",
-   "task": "COA-72"
+   "also_called": "editorial, average shot length, timecode, EDL, animatic",
+   "task": "COA-72",
+   "needs": [
+    "feels_to_watch"
+   ]
   },
   "G": {
-   "name": "Scale",
-   "also_called": "model scale, miniature",
-   "task": "COA-72"
+   "name": "Scale and staging",
+   "also_called": "model scale, miniature, forced perspective, blocking",
+   "task": "COA-72",
+   "needs": [
+    "feels_to_watch"
+   ]
   },
   "H": {
    "name": "Light",
@@ -2572,6 +2581,7 @@
    "when_to_pick": "Once for the whole film, at the start. Change it for one shot only if that shot must move differently.",
    "safe_default": "24. It is the usual movie rate, and drawn animation is planned around it.",
    "feels_like": "24 frames go by in one second, about the time it takes to say \"one hippo\".",
+   "feels_to_watch": "24 feels like a movie at the cinema. More frames feel smoother, more like live video.",
    "sketch": "docs/3-reference/assets/film-terms/frame-rate.svg",
    "sketch_shows": "A one-second strip of film cut into 24 small frames, with a bracket over it labeled 1 s.",
    "mistakes": [
@@ -2600,6 +2610,38 @@
     "smooth": 60
    }
   },
+  "shutter-angle": {
+   "name": "Shutter angle (motion blur)",
+   "group": "E",
+   "also_called": [
+    "shutter",
+    "shutter speed",
+    "motion blur",
+    "180-degree shutter",
+    "180 shutter"
+   ],
+   "plain": "How long each frame catches light, shown as a slice of a circle: half the circle (180 degrees) is half the time between frames.",
+   "does_to_picture": "A big angle smears fast moves into a soft blur. A small angle makes each frame crisp, so motion stutters.",
+   "when_to_pick": "Keep 180 for most shots. Go small for a jolting fight, and big for a dreamy blur.",
+   "safe_default": "180 degrees, the usual movie setting. A drawn film has no shutter, so ask for normal motion blur.",
+   "feels_like": "At 24 fps and 180 degrees, each frame catches light for 1/48 of a second.",
+   "feels_to_watch": "At 180, motion feels normal, like a movie. Near 45, it feels jumpy and tense, like an old newsreel.",
+   "sketch": "docs/3-reference/assets/film-terms/shutter-angle.svg",
+   "sketch_shows": "Three shutter discs, open 45, 180 and 270 degrees, each above a ball whose blur grows with the opening.",
+   "mistakes": [
+    "Thinking a bigger angle makes the film faster. It only adds blur.",
+    "A small angle on a calm shot, so a gentle walk looks jerky."
+   ],
+   "source": "RED 101, Shutter Angles and Creative Control (near 180 is the most common, about 1/48 s at 24 fps; bigger smears, smaller stutters; well under 180 looks like 1950s newsreels); Wikipedia, Rotary disc shutter (the formula; tight shutters in action and war films).",
+   "source_keys": [
+    "red-101-shutter-angle",
+    "wikipedia-rotary-disc-shutter"
+   ],
+   "status": "sourced",
+   "task": "COA-72",
+   "safe_value": 180,
+   "unit": "deg"
+  },
   "motion-cadence": {
    "name": "Ones, twos and threes (motion cadence)",
    "group": "E",
@@ -2612,9 +2654,10 @@
    ],
    "plain": "How many frames each drawing stays on screen. On ones is a new drawing every frame; on twos, every two frames.",
    "does_to_picture": "Ones look smooth and fast. Twos look like classic hand-drawn cartoons. Threes look slower and choppier.",
-   "when_to_pick": "Twos for most animation. Ones for fast action. Threes or held poses for slow, calm moments.",
-   "safe_default": "Twos. At 24 fps that is 12 drawings a second, the most common choice.",
+   "when_to_pick": "Twos for most animation. Ones for fast action. Threes, or poses that freeze then jump, for slow, calm moments.",
+   "safe_default": "Twos. At 24 fps that is 12 drawings a second, the most common choice. A filmed place, not a drawing, moves on ones.",
    "feels_like": "On twos, each drawing stays up for one twelfth of a second, quicker than a blink.",
+   "feels_to_watch": "Ones feel smooth and quick, like real life. Twos feel lively, like a hand-drawn cartoon. Threes feel slow and steppy.",
    "sketch": "docs/3-reference/assets/film-terms/motion-cadence.svg",
    "sketch_shows": "Two rows of eight frame boxes. Top row, on ones: A B C D E F G H. Bottom row, on twos: A A B B C C D D.",
    "mistakes": [
@@ -2633,7 +2676,7 @@
     "ones": "a new drawing every frame",
     "twos": "each drawing held for two frames",
     "threes": "each drawing held for three frames",
-    "stepped": "held poses that jump from one to the next",
+    "stepped": "the picture freezes in one pose, then jumps to the next",
     "mixed": "some parts on ones, some on twos"
    },
    "answers": {
@@ -2655,26 +2698,32 @@
    "name": "Time scale (time-lapse and slow motion)",
    "group": "E",
    "also_called": [
-    "time-lapse",
-    "time lapse",
     "slow motion",
+    "fast motion",
     "fast forward",
-    "speed of the world"
+    "speed of the world",
+    "toy speed"
    ],
    "plain": "How fast the world inside the shot moves, apart from the camera. 1 is real time.",
    "does_to_picture": "Above 1, clouds race and people zip by (time-lapse). Below 1, a splash hangs in the air (slow motion).",
-   "when_to_pick": "Time-lapse to show time passing or a busy town. Slow motion for one big moment, like a dropped glass.",
-   "safe_default": "1, real time. Change it only on purpose.",
+   "when_to_pick": "Time-lapse (10 or more) to show time passing. Slow motion (below 1) for one big moment. About 4 for a toy look.",
+   "safe_default": "1 for a life-size film. A toy look: about 4 in every shot, people too. A time-lapse still gets 30.",
    "feels_like": "At 10, one real minute flies by in 6 seconds. At 0.5, a one-second jump takes two seconds.",
+   "feels_to_watch": "Fast feels busy, funny or toy-like. Slow feels huge and heavy, as if the moment is too big to pass.",
    "sketch": "docs/3-reference/assets/film-terms/time-scale.svg",
    "sketch_shows": "Three clocks: 0.5 with one short arrow, 1 with a normal arrow, 10 with a fan of arrows.",
    "mistakes": [
     "Speeding up the world when you meant the camera; the camera has its own move speed.",
-    "Slow motion on a talking shot, so lips do not match the words."
+    "Slow motion in a toy-town film, even for a big moment. Slow things look big, so hold the shot longer instead."
    ],
-   "source": "UNVERIFIED: no checked source yet; COA-72 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "Wikipedia, Time-lapse photography (pictures taken slower than they play: 1 a second played at 30 looks 30 times faster) and Slow motion (taken faster than they play). Toy look: Wikipedia, Miniature faking (video run faster looks more like a model); the Cinematography Mailing List (a model looks full size when slowed by the square root of its scale number, 6 times for 1:36, so for 1:87 the toy speed-up tops out near 9). The 4 is this repo's pick inside that range; a time-lapse is a much bigger speed-up, for time passing.",
+   "source_keys": [
+    "wikipedia-time-lapse-photography",
+    "wikipedia-slow-motion",
+    "wikipedia-miniature-faking",
+    "cml-miniature-formula"
+   ],
+   "status": "sourced",
    "task": "COA-72",
    "safe_value": 1,
    "unit": "x",
@@ -2691,8 +2740,69 @@
     "slow motion": 0.5,
     "slow mo": 0.5,
     "slo mo": 0.5,
-    "super slow": 0.25
+    "super slow": 0.25,
+    "toy": 4,
+    "toy speed": 4,
+    "toy look": 4,
+    "wind-up toy": 4
    }
+  },
+  "time-lapse": {
+   "name": "Time-lapse",
+   "group": "E",
+   "also_called": [
+    "timelapse",
+    "time lapse",
+    "sped up",
+    "hours in seconds"
+   ],
+   "plain": "Pictures taken far apart in time, then played at normal speed, so hours go by in seconds.",
+   "does_to_picture": "Clouds race, shadows swing across the ground, and a plant grows before your eyes.",
+   "when_to_pick": "To show time passing, like a day going by over a town.",
+   "safe_default": "Write it as a time scale of 30: one real minute goes by in 2 seconds.",
+   "feels_like": "At 30, a 4-second shot shows 2 real minutes.",
+   "feels_to_watch": "Time feels like it is flying. It can feel calm and dreamy, or busy as the world rushes past.",
+   "sketch": "docs/3-reference/assets/film-terms/time-lapse.svg",
+   "sketch_shows": "A sky with one cloud drawn in five places as it races across, a house below, and: 2 real minutes become 4 seconds.",
+   "mistakes": [
+    "A time-lapse on someone who talks, so their lips race.",
+    "A shot too short for the change to show. A time-lapse needs longer than a plain opening shot."
+   ],
+   "source": "Wikipedia, Time-lapse photography (pictures taken much slower than they play; 1 a second played at 30 looks 30 times faster; slower than about 8 a second, so 3 times or more at 24, counts as time-lapse) and Slow motion (a growing plant seen to grow).",
+   "source_keys": [
+    "wikipedia-time-lapse-photography",
+    "wikipedia-slow-motion"
+   ],
+   "status": "sourced",
+   "task": "COA-72"
+  },
+  "speed-ramp": {
+   "name": "Speed ramp (a speed change in one shot)",
+   "group": "E",
+   "also_called": [
+    "speed ramping",
+    "ramp",
+    "time remapping",
+    "retime",
+    "variable speed"
+   ],
+   "plain": "A change of speed inside one shot, like real speed that slides into slow motion, then back.",
+   "does_to_picture": "The action glides into slow motion at the key moment, then snaps back to normal.",
+   "when_to_pick": "One key moment inside fast action, like a jump at its highest point.",
+   "safe_default": "Leave it out, and give each shot one speed. The shot sheet holds one time scale for each shot.",
+   "feels_to_watch": "Time seems to stretch at the big moment, then snap back. Used a lot, it feels showy.",
+   "sketch": "docs/3-reference/assets/film-terms/speed-ramp.svg",
+   "sketch_shows": "A speed graph over one shot: flat at 1, a smooth dip down to 0.25, then a smooth climb back to 1.",
+   "mistakes": [
+    "A ramp on every shot, so no moment stands out.",
+    "Changing speed in one jump, with no easing, so it looks like a skip."
+   ],
+   "source": "Wikipedia, Slow motion (speed ramping is a change of the camera's frame rate over time, as in The Matrix). One time scale per shot: this repo's shot sheet (ADR-009).",
+   "source_keys": [
+    "wikipedia-slow-motion"
+   ],
+   "status": "sourced",
+   "task": "COA-72"
   },
   "shot-length": {
    "name": "Shot length (duration)",
@@ -2705,18 +2815,21 @@
    ],
    "plain": "How long the shot stays on screen, in seconds.",
    "does_to_picture": "Short shots feel quick and urgent. Long shots feel calm, or let a feeling sink in.",
-   "when_to_pick": "Every shot in a film. Give a shot with words enough time to read them.",
-   "safe_default": "4 seconds for a normal shot. 2 to 3 for an establishing shot or an insert.",
+   "when_to_pick": "Every shot. An opening wide shot (establishing shot): 2 to 3. A close look at one thing (insert): 2 or less.",
+   "safe_default": "4 seconds for a normal shot, near the average of recent films.",
    "feels_like": "4 seconds is about one slow breath in and out.",
+   "feels_to_watch": "Quick cuts feel like a chase. A long hold feels like standing still with the character.",
    "sketch": "docs/3-reference/assets/film-terms/shot-length.svg",
    "sketch_shows": "A ruler in seconds from 0 to 6, with one bar from 0 to 4 labeled 4 s.",
    "mistakes": [
-    "Shots so short the eye cannot find the subject.",
+    "Shots too short to find the subject or read the words.",
     "Typing the whole film's length here instead of in the target runtime."
    ],
-   "source": "The 2 to 3 seconds come from the Insert and Establishing shot entries. The 4 seconds: UNVERIFIED: no checked source yet; COA-72 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "Cutting and others 2011 (160 films, 1935 to 2010: the average shot fell from about 10 seconds to below 4 after 2000). The 2 to 3 and the 2 or less come from the Establishing shot and Insert entries.",
+   "source_keys": [
+    "cutting-2011-quicker-faster-darker"
+   ],
+   "status": "sourced",
    "task": "COA-72",
    "safe_value": 4,
    "unit": "s",
@@ -2728,6 +2841,36 @@
     "long": 8,
     "a breath": 4
    }
+  },
+  "average-shot-length": {
+   "name": "Average shot length (ASL)",
+   "group": "F",
+   "also_called": [
+    "asl",
+    "average shot",
+    "cutting rate",
+    "pace",
+    "pacing"
+   ],
+   "plain": "The film's length divided by how many shots it has: the length of a typical shot.",
+   "does_to_picture": "Nothing inside one frame. A low number means many quick cuts; a high one means long, slow shots.",
+   "when_to_pick": "To check the pace of a whole film, after you set every shot length.",
+   "safe_default": "About 4 seconds, like many recent films. A 30-second film then has about 7 or 8 shots.",
+   "feels_like": "4 seconds a shot is 15 shots a minute.",
+   "feels_to_watch": "About 4 feels like a film today. About 10 feels slow and patient, like a film from the 1940s.",
+   "sketch": "docs/3-reference/assets/film-terms/average-shot-length.svg",
+   "sketch_shows": "A 30-second bar split into 7 shots of different lengths, and the sum: 30 s divided by 7 shots is about 4.3 s.",
+   "mistakes": [
+    "Making every shot the same length to hit the average. Real cuts vary.",
+    "Thinking a lower number is always better. A calm film needs long shots."
+   ],
+   "source": "Wikipedia, Shot (filmmaking) (ASL is the length divided by the shots: The Mist, 117 minutes in 1292 shots, is 5.4 seconds); Cutting and others 2011 (about 10 seconds in the 1930s and 1940s, below 4 after 2000).",
+   "source_keys": [
+    "wikipedia-shot-filmmaking",
+    "cutting-2011-quicker-faster-darker"
+   ],
+   "status": "sourced",
+   "task": "COA-72"
   },
   "timecode": {
    "name": "Timecode",
@@ -2745,6 +2888,7 @@
    "when_to_pick": "When an editor or another tool must line shots up to the frame. Otherwise use shot length.",
    "safe_default": "Leave it out and use shot length. The tool adds up the time for you.",
    "feels_like": "00:00:01:00 is one second in. The last two digits count frames, 00 to 23 at 24 fps.",
+   "feels_to_watch": "You never see it. You feel it only when it is wrong: a flash of black, or one frame of the wrong shot.",
    "sketch": "docs/3-reference/assets/film-terms/timecode.svg",
    "sketch_shows": "A clock split into four boxes, 00, 00, 05 and 12, labeled hours, minutes, seconds and frames.",
    "mistakes": [
@@ -2780,18 +2924,24 @@
    "when_to_pick": "Cut almost always. Dissolve or fade for a jump in time or place. Fade from black to open, and to black to end.",
    "safe_default": "cut. Most shots in every film are joined by cuts.",
    "feels_like": "A cut takes no time at all. A one-second dissolve is one slow blink.",
+   "feels_to_watch": "A cut feels like a blink: you hardly notice it. A dissolve feels like time drifting by. A smash cut feels like a shock.",
    "sketch": "docs/3-reference/assets/film-terms/transition.svg",
    "sketch_shows": "Two shot bars, A and B. Cut: they meet at one line. Dissolve: they overlap, A fading out as B fades in.",
    "mistakes": [
     "A dissolve between two shots of the same moment, which looks like time jumped.",
     "Many kinds in one short film, so it feels like a slideshow."
    ],
-   "source": "The CMX EDL spec and Autodesk's Flame EDL help (C is a cut, D a dissolve, W a wipe). Fade, whip, match cut and smash cut: UNVERIFIED: no checked source yet; COA-72 runs the research for this group.",
+   "source": "The CMX EDL spec and Autodesk's Flame EDL help (C is a cut, D a dissolve, W a wipe). Wikipedia: Film transition (the cut is the most common; fades open and close a film or act), Dissolve (filmmaking) (time has passed), Match cut, Smash cut and Whip pan.",
    "source_keys": [
     "cmx-1988-edl-diskette-907567",
-    "autodesk-flame-2017-wiretap-edl"
+    "autodesk-flame-2017-wiretap-edl",
+    "wikipedia-film-transition",
+    "wikipedia-dissolve-filmmaking",
+    "wikipedia-match-cut",
+    "wikipedia-smash-cut",
+    "wikipedia-whip-pan"
    ],
-   "status": "sourced-in-part",
+   "status": "sourced",
    "task": "COA-72",
    "safe_value": "cut",
    "choices": {
@@ -2836,21 +2986,23 @@
     "how long the dissolve"
    ],
    "plain": "How many seconds a dissolve, fade or wipe takes.",
-   "does_to_picture": "Short ones feel quick and light. Long ones feel slow, sleepy or sad.",
-   "when_to_pick": "Only with a dissolve, fade or wipe. A cut has no length.",
-   "safe_default": "1 second.",
+   "does_to_picture": "The two shots overlap, or the screen sits in black, for that many seconds.",
+   "when_to_pick": "Only with a dissolve, fade or wipe. A cut has no length. One number covers both ends of a shot: use the longer.",
+   "safe_default": "1 second. Fades and dissolves usually last 1 to 2 seconds.",
    "feels_like": "Half a second is a quick blink. Two seconds is a slow sigh.",
+   "feels_to_watch": "A short one feels light and quick. A long one feels slow, sleepy or sad, like a memory.",
    "sketch": "docs/3-reference/assets/film-terms/transition-length.svg",
    "sketch_shows": "Two overlapping shot bars with a bracket over the overlap, labeled 1 s.",
    "mistakes": [
     "A length on a cut, which does nothing.",
     "A dissolve longer than one of the two shots."
    ],
-   "source": "The CMX EDL spec (a dissolve's length is counted in frames). The 1 second: UNVERIFIED: no checked source yet; COA-72 runs the research for this group.",
+   "source": "The CMX EDL spec (a dissolve's length is counted in frames); Wikipedia, Dissolve (filmmaking) (fades and dissolves usually last 1 to 2 seconds, 24 to 48 frames; short ones of 6 to 12 frames soften a hard cut).",
    "source_keys": [
-    "cmx-1988-edl-diskette-907567"
+    "cmx-1988-edl-diskette-907567",
+    "wikipedia-dissolve-filmmaking"
    ],
-   "status": "sourced-in-part",
+   "status": "sourced",
    "task": "COA-72",
    "safe_value": 1,
    "unit": "s",
@@ -2876,6 +3028,7 @@
    "does_to_picture": "Nothing inside a frame. It sets which shot comes after which.",
    "when_to_pick": "Only when the film plays shots in a different order from the sheet, like a flashback moved earlier.",
    "safe_default": "Leave it out. The film then plays the shots in the order the sheet lists them.",
+   "feels_to_watch": "Viewers feel only the order the film plays. A shot moved earlier can feel like a memory or a twist.",
    "sketch": "docs/3-reference/assets/film-terms/edit-order.svg",
    "sketch_shows": "Five numbered cards, rearranged into a row with arrows: 1, 3, 2, 4, 5.",
    "mistakes": [
@@ -2891,6 +3044,33 @@
    "task": "COA-72",
    "form": "scene-slug/shot-id"
   },
+  "animatic": {
+   "name": "Animatic (timed storyboard)",
+   "group": "F",
+   "also_called": [
+    "animated storyboard",
+    "timed storyboard",
+    "photomatic",
+    "rough cut of stills"
+   ],
+   "plain": "The storyboard pictures played in order as a rough film, each held for its shot length, often with rough sound.",
+   "does_to_picture": "No final pictures yet. You watch still sketches change at each cut, so you can feel the timing.",
+   "when_to_pick": "Before you make any final frames, to test whether the shot lengths and order work.",
+   "safe_default": "One still per shot, held for its shot length, with any sound you have. Fix the timing here first.",
+   "feels_to_watch": "It feels like a slideshow, but you can already tell if a moment drags or rushes.",
+   "sketch": "docs/3-reference/assets/film-terms/animatic.svg",
+   "sketch_shows": "A strip of storyboard frames of different widths, each as long as its shot, over a rough sound wave and a ruler in seconds.",
+   "mistakes": [
+    "Polishing the final pictures first, then finding the timing is wrong.",
+    "Holding every still for the same time, so the animatic tests nothing."
+   ],
+   "source": "Wikipedia, Storyboard, section Animatics (stills from a storyboard, in time with rough sound, show how a scene will look and feel with motion and timing; editing at this stage saves work).",
+   "source_keys": [
+    "wikipedia-storyboard"
+   ],
+   "status": "sourced",
+   "task": "COA-72"
+  },
   "runtime": {
    "name": "Target runtime",
    "group": "F",
@@ -2903,17 +3083,20 @@
    "plain": "How long you want the whole film to last, in seconds.",
    "does_to_picture": "Nothing inside a frame. The tool adds up your shots and tells you if they run long or short.",
    "when_to_pick": "Once, at the start, as your aim.",
-   "safe_default": "Whatever your brief asks. A short scene is often about 30 seconds.",
+   "safe_default": "Whatever your brief asks. If it says nothing, 30 seconds: the length of a usual TV ad.",
    "feels_like": "30 seconds is counting slowly from 1 to 30.",
+   "feels_to_watch": "30 seconds feels like a TV ad: just enough for one small story with a start and an end.",
    "sketch": "docs/3-reference/assets/film-terms/runtime.svg",
    "sketch_shows": "A bar from 0 to 30 s, filled by shot blocks of different widths, with a flag at 30.",
    "mistakes": [
     "Typing the real total by hand; the tool adds it up for you.",
     "Planning shots with no target, so the film keeps growing."
    ],
-   "source": "This repo's shot sheet fields (ADR-009). \"Often about 30 seconds\": UNVERIFIED: no checked source yet; COA-72 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "This repo's shot sheet fields (ADR-009). The 30 seconds: Thinkbox, TV ads explained (the standard TV ad is 30 seconds long).",
+   "source_keys": [
+    "thinkbox-tv-ads-explained"
+   ],
+   "status": "sourced",
    "task": "COA-72",
    "safe_value": 30,
    "unit": "s",
@@ -2932,18 +3115,22 @@
    "plain": "How big the world should look, written 1:N. 1:87 means everything looks 87 times smaller than real life.",
    "does_to_picture": "1:1 looks life-size. 1:87 looks like a model railway on a table. Smaller worlds need more blur to sell it.",
    "when_to_pick": "A toy-town or model film. Leave it out for a life-size story.",
-   "safe_default": "Leave it out, which means life size. For a model look, 1:87, model-railway size.",
+   "safe_default": "Leave it out, which means life size. For a model look, write 1:87, model-railway size.",
+   "feels_to_watch": "A small scale feels cute and toy-like, as if you could reach in and pick the world up.",
    "sketch": "docs/3-reference/assets/film-terms/scene-scale.svg",
    "sketch_shows": "A house next to a tiny model house beside a ruler, labeled 1:1 and 1:87.",
    "mistakes": [
     "Writing 87:1, which means 87 times bigger.",
-    "A model scale with no blur, so it just looks like a real place."
+    "A model scale with no blur, no high angle and no speed-up, so it just looks like a real place."
    ],
-   "source": "The miniature look: Canon, tilt and shift on TS-E lenses. That HO is 1:87 and N gauge 1:160: UNVERIFIED: no checked source yet; COA-72 runs the research for this group.",
+   "source": "Wikipedia, HO scale (1:87, from the NMRA and NEM standards) and N scale (1:160, or 1:148 for British models). The model look: Wikipedia, Miniature faking (blur, a high angle, and video run faster); Canon, tilt and shift on TS-E lenses.",
    "source_keys": [
+    "wikipedia-ho-scale",
+    "wikipedia-n-scale",
+    "wikipedia-miniature-faking",
     "canon-ts-e-tilt-and-shift"
    ],
-   "status": "unverified",
+   "status": "sourced",
    "task": "COA-72",
    "form": "1:87",
    "answers": {
@@ -2958,6 +3145,61 @@
     "n scale": "1:160"
    }
   },
+  "figure-height": {
+   "name": "Figure height (how tall people are in the world)",
+   "group": "G",
+   "also_called": [
+    "figure size",
+    "model figure",
+    "person height",
+    "how tall"
+   ],
+   "plain": "How tall a person is in the world of the film: their real height divided by the model scale.",
+   "does_to_picture": "It sets how big everything else must be beside them: a door, a step, a train.",
+   "when_to_pick": "A model-look film, when you put people next to trains, houses or a ruler.",
+   "safe_default": "A grown-up 175 cm tall is about 2 cm at 1:87, and about 1 cm at 1:160.",
+   "feels_like": "At 1:87 a grown-up is about as tall as a penny is wide.",
+   "feels_to_watch": "When people match the world around them, it feels real. One person too big or too small breaks the spell.",
+   "sketch": "docs/3-reference/assets/film-terms/figure-height.svg",
+   "sketch_shows": "A ruler in millimeters with two little people: 20 mm tall at 1:87 and 11 mm tall at 1:160.",
+   "mistakes": [
+    "Multiplying by the scale number instead of dividing by it.",
+    "People of two scales in one shot, so one looks like a giant."
+   ],
+   "source": "Arithmetic: real height divided by N (175 cm / 87 is 20 mm; 175 cm / 160 is 11 mm). The scales: Wikipedia, HO scale (1:87, 3.5 mm to the foot) and N scale (1:160).",
+   "source_keys": [
+    "wikipedia-ho-scale",
+    "wikipedia-n-scale"
+   ],
+   "status": "sourced",
+   "task": "COA-72"
+  },
+  "forced-perspective": {
+   "name": "Forced perspective",
+   "group": "G",
+   "also_called": [
+    "forced perspective shot",
+    "foreground miniature",
+    "near and far trick"
+   ],
+   "plain": "A trick of distance: a thing near the camera looks big, and a thing far away looks small, whatever its real size.",
+   "does_to_picture": "A small model up close can look like a huge building far off. Two people side by side can look giant and tiny.",
+   "when_to_pick": "To make a giant, a tiny person or a huge place out of a small set.",
+   "safe_default": "Leave it out. If you use it, keep near and far parts both sharp and lit the same, or the trick shows.",
+   "feels_to_watch": "When it works, viewers just believe it. When it fails, it feels cheap, like a cardboard set.",
+   "sketch": "docs/3-reference/assets/film-terms/forced-perspective.svg",
+   "sketch_shows": "Side view: a camera, a small house close to it and a big house far away, both filling the same view lines.",
+   "mistakes": [
+    "A blurry near model, which gives away that it is small and close.",
+    "Light on the model that does not match the far scene."
+   ],
+   "source": "Wikipedia, Forced perspective (scaled objects and their distance from the camera; actors placed several feet apart in The Lord of the Rings; both parts sharp and lit to match).",
+   "source_keys": [
+    "wikipedia-forced-perspective"
+   ],
+   "status": "sourced",
+   "task": "COA-72"
+  },
   "min-subject-size": {
    "name": "Smallest subject size (pixels)",
    "group": "G",
@@ -2969,20 +3211,52 @@
    "plain": "The smallest height, in pixels, that a talking character may have on screen, so the face can still be read.",
    "does_to_picture": "Nothing by itself. The tool warns when a speaker may be too small to know.",
    "when_to_pick": "A film with wide shots where people talk, or a model look where people are tiny.",
-   "safe_default": "About one sixth of the frame height: 180 on a frame 1080 pixels tall.",
+   "safe_default": "About one fifth of the frame height: 216 on a frame 1080 tall. Smaller, and viewers may not know who is who.",
+   "feels_to_watch": "Big enough, and you know who is talking at a glance. Too small, and you hunt the screen for the speaker.",
    "sketch": "docs/3-reference/assets/film-terms/min-subject-size.svg",
-   "sketch_shows": "A frame 1080 pixels tall with a small figure and a bracket beside it labeled 180 px.",
+   "sketch_shows": "A frame 1080 pixels tall with a small figure and a bracket beside it labeled 216 px.",
    "mistakes": [
     "A number taller than the frame itself.",
     "Setting it, then making a speaker a speck in an extreme wide shot."
    ],
-   "source": "This repo's shot sheet fields (ADR-009). The one-sixth guide: UNVERIFIED: no checked source yet; COA-72 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "This repo's shot sheet fields (ADR-009). The one-fifth guide: TP-Link, DORI standards (from the camera standard IEC 62676-4: you can tell if a person is someone seen before at 125 pixels a meter, so a grown-up 175 cm tall needs about 219).",
+   "source_keys": [
+    "tp-link-dori-standards"
+   ],
+   "status": "sourced",
    "task": "COA-72",
-   "safe_value": 180,
+   "safe_value": 216,
    "unit": "px",
    "answers": {}
+  },
+  "blocking": {
+   "name": "Blocking (where people stand and move)",
+   "group": "G",
+   "also_called": [
+    "staging",
+    "blocking the scene",
+    "marks",
+    "positions",
+    "stage directions"
+   ],
+   "plain": "The plan of where each character stands and moves in a scene, and when, worked out before the shots.",
+   "does_to_picture": "It decides who is near, who is far, who crosses the frame, and where the eye goes first.",
+   "when_to_pick": "Every scene with more than one character, or with someone who walks.",
+   "safe_default": "Draw the scene from above: a dot for each character, an arrow for each move, and the camera. Keep the main one clearest.",
+   "feels_to_watch": "Good blocking feels natural: you look where you should without knowing why. Bad blocking feels busy.",
+   "sketch": "docs/3-reference/assets/film-terms/blocking.svg",
+   "sketch_shows": "Top view of a set: two people, A and B, with dashed arrows for their moves numbered in order, an X where each stops, and the camera.",
+   "mistakes": [
+    "Moving everyone at once, so the eye does not know where to look.",
+    "A character who ends a move in one place, then starts the next shot somewhere else."
+   ],
+   "source": "Wikipedia, Blocking (stage) (the precise arrangement of actors, set in rehearsal for sight lines and lighting); Wikipedia, Twelve basic principles of animation (staging makes what matters most completely clear).",
+   "source_keys": [
+    "wikipedia-blocking-stage",
+    "wikipedia-twelve-principles-animation"
+   ],
+   "status": "sourced",
+   "task": "COA-72"
   },
   "lighting-regime": {
    "name": "Kind of light (lighting regime)",

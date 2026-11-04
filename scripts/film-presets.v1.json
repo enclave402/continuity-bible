@@ -129,7 +129,7 @@
           "field": "timing.time_scale",
           "value": 4,
           "term": "time-scale",
-          "why": "People and cars at four times real speed move like wind-up toys. Not checked yet (UNVERIFIED): a common trick in toy-town videos, not yet checked against a source."
+          "why": "People and cars at four times real speed move like wind-up toys: video run faster looks more like a model (Wikipedia, Miniature faking). The 4 is this repo's pick between 2 and about 9, the square-root rule for 1:87 run backward."
         },
         {
           "field": "scale.scene_scale",

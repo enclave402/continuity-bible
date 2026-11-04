@@ -7,7 +7,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { SKETCH_IDS, sketchSvg, angleOfViewDeg, easeNone, easeIn, easeOut, easeInOut, EASINGS, easingSpeed, distortPoint, azimuthPoint } from "../scripts/film-sketches.mjs";
+import { PLAN, SKETCH_IDS, sketchSvg, angleOfViewDeg, easeNone, easeIn, easeOut, easeInOut, EASINGS, easingSpeed, distortPoint, azimuthPoint, shutterSeconds, modelHeightMm, forcedHeight, rampSpeed } from "../scripts/film-sketches.mjs";
 
 const terms = JSON.parse(fs.readFileSync(new URL("../scripts/film-terms.v1.json", import.meta.url), "utf8")).terms;
 const ids = Object.keys(terms);
@@ -44,7 +44,7 @@ function xmlProblem(xml) {
 }
 
 test("SKETCH_IDS is exactly the term ids in film-terms.v1.json", () => {
-  assert.equal(ids.length, 125);
+  assert.equal(ids.length, 133);
   assert.deepEqual([...SKETCH_IDS].sort(), [...ids].sort());
   assert.equal(new Set(SKETCH_IDS).size, SKETCH_IDS.length);
 });
@@ -154,4 +154,32 @@ test("the count and letter sketches say exactly what their entries say", () => {
   for (const label of ["1:1", "1:87"]) assert.ok(texts("scene-scale").includes(label), label);
   for (const label of ["16:9", "9:16", "2.39:1"]) assert.ok(texts("aspect-ratio").includes(label), label);
   assert.ok(texts("reading-speed").includes("6 words at 3 a second = 2 s"));
+});
+
+test("shutter, model height, forced perspective and speed ramp math (COA-72)", () => {
+  const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} vs ${b}`);
+  near(shutterSeconds(180, 24), 1 / 48);
+  near(shutterSeconds(45, 24), 1 / 192);
+  near(shutterSeconds(270, 24), 1 / 32);
+  near(modelHeightMm(175, 87), 20.11, 0.01);
+  near(modelHeightMm(175, 160), 10.94, 0.01);
+  // similar triangles: a thing four times nearer must be four times smaller to fill the same view
+  near(forcedHeight(100, 50, 200), 25);
+  const ramp = PLAN["speed-ramp"][1].ramp;
+  near(rampSpeed(0, ramp), 1);
+  near(rampSpeed((ramp.slow + ramp.up) / 2, ramp), ramp.low);
+  near(rampSpeed(1, ramp), 1);
+  for (let t = ramp.down; t < ramp.slow; t += 0.01) assert.ok(rampSpeed(t + 0.01, ramp) <= rampSpeed(t, ramp) + 1e-12, "the ramp only slows on the way down");
+});
+
+test("the time, editing and scale sketches say what their entries say (COA-72)", () => {
+  const texts = (id) => [...svgs[id].matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
+  for (const label of ["1/192 s", "1/48 s", "1/32 s"]) assert.ok(texts("shutter-angle").includes(label), label);
+  assert.ok(texts("time-lapse").includes("time scale 30"));
+  const asl = PLAN["average-shot-length"][1].shots;
+  assert.equal(asl.reduce((a, b) => a + b, 0), 30);
+  assert.ok(texts("average-shot-length").some((t) => t.includes(`${asl.length} shots = about ${Math.round((30 / asl.length) * 10) / 10} s`)));
+  for (const label of ["20 mm", "11 mm", "1:87", "1:160"]) assert.ok(texts("figure-height").includes(label), label);
+  assert.equal(PLAN["min-subject-size"][1].px, terms["min-subject-size"].safe_value, "the sketch draws the safe value");
+  assert.ok(texts("min-subject-size").includes(`${terms["min-subject-size"].safe_value} px`));
 });

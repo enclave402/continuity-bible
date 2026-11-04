@@ -76,6 +76,27 @@ test("every color word says how it maps to design tokens, and the check catches 
   assert.match(glossaryProblems(all).join("\n"), /saturation has no tokens, which every term of group I needs/);
 });
 
+test("every time, editing and scale word says how it feels to watch, and the check catches one that does not (COA-72)", () => {
+  const eg = Object.entries(film.terms).filter(([, t]) => "EFG".includes(t.group));
+  assert.ok(eg.length >= 19, `only ${eg.length} time, editing and scale words`);
+  for (const [id, t] of eg) {
+    assert.ok(t.feels_to_watch, `${id} has no feels_to_watch line`);
+    assert.notEqual(t.status, "unverified", `${id} is still a first draft`);
+  }
+  const all = loadAll();
+  delete all.g.terms["time-lapse"].feels_to_watch;
+  assert.match(glossaryProblems(all).join("\n"), /time-lapse has no feels_to_watch, which every term of group E needs/);
+});
+
+test("the toy-look speed sits inside the checked range: faster than real time, at most the square root of the scale (COA-72)", () => {
+  const toy = film.presets["toy-town"].sets;
+  const speed = toy.find((s) => s.field === "timing.time_scale").value;
+  const n = Number(toy.find((s) => s.field === "scale.scene_scale").value.split(":")[1]);
+  assert.ok(speed > 1 && speed <= Math.sqrt(n), `toy-town speed ${speed} for 1:${n}`);
+  assert.equal(read("timing.time_scale", "toy look").value, speed);
+  assert.match(film.terms["time-scale"].mistakes.join(" "), /Slow motion in a toy-town film/);
+});
+
 test("the light and balloon words are choices the guided mode reads (COA-73)", () => {
   const regime = nodeAt("$.scenes.x.lighting.regime");
   assert.equal(parseAnswer("blue hour", { node: regime, termId: "lighting-regime" }).value, "blue-hour");

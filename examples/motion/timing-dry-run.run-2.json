@@ -1,0 +1,74 @@
+{
+ "edit": {
+  "frame_rate": 24,
+  "target_runtime_s": 30,
+  "scale": {
+   "scene_scale": "1:87"
+  }
+ },
+ "shots": [
+  {
+   "id": "town-dawn",
+   "timing": {
+    "duration_s": 4,
+    "time_scale": 30,
+    "motion_cadence": "ones",
+    "transition_in": "fade",
+    "transition_out": "cut",
+    "transition_s": 1
+   }
+  },
+  {
+   "id": "train-in",
+   "timing": {
+    "duration_s": 4,
+    "time_scale": 4,
+    "motion_cadence": "ones",
+    "transition_in": "cut",
+    "transition_out": "cut"
+   }
+  },
+  {
+   "id": "step-off",
+   "timing": {
+    "duration_s": 4,
+    "time_scale": 4,
+    "motion_cadence": "ones",
+    "transition_in": "cut",
+    "transition_out": "cut"
+   }
+  },
+  {
+   "id": "ticket",
+   "timing": {
+    "duration_s": 2,
+    "time_scale": 4,
+    "motion_cadence": "ones",
+    "transition_in": "cut",
+    "transition_out": "cut"
+   }
+  },
+  {
+   "id": "hug",
+   "timing": {
+    "duration_s": 8,
+    "time_scale": 4,
+    "motion_cadence": "ones",
+    "transition_in": "cut",
+    "transition_out": "dissolve",
+    "transition_s": 1
+   }
+  },
+  {
+   "id": "town-dusk",
+   "timing": {
+    "duration_s": 8,
+    "time_scale": 30,
+    "motion_cadence": "ones",
+    "transition_in": "dissolve",
+    "transition_out": "fade",
+    "transition_s": 1
+   }
+  }
+ ]
+}

@@ -64,6 +64,30 @@ export function azimuthPoint(cx, cy, r, deg) {
   return [cx + r * Math.sin(a), cy + r * Math.cos(a)];
 }
 
+/** How long one frame catches light, in seconds: (shutter angle / 360) / frames per second. 180 at 24 fps is 1/48 s. */
+export function shutterSeconds(angleDeg, fps) {
+  return angleDeg / 360 / fps;
+}
+
+/** How tall a thing is at a model scale 1:n, in mm, from its real height in cm. 175 cm at 1:87 is about 20 mm. */
+export function modelHeightMm(realCm, n) {
+  return (realCm * 10) / n;
+}
+
+/** Forced perspective: how tall a near thing must be to fill the same view as a far one (similar triangles). */
+export function forcedHeight(farHeight, nearDistance, farDistance) {
+  return (farHeight * nearDistance) / farDistance;
+}
+
+/** A speed ramp: 1 (real time), eased down to low, held, eased back to 1. t and the four times run from 0 to 1. */
+export function rampSpeed(t, { low, down, slow, up, back }) {
+  if (t <= down) return 1;
+  if (t <= slow) return 1 + (low - 1) * easeInOut((t - down) / (slow - down));
+  if (t <= up) return low;
+  if (t <= back) return low + (1 - low) * easeInOut((t - up) / (back - up));
+  return 1;
+}
+
 // ---------- tiny SVG writer ----------
 let DEFS = [];
 let NEXT = 0;
@@ -350,6 +374,19 @@ function sideView(p) {
 function topView(p) {
   const v = p.v;
   let s = "";
+  if (v === "blocking") {
+    s += rect(30, 12, 260, 120, { fill: PALE }) + text(36, 26, "seen from above", { anchor: "start", size: 10 }) + text(284, 26, "X: stops. 1 moves first, then 2", { anchor: "end", size: 10 });
+    s += line(160, 144, 78, 52, { dash: "2 4", op: 0.3 }) + line(160, 144, 242, 52, { dash: "2 4", op: 0.3 });
+    p.moves.forEach(([x0, y0, x1, y1, who, n]) => {
+      const len = Math.hypot(x1 - x0, y1 - y0), side = n % 2 ? 1 : -1;
+      const [lx, ly] = [(x0 + x1) / 2 - (side * 15 * (y1 - y0)) / len, (y0 + y1) / 2 + (side * 15 * (x1 - x0)) / len];
+      s += circ(x0, y0, 10, { fill: "#fff" }) + text(x0, y0 + 4, who, { size: 11, weight: "bold" });
+      s += arrow(x0 + ((x1 - x0) * 12) / len, y0 + ((y1 - y0) * 12) / len, x1, y1, { color: ACC, sw: 2, head: 7, dash: "5 3" });
+      s += cross(x1, y1 + 10, 0.5, INK) + circ(lx, ly, 8, { fill: "#fff", stroke: ACC }) + text(lx, ly + 4, String(n), { size: 11, weight: "bold", fill: ACC });
+    });
+    s += camera(160, 158, 90) + text(184, 166, "camera", { anchor: "start", size: 10 });
+    return s;
+  }
   if (v === "azimuth" || v === "orbit") {
     const [cx, cy, r] = [160, 88, 60];
     s += circ(cx, cy, r, { dash: v === "orbit" ? "4 4" : undefined, op: v === "orbit" ? 0.7 : 1 });
@@ -997,6 +1034,61 @@ function timeKind(p) {
     s += line(px(p.total), 20, px(p.total), 108, { stroke: ACC, sw: 2.5 }) + poly([[px(p.total), 20], [px(p.total) + 22, 28], [px(p.total), 36]], { fill: ACC, stroke: ACC });
     s += text(px(p.total) - 6, 32, `${p.total} s`, { anchor: "end", size: 13, weight: "bold", fill: ACC });
     s += text(160, 156, "the shots add up to the target", { size: 11 });
+  } else if (v === "shutter") {
+    p.angles.forEach(([ang, lab], i) => {
+      const cx = 60 + i * 100, cy = 50, r = 28;
+      const [x0, y0] = polar(cx, cy, r, 90 - ang / 2);
+      const [x1, y1] = polar(cx, cy, r, 90 + ang / 2);
+      s += circ(cx, cy, r, { fill: FILL });
+      s += path(`M${num(cx)} ${num(cy)} L${num(x0)} ${num(y0)} A${r} ${r} 0 ${ang > 180 ? 1 : 0} 0 ${num(x1)} ${num(y1)} Z`, { fill: "#fff", stroke: ACC, sw: 2 });
+      s += text(cx, cy + r + 15, `${ang}° open`, { size: 11, weight: "bold", fill: ACC });
+      const trail = 70 * (ang / 360);
+      s += rect(cx + 14 - trail, 112, trail, 12, { fill: ACC, fop: 0.3, stroke: "none" }) + circ(cx + 20, 118, 7, { fill: INK, stroke: "none" });
+      s += text(cx, 142, `1/${Math.round(1 / shutterSeconds(ang, p.fps))} s`, { size: 11 }) + text(cx, 158, lab, { size: 10 });
+    });
+    s += text(160, 174, `white: open; orange trail: the blur, at ${p.fps} fps`, { size: 10 });
+  } else if (v === "timelapse") {
+    s += framed(20, 10, 280, 112, rect(20, 98, 280, 24, { fill: PALE, stroke: "none" }) + house(140, 98, 40, 40), { bg: "#fff" });
+    p.clouds.forEach((x, i) => { s += g(cloud(x, 40, 0.8), { op: num(0.25 + (0.75 * i) / (p.clouds.length - 1)) }); });
+    s += arrow(p.clouds[0] - 10, 50, p.clouds.at(-1) + 10, 50, { color: ACC, head: 6 });
+    s += text(160, 142, `${p.realMin} real minutes become ${p.screenS} seconds on screen`, { size: 11 });
+    s += text(160, 160, `time scale ${(p.realMin * 60) / p.screenS}`, { size: 13, weight: "bold", fill: ACC });
+  } else if (v === "ramp") {
+    const [x, y, w, h] = [44, 22, 256, 108];
+    const py = (sp) => y + h - (sp / 1.2) * h;
+    s += line(x, y + h, x + w, y + h) + line(x, y, x, y + h);
+    for (const sp of [1, p.ramp.low]) s += line(x, py(sp), x + w, py(sp), { dash: "3 3", op: 0.5 }) + text(x - 5, py(sp) + 4, String(sp), { anchor: "end", size: 10 });
+    const list = [];
+    for (let i = 0; i <= 64; i++) { const t = i / 64; list.push([x + t * w, py(rampSpeed(t, p.ramp))]); }
+    s += pline(list, { stroke: ACC, sw: 2.5 });
+    s += text(x + w / 2, py(p.ramp.low) + 14, "slow motion", { size: 10, fill: ACC }) + text(x + 40, py(1) - 6, "real time", { size: 10 });
+    s += text(x + w / 2, y + h + 18, "time in one shot", { size: 10 }) + text(x - 26, y + h / 2, "speed", { size: 10, tf: `rotate(-90 ${num(x - 26)} ${num(y + h / 2)})` });
+  } else if (v === "asl") {
+    const [x, w] = [20, 280];
+    const total = p.shots.reduce((a, b) => a + b, 0);
+    const px = (t) => x + (t / total) * w;
+    let t = 0;
+    p.shots.forEach((d, i) => { s += rect(px(t), 46, px(t + d) - px(t), 32, { fill: i % 2 ? PALE : FILL }) + text((px(t) + px(t + d)) / 2, 66, `${d}`, { size: 10 }); t += d; });
+    s += ruler(x, 86, w, 0, total, 5, { unit: "s" });
+    const avg = Math.round((total / p.shots.length) * 10) / 10;
+    s += bracket(px(0), 36, px(avg), 36, `average ${avg} s`, { side: -1, size: 10 });
+    s += text(160, 140, `${total} s divided by ${p.shots.length} shots = about ${avg} s a shot`, { size: 12, weight: "bold", fill: ACC });
+  } else if (v === "animatic") {
+    const [x, w] = [20, 280];
+    const total = p.shots.reduce((a, b) => a + b, 0);
+    const px = (t) => x + (t / total) * w;
+    let t = 0;
+    p.shots.forEach((d, i) => {
+      const x0 = px(t) + 2, x1 = px(t + d) - 2, cx = (x0 + x1) / 2;
+      let inner = rect(x0, 96, x1 - x0, 12, { fill: PALE, stroke: "none" });
+      if (i === 0) inner += house(cx - 12, 96, 24, 28);
+      else inner += circ(cx, 66, 6, { fill: PALE }) + rect(cx - 5, 73, 10, 22, { fill: FILL });
+      s += framed(x0, 42, x1 - x0, 66, inner) + text(cx, 34, `${d} s`, { size: 10, weight: "bold", fill: ACC });
+      t += d;
+    });
+    const wave = [];
+    for (let i = 0; i <= 70; i++) { const u = i / 70; wave.push([x + u * w, 128 + 6 * Math.sin(u * 37) * Math.sin(u * 5 + 1)]); }
+    s += pline(wave, { sw: 1 }) + text(x, 119, "rough sound", { anchor: "start", size: 10 }) + ruler(x, 144, w, 0, total, 2, { unit: "s" });
   } else if (v === "overlaytime") {
     const [x, w] = [30, 260];
     const px = (t) => x + (t / 5) * w;
@@ -1337,6 +1429,30 @@ function scaleKind(p) {
     for (let i = 0; i <= 10; i++) s += line(238 + i * 5.6, G - 30, 238 + i * 5.6, G - (i % 5 ? 26 : 23), { sw: 1 });
     s += text(220, G + 20, p.small, { size: 14, weight: "bold", fill: ACC }) + text(266, G - 36, "ruler", { size: 10 });
     s += text(250, 60, "a model house", { size: 10 }) + text(250, 73, "on a table", { size: 10 });
+  } else if (v === "figheight") {
+    const G = 164, k = 6, rx = 46;
+    s += line(rx, G, 312, G);
+    s += line(rx, G, rx, G - 25 * k);
+    for (let mm = 0; mm <= 25; mm += 5) s += line(rx, G - mm * k, rx - 6, G - mm * k, { sw: 1 }) + text(rx - 9, G - mm * k + 4, `${mm}${mm === 25 ? " mm" : ""}`, { anchor: "end", size: 10 });
+    s += text(312, 14, `a person ${p.realCm} cm tall, at two scales`, { anchor: "end", size: 11 });
+    p.scales.forEach(([n, cx]) => {
+      const mm = modelHeightMm(p.realCm, n);
+      s += person(cx, G - mm * k, (mm * k) / 8, { sw: 1, cloth: n === 87 ? "#f8d9c8" : PALE });
+      s += line(rx, G - mm * k, cx - 4, G - mm * k, { dash: "3 3", stroke: ACC, op: 0.7 });
+      s += text(cx + 22, G - 30, `1:${n}`, { anchor: "start", size: 12, weight: "bold", fill: ACC }) + text(cx + 22, G - 16, `${Math.round(mm)} mm`, { anchor: "start", size: 11 });
+    });
+  } else if (v === "forced") {
+    const G = 150, [lx, ly] = p.lens;
+    const [farX, farH, nearX] = [p.farX, p.farH, p.nearX];
+    const rayY = (x, ty) => ly + ((ty - ly) * (x - lx)) / (farX - lx);
+    const nearBase = rayY(nearX, G);
+    const nearH = forcedHeight(farH, nearX - lx, farX - lx);
+    s += line(8, G, 312, G);
+    s += house(farX - farH * 0.4, G, farH * 0.8, farH) + text(farX, G + 18, "big and far", { size: 11 });
+    s += rect(nearX - 12, nearBase, 24, G - nearBase, { fill: PALE }) + house(nearX - nearH * 0.4, nearBase, nearH * 0.8, nearH, { fill: ACC });
+    s += line(lx, ly, farX, G - farH, { dash: "4 3", stroke: ACC }) + line(lx, ly, farX, G, { dash: "4 3", stroke: ACC });
+    s += text(nearX, G + 18, "small and near", { size: 11, fill: ACC }) + text(nearX + 15, (nearBase + G) / 2 + 10, "on a stand", { anchor: "start", size: 10 });
+    s += tripod(lx - 14, ly, G) + camera(lx - 14, ly, 0) + text(160, 14, "both fill the same view lines", { size: 11 });
   } else if (v === "minsize") {
     const [x, y, h] = [44, 14, 150];
     const w = (h * 16) / 9;
@@ -1638,18 +1754,26 @@ export const PLAN = {
   "camera-move": ["move", { v: "moves" }],
   // E: time and motion
   "frame-rate": ["time", { v: "framerate", frames: 24 }],
+  "shutter-angle": ["time", { v: "shutter", fps: 24, angles: [[45, "sharp, choppy"], [180, "normal"], [270, "smeary"]] }],
   "motion-cadence": ["time", { v: "cadence", rows: [["ones", "A B C D E F G H"], ["twos", "A A B B C C D D"]] }],
   "time-scale": ["time", { v: "timescale", clocks: [[0.5, 15, "slow motion"], [1, 30, "real time"], [10, 300, "time-lapse"]] }],
+  "time-lapse": ["time", { v: "timelapse", clouds: [50, 100, 150, 200, 250], realMin: 2, screenS: 4 }],
+  "speed-ramp": ["time", { v: "ramp", ramp: { low: 0.25, down: 0.28, slow: 0.42, up: 0.6, back: 0.74 } }],
   // F: editing
   "shot-length": ["time", { v: "length", secs: 4 }],
+  "average-shot-length": ["time", { v: "asl", shots: [3, 5, 4, 6, 2, 4, 6] }],
   timecode: ["time", { v: "timecode", boxes: [["00", "hours"], ["00", "minutes"], ["05", "seconds"], ["12", "frames"]] }],
   transition: ["time", { v: "transition" }],
   "transition-length": ["time", { v: "translength", at: 2.5, len: 1 }],
   "edit-order": ["time", { v: "editorder", order: [1, 3, 2, 4, 5] }],
+  animatic: ["time", { v: "animatic", shots: [3, 5, 2, 4] }],
   runtime: ["time", { v: "runtime", total: 30, shots: [4, 6, 3, 5, 4, 8] }],
-  // G: scale
+  // G: scale and staging
   "scene-scale": ["scale", { v: "scenescale", big: "1:1", small: "1:87" }],
-  "min-subject-size": ["scale", { v: "minsize", frame: 1080, px: 180 }],
+  "figure-height": ["scale", { v: "figheight", realCm: 175, scales: [[160, 120], [87, 220]] }],
+  "forced-perspective": ["scale", { v: "forced", lens: [40, 110], nearX: 100, farX: 260, farH: 100 }],
+  "min-subject-size": ["scale", { v: "minsize", frame: 1080, px: 216 }],
+  blocking: ["top", { v: "blocking", moves: [[90, 46, 140, 92, "A", 1], [240, 44, 186, 92, "B", 2]] }],
   // H: light
   "lighting-regime": ["light", { v: "regimes", regimes: [["hard", "day-hard|sharp shadow"], ["soft", "day-soft|soft shadow"], ["low", "golden-hour|long shadow"], ["lamp", "night-practical|lamp, dark room"]] }],
   "key-light": ["top", { v: "keylight" }],

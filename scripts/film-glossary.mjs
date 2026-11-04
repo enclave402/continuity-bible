@@ -116,6 +116,7 @@ export function buildPage({ g, p, schemas, sources }) {
       L.push(`- **Not sure?** ${t.safe_default}`);
       if (t.tokens) L.push(`- **Your tokens** (names in your palette file) ${t.tokens}`);
       if (t.feels_like) L.push(`- **Feels like** ${t.feels_like}`);
+      if (t.feels_to_watch) L.push(`- **How it feels to watch** ${t.feels_to_watch}`);
       if (t.choices) L.push(`- **Choices** ${Object.entries(t.choices).map(([k, v]) => `\`${k}\`: ${v}`).join("; ")}.`);
       L.push(`- **Sketch** ${t.sketch_shows}`);
       L.push(`- **Mistakes** ${t.mistakes.join(" ")}`);
@@ -133,8 +134,8 @@ export function buildPage({ g, p, schemas, sources }) {
   for (const k of keys) L.push(`| \`${k}\` | ${ESC(sources[k]?.title || "(missing from research/SOURCES.json)")} |`);
   L.push("", "## How this page was checked", "");
   L.push(`- **Groups A to D** came from the reviewed explainer page, [CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md), which keeps the record of how those 73 entries were researched, read-checked and dry-run.`);
+  L.push(`- **Groups E to G** came from the reviewed explainer page, [TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md](TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md), which keeps the record of how those ${Object.values(terms).filter((t) => "EFG".includes(t.group)).length} entries were researched, read-checked and dry-run.`);
   L.push(`- **Groups H to K** came from the reviewed explainer page, [LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md](LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md), which keeps the record of how those 38 entries were researched, read-checked and dry-run.`);
-  L.push("- **Groups E to G** are first drafts in the same plain words. Each says UNVERIFIED where no checked source backs it yet, and names the research task that will check it.");
   L.push(`- **Reading grade.** \`node scripts/film-glossary.mjs --check\` scores every entry with \`scripts/reading-grade.mjs\` and fails one over the repo's limit.`);
   L.push("- **Sketches.** Each sketch is drawn by `scripts/film-sketches.mjs` from numbers, not copied from any film. Lens wedges, angles, focus bands and frame shapes are drawn to scale. A second reviewer checked them against their entries; the record is in ADR-010.");
   L.push("- **Eighth-grade dry run.** A fresh agent playing a 13-year-old planned a 30-second scene with only these tools. What it got stuck on, and each fix, is in [ADR-010](../4-explanation/decisions/ADR-010-film-fields-explain-themselves.md).");
@@ -231,7 +232,7 @@ export function glossaryProblems(all = loadAll()) {
     if (t.status === "sourced" && !(t.source_keys || []).length) problems.push(`${termsFile}: ${id} has status sourced but names no source key. Fix: add the key from research/SOURCES.json, or set status to unverified`);
     if (t.sketch !== `docs/3-reference/assets/film-terms/${id}.svg`) problems.push(`${termsFile}: ${id}.sketch is ${t.sketch}. Fix: use docs/3-reference/assets/film-terms/${id}.svg`);
     for (const need of g.groups?.[t.group]?.needs || []) if (!t[need]) problems.push(`${termsFile}: ${id} has no ${need}, which every term of group ${t.group} needs. Why: groups.${t.group}.needs asks for it. Fix: add a ${need} line in plain words`);
-    const text = [t.plain, t.does_to_picture, t.when_to_pick, t.safe_default, t.tokens, t.feels_like, ...(t.mistakes || [])].filter(Boolean).join(" ");
+    const text = [t.plain, t.does_to_picture, t.when_to_pick, t.safe_default, t.tokens, t.feels_like, t.feels_to_watch, ...(t.mistakes || [])].filter(Boolean).join(" ");
     const grade = fkGrade(text);
     if (grade !== null && grade > maxGrade) problems.push(`${termsFile}: ${id} reads at grade ${grade}, above ${maxGrade}. Why: an eighth grader must be able to use every field. Fix: use shorter sentences and shorter words`);
   }
