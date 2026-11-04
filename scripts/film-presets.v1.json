@@ -1,0 +1,686 @@
+{
+  "$schema": "./film-presets.v1.schema.json",
+  "_about": {
+    "what": "Film presets: named looks a beginner can pick for a shot, such as toy town, instead of typing camera numbers.",
+    "why": "A beginner knows the feeling they want, not the numbers. Each preset lists the values it sets and why, in plain words.",
+    "how": "Write \"preset\": \"toy-town\" on a shot, or pick one in node scripts/plan-film.mjs --ask. A value the shot sets itself wins over the preset.",
+    "next": "Run node scripts/plan-film.mjs --looks to see every preset and what it sets.",
+    "terms": {
+      "one home for each fact": "docs/4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md",
+      "self-explaining part": "docs/4-explanation/concepts/SELF-EXPLAINING-PART.md"
+    }
+  },
+  "presets": {
+    "everyday": {
+      "name": "Everyday",
+      "plain": "A plain, safe shot: the camera at eye height, level, a normal lens and no move. Nothing looks strange.",
+      "says": [
+        "normal",
+        "plain",
+        "simple",
+        "safe",
+        "everyday",
+        "regular",
+        "basic",
+        "default",
+        "nothing special"
+      ],
+      "sets": [
+        {
+          "field": "size",
+          "value": "medium",
+          "term": "medium-shot",
+          "why": "Waist up is the starting size for most scenes."
+        },
+        {
+          "field": "camera.lens_equiv_mm",
+          "value": 50,
+          "term": "focal-length",
+          "why": "50 is closest to how your own eyes see."
+        },
+        {
+          "field": "camera.height_m",
+          "value": 1.6,
+          "term": "camera-height",
+          "why": "The eye height of a standing adult."
+        },
+        {
+          "field": "camera.elevation_deg",
+          "value": 0,
+          "term": "elevation",
+          "why": "Level, so nobody looks bigger or smaller than they are."
+        },
+        {
+          "field": "camera.azimuth_deg",
+          "value": 45,
+          "term": "azimuth",
+          "why": "The three-quarter view shows the face and gives it shape."
+        },
+        {
+          "field": "camera.camera_move",
+          "value": "static",
+          "term": "locked-off",
+          "why": "A still camera is the safe default for every shot."
+        }
+      ]
+    },
+    "toy-town": {
+      "name": "Toy town",
+      "plain": "Makes a real place look like a tiny model on a table: seen from high up, with one thin sharp stripe and the world moving a little too fast.",
+      "says": [
+        "toy town",
+        "toy",
+        "toys",
+        "tiny",
+        "miniature",
+        "model",
+        "model town",
+        "model railway",
+        "train set",
+        "diorama",
+        "little world",
+        "tilt shift",
+        "tilt-shift"
+      ],
+      "sets": [
+        {
+          "field": "size",
+          "value": "extreme wide",
+          "term": "extreme-wide-shot",
+          "why": "The place is the subject, so it needs the whole view."
+        },
+        {
+          "field": "camera.elevation_deg",
+          "value": -35,
+          "term": "high-angle",
+          "why": "Look down from up high, the way you look at a model on a table. The toy look barely works at eye level."
+        },
+        {
+          "field": "camera.lens_equiv_mm",
+          "value": 85,
+          "term": "focal-length",
+          "why": "A long lens from far away, so the whole street reads as one flat model. Not checked yet (UNVERIFIED): no source we checked says a long lens helps the toy look."
+        },
+        {
+          "field": "camera.focus_plane",
+          "value": {
+            "position": 0.45,
+            "height": 0.25
+          },
+          "term": "miniature-faking",
+          "why": "One thin sharp stripe across the middle, with blur above and below, is what makes a place read as a model."
+        },
+        {
+          "field": "camera.dof_falloff",
+          "value": {
+            "top": "hard",
+            "bottom": "hard"
+          },
+          "term": "blur-falloff",
+          "why": "Hard falloff gives a strong toy look."
+        },
+        {
+          "field": "camera.camera_move",
+          "value": "static",
+          "term": "locked-off",
+          "why": "A still camera lets the tiny world move inside the frame."
+        },
+        {
+          "field": "timing.time_scale",
+          "value": 4,
+          "term": "time-scale",
+          "why": "People and cars at four times real speed move like wind-up toys. Not checked yet (UNVERIFIED): a common trick in toy-town videos, not yet checked against a source."
+        },
+        {
+          "field": "scale.scene_scale",
+          "value": "1:87",
+          "term": "scene-scale",
+          "why": "Model-railway size, so every tool reads the world as a model."
+        }
+      ]
+    },
+    "feel-small": {
+      "name": "Small and alone",
+      "plain": "The character looks small and alone: the camera looks down on them from a little above, and slowly backs away.",
+      "says": [
+        "small",
+        "alone",
+        "lonely",
+        "lost",
+        "weak",
+        "sad",
+        "left behind",
+        "feel small",
+        "helpless",
+        "tiny and alone",
+        "look small",
+        "small and lonely",
+        "small and alone",
+        "all alone",
+        "by herself",
+        "by himself",
+        "by themselves",
+        "on their own",
+        "waiting alone"
+      ],
+      "sets": [
+        {
+          "field": "size",
+          "value": "wide",
+          "term": "wide-shot",
+          "why": "The whole person with space around them shows how alone they are."
+        },
+        {
+          "field": "camera.elevation_deg",
+          "value": -15,
+          "term": "high-angle",
+          "why": "A gentle high angle makes the subject look smaller. Big angles shout."
+        },
+        {
+          "field": "camera.lens_equiv_mm",
+          "value": 35,
+          "term": "focal-length",
+          "why": "A slightly wide lens fits more empty space around them."
+        },
+        {
+          "field": "camera.camera_move",
+          "value": "pull-out",
+          "term": "pull-out",
+          "why": "Backing away feels like letting go or being left alone."
+        },
+        {
+          "field": "camera.move_speed",
+          "value": "slow",
+          "term": "move-speed",
+          "why": "Slow keeps it calm and sad."
+        },
+        {
+          "field": "camera.easing",
+          "value": "in-out",
+          "term": "easing",
+          "why": "The move starts and stops gently."
+        }
+      ]
+    },
+    "feel-strong": {
+      "name": "Big and strong",
+      "plain": "The character looks big, strong or in charge: the camera looks up at them from a little below.",
+      "says": [
+        "strong",
+        "powerful",
+        "brave",
+        "in charge",
+        "hero",
+        "heroic",
+        "big",
+        "tall",
+        "scary",
+        "boss",
+        "takes charge"
+      ],
+      "sets": [
+        {
+          "field": "size",
+          "value": "medium",
+          "term": "medium-shot",
+          "why": "Waist up shows the face and the stance."
+        },
+        {
+          "field": "camera.elevation_deg",
+          "value": 15,
+          "term": "low-angle",
+          "why": "A gentle low angle makes the subject look bigger and stronger."
+        },
+        {
+          "field": "camera.height_m",
+          "value": 1,
+          "term": "camera-height",
+          "why": "Below the character's eyes, so the camera looks up."
+        },
+        {
+          "field": "camera.lens_equiv_mm",
+          "value": 50,
+          "term": "focal-length",
+          "why": "A normal lens, so the nose and chin do not bloat from below."
+        },
+        {
+          "field": "camera.camera_move",
+          "value": "static",
+          "term": "locked-off",
+          "why": "A still frame lets the character's strength do the work."
+        }
+      ]
+    },
+    "heart-to-heart": {
+      "name": "Heart to heart",
+      "plain": "A close, quiet shot for a big feeling: the face fills the frame, the camera is level and still, and the background goes soft.",
+      "says": [
+        "feelings",
+        "feeling",
+        "emotional",
+        "emotion",
+        "sad face",
+        "crying",
+        "tears",
+        "close and quiet",
+        "heart to heart",
+        "reaction",
+        "upset",
+        "happy face"
+      ],
+      "sets": [
+        {
+          "field": "size",
+          "value": "close-up",
+          "term": "close-up",
+          "why": "Every feeling on the face is readable."
+        },
+        {
+          "field": "camera.lens_equiv_mm",
+          "value": 85,
+          "term": "focal-length",
+          "why": "85 is the usual lens for a face."
+        },
+        {
+          "field": "camera.elevation_deg",
+          "value": 0,
+          "term": "elevation",
+          "why": "Level, so we meet the character as an equal."
+        },
+        {
+          "field": "camera.azimuth_deg",
+          "value": 30,
+          "term": "azimuth",
+          "why": "Close to the front, so we see both eyes."
+        },
+        {
+          "field": "camera.focus_plane",
+          "value": {
+            "position": 0.6,
+            "height": 0.5
+          },
+          "term": "depth-of-field",
+          "why": "A tall sharp stripe keeps the whole face sharp while the room goes soft."
+        },
+        {
+          "field": "camera.dof_falloff",
+          "value": {
+            "top": "soft",
+            "bottom": "soft"
+          },
+          "term": "blur-falloff",
+          "why": "Soft falloff fades gently, with no hard edge across the face."
+        },
+        {
+          "field": "camera.camera_move",
+          "value": "static",
+          "term": "locked-off",
+          "why": "Still, so nothing pulls the eye off the face."
+        }
+      ]
+    },
+    "realization": {
+      "name": "Slow realization",
+      "plain": "The camera slowly moves in as the character understands something, or as the tension builds. It feels like leaning in.",
+      "says": [
+        "realize",
+        "realizes",
+        "realization",
+        "understands",
+        "figures it out",
+        "secret",
+        "tension",
+        "lean in",
+        "move in slowly",
+        "closer and closer",
+        "suspense",
+        "tense",
+        "something is about to happen",
+        "about to happen",
+        "something is coming",
+        "waiting for something",
+        "on edge",
+        "holding breath"
+      ],
+      "sets": [
+        {
+          "field": "size",
+          "value": "medium close-up",
+          "term": "medium-close-up",
+          "why": "Start near enough to read the face, with room to move in."
+        },
+        {
+          "field": "camera.lens_equiv_mm",
+          "value": 50,
+          "term": "focal-length",
+          "why": "A normal lens keeps the move feeling real."
+        },
+        {
+          "field": "camera.elevation_deg",
+          "value": 0,
+          "term": "elevation",
+          "why": "Level."
+        },
+        {
+          "field": "camera.camera_move",
+          "value": "push-in",
+          "term": "push-in",
+          "why": "Moving in feels like leaning in to a secret."
+        },
+        {
+          "field": "camera.move_speed",
+          "value": "slow",
+          "term": "move-speed",
+          "why": "Slow and short: about three to five seconds."
+        },
+        {
+          "field": "camera.easing",
+          "value": "in-out",
+          "term": "easing",
+          "why": "The move starts and stops gently."
+        }
+      ]
+    },
+    "new-place": {
+      "name": "New place",
+      "plain": "Shows where and when we are at the start of a scene: a wide view of the whole place, held still.",
+      "says": [
+        "new place",
+        "where we are",
+        "establishing",
+        "opening",
+        "start of the scene",
+        "show the place",
+        "outside",
+        "location",
+        "the building"
+      ],
+      "sets": [
+        {
+          "field": "size",
+          "value": "establishing",
+          "term": "establishing-shot",
+          "why": "The first shot of a scene shows where and when we are."
+        },
+        {
+          "field": "camera.lens_equiv_mm",
+          "value": 24,
+          "term": "focal-length",
+          "why": "A wide lens fits the whole place in."
+        },
+        {
+          "field": "camera.elevation_deg",
+          "value": 0,
+          "term": "elevation",
+          "why": "Level; raise the camera instead of tipping it."
+        },
+        {
+          "field": "camera.camera_move",
+          "value": "static",
+          "term": "locked-off",
+          "why": "Still, so the viewer can take the place in."
+        },
+        {
+          "field": "timing.transition_in",
+          "value": "cut",
+          "term": "transition",
+          "why": "A cut moves us there at once."
+        }
+      ]
+    },
+    "dream": {
+      "name": "Dreamy",
+      "plain": "A soft, floating look for a dream or a memory: gentle blur, a slow drift and dissolves in and out.",
+      "says": [
+        "dream",
+        "dreamy",
+        "memory",
+        "remember",
+        "flashback",
+        "soft",
+        "floaty",
+        "magic",
+        "magical",
+        "fairy tale"
+      ],
+      "sets": [
+        {
+          "field": "camera.camera_move",
+          "value": "drift",
+          "term": "drift",
+          "why": "A slow drift makes the frame feel alive and floating."
+        },
+        {
+          "field": "camera.move_speed",
+          "value": "slow",
+          "term": "move-speed",
+          "why": "Slow and calm."
+        },
+        {
+          "field": "camera.focus_plane",
+          "value": {
+            "position": 0.5,
+            "height": 0.4
+          },
+          "term": "focus-band-height",
+          "why": "A middle-sized sharp stripe, soft above and below."
+        },
+        {
+          "field": "camera.dof_falloff",
+          "value": {
+            "top": "soft",
+            "bottom": "soft"
+          },
+          "term": "blur-falloff",
+          "why": "Soft falloff fades gently, for a dreamy look."
+        },
+        {
+          "field": "timing.transition_in",
+          "value": "dissolve",
+          "term": "transition",
+          "why": "A dissolve says we have moved in time or into a memory."
+        },
+        {
+          "field": "timing.transition_out",
+          "value": "dissolve",
+          "term": "transition",
+          "why": "Dissolve back out."
+        },
+        {
+          "field": "timing.transition_s",
+          "value": 1,
+          "term": "transition-length",
+          "why": "One second, one slow blink."
+        }
+      ]
+    },
+    "panic": {
+      "name": "Panic",
+      "plain": "A raw, nervous shot for a chase or a fright: the camera is carried by hand, close and wide, and things happen fast.",
+      "says": [
+        "panic",
+        "chase",
+        "running",
+        "scared",
+        "fright",
+        "frightened",
+        "danger",
+        "action",
+        "rush",
+        "urgent",
+        "shaky cam",
+        "nervous",
+        "panicky",
+        "freaking out"
+      ],
+      "sets": [
+        {
+          "field": "camera.camera_move",
+          "value": "handheld",
+          "term": "handheld",
+          "why": "A carried camera shakes a little, which feels nervous and real."
+        },
+        {
+          "field": "camera.move_speed",
+          "value": "fast",
+          "term": "move-speed",
+          "why": "Fast feels urgent."
+        },
+        {
+          "field": "camera.lens_equiv_mm",
+          "value": 24,
+          "term": "focal-length",
+          "why": "A wide lens up close makes space feel tight and wild."
+        },
+        {
+          "field": "timing.motion_cadence",
+          "value": "ones",
+          "term": "motion-cadence",
+          "why": "Fast action looks smooth on ones."
+        },
+        {
+          "field": "timing.transition_out",
+          "value": "smash-cut",
+          "term": "transition",
+          "why": "A sudden cut out keeps the jolt going."
+        }
+      ]
+    },
+    "map-view": {
+      "name": "Map view",
+      "plain": "Looks straight down at a flat thing, like a desk, a map or a game board, with no shrinking toward the back.",
+      "says": [
+        "map",
+        "map view",
+        "from above",
+        "straight down",
+        "top down",
+        "overhead",
+        "desk",
+        "game board",
+        "flat lay",
+        "birds eye"
+      ],
+      "sets": [
+        {
+          "field": "size",
+          "value": "insert",
+          "term": "insert",
+          "why": "A flat thing fills the frame."
+        },
+        {
+          "field": "camera.elevation_deg",
+          "value": -90,
+          "term": "top-down",
+          "why": "Straight down turns a table into a flat map."
+        },
+        {
+          "field": "camera.projection",
+          "value": "orthographic",
+          "term": "projection",
+          "why": "Nothing shrinks with distance, like a map or a game board."
+        },
+        {
+          "field": "camera.camera_move",
+          "value": "static",
+          "term": "locked-off",
+          "why": "Still, so hands working in the frame are easy to follow."
+        }
+      ]
+    },
+    "uneasy": {
+      "name": "Something is wrong",
+      "plain": "The picture leans sideways so the world feels off balance: a lie, a villain, a shock.",
+      "says": [
+        "wrong",
+        "uneasy",
+        "creepy",
+        "weird",
+        "off",
+        "villain",
+        "lie",
+        "liar",
+        "shock",
+        "dizzy",
+        "crooked",
+        "tilted"
+      ],
+      "sets": [
+        {
+          "field": "camera.roll_deg",
+          "value": 15,
+          "term": "dutch-angle",
+          "why": "A rolled camera slants the horizon, so the world feels off balance."
+        },
+        {
+          "field": "camera.camera_move",
+          "value": "static",
+          "term": "locked-off",
+          "why": "Still, so the slant reads as a choice, not a mistake."
+        }
+      ]
+    },
+    "time-passing": {
+      "name": "Time passing",
+      "plain": "Shows time going by fast: the camera holds still while clouds race and shadows swing across the place.",
+      "says": [
+        "time passing",
+        "time passes",
+        "time lapse",
+        "time-lapse",
+        "hours later",
+        "all day",
+        "day to night",
+        "fast forward",
+        "sped up"
+      ],
+      "sets": [
+        {
+          "field": "size",
+          "value": "wide",
+          "term": "wide-shot",
+          "why": "A wide view shows the place change."
+        },
+        {
+          "field": "camera.camera_move",
+          "value": "static",
+          "term": "locked-off",
+          "why": "A still camera makes the speed of the world stand out."
+        },
+        {
+          "field": "timing.time_scale",
+          "value": 30,
+          "term": "time-scale",
+          "why": "Thirty times real speed: one real minute goes by in two seconds."
+        }
+      ]
+    },
+    "slow-motion": {
+      "name": "Slow motion",
+      "plain": "One big moment stretched out, like a dropped glass hanging in the air.",
+      "says": [
+        "slow motion",
+        "slow mo",
+        "slo mo",
+        "slowed down",
+        "big moment",
+        "in the air",
+        "frozen moment"
+      ],
+      "sets": [
+        {
+          "field": "timing.time_scale",
+          "value": 0.5,
+          "term": "time-scale",
+          "why": "Half speed: a one-second fall takes two seconds."
+        },
+        {
+          "field": "timing.motion_cadence",
+          "value": "ones",
+          "term": "motion-cadence",
+          "why": "Slow motion needs a new drawing every frame to stay smooth."
+        }
+      ]
+    }
+  }
+}

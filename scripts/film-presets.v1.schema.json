@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/narrative-token-ssot/blob/main/scripts/film-presets.v1.schema.json",
+  "title": "Film presets, version 1",
+  "description": "What this is: the shape of the film presets file, scripts/film-presets.v1.json. Why it exists: so every preset names its values, the term behind each, and why, and a typo fails at once. How to use it: scripts/film-glossary.mjs checks the presets against it, and checks each value against the shot sheet schema. Next step: run node scripts/plan-film.mjs --looks to see the presets. Keys starting with _ are notes and are never checked.",
+  "type": "object",
+  "required": ["presets"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string", "description": "The link to this schema, so editors can check the file as you type." },
+    "presets": {
+      "type": "object",
+      "description": "One preset per named look, keyed by its id. A shot names one with preset.",
+      "patternProperties": {
+        "^[a-z0-9]+(-[a-z0-9]+)*$": {
+          "type": "object",
+          "required": ["name", "plain", "says", "sets"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "description": "The look's name in plain words." },
+            "plain": { "type": "string", "minLength": 1, "description": "What the shot looks and feels like, in plain words." },
+            "says": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Plain phrases that mean this look, lower case, so a natural answer finds it." },
+            "sets": {
+              "type": "array",
+              "minItems": 1,
+              "description": "The values the preset sets on a shot, each with the term behind it and why.",
+              "items": {
+                "type": "object",
+                "required": ["field", "value", "term", "why"],
+                "additionalProperties": false,
+                "properties": {
+                  "field": { "type": "string", "pattern": "^(size|camera\\.[a-z_]+|timing\\.[a-z_]+|scale\\.[a-z_]+)$", "description": "The shot field it sets: size, or a field of camera, timing or scale. Never duration or timecode: those belong to each shot." },
+                  "value": { "description": "The value it sets, as the shot sheet takes it." },
+                  "term": { "type": "string", "minLength": 1, "description": "The id of the glossary term that explains this value." },
+                  "why": { "type": "string", "minLength": 1, "description": "Why the look uses this value, in plain words." }
+                }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

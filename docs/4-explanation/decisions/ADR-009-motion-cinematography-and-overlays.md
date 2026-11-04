@@ -26,7 +26,7 @@ We checked the sister repo, the app that adopts this framework, before adding an
 
 ## Decision
 
-Every new field is optional. A still story sets none of them and reads exactly as before. A test proves it (`test/motion.test.mjs`). The field help is on [CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](../../3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md), section *Film fields*. The plain meaning of each camera word is on [CAMERA-AND-LOOK-EXPLAINERS-A-D.md](../../3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md).
+Every new field is optional. A still story sets none of them and reads exactly as before. A test proves it (`test/motion.test.mjs`). The field help is on [CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](../../3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md), section *Film fields*. The plain meaning of every film word, with a sketch, is in the [film terms glossary](../../3-reference/FILM-TERMS-GLOSSARY.md); how each field explains itself where you type it is [ADR-010](ADR-010-film-fields-explain-themselves.md).
 
 | Block | Where | Holds | Industry practice it follows |
 |---|---|---|---|

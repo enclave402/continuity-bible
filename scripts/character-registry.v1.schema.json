@@ -777,26 +777,30 @@
           },
           "medium": {
             "type": "string",
+            "x-term": "medium",
             "enum": [
               "still",
               "video"
             ],
-            "description": "still for a picture, video for a moving shot sent to an image-to-video tool. Default still (ADR-009)."
+            "description": "Whether a picture type is one still picture or a moving video shot. Default still (ADR-009)."
           },
           "resolution": {
             "type": "string",
+            "x-term": "resolution",
             "pattern": "^[0-9]+x[0-9]+$",
-            "description": "Delivery size in pixels, width x height, such as 1920x1080."
+            "description": "How many pixels wide and tall the finished film is, written width x height, like 1920x1080. For a video surface."
           },
           "fps": {
             "type": "number",
+            "x-term": "frame-rate",
             "exclusiveMinimum": 0,
-            "description": "Frames per second for a video surface: 24, 25 or 30."
+            "description": "How many still pictures the film shows each second, written as fps (frames per second). For a video surface: 24, 25 or 30."
           },
           "codec": {
             "type": "string",
+            "x-term": "codec",
             "minLength": 1,
-            "description": "The file format the video is delivered in, such as H.264 or ProRes 422."
+            "description": "The way the video file is packed, such as H.264 for the web or ProRes for editing."
           },
           "look_dev": {
             "type": "object",
@@ -805,7 +809,8 @@
             "properties": {
               "style_frames": {
                 "type": "array",
-                "description": "Pictures that set the look. Kept internal; never shipped unless approved and owned.",
+                "x-term": "style-frame",
+                "description": "One finished test picture that shows exactly how the film should look before you make the rest. List the pictures that set the look here. Kept internal; never shipped unless approved and owned.",
                 "items": {
                   "type": "object",
                   "required": [
@@ -817,57 +822,65 @@
                   "properties": {
                     "ref": {
                       "type": "string",
+                      "x-term": "style-frame",
                       "minLength": 1,
-                      "description": "A file path or link to the picture."
+                      "description": "One finished test picture that shows exactly how the film should look before you make the rest. Write a file path or link to the picture."
                     },
                     "shows": {
                       "type": "string",
+                      "x-term": "style-frame",
                       "minLength": 1,
-                      "description": "The one trait this frame shows: the palette, the line, the light."
+                      "description": "One finished test picture that shows exactly how the film should look before you make the rest. Write the one trait this frame shows: the palette, the line, the light."
                     },
                     "license": {
                       "type": "string",
+                      "x-term": "license-note",
                       "minLength": 1,
-                      "description": "Who owns it and what you may do with it. Unknown means reference only, do not ship."
+                      "description": "A short line saying who owns a picture or font and what you are allowed to do with it. Unknown means reference only, do not ship."
                     },
                     "status": {
                       "type": "string",
+                      "x-term": "approval-status",
                       "enum": [
                         "draft",
                         "approved",
                         "rejected"
                       ],
-                      "description": "draft, approved or rejected. Only approved frames guide new work."
+                      "description": "A word on each picture that says whether it is still a try, is approved, or was turned down. draft, approved or rejected. Only approved frames guide new work."
                     },
                     "reference_only": {
                       "type": "boolean",
-                      "description": "True for an outside picture you may study but never copy or ship."
+                      "x-term": "reference-only",
+                      "description": "A tag that says where a picture came from and that it is only for looking at, never for copying or showing. True for an outside picture you may study but never copy or ship."
                     }
                   }
                 }
               },
               "approved_test_frames": {
                 "type": "array",
+                "x-term": "style-frame",
                 "items": {
                   "type": "string",
                   "minLength": 1
                 },
-                "description": "Paths of test frames made in-house and approved as the target look."
+                "description": "One finished test picture that shows exactly how the film should look before you make the rest. List the paths of test frames made in-house and approved as the target look."
               }
             }
           },
           "reference_policy": {
             "type": "object",
+            "x-term": "reference-only",
             "additionalProperties": false,
-            "description": "Outside works used only as reference. A prompt may never name them, and their pictures never ship (ADR-009).",
+            "description": "A tag that says where a picture came from and that it is only for looking at, never for copying or showing. List here the outside works a prompt may never name; their pictures never ship (ADR-009).",
             "properties": {
               "reference_only": {
                 "type": "array",
+                "x-term": "reference-only",
                 "items": {
                   "type": "string",
                   "minLength": 1
                 },
-                "description": "Names of outside works, studios or characters that a prompt must never name."
+                "description": "A tag that says where a picture came from and that it is only for looking at, never for copying or showing. Write the names of outside works, studios or characters that a prompt must never name."
               },
               "why": {
                 "type": "string",

@@ -204,7 +204,7 @@ The character comes first and the setting after, because text encoders weight ea
 
 ## Film fields (optional)
 
-A shot sheet for a short film or an animatic can add the blocks below. Every one is optional: a still story leaves them all out and passes as before. Why they look like this: [ADR-009](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md). The full example: `examples/motion/shot-sheet.json`. What each camera word means, and the safe value to type when you are not sure: [CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md).
+A shot sheet for a short film or an animatic can add the blocks below. Every one is optional: a still story leaves them all out and passes as before. Why they look like this: [ADR-009](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md). The full example: `examples/motion/shot-sheet.json`. What each film word means, the safe value to type when you are not sure, and a small sketch: the [film terms glossary](FILM-TERMS-GLOSSARY.md). Each film field in the schema names its glossary term with `x-term`, and its help text starts with that term's plain sentence ([ADR-010](../4-explanation/decisions/ADR-010-film-fields-explain-themselves.md)). To be asked one plain question at a time instead: `node scripts/plan-film.mjs --ask`.
 
 ```json
 {
@@ -278,6 +278,14 @@ A shot sheet for a short film or an animatic can add the blocks below. Every one
 | `camera.camera_move` | `static`, `drift`, `push-in`, `pull-out`, `pan`, `tilt`, `truck`, `pedestal`, `crane`, `orbit`, `zoom`, `rack-focus`, `handheld`, `aerial` | |
 | `camera.move_speed` | `slow`, `medium`, `fast`, or story-world meters per second | |
 | `camera.easing` | `none`, `in`, `out`, `in-out` | |
+
+### Preset (per shot)
+
+| Field | Meaning | Allowed |
+|---|---|---|
+| `preset` | a named look from `scripts/film-presets.v1.json`, such as `toy-town`, or a list of them in order. It fills the `size`, `camera`, `timing` and `scale` values the shot does not set itself. The shot's own values win; a later preset wins over an earlier one. It never sets a shot's length or timecode | a preset id, or a list of them |
+
+The gate fills presets in before any other check, so every check and the compiled block read the shot as it really is. An unknown preset fails and names the closest one. `node scripts/plan-film.mjs --looks` lists each preset with every value it sets and why.
 
 ### Timing (per shot)
 

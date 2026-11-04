@@ -226,6 +226,14 @@
       "status": "active"
     },
     {
+      "doc_id": "adr-010-film-fields-explain-themselves",
+      "title": "ADR-010 Every film field explains itself: one glossary, plain help where you type, presets, sketches and an eighth-grade dry run",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/decisions/ADR-010-film-fields-explain-themselves.md",
+      "status": "active"
+    },
+    {
       "doc_id": "explain-before-and-after-a-drifted-lead",
       "title": "Before and after: a drifted lead",
       "triadic_leg": "diataxis",
@@ -337,6 +345,14 @@
       "triadic_leg": "diataxis",
       "diataxis_mode": "lookup",
       "canonical_path": "docs/3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "ref-film-terms-glossary",
+      "title": "Film terms glossary",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "lookup",
+      "canonical_path": "docs/3-reference/FILM-TERMS-GLOSSARY.md",
       "status": "active"
     },
     {

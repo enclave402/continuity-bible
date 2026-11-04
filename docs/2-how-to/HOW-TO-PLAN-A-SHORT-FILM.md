@@ -9,7 +9,7 @@ last_reviewed: 2026-11-04
 canonical: true
 what: How to plan a short film or an animatic in the shot sheet, so the gate checks the camera, the clock and the words on screen.
 why: A film is made by several tools from one plan. If the plan is checked data, the tools cannot drift apart, and no caption flashes by too fast to read.
-how: Follow the six steps in order. Every command runs from the folder that holds your character-registry.json.
+how: Let the tool ask you (the quick way), or follow the six steps by hand. Every command runs from the folder that holds your character-registry.json.
 next: Copy the blocks you need from examples/motion/shot-sheet.json into your own shot sheet.
 ---
 
@@ -20,6 +20,25 @@ Outcome: a shot sheet whose shots move. Each shot says where the camera stands, 
 This page is for any film made from a shot sheet. It builds on [HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md](HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md): you already have continuity cards and a shot sheet that pass. For a tilt-shift doll film with an HTML balloon page and a shot list, read [HOW-TO-PLAN-A-DIORAMA-FILM.md](HOW-TO-PLAN-A-DIORAMA-FILM.md) after this one. Every field is on [CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](../3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md), section *Film fields*. Why it is built this way: [ADR-009](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md).
 
 Industry practice this follows: the camera report, the exposure sheet, the edit decision list (EDL) and the caption track. What it adds: the words never live in the plan, only a pointer to them, and every number a person could get wrong is worked out by the [gate](../4-explanation/concepts/GATE.md).
+
+Every film word on this page is explained, with a safe answer and a small sketch, in the [film terms glossary](../3-reference/FILM-TERMS-GLOSSARY.md). You never need another app or a search engine.
+
+## The quick way: let the tool ask you
+
+```bash
+node ../scripts/plan-film.mjs --ask --sheet shot-sheet.json --scene 01-park --write
+```
+
+Before each question it shows what the word means and the safe answer. Press Enter to take the safe answer, type `?` for more help, or answer in your own words: `15 down`, `close`, `160 cm`, `48 frames`, `crossfade`. It says how it read each answer, so nothing is misread in silence. At the start of each shot you can pick a ready-made look by name or by feeling ("make it look tiny" picks Toy town). The words on screen go into the copy file; the shot sheet gets only a pointer to them. It works out how long each caption must stay up from your reading speed.
+
+Two more commands help while you plan:
+
+```bash
+node ../scripts/plan-film.mjs --explain dolly    # what a film word means, and what to type
+node ../scripts/plan-film.mjs --looks            # every ready-made look and what it sets
+```
+
+The steps below do the same by hand, and say what each block is for.
 
 ## 1. Set the film's defaults
 
@@ -74,6 +93,16 @@ Give each moving shot a `camera`, a `timing` and its `overlays`:
 - `on twos` means each drawing is held for two frames: 12 drawings a second at 24 frames a second (finding `ftcs-14`).
 - When the cut runs in a different order from the sheet, list it in `edit.order` as `<scene>/<shot id>`.
 
+### Or pick a ready-made look
+
+Instead of typing camera numbers, a shot can name a preset. It fills the camera, timing, scale and size values the shot does not set itself; the shot's own values win:
+
+```json
+{ "id": "01a", "preset": "toy-town", "timing": { "duration_s": 4 } }
+```
+
+`toy-town` tips the camera 35 degrees down from high up, with an 85 mm lens, a thin sharp stripe with hard blur above and below, the world at four times real speed, and a 1:87 model scale. Each preset lists what it sets and why: `node ../scripts/plan-film.mjs --looks`, or the presets table in the [glossary](../3-reference/FILM-TERMS-GLOSSARY.md). A preset name that does not exist fails, and the message names the closest one.
+
 ## 5. Run the gate
 
 ```bash
@@ -95,7 +124,13 @@ It runs every check on the film fields, along with everything it already checked
 | `gap: ... the shots in the cut run 14 s, 2 s over edit.target_runtime_s (12 s)` | the film is longer than you aimed | trim, or change the target |
 | `gap: ... a wide shot shows a whole figure, and Sam speaks in it` | a speaker may be too small to know | check the frame, or tighten the shot |
 
-A line that starts with `gap:` passes. It asks you to look. The full list is on the [fields page](../3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md), section *What the gate checks*.
+A line that starts with `gap:` passes. It asks you to look.
+
+A field with the wrong kind of value names the film word in plain words and gives the fix. For example:
+
+```text
+scene 14-read-at-1152, shot 14a: camera.elevation_deg is "15 down", words in quotes, but it takes a number. Elevation / tilt angle: how far the camera is tipped up or down, in degrees. Zero is level. Down is a minus number, so 15 down is -15. Fix: Write -15 with no quotes (down is minus). Not sure? 0 degrees, level, ...
+``` The full list is on the [fields page](../3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md), section *What the gate checks*.
 
 ## 6. Compile each shot
 
@@ -117,5 +152,6 @@ The words are not in the block. The picture carries no text, and a prompt that n
 ## Where to go next
 
 - A worked film with its own cast, a shot list and an HTML balloon page: [HOW-TO-PLAN-A-DIORAMA-FILM.md](HOW-TO-PLAN-A-DIORAMA-FILM.md).
-- What each camera word means: [CAMERA-AND-LOOK-EXPLAINERS-A-D.md](../3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md).
+- What each film word means, with a sketch: [FILM-TERMS-GLOSSARY.md](../3-reference/FILM-TERMS-GLOSSARY.md).
+- Why every field explains itself, and how the beginner dry run went: [ADR-010](../4-explanation/decisions/ADR-010-film-fields-explain-themselves.md).
 - The sources behind the reading rate, the timecode and the edit list: `research/corpus/film-timing-and-caption-sources.md`.
