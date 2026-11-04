@@ -55,7 +55,10 @@
   "I": {
    "name": "Color",
    "also_called": "grade, color script",
-   "task": "COA-73"
+   "task": "COA-73",
+   "needs": [
+    "tokens"
+   ]
   },
   "J": {
    "name": "Words on screen",
@@ -2987,9 +2990,7 @@
    "also_called": [
     "light",
     "lighting",
-    "kind of light",
-    "golden hour",
-    "blue hour"
+    "kind of light"
    ],
    "plain": "The main kind of light in a scene, in one word, like hard daylight or lamps at night.",
    "does_to_picture": "It sets the shadows, the brightness and the mood of every shot in the scene.",
@@ -3001,9 +3002,14 @@
     "Two shots of one scene in different light.",
     "Night light with daytime shadows."
    ],
-   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "Golden and blue hour: Wikipedia, Golden hour (photography) and Blue hour. Day, overcast, moon and lamp light: LibreTexts Video Production Handbook (9.6 Lighting Design, 7.10 White Balance). The list of nine kinds is this repo's own (ADR-009).",
+   "source_keys": [
+    "wikipedia-golden-hour-photography",
+    "wikipedia-blue-hour",
+    "libretexts-vph-lighting-design",
+    "libretexts-vph-white-balance"
+   ],
+   "status": "sourced",
    "task": "COA-73",
    "safe_value": "day-soft",
    "choices": {
@@ -3015,7 +3021,7 @@
     "night-moonlight": "dim, cool moonlight",
     "night-practical": "night, lit by lamps and screens in the shot",
     "interior-practical": "a room lit by its own lamps and windows",
-    "mixed": "two kinds at once, like a lamp by a window at dusk"
+    "mixed": "two kinds of light about as strong as each other, like a bright lamp by a window at dusk"
    },
    "answers": {
     "sunny": "day-hard",
@@ -3101,17 +3107,19 @@
    ],
    "plain": "The main light on the scene, the one that makes the strongest shadows.",
    "does_to_picture": "Its side and its color shape the faces and set the mood.",
-   "when_to_pick": "Every scene. Say where it comes from, and give its color in the grade.",
-   "safe_default": "From one side and a little above, like a window beside the character.",
+   "when_to_pick": "Every scene. Say where it comes from. In soft light, like blue hour or a gray sky, it comes from above.",
+   "safe_default": "From one side and a little above, about 45 degrees off the camera, like a window beside the character.",
    "sketch": "docs/3-reference/assets/film-terms/key-light.svg",
    "sketch_shows": "Top view: a figure, a lamp on the left of the frame (frame left) with an arrow to the face, and a shadow falling to the right.",
    "mistakes": [
     "Light from the left in one shot and from the right in the next.",
     "A key light from below by accident, which looks spooky."
    ],
-   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "LibreTexts Video Production Handbook, 9.6 Lighting Design (the key is the main light, typically 45 degrees from the camera).",
+   "source_keys": [
+    "libretexts-vph-lighting-design"
+   ],
+   "status": "sourced",
    "task": "COA-73",
    "answers": {
     "left": "frame left",
@@ -3120,7 +3128,59 @@
     "top": "top center",
     "behind": "from behind",
     "window": "frame left, from a window"
-   }
+   },
+   "tokens": "Name its color in the grade's key_light as a token, like warm-amber. Your palette file holds the real color."
+  },
+  "fill-light": {
+   "name": "Fill light",
+   "group": "H",
+   "also_called": [
+    "fill"
+   ],
+   "plain": "A softer, weaker light from the other side. It fills in the shadows the key light makes.",
+   "does_to_picture": "Lots of fill makes faces flat and calm. Little fill leaves deep shadows and drama.",
+   "when_to_pick": "Most scenes with faces. Use less fill for a scary or sad scene, like a dark hall.",
+   "safe_default": "Half as bright as the key light, from the other side of the camera.",
+   "tokens": "There is no fill field. Say it with contrast: lots of fill is contrast-soft, little fill is contrast-hard.",
+   "sketch": "docs/3-reference/assets/film-terms/fill-light.svg",
+   "sketch_shows": "Top view: a figure, a big lamp on the left labeled key, a smaller lamp on the right labeled fill, and the camera between them.",
+   "mistakes": [
+    "Fill as bright as the key, so the face looks flat.",
+    "Fill from the same side as the key, so it fills nothing."
+   ],
+   "source": "LibreTexts Video Production Handbook, 9.6 Lighting Design (fill controls the key's shadows from the other side, as bright or dimmer; half as bright is its example).",
+   "source_keys": [
+    "libretexts-vph-lighting-design"
+   ],
+   "status": "sourced",
+   "task": "COA-73"
+  },
+  "rim-light": {
+   "name": "Rim light (back light)",
+   "group": "H",
+   "also_called": [
+    "back light",
+    "backlight",
+    "hair light",
+    "rim"
+   ],
+   "plain": "A light behind the character that draws a thin bright edge around the head and shoulders.",
+   "does_to_picture": "The character stands out from a dark background, as if outlined in light.",
+   "when_to_pick": "Night scenes and dark rooms, where a character in dark clothes would melt into the dark.",
+   "safe_default": "One rim light, behind and a little above, on the side away from the key light.",
+   "sketch": "docs/3-reference/assets/film-terms/rim-light.svg",
+   "sketch_shows": "A dark figure seen from the front, a bright orange edge on its head and shoulders, and a lamp behind it.",
+   "mistakes": [
+    "A rim so bright it glows like a halo.",
+    "A rim with nothing in the world to explain it, like the moon or a lamp."
+   ],
+   "source": "LibreTexts Video Production Handbook, 9.6 Lighting Design (the back light, also called a hair light, sits behind and separates the subject from the background); Adorama (a practical can act as a rim light).",
+   "source_keys": [
+    "libretexts-vph-lighting-design",
+    "adorama-practical-lights"
+   ],
+   "status": "sourced",
+   "task": "COA-73"
   },
   "practical-light": {
    "name": "Practical (a light you can see)",
@@ -3133,16 +3193,170 @@
    "plain": "A lamp, screen or candle you can see in the picture that also lights the scene.",
    "does_to_picture": "It makes the light feel real, because the viewer can see where it comes from.",
    "when_to_pick": "Night and room scenes: a desk lamp, a phone glow, a fridge light.",
-   "safe_default": "One practical per scene, near the main character.",
+   "safe_default": "One practical per scene, near the main character. Let the key light seem to come from it.",
    "sketch": "docs/3-reference/assets/film-terms/practical-light.svg",
    "sketch_shows": "A dark room, a glowing lamp, and lines of light from the lamp onto a face.",
    "mistakes": [
     "A lamp that is switched on but lights nothing.",
     "Listing a person as a practical; it must be a prop."
    ],
-   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "Adorama, What Are Practical Lights (visible on screen, dimmer than film lights, helped by lights made to match them); No Film School 2015 (a practical's source is in frame).",
+   "source_keys": [
+    "adorama-practical-lights",
+    "nofilmschool-2015-practical-light-primer"
+   ],
+   "status": "sourced",
+   "task": "COA-73",
+   "tokens": "Name their color in practicals as a token, like lamp-tungsten (a warm lamp). List the lamps by prop id, each object's short name."
+  },
+  "color-temperature": {
+   "name": "Color temperature (warm or cool light)",
+   "group": "H",
+   "also_called": [
+    "colour temperature",
+    "kelvin",
+    "white balance",
+    "warm light",
+    "cool light"
+   ],
+   "plain": "How orange or blue a light looks, counted in kelvin (K). Low numbers look warm orange; high numbers look cool blue.",
+   "does_to_picture": "Warm light feels cozy, like a lamp. Cool light feels calm, cold or lonely, like a gray day.",
+   "when_to_pick": "When you pick a light's color token: a lamp is warm, the noon sun is near white.",
+   "safe_default": "Lamps about 3200 K, daylight about 5600 K, sunrise light about 2000 K.",
+   "tokens": "The bible stores no kelvin numbers. Name the token by its warmth, like lamp-tungsten or daylight.",
+   "sketch": "docs/3-reference/assets/film-terms/color-temperature.svg",
+   "sketch_shows": "A bar from orange to blue, with marks at 2000 K sunrise, 3200 K lamp and 5600 K daylight.",
+   "mistakes": [
+    "A warm lamp and cool daylight in one shot by accident.",
+    "Thinking a bigger number means warmer. It means bluer."
+   ],
+   "source": "LibreTexts Video Production Handbook, 7.10 White Balance (kelvin; daylight about 5600 K, indoor tungsten about 3200 K); Wikipedia, Golden hour (photography) (about 2000 K near sunrise or sunset, 5500 K at midday).",
+   "source_keys": [
+    "libretexts-vph-white-balance",
+    "wikipedia-golden-hour-photography"
+   ],
+   "status": "sourced",
+   "task": "COA-73"
+  },
+  "golden-hour": {
+   "name": "Golden hour",
+   "group": "H",
+   "also_called": [
+    "magic hour",
+    "sunset light",
+    "sunrise light"
+   ],
+   "plain": "The short time just after sunrise or before sunset, when the low sun makes warm, soft light.",
+   "does_to_picture": "Warm orange light, soft faces and long shadows. It can feel hopeful, sweet or a little sad.",
+   "when_to_pick": "An ending, a first meeting or a walk home, like the light at the end of a summer day.",
+   "safe_default": "golden-hour for a low sun in the evening or the morning.",
+   "sketch": "docs/3-reference/assets/film-terms/golden-hour.svg",
+   "sketch_shows": "A low orange sun on the horizon, a small figure, and a long shadow stretching away from the sun.",
+   "mistakes": [
+    "Golden light in a scene set at noon.",
+    "Short shadows. A low sun always makes long ones."
+   ],
+   "source": "Wikipedia, Golden hour (photography) (redder, softer light shortly after sunrise or before sunset; longer shadows; no single sun-angle definition).",
+   "source_keys": [
+    "wikipedia-golden-hour-photography"
+   ],
+   "status": "sourced",
+   "task": "COA-73",
+   "value": "golden-hour",
+   "says": [
+    "golden hour",
+    "magic hour",
+    "sunset light",
+    "sunrise light",
+    "evening sun"
+   ],
+   "tokens": "Key light: a warm token like golden-sun. The light is soft, so a soft contrast token fits."
+  },
+  "blue-hour": {
+   "name": "Blue hour",
+   "group": "H",
+   "also_called": [
+    "twilight",
+    "dusk light"
+   ],
+   "plain": "The short time after sunset or before sunrise, when the sun is below the edge of the world and the sky glows blue.",
+   "does_to_picture": "Soft, cool light from the whole sky, with no sharp shadows. Lamps and windows look extra warm against it.",
+   "when_to_pick": "A quiet or lonely moment, or the start of a night out, when the streetlights come on.",
+   "safe_default": "blue-hour, even with a phone or a lit window in the shot. List those as practicals.",
+   "sketch": "docs/3-reference/assets/film-terms/blue-hour.svg",
+   "sketch_shows": "A dark blue sky with the sun just under the horizon line, a house with one warm lit window, and no shadows.",
+   "mistakes": [
+    "Sharp shadows. The sun is down, so there are none.",
+    "Calling it night. There is still light in the sky."
+   ],
+   "source": "Wikipedia, Blue hour (the sun several degrees below the horizon; about 20 to 30 minutes at mid-latitudes); Wikipedia, Golden hour (photography) (no sharp shadows).",
+   "source_keys": [
+    "wikipedia-blue-hour",
+    "wikipedia-golden-hour-photography"
+   ],
+   "status": "sourced",
+   "task": "COA-73",
+   "value": "blue-hour",
+   "says": [
+    "blue hour",
+    "after sunset",
+    "before sunrise",
+    "twilight"
+   ],
+   "tokens": "Key light from the sky: a cool token like dusk-blue. Lamps, windows and screens get their own tokens."
+  },
+  "day-for-night": {
+   "name": "Day for night",
+   "group": "H",
+   "also_called": [
+    "day-for-night",
+    "american night",
+    "fake night"
+   ],
+   "plain": "Making a night scene out of daytime pictures, by making them darker and bluer afterwards.",
+   "does_to_picture": "The scene reads as night, but faces stay easy to see. Pushed too far, it looks fake.",
+   "when_to_pick": "A night scene where the image tool keeps making faces too dark or muddy to read.",
+   "safe_default": "Ask for soft day light with no sky in the shot. Then use a dark, cool night grade.",
+   "tokens": "Write it as a grade: a cool lift token like shadow-cool, mid-dark for gamma and sat-low.",
+   "sketch": "docs/3-reference/assets/film-terms/day-for-night.svg",
+   "sketch_shows": "Two frames of one hillside: by day with a sun, an arrow, then the same hill and tree in dark blue with a moon.",
+   "mistakes": [
+    "A bright sky in the shot, which gives the trick away.",
+    "Hard sun shadows that no moon could make."
+   ],
+   "source": "Wikipedia, Day for night (filmed in daylight, then darker with a blue tint, typically about two stops; the daytime sky must be darkened).",
+   "source_keys": [
+    "wikipedia-day-for-night"
+   ],
+   "status": "sourced",
+   "task": "COA-73"
+  },
+  "color-script": {
+   "name": "Color script",
+   "group": "I",
+   "also_called": [
+    "colour script",
+    "color plan",
+    "grades"
+   ],
+   "plain": "The plan of the whole film in color: one look per part of the film, in story order.",
+   "does_to_picture": "You see the mood change across the film at a glance, and each scene keeps to its plan.",
+   "when_to_pick": "Before you pick colors for any one scene. Like a mood map of the story.",
+   "safe_default": "Three to five looks for a short film. Name each one, like school-morning or late-night-kitchen.",
+   "tokens": "Each look is one grade under grades. Every value in it is a token name, never a color code.",
+   "sketch": "docs/3-reference/assets/film-terms/color-script.svg",
+   "sketch_shows": "A strip of five small frames in story order: warm at the start, dark blue in the middle, warm again at the end.",
+   "mistakes": [
+    "Picking each scene's colors alone, so the film has no shape.",
+    "Twenty looks for a one-minute film."
+   ],
+   "source": "Ralph Eggleston on the color script (AWN 2015); The Art of Pixar (color scripts); Hyperallergic 2021 (a common animation practice, not a Pixar invention).",
+   "source_keys": [
+    "sarto-2015-awn-eggleston-inside-out",
+    "amidi-2011-art-of-pixar-colorscripts",
+    "solarin-2021-hyperallergic-art-of-pixar"
+   ],
+   "status": "sourced",
    "task": "COA-73"
   },
   "grade": {
@@ -3151,8 +3365,6 @@
    "also_called": [
     "color grade",
     "colour grade",
-    "color script",
-    "colour script",
     "grading",
     "look"
    ],
@@ -3161,19 +3373,21 @@
    "when_to_pick": "Each part of the film that feels different: a happy morning, a sad night.",
    "safe_default": "One grade per scene. Name it after the place and time, like school-morning.",
    "sketch": "docs/3-reference/assets/film-terms/grade.svg",
-   "sketch_shows": "A strip of five small frames, each a different color mood, with a name tag under each.",
+   "sketch_shows": "One frame tagged late-night-kitchen, with its token names listed beside it: key light warm-amber, saturation sat-low, contrast contrast-soft.",
    "mistakes": [
     "A new grade for every shot.",
     "Typing color codes like #ffaa00; write palette names instead."
    ],
-   "source": "Ralph Eggleston on the color script (AWN 2015); The Art of Pixar (color scripts); Winder and Dowlatabadi 2019 (color keys). The grade fields themselves: UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source": "The grade fields are the usual grading controls: Blackmagic DaVinci Resolve (lift, gamma, gain, contrast, saturation); Foundry Nuke Grade and ColorCorrect. Winder and Dowlatabadi 2019 (color keys).",
    "source_keys": [
-    "sarto-2015-awn-eggleston-inside-out",
-    "amidi-2011-art-of-pixar-colorscripts",
+    "blackmagic-davinci-resolve-color",
+    "foundry-nuke-grade-node",
+    "foundry-nuke-colorcorrect-node",
     "winder-producing-animation-2019"
    ],
-   "status": "sourced-in-part",
-   "task": "COA-73"
+   "status": "sourced",
+   "task": "COA-73",
+   "tokens": "Each field of a grade holds one token name: key_light, practicals, saturation, contrast, lift, gamma, gain. Your palette file holds the real values."
   },
   "design-token": {
    "name": "Design-token name",
@@ -3191,14 +3405,17 @@
    "sketch": "docs/3-reference/assets/film-terms/design-token.svg",
    "sketch_shows": "A paint chip labeled warm-amber, with arrows from it to three frames.",
    "mistakes": [
-    "A hex code like #ffaa00.",
+    "A color code like #ffaa00 (a hex code).",
     "Spaces or capitals in the name, like Warm Amber."
    ],
-   "source": "This repo's rule, ADR-009 (no hex in the bible).",
-   "source_keys": [],
-   "status": "repo-rule",
+   "source": "Design Tokens Format Module 2025.10 (a token is a name with a value; names may not hold { } or a dot); this repo's rule, ADR-009 (no hex in the bible).",
+   "source_keys": [
+    "dtcg-format-2025-10"
+   ],
+   "status": "sourced",
    "task": "COA-73",
-   "form": "warm-amber"
+   "form": "warm-amber",
+   "tokens": "This is the token itself. A palette file, such as palette.tokens.json, gives each name its real color or number."
   },
   "saturation": {
    "name": "Saturation",
@@ -3217,11 +3434,15 @@
     "Very high saturation everywhere, so nothing stands out.",
     "A sad scene in loud, bright colors by accident."
    ],
-   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "Foundry Nuke, Saturation node (saturation is color intensity; 0 gives a gray picture, 1 is no change); Blackmagic DaVinci Resolve color page.",
+   "source_keys": [
+    "foundry-nuke-saturation-node",
+    "blackmagic-davinci-resolve-color"
+   ],
+   "status": "sourced",
    "task": "COA-73",
-   "form": "sat-normal"
+   "form": "sat-normal",
+   "tokens": "Keep three tokens in your palette, like sat-low, sat-normal and sat-high. The grade names one; the palette sets how much."
   },
   "contrast": {
    "name": "Contrast",
@@ -3237,11 +3458,15 @@
     "Hard contrast that hides faces in black.",
     "Contrast so soft the picture looks foggy."
    ],
-   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "Foundry Nuke, ColorCorrect node (contrast over the whole picture, the shadows, mid-tones or highlights); LibreTexts 9.6 Lighting Design (a dimmer fill makes contrast and shape).",
+   "source_keys": [
+    "foundry-nuke-colorcorrect-node",
+    "libretexts-vph-lighting-design"
+   ],
+   "status": "sourced",
    "task": "COA-73",
-   "form": "contrast-normal"
+   "form": "contrast-normal",
+   "tokens": "Keep tokens like contrast-soft, contrast-normal and contrast-hard. A scene with lots of fill light goes with a softer one."
   },
   "lift": {
    "name": "Lift (shadows)",
@@ -3260,11 +3485,15 @@
     "Raising the shadows so far that night looks like fog.",
     "Tinting shadows and highlights the same way, which looks like a filter."
    ],
-   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "Foundry Nuke, Grade node (lift sets the color the darkest parts turn); Blackmagic DaVinci Resolve (lift, also called shadows).",
+   "source_keys": [
+    "foundry-nuke-grade-node",
+    "blackmagic-davinci-resolve-color"
+   ],
+   "status": "sourced",
    "task": "COA-73",
-   "form": "shadow-neutral"
+   "form": "shadow-neutral",
+   "tokens": "Name the shadows' mood, like shadow-cool or shadow-warm. The palette holds the real tint; the bible never does."
   },
   "gamma": {
    "name": "Gamma (mid-tones)",
@@ -3284,11 +3513,15 @@
     "Tinting the mid-tones so skin turns green.",
     "Using gamma to fix one dark corner."
    ],
-   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "Foundry Nuke, Grade node (gamma lightens or darkens the mid-tones); Blackmagic DaVinci Resolve (gamma, also called mid-tones).",
+   "source_keys": [
+    "foundry-nuke-grade-node",
+    "blackmagic-davinci-resolve-color"
+   ],
+   "status": "sourced",
    "task": "COA-73",
-   "form": "mid-neutral"
+   "form": "mid-neutral",
+   "tokens": "Name the mid-tones' mood, like mid-neutral, mid-bright or mid-dark. Keep skin close to neutral."
   },
   "gain": {
    "name": "Gain (highlights)",
@@ -3307,11 +3540,15 @@
     "Pushing highlights until they turn flat white.",
     "Warm highlights at night with no warm lamp to explain them."
    ],
-   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "Foundry Nuke, Grade node (gain sets the color the brightest parts turn); Blackmagic DaVinci Resolve (gain, also called highlights).",
+   "source_keys": [
+    "foundry-nuke-grade-node",
+    "blackmagic-davinci-resolve-color"
+   ],
+   "status": "sourced",
    "task": "COA-73",
-   "form": "highlight-neutral"
+   "form": "highlight-neutral",
+   "tokens": "Name the highlights' mood, like highlight-warm for lamp light or highlight-cool for moonlight."
   },
   "lut": {
    "name": "LUT (look-up table)",
@@ -3332,9 +3569,46 @@
     "Stacking two LUTs, which doubles the look.",
     "Treating a LUT as the whole grade and skipping the grade names."
    ],
-   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "Foundry Nuke, Vectorfield node (applies lookup tables, ready-made files such as .cube); Wikipedia, 3D lookup table (used for grading and to map one color space to another).",
+   "source_keys": [
+    "foundry-nuke-vectorfield-node",
+    "wikipedia-3d-lookup-table"
+   ],
+   "status": "sourced",
+   "task": "COA-73",
+   "tokens": "A LUT is a file, not a token. Write its file name in lut, and keep the token names so the look stays readable."
+  },
+  "color-space": {
+   "name": "Color space",
+   "group": "I",
+   "also_called": [
+    "colour space",
+    "srgb",
+    "rec 709",
+    "rec. 709",
+    "bt.709",
+    "display p3",
+    "gamut"
+   ],
+   "plain": "The set of colors a screen or a file can show, with a name such as sRGB or Rec. 709.",
+   "does_to_picture": "The same color numbers look different in two color spaces. Matched, you see the colors you planned.",
+   "when_to_pick": "Once, when you set up the palette and the finished file. Web pages use sRGB.",
+   "safe_default": "sRGB for the palette. Rec. 709 for an HD video file.",
+   "tokens": "In a .tokens.json file each color says its colorSpace, like srgb. The bible only names the token.",
+   "sketch": "docs/3-reference/assets/film-terms/color-space.svg",
+   "sketch_shows": "A big curved shape holding all colors, a smaller triangle inside it labeled sRGB, and a token chip pointing into the triangle.",
+   "mistakes": [
+    "Copying color numbers from one color space to another unchanged.",
+    "A wide color space for a web video most screens cannot show."
+   ],
+   "source": "W3C CSS Color 4 (sRGB is the default; Display P3 and BT.2020 are named spaces); ITU-R BT.709 (the HDTV standard); Design Tokens Color Module 2025.10 (each color names its colorSpace); Wikipedia, 3D lookup table.",
+   "source_keys": [
+    "w3c-css-color-4",
+    "itu-r-bt-709",
+    "dtcg-color-2025-10",
+    "wikipedia-3d-lookup-table"
+   ],
+   "status": "sourced",
    "task": "COA-73"
   },
   "reading-speed": {
@@ -3349,7 +3623,7 @@
    "plain": "How many words a second a viewer can read. The tool uses it to keep words on screen long enough.",
    "does_to_picture": "Nothing inside a frame. It sets the shortest time a caption or bubble may stay up.",
    "when_to_pick": "Any film with words on screen. Go slower for young viewers.",
-   "safe_default": "3 for grown-ups. About 2 for young children.",
+   "safe_default": "3 for grown-ups. About 2.5 for a film for kids. About 2 for young children.",
    "feels_like": "At 3 words a second, a 6-word bubble needs 2 seconds.",
    "sketch": "docs/3-reference/assets/film-terms/reading-speed.svg",
    "sketch_shows": "A bubble with six word blocks, a stopwatch at 2 s, and the sum: 6 words at 3 a second is 2 s.",
@@ -3357,9 +3631,10 @@
     "Setting it high so the words fit, which makes them flash by.",
     "Forgetting that names and sound words count too."
    ],
-   "source": "BBC Subtitle Guidelines (160 to 180 words a minute, 2.67 to 3 a second); DCMP Captioning Key (130 a minute for lower levels, about 2.17 a second).",
+   "source": "BBC Subtitle Guidelines (160 to 180 words a minute, 2.67 to 3 a second); Netflix English (USA) Timed Text Style Guide (17 characters a second for children's programs against 20 for adults, so about 2.5 words); DCMP Captioning Key (130 a minute for lower levels, about 2.17 a second).",
    "source_keys": [
     "bbc-subtitle-guidelines",
+    "netflix-timed-text-style-guide-english-usa",
     "dcmp-captioning-key-presentation-rate"
    ],
    "status": "sourced",
@@ -3372,11 +3647,40 @@
     "grown up": 3,
     "grown-up": 3,
     "grown-ups": 3,
-    "kids": 2,
-    "children": 2,
-    "child": 2,
-    "young": 2
+    "kids": 2.5,
+    "children": 2.5,
+    "child": 2.5,
+    "young": 2,
+    "tweens": 2.5,
+    "young children": 2,
+    "young kids": 2,
+    "little kids": 2
    }
+  },
+  "characters-per-second": {
+   "name": "Characters a second (CPS)",
+   "group": "J",
+   "also_called": [
+    "cps",
+    "characters per second"
+   ],
+   "plain": "Reading speed counted in letters, spaces and marks each second, instead of in words.",
+   "does_to_picture": "Nothing in the frame. A caption with more characters than this allows is up too short to read.",
+   "when_to_pick": "When a caption guide or a video site gives its limit in CPS, not in words a second.",
+   "safe_default": "17 for children's films, 20 for grown-ups. This tool counts words instead: 2 or 3 a second.",
+   "feels_like": "At 17 a second, a caption of 34 characters needs 2 seconds.",
+   "sketch": "docs/3-reference/assets/film-terms/characters-per-second.svg",
+   "sketch_shows": "A caption made of 34 small boxes, one per character, a stopwatch at 2 s, and the sum: 34 at 17 a second is 2 s.",
+   "mistakes": [
+    "Counting words when the guide means characters.",
+    "Using the grown-up limit for a children's film."
+   ],
+   "source": "Netflix English (USA) Timed Text Style Guide (up to 20 characters a second for adults, 17 for children; 42 characters a line).",
+   "source_keys": [
+    "netflix-timed-text-style-guide-english-usa"
+   ],
+   "status": "sourced",
+   "task": "COA-73"
   },
   "overlay": {
    "name": "Overlay (words on screen)",
@@ -3391,19 +3695,20 @@
    "plain": "Words shown over the moving picture, like a speech bubble or a caption, kept apart from the picture itself.",
    "does_to_picture": "The words float on top. The picture under them has no text in it.",
    "when_to_pick": "Any time a viewer must read something: a line someone says, a place name, a title.",
-   "safe_default": "One caption or bubble at a time, kept short.",
+   "safe_default": "Keep each one short. When two show at once, the first to read sits on the left or on top.",
    "sketch": "docs/3-reference/assets/film-terms/overlay.svg",
    "sketch_shows": "A picture frame, and a clear sheet above it holding a speech bubble, with an arrow showing it lies on top.",
    "mistakes": [
     "Asking the picture tool to draw the words into the frame.",
-    "Two bubbles at once, so nobody knows which to read first."
+    "Two bubbles in the wrong order: the first line goes on the left or on top."
    ],
-   "source": "Netflix Timed Text Style Guide; BBC Subtitle Guidelines; this repo's ADR-009 (no words in the picture). One at a time: UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source": "Netflix Timed Text Style Guide; BBC Subtitle Guidelines; Wikipedia, Speech balloon (read left to right in English, stacks from the top down); this repo's ADR-009 (no words in the picture).",
    "source_keys": [
     "netflix-timed-text-style-guide-general",
-    "bbc-subtitle-guidelines"
+    "bbc-subtitle-guidelines",
+    "wikipedia-speech-balloon"
    ],
-   "status": "sourced-in-part",
+   "status": "sourced",
    "task": "COA-73"
   },
   "overlay-type": {
@@ -3458,6 +3763,128 @@
     "big title": "title"
    }
   },
+  "speech-balloon": {
+   "name": "Speech balloon (bubble)",
+   "group": "J",
+   "also_called": [
+    "speech bubble",
+    "word balloon",
+    "balloon"
+   ],
+   "plain": "A rounded shape that holds the words a character says out loud, with a tail that points at them.",
+   "does_to_picture": "The viewer reads the line and knows at once who said it, even with no sound.",
+   "when_to_pick": "A character talks and the film has no voices, or you want the words seen, like in a comic.",
+   "safe_default": "bubble, with the speaker's token, a short line, and the tail toward the speaker's mouth.",
+   "sketch": "docs/3-reference/assets/film-terms/speech-balloon.svg",
+   "sketch_shows": "A figure, and a rounded balloon above and to the left of it, with a pointed tail aimed at the mouth.",
+   "mistakes": [
+    "Too many words to read in the time it is up.",
+    "Balloons out of reading order, the right one before the left."
+   ],
+   "source": "Blambot, Comic Book Grammar and Tradition (the tail points to the mouth); Wikipedia, Speech balloon (read left to right in English); BBC Subtitle Guidelines (reading speed).",
+   "source_keys": [
+    "blambot-comic-book-grammar",
+    "wikipedia-speech-balloon",
+    "bbc-subtitle-guidelines"
+   ],
+   "status": "sourced",
+   "task": "COA-73",
+   "value": "bubble",
+   "says": [
+    "speech bubble",
+    "speech balloon",
+    "word balloon",
+    "balloon",
+    "talking"
+   ]
+  },
+  "balloon-tail": {
+   "name": "Balloon tail",
+   "group": "J",
+   "also_called": [
+    "tail",
+    "pointer"
+   ],
+   "plain": "The pointed part of a speech balloon that aims at the character who is talking.",
+   "does_to_picture": "It shows who said the words, even with two characters in the shot.",
+   "when_to_pick": "Every balloon whose speaker is in the shot. A voice from out of the shot gets no tail.",
+   "safe_default": "Aim it at the mouth, and stop it a little more than halfway there.",
+   "sketch": "docs/3-reference/assets/film-terms/balloon-tail.svg",
+   "sketch_shows": "A balloon, a head, and a tail that stops just past halfway, with a dotted line showing it aims at the mouth.",
+   "mistakes": [
+    "A tail that points at the wrong character.",
+    "Thought bubbles aimed at the mouth. They go toward the head."
+   ],
+   "source": "Blambot, Comic Book Grammar and Tradition (point to the mouth; end at about 50 to 60 percent of the way; thought tails go to the head); Wikipedia, Speech balloon (no tail for an unseen speaker).",
+   "source_keys": [
+    "blambot-comic-book-grammar",
+    "wikipedia-speech-balloon"
+   ],
+   "status": "sourced",
+   "task": "COA-73"
+  },
+  "caption": {
+   "name": "Caption",
+   "group": "J",
+   "also_called": [
+    "subtitles",
+    "closed captions",
+    "open captions",
+    "narration box"
+   ],
+   "plain": "Words on screen with no balloon: what is said or heard, or a narrator's line, often at the bottom.",
+   "does_to_picture": "Viewers who cannot hear, or who have the sound off, still follow the story.",
+   "when_to_pick": "Narration, a sound like a door bang, a time or a place, or a voice from out of the shot.",
+   "safe_default": "caption, at the bottom center, one or two short lines.",
+   "sketch": "docs/3-reference/assets/film-terms/caption.svg",
+   "sketch_shows": "A frame with a short two-line text box at the bottom center, and a small sound icon with a line through it.",
+   "mistakes": [
+    "Three lines or more at once. Keep it to two.",
+    "Leaving out a sound that matters, like a phone buzzing."
+   ],
+   "source": "W3C WAI, Captions/Subtitles (captions hold the speech and the sounds needed to follow; closed or open); Netflix General Requirements (top or bottom, centered, two lines at most).",
+   "source_keys": [
+    "w3c-wai-captions-subtitles",
+    "netflix-timed-text-style-guide-general"
+   ],
+   "status": "sourced",
+   "task": "COA-73",
+   "value": "caption",
+   "says": [
+    "subtitles",
+    "closed captions",
+    "narration box",
+    "words at the bottom"
+   ]
+  },
+  "caption-file": {
+   "name": "Caption file (SRT / WebVTT)",
+   "group": "J",
+   "also_called": [
+    "srt",
+    "webvtt",
+    "vtt",
+    "subtitle file",
+    "timed text file"
+   ],
+   "plain": "A plain text file that lists each caption with its start and end time, so a video player can show it.",
+   "does_to_picture": "Viewers can turn the words on or off, and the words stay sharp on any screen.",
+   "when_to_pick": "When the film goes on a web page or a video site that reads caption files.",
+   "safe_default": "WebVTT (.vtt) for the web. It starts with the word WEBVTT, then one block per caption.",
+   "sketch": "docs/3-reference/assets/film-terms/caption-file.svg",
+   "sketch_shows": "A text file with WEBVTT on top, then one block: 00:00:01.000 --> 00:00:03.000 and a line of words under it.",
+   "mistakes": [
+    "A comma in a WebVTT time. WebVTT uses a dot; SRT uses a comma.",
+    "No blank line between two captions."
+   ],
+   "source": "W3C WebVTT (a file starts with WEBVTT; for the HTML track element); Library of Congress, SubRip (SRT) (a number, start --> end with a comma, the words, a blank line).",
+   "source_keys": [
+    "w3c-webvtt1",
+    "loc-fdd-subrip-srt"
+   ],
+   "status": "sourced",
+   "task": "COA-73"
+  },
   "speaker": {
    "name": "Speaker",
    "group": "J",
@@ -3490,18 +3917,22 @@
     "position of the bubble"
    ],
    "plain": "Where a bubble or caption sits on the screen: next to a character, or at a place in the frame.",
-   "does_to_picture": "It keeps the words near the one who says them, and off faces.",
+   "does_to_picture": "It keeps the words near the one who says them, and off mouths, faces and signs.",
    "when_to_pick": "Every overlay.",
-   "safe_default": "above-left of the speaker for a bubble; lower-third for a caption.",
+   "safe_default": "above-left of the speaker for a bubble; lower-third for a caption. Keep both 5 percent in from each edge (title-safe).",
    "sketch": "docs/3-reference/assets/film-terms/overlay-anchor.svg",
    "sketch_shows": "A frame split into a three by three grid, with labels for top-center, above-left of a figure, and lower-third.",
    "mistakes": [
     "A bubble over the speaker's face.",
     "A caption in the middle of the action."
    ],
-   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "BBC Subtitle Guidelines (never cover a speaker's mouth or on-screen text); Netflix General Requirements (top or bottom, centered, clear of on-screen text); EBU R 95 (safe areas).",
+   "source_keys": [
+    "bbc-subtitle-guidelines",
+    "netflix-timed-text-style-guide-general",
+    "ebu-r95-safe-areas"
+   ],
+   "status": "sourced",
    "task": "COA-73",
    "answers": {
     "top": "top-center",
@@ -3517,6 +3948,33 @@
     "upper right": "above-right"
    }
   },
+  "title-safe": {
+   "name": "Title-safe area",
+   "group": "J",
+   "also_called": [
+    "title safe",
+    "graphics safe",
+    "safe area",
+    "action safe",
+    "safe margins"
+   ],
+   "plain": "An inner box, a little smaller than the frame, that keeps words away from the edges.",
+   "does_to_picture": "Words stay whole on every screen, even one that cuts off the edges.",
+   "when_to_pick": "Every caption, bubble, name label and title.",
+   "safe_default": "Keep words 5 percent in from every edge. Keep the action 3.5 percent in.",
+   "sketch": "docs/3-reference/assets/film-terms/title-safe.svg",
+   "sketch_shows": "A frame with two dashed boxes inside it: the outer one 3.5 percent in, labeled action, the inner one 5 percent in, labeled words.",
+   "mistakes": [
+    "A caption that touches the bottom edge.",
+    "A name label in a corner, cut off on some screens."
+   ],
+   "source": "EBU R 95, Safe areas for 16:9 television production (action-safe 3.5 percent and graphics-safe 5 percent in from each edge).",
+   "source_keys": [
+    "ebu-r95-safe-areas"
+   ],
+   "status": "sourced",
+   "task": "COA-73"
+  },
   "overlay-time": {
    "name": "When the words show (in and out)",
    "group": "J",
@@ -3529,7 +3987,7 @@
    "plain": "When a bubble or caption shows up and when it leaves, in seconds from the start of the shot.",
    "does_to_picture": "Words appear and vanish with the action, and stay long enough to read.",
    "when_to_pick": "Every overlay.",
-   "safe_default": "In at 0.5 s. Out when the words have had time to be read; the guided tool works it out.",
+   "safe_default": "In when the speaker starts talking, or at 0.5 s. Out no sooner than the reading time; the guided tool works it out.",
    "feels_like": "At 3 words a second, 6 words need 2 seconds up.",
    "sketch": "docs/3-reference/assets/film-terms/overlay-time.svg",
    "sketch_shows": "A shot bar from 0 to 5 s, with a caption block on top from 0.5 to 3.5 s.",
@@ -3537,8 +3995,9 @@
     "Taking the words away before the reader can finish.",
     "Leaving them up after the shot has ended."
    ],
-   "source": "Netflix Timed Text Style Guide (at least five sixths of a second, at most 7 seconds); DCMP Captioning Key (at least 1 second and 10 frames, at most 6 seconds).",
+   "source": "BBC Subtitle Guidelines (5.1: words appear when the speech starts); Netflix Timed Text Style Guide (at least five sixths of a second, at most 7 seconds); DCMP Captioning Key (at least 1 second and 10 frames, at most 6 seconds).",
    "source_keys": [
+    "bbc-subtitle-guidelines",
     "netflix-timed-text-style-guide-general",
     "dcmp-captioning-key-text"
    ],
@@ -3599,9 +4058,12 @@
     "Writing 1080p; write 1920x1080.",
     "Width and height swapped for a phone video."
    ],
-   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "YouTube Help, Video resolution and aspect ratios (2160p 3840x2160, 1080p 1920x1080, 720p 1280x720 for 16:9); ITU-R BT.709 (the HDTV standard).",
+   "source_keys": [
+    "youtube-help-resolution-aspect-ratio",
+    "itu-r-bt-709"
+   ],
+   "status": "sourced",
    "task": "COA-73",
    "safe_value": "1920x1080",
    "form": "1920x1080",
@@ -3636,9 +4098,13 @@
     "A shape that does not match the resolution, like 16:9 with 1080x1920.",
     "Changing the shape halfway through the film."
    ],
-   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "YouTube Help, Recommended upload encoding settings (16:9 is standard; vertical and square fit too); YouTube Help, Shorts (vertical); Wikipedia, Aspect ratio (2.39:1 and 1.85:1 in cinema).",
+   "source_keys": [
+    "youtube-help-upload-encoding-settings",
+    "youtube-help-shorts-get-started",
+    "wikipedia-aspect-ratio-image"
+   ],
+   "status": "sourced",
    "task": "COA-73",
    "safe_value": "16:9",
    "form": "16:9",
@@ -3706,18 +4172,77 @@
    "plain": "The way the video file is packed, such as H.264 for the web or ProRes for editing.",
    "does_to_picture": "Nothing you can see if it is chosen well. It sets the file size and which tools can open it.",
    "when_to_pick": "Once, from where the film will play.",
-   "safe_default": "H.264 for the web.",
+   "safe_default": "H.264, inside an MP4 file, for the web.",
    "sketch": "docs/3-reference/assets/film-terms/codec.svg",
    "sketch_shows": "Two boxes: a small one labeled H.264, web, and a big one labeled ProRes, editing.",
    "mistakes": [
     "Sending a huge editing file to the web.",
     "A format the editing tool cannot open."
    ],
-   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
-   "source_keys": [],
-   "status": "unverified",
+   "source": "MDN, Web video codec guide (a codec packs the video; H.264 is widely used); YouTube Help, Recommended upload encoding settings (H.264); Apple, About Apple ProRes (an editing codec, about 147 Mbps at 1080p).",
+   "source_keys": [
+    "mdn-web-video-codec-guide",
+    "youtube-help-upload-encoding-settings",
+    "apple-prores-about"
+   ],
+   "status": "sourced",
    "task": "COA-73",
    "safe_value": "H.264"
+  },
+  "container": {
+   "name": "Container (file type)",
+   "group": "K",
+   "also_called": [
+    "file type",
+    "wrapper",
+    "mp4",
+    "mov",
+    "webm"
+   ],
+   "plain": "The file that holds the video, the sound and their details together, named by its ending, like .mp4.",
+   "does_to_picture": "Nothing you see. It decides which players and sites can open the file.",
+   "when_to_pick": "Once, at the end, from where the film will play. The codec goes inside it.",
+   "safe_default": "MP4, with H.264 video inside. Most sites, phones and players open it.",
+   "sketch": "docs/3-reference/assets/film-terms/container.svg",
+   "sketch_shows": "A box labeled .mp4 holding three smaller boxes: video in H.264, sound, and details.",
+   "mistakes": [
+    "Mixing up the two: .mp4 is the box, H.264 is what is inside.",
+    "Renaming the file's ending to change its type. That changes nothing inside."
+   ],
+   "source": "MDN, Media container formats (a container holds media streams and their details; MP4 is broadly supported); YouTube Help, Recommended upload encoding settings (MP4).",
+   "source_keys": [
+    "mdn-media-container-formats",
+    "youtube-help-upload-encoding-settings"
+   ],
+   "status": "sourced",
+   "task": "COA-73"
+  },
+  "poster-frame": {
+   "name": "Poster frame (thumbnail)",
+   "group": "K",
+   "also_called": [
+    "poster",
+    "poster image",
+    "thumbnail",
+    "cover frame"
+   ],
+   "plain": "The one still picture shown before the film plays, like a book cover for the video.",
+   "does_to_picture": "It is the first thing people see. A clear face or moment makes them press play.",
+   "when_to_pick": "Every film you put on a page or a site. Pick it once the cut is done.",
+   "safe_default": "A frame from a key shot that shows the main character's face, with no words drawn in.",
+   "sketch": "docs/3-reference/assets/film-terms/poster-frame.svg",
+   "sketch_shows": "A video player with a play button over one still frame of a face, and a strip of frames below with one circled.",
+   "mistakes": [
+    "Leaving it unset, so the player shows the first frame, even a black one.",
+    "A frame that gives away the ending."
+   ],
+   "source": "WHATWG HTML, the video poster attribute (an image shown while no video is ready); MDN, the video element (unset, the first frame is shown).",
+   "source_keys": [
+    "whatwg-html-video-poster",
+    "mdn-html-video-element"
+   ],
+   "status": "sourced",
+   "task": "COA-73"
   }
  }
 }

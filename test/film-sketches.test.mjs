@@ -44,7 +44,7 @@ function xmlProblem(xml) {
 }
 
 test("SKETCH_IDS is exactly the term ids in film-terms.v1.json", () => {
-  assert.equal(ids.length, 109);
+  assert.equal(ids.length, 125);
   assert.deepEqual([...SKETCH_IDS].sort(), [...ids].sort());
   assert.equal(new Set(SKETCH_IDS).size, SKETCH_IDS.length);
 });

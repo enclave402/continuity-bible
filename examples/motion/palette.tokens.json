@@ -1,0 +1,217 @@
+{
+ "$description": "What this is: a sample palette for the example film, as design tokens in the Design Tokens Format Module 2025.10. Why it exists: a grade in the shot sheet names tokens, never color codes; this file is where each name gets its real color or number. How to use it: copy the token names you need into a grade, such as warm-amber for key_light. Next step: read the color words in docs/3-reference/FILM-TERMS-GLOSSARY.md, each one's Your tokens line. A real project keeps its own palette file; the bible never copies it (ADR-009).",
+ "warm-amber": {
+  "$type": "color",
+  "$description": "Key light from a warm lamp, like a kitchen light at night.",
+  "$value": {
+   "colorSpace": "srgb",
+   "components": [
+    1,
+    0.702,
+    0.349
+   ],
+   "hex": "#ffb359"
+  }
+ },
+ "lamp-tungsten": {
+  "$type": "color",
+  "$description": "A warm lamp, streetlight or lit window, about 3200 K (an old-style bulb).",
+  "$value": {
+   "colorSpace": "srgb",
+   "components": [
+    1,
+    0.761,
+    0.522
+   ],
+   "hex": "#ffc285"
+  }
+ },
+ "daylight": {
+  "$type": "color",
+  "$description": "Daytime light, about 5600 K.",
+  "$value": {
+   "colorSpace": "srgb",
+   "components": [
+    1,
+    0.969,
+    0.933
+   ],
+   "hex": "#fff7ee"
+  }
+ },
+ "dusk-blue": {
+  "$type": "color",
+  "$description": "Sky light after sunset, at blue hour: soft and cool.",
+  "$value": {
+   "colorSpace": "srgb",
+   "components": [
+    0.553,
+    0.651,
+    0.851
+   ],
+   "hex": "#8da6d9"
+  }
+ },
+ "golden-sun": {
+  "$type": "color",
+  "$description": "Key light from a low evening or morning sun, at golden hour.",
+  "$value": {
+   "colorSpace": "srgb",
+   "components": [
+    1,
+    0.624,
+    0.251
+   ],
+   "hex": "#ff9f40"
+  }
+ },
+ "moon-blue": {
+  "$type": "color",
+  "$description": "Moonlight: dim and cool.",
+  "$value": {
+   "colorSpace": "srgb",
+   "components": [
+    0.62,
+    0.722,
+    0.949
+   ],
+   "hex": "#9eb8f2"
+  }
+ },
+ "screen-blue": {
+  "$type": "color",
+  "$description": "A phone or TV screen's glow.",
+  "$value": {
+   "colorSpace": "srgb",
+   "components": [
+    0.549,
+    0.749,
+    1
+   ],
+   "hex": "#8cbfff"
+  }
+ },
+ "sat-low": {
+  "$type": "number",
+  "$description": "Saturation: tired, quiet or sad. 1 is no change; 0 is gray.",
+  "$value": 0.6
+ },
+ "sat-normal": {
+  "$type": "number",
+  "$description": "Saturation: as shot.",
+  "$value": 1
+ },
+ "sat-high": {
+  "$type": "number",
+  "$description": "Saturation: happy and loud.",
+  "$value": 1.3
+ },
+ "contrast-soft": {
+  "$type": "number",
+  "$description": "Contrast: gentle and calm. 1 is no change.",
+  "$value": 0.8
+ },
+ "contrast-normal": {
+  "$type": "number",
+  "$description": "Contrast: as shot.",
+  "$value": 1
+ },
+ "contrast-hard": {
+  "$type": "number",
+  "$description": "Contrast: tense and dramatic.",
+  "$value": 1.25
+ },
+ "shadow-neutral": {
+  "$type": "color",
+  "$description": "Lift: shadows with no tint.",
+  "$value": {
+   "colorSpace": "srgb",
+   "components": [
+    0,
+    0,
+    0
+   ],
+   "hex": "#000000"
+  }
+ },
+ "shadow-cool": {
+  "$type": "color",
+  "$description": "Lift: cool blue shadows, for dusk and night.",
+  "$value": {
+   "colorSpace": "srgb",
+   "components": [
+    0.024,
+    0.043,
+    0.11
+   ],
+   "hex": "#060b1c"
+  }
+ },
+ "shadow-warm": {
+  "$type": "color",
+  "$description": "Lift: warm brown shadows.",
+  "$value": {
+   "colorSpace": "srgb",
+   "components": [
+    0.086,
+    0.047,
+    0.02
+   ],
+   "hex": "#160c05"
+  }
+ },
+ "mid-neutral": {
+  "$type": "number",
+  "$description": "Gamma: mid-tones as shot.",
+  "$value": 1
+ },
+ "mid-bright": {
+  "$type": "number",
+  "$description": "Gamma: lighter mid-tones.",
+  "$value": 1.15
+ },
+ "mid-dark": {
+  "$type": "number",
+  "$description": "Gamma: heavier mid-tones, for night.",
+  "$value": 0.85
+ },
+ "highlight-neutral": {
+  "$type": "color",
+  "$description": "Gain: highlights with no tint.",
+  "$value": {
+   "colorSpace": "srgb",
+   "components": [
+    1,
+    1,
+    1
+   ],
+   "hex": "#ffffff"
+  }
+ },
+ "highlight-warm": {
+  "$type": "color",
+  "$description": "Gain: warm highlights, like lamp light.",
+  "$value": {
+   "colorSpace": "srgb",
+   "components": [
+    1,
+    0.925,
+    0.82
+   ],
+   "hex": "#ffecd1"
+  }
+ },
+ "highlight-cool": {
+  "$type": "color",
+  "$description": "Gain: cool highlights, like moonlight or a screen.",
+  "$value": {
+   "colorSpace": "srgb",
+   "components": [
+    0.859,
+    0.918,
+    1
+   ],
+   "hex": "#dbeaff"
+  }
+ }
+}

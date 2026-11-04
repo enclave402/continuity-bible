@@ -1,6 +1,20 @@
 {
  "_about": "Checked sources: each entry was loaded from its primary location by scripts/research/verify.mjs. A `checked` finding in FINDINGS.jsonl names a key here.",
  "sources": {
+  "adorama-practical-lights": {
+   "kind": "url",
+   "id": "https://www.adorama.com/alc/what-are-practical-lights-in-videography/",
+   "url": "https://www.adorama.com/alc/what-are-practical-lights-in-videography/",
+   "title": "What Are Practical Lights in Videography and How Do You Use Them?",
+   "authors": [],
+   "year": "",
+   "venue": "www.adorama.com",
+   "abstract_excerpt": "Knowing film lighting techniques can open many possibilities. Here is everything you need to know about practical lights and how to use them.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:46.621Z",
+   "finding_used": "Practical lights are light sources visible on screen that light the scene; they are less bright than film lights and are used with professional film lights or ambient light, which are made to look motivated by the practical.",
+   "caveat": "A retailer's learning-center article (expert opinion), not a textbook."
+  },
   "ainsworth-blehar-waters-wall-1978-patterns-of-attachment": {
    "kind": "doi",
    "id": "10.4324/9780203758045",
@@ -33,6 +47,20 @@
    "checked_at": "2026-11-04T06:45:15.451Z",
    "finding_used": "Amid Amidi, The Art of Pixar: The Complete Colorscripts and Select Art from 25 Years of Animation (Chronicle Books, 2011-10-19, 320 pages, ISBN 9780811879637, foreword by John Lasseter): publishes in full the color scripts for every Pixar film to that date",
    "caveat": "Only the publisher's product page was opened (title, author, date, blurb); the book itself was not read. The page now sells it as a 25th anniversary edition"
+  },
+  "apple-prores-about": {
+   "kind": "url",
+   "id": "https://support.apple.com/en-us/102207",
+   "url": "https://support.apple.com/en-us/102207",
+   "title": "About Apple ProRes - Apple Support",
+   "authors": [],
+   "year": "",
+   "venue": "support.apple.com",
+   "abstract_excerpt": "Apple ProRes codecs provide an unparalleled combination of multistream, real-time editing performance, impressive image quality, and reduced storage rates. Apple ProRes codecs take full advantage of multicore processing and feature fast, reduced-resolution decoding modes.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:55.743Z",
+   "finding_used": "Apple ProRes 422 is a high-quality compressed codec for real-time editing; its target data rate is about 147 Mbps at 1920x1080 and 29.97 fps.",
+   "caveat": "A maker's page; it does not compare ProRes with web delivery files."
   },
   "arxiv-2107-11721": {
    "kind": "arxiv",
@@ -464,6 +492,34 @@
    "finding_used": "BBC Subtitle Guidelines (version 1.2.5, March 2026), section 4 Timing: the recommended subtitle speed is 160-180 words per minute (0.33 to 0.375 second per word); section 4.1: aim for a minimum of about 0.3 second per word on screen (1.2 seconds for 4 words); section 20.2: children's subtitles follow the speed of speech, with no fixed number",
    "caveat": "Opened in full on 2026-11-04. A broadcaster's house guideline, not a reading study; it says timing is an editorial call and the rate may rise to match fast speech. It gives no word rate for children"
   },
+  "blackmagic-davinci-resolve-color": {
+   "kind": "url",
+   "id": "https://www.blackmagicdesign.com/products/davinciresolve/color",
+   "url": "https://www.blackmagicdesign.com/products/davinciresolve/color",
+   "title": "DaVinci Resolve – Color | Blackmagic Design",
+   "authors": [],
+   "year": "",
+   "venue": "www.blackmagicdesign.com",
+   "abstract_excerpt": "Professional video editing, color correction, visual effects and audio post production all in a single application. Free and paid versions for Mac, Windows and Linux.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:50.111Z",
+   "finding_used": "Blackmagic's DaVinci Resolve color page names the primary controls lift, gamma and gain (also known as shadows, midtones and highlights) and primary controls for contrast and saturation.",
+   "caveat": "A maker's product page, not the manual."
+  },
+  "blambot-comic-book-grammar": {
+   "kind": "url",
+   "id": "https://blambot.com/pages/comic-book-grammar-tradition",
+   "url": "https://blambot.com/pages/comic-book-grammar-tradition",
+   "title": "Comic Book Grammar & Tradition &ndash; Blambot Comic Fonts & Lettering",
+   "authors": [],
+   "year": "",
+   "venue": "blambot.com",
+   "abstract_excerpt": "Comic book lettering has some grammatical and aesthetic traditions that are unique. What follows is a list that every letterer eventually commits to his/her own mental reference file. The majority of these points are established tradition, sprinkled with modern trends and a bit of my own opinion having lettered profess",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:52.203Z",
+   "finding_used": "A balloon tail should point to a character's mouth and end at roughly 50 to 60 percent of the distance between the balloon and the head; thought-balloon tails point to the head.",
+   "caveat": "A professional letterer's guide (expert opinion) for print comics."
+  },
   "blender-manual-cameras": {
    "kind": "url",
    "id": "https://docs.blender.org/manual/en/latest/render/cameras.html",
@@ -738,6 +794,48 @@
    "finding_used": "DCMP Captioning Key, Text, Caption Duration: captions should last at least 40 frames (1 second and 10 frames) and at most 6 seconds",
    "caveat": "Opened on 2026-11-04. Stated in frames; '1 second and 10 frames' implies 30 fps, so about 1.33 seconds (our arithmetic, not the page's). Background music notes are an exception to the maximum"
   },
+  "dtcg-color-2025-10": {
+   "kind": "url",
+   "id": "https://www.designtokens.org/TR/2025.10/color/",
+   "url": "https://www.designtokens.org/tr/2025.10/color/",
+   "title": "Design Tokens Color Module 2025.10",
+   "authors": [],
+   "year": "",
+   "venue": "www.designtokens.org",
+   "abstract_excerpt": "This document describes the technical specification for design token color values and opacity.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:51.348Z",
+   "finding_used": "The Design Tokens Color Module (2025.10) gives a color token value with a required colorSpace and components, an optional alpha from 0 to 1 and an optional 6-digit hex.",
+   "caveat": "A community-group report."
+  },
+  "dtcg-format-2025-10": {
+   "kind": "url",
+   "id": "https://www.designtokens.org/TR/2025.10/format/",
+   "url": "https://www.designtokens.org/tr/2025.10/format/",
+   "title": "Design Tokens Format Module 2025.10",
+   "authors": [],
+   "year": "",
+   "venue": "www.designtokens.org",
+   "abstract_excerpt": "This document describes the technical specification for a file format to exchange design tokens between different tools.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:51.025Z",
+   "finding_used": "The Design Tokens Format Module (2025.10, stable) defines a design token as information with a human-readable name, at minimum a name/value pair; a token is an object with $value, optional $type and $description; names must not begin with $ or contain {, } or .; references use {group.token}.",
+   "caveat": "A community-group report, not a W3C Recommendation; tools adopt it at different speeds."
+  },
+  "ebu-r95-safe-areas": {
+   "kind": "url",
+   "id": "https://tech.ebu.ch/docs/r/r095.pdf",
+   "url": "https://tech.ebu.ch/docs/r/r095.pdf",
+   "title": "EBU R 95: Safe areas for 16:9 television production",
+   "authors": [],
+   "year": "2017",
+   "venue": "European Broadcasting Union (tech.ebu.ch)",
+   "abstract_excerpt": "",
+   "checked_how": "http 200; PDF text read with pdftotext (the PDF has no HTML title)",
+   "checked_at": "2026-11-04T14:44:03.312Z",
+   "finding_used": "EBU R 95 (version 1.1, June 2017), safe areas for 16:9 television: the action-safe area is 3.5% and the graphics-safe area 5% in from the top, bottom and sides of the image.",
+   "caveat": "Written for broadcast television; phone apps and video sites add their own covered areas."
+  },
   "ffmpeg-libavutil-timecode-c": {
    "kind": "url",
    "id": "https://github.com/FFmpeg/FFmpeg/blob/eb5d60786121249f35499c160f9937a1c7fd9c55/libavutil/timecode.c",
@@ -751,6 +849,62 @@
    "checked_at": "2026-11-04T06:44:56.924Z",
    "finding_used": "FFmpeg's timecode code (libavutil/timecode.c, commit eb5d607, 2026-03-13) drops fps/30 x 2 frame numbers per minute (2 at 29.97, 4 at 59.94) except every tenth minute; it refuses drop-frame unless the rate is a multiple of 30000/1001; it writes ';' before the frames for drop-frame and ':' otherwise, reads any separator other than ':' as drop-frame, and shows frames as framenum modulo the whole-number rate (0 to rate-1)",
    "caveat": "Open-source vendor code, not the standard. It allows drop-frame at any multiple of 29.97 (so 119.88 drops 8), wider than '29.97 and 59.94 only'. Its comment cites SMPTE ST 12-1:2014 sec 12.1: above 30 fps the binary code stores frame pairs (0-29 plus a flag), while the text form counts 0 to rate-1"
+  },
+  "foundry-nuke-colorcorrect-node": {
+   "kind": "url",
+   "id": "https://learn.foundry.com/nuke/content/reference_guide/color_nodes/colorcorrect.html",
+   "url": "https://learn.foundry.com/nuke/content/reference_guide/color_nodes/colorcorrect.html",
+   "title": "ColorCorrect",
+   "authors": [],
+   "year": "",
+   "venue": "learn.foundry.com",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:48.791Z",
+   "finding_used": "Nuke's ColorCorrect node adjusts contrast, gamma, gain and offset for the whole image or for its shadows, midtones or highlights, each range set by curves.",
+   "caveat": "One tool's reference page; it names contrast as a control but does not define the word."
+  },
+  "foundry-nuke-grade-node": {
+   "kind": "url",
+   "id": "https://learn.foundry.com/nuke/content/reference_guide/color_nodes/grade.html",
+   "url": "https://learn.foundry.com/nuke/content/reference_guide/color_nodes/grade.html",
+   "title": "Grade",
+   "authors": [],
+   "year": "",
+   "venue": "learn.foundry.com",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:47.536Z",
+   "finding_used": "In Nuke's Grade node, lift sets the color that black pixels become, gain sets the color that white pixels become, and gamma lightens or darkens the midtones.",
+   "caveat": "One compositing tool's reference; other tools use the same three words with small differences in the math."
+  },
+  "foundry-nuke-saturation-node": {
+   "kind": "url",
+   "id": "https://learn.foundry.com/nuke/content/reference_guide/color_nodes/saturation.html",
+   "url": "https://learn.foundry.com/nuke/content/reference_guide/color_nodes/saturation.html",
+   "title": "Saturation",
+   "authors": [],
+   "year": "",
+   "venue": "learn.foundry.com",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:48.166Z",
+   "finding_used": "Nuke's Saturation node corrects an image's saturation (color intensity); 1 is no change and 0 gives a grayscale image.",
+   "caveat": "One tool's reference page."
+  },
+  "foundry-nuke-vectorfield-node": {
+   "kind": "url",
+   "id": "https://learn.foundry.com/nuke/content/reference_guide/color_nodes/vectorfield.html",
+   "url": "https://learn.foundry.com/nuke/content/reference_guide/color_nodes/vectorfield.html",
+   "title": "Vectorfield",
+   "authors": [],
+   "year": "",
+   "venue": "learn.foundry.com",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:49.417Z",
+   "finding_used": "Nuke's Vectorfield node applies color values from lookup tables (LUTs), pre-calculated files, and reads formats such as .cube (IRIDAS, 1D and 3D).",
+   "caveat": "One tool's reference page."
   },
   "gitlab-docs-code-owners": {
    "kind": "url",
@@ -854,6 +1008,20 @@
    "finding_used": "iD Tech blog (Ryan Barone, 2026-09-11): at 24 fps, on 1s is 24 new drawings a second, on 2s is 12 (the most common, best for everyday motion), on 3s is 8 (slow scenes, often anime); timings can be mixed in one animation",
    "caveat": "Opened on 2026-11-04. A short education-company blog post for young learners, not a reference work"
   },
+  "itu-r-bt-709": {
+   "kind": "url",
+   "id": "https://www.itu.int/rec/R-REC-BT.709",
+   "url": "https://www.itu.int/rec/R-REC-BT.709",
+   "title": "BT.709: Parameter values for the HDTV standards for production and international programme exchange",
+   "authors": [],
+   "year": "",
+   "venue": "www.itu.int",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:50.574Z",
+   "finding_used": "ITU-R Recommendation BT.709 gives the parameter values for the HDTV standards for production and international programme exchange (in force as BT.709-6, 06/2015).",
+   "caveat": "The page shows the title and versions only; the numbers are in the recommendation itself, which was not read."
+  },
   "kincaid-1975-derivation-readability-formulas": {
    "kind": "url",
    "id": "https://stars.library.ucf.edu/istlibrary/56/",
@@ -918,6 +1086,34 @@
    "caveat": "Read from the abstract (OpenAlex); full paper behind IEEE paywall",
    "note": "COA-138 concept page primary source; read 2026-10-30; cited by the Wikipedia article on software regression"
   },
+  "libretexts-vph-lighting-design": {
+   "kind": "url",
+   "id": "https://human.libretexts.org/Bookshelves/Theater_Film_and_Storytelling/Video_Production_Handbook/09%3A_Lighting/9.06%3A_Lighting_Design",
+   "url": "https://human.libretexts.org/Bookshelves/Theater_Film_and_Storytelling/Video_Production_Handbook/09%3A_Lighting/9.06%3A_Lighting_Design",
+   "title": "9.6: Lighting Design - Humanities LibreTexts",
+   "authors": [],
+   "year": "",
+   "venue": "human.libretexts.org",
+   "abstract_excerpt": "Where lights are placed on a set has a great effect on what the subject looks like on camera. Here, we&#039;ll talk about Three-Point Lighting and other designs you can use for your productions.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:46.166Z",
+   "finding_used": "Three-point lighting: the key light is the primary source, typically 45 degrees from the camera; the fill controls the key's shadows, opposite the key, equally bright or dimmer (half as bright at one stop); the back light, sometimes called a hair light, separates the subject from the background.",
+   "caveat": "An open community-college textbook for live-action video; a synthetic or drawn scene follows the same logic but has no real lamps."
+  },
+  "libretexts-vph-white-balance": {
+   "kind": "url",
+   "id": "https://human.libretexts.org/Bookshelves/Theater_Film_and_Storytelling/Video_Production_Handbook/07%3A_Camera_Functions/7.10%3A_White_Balance",
+   "url": "https://human.libretexts.org/Bookshelves/Theater_Film_and_Storytelling/Video_Production_Handbook/07%3A_Camera_Functions/7.10%3A_White_Balance",
+   "title": "7.10: White Balance - Humanities LibreTexts",
+   "authors": [],
+   "year": "",
+   "venue": "human.libretexts.org",
+   "abstract_excerpt": "Lights give off different colors. Knowing how to set your white balance will help you control the colors in your video.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:45.360Z",
+   "finding_used": "Color temperature is measured in kelvin; the two most important for video are daylight at around 5600K and tungsten (indoor) at about 3200K; white balance shows the camera white so it adjusts the other colors.",
+   "caveat": "An open community-college textbook (CC BY-NC 4.0) for live-action video; gives no candle or shade values."
+  },
   "lindsay-2003-two-year-old-film-reappraisal": {
    "kind": "doi",
    "id": "10.1177/1367493503007001672",
@@ -933,6 +1129,62 @@
    "checked_at": "2026-11-03T10:32:13.726Z",
    "finding_used": "The film premiered in November 1952 and is seen as a seminal influence on children's hospital care, though thinking had begun to change before it.",
    "caveat": "Reappraisal 50 years on; argues the film communicated rather than started the change."
+  },
+  "loc-fdd-subrip-srt": {
+   "kind": "url",
+   "id": "https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml",
+   "url": "https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml",
+   "title": "SubRip Subtitle format (SRT)",
+   "authors": [],
+   "year": "",
+   "venue": "www.loc.gov",
+   "abstract_excerpt": "Format Description for SRT -- SRT is a text-based format created from free DVD-ripping software for users to extract subtitles and their timings from DVDs and other video files to a text file for playing back alongside video or audio files.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:51.733Z",
+   "finding_used": "SubRip (SRT) is a very simple text subtitle format that is not well standardized: a number, a timecode line hours:minutes:seconds,milliseconds with an arrow of two hyphens and >, the text, and a blank line.",
+   "caveat": "A format description, not a specification; its 32-character line note differs from Netflix's 42."
+  },
+  "mdn-html-video-element": {
+   "kind": "url",
+   "id": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video",
+   "title": "<video> HTML video embed element - HTML | MDN",
+   "authors": [],
+   "year": "",
+   "venue": "developer.mozilla.org",
+   "abstract_excerpt": "The <video> HTML element embeds a media player which supports video playback into the document. You can use <video> for audio content as well, but the <audio> element may provide a more appropriate user experience.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:55.061Z",
+   "finding_used": "If the poster attribute is not set, nothing is shown until the first frame is available, and then the first frame is shown as the poster frame.",
+   "caveat": "Written for web developers."
+  },
+  "mdn-media-container-formats": {
+   "kind": "url",
+   "id": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Containers",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Containers",
+   "title": "Media container formats (file types) - Media | MDN",
+   "authors": [],
+   "year": "",
+   "venue": "developer.mozilla.org",
+   "abstract_excerpt": "A media container is a file format that encapsulates one or more media streams (such as audio or video) along with metadata, enabling them to be stored and played back together. The format of audio and video media files is defined by multiple components, including the audio and/or video codecs used, the media container format (or file type), and optionally other elements such as subtitle codecs or",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:54.294Z",
+   "finding_used": "A media container is a file format that holds one or more media streams with their metadata so they play together; MP4 is popular because it supports the most-used codecs and is broadly supported.",
+   "caveat": "Written for web developers."
+  },
+  "mdn-web-video-codec-guide": {
+   "kind": "url",
+   "id": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Video_codecs",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Video_codecs",
+   "title": "Web video codec guide - Media | MDN",
+   "authors": [],
+   "year": "",
+   "venue": "developer.mozilla.org",
+   "abstract_excerpt": "This guide introduces the video codecs you're most likely to encounter or consider using on the web, summaries of their capabilities and any compatibility and utility concerns, and advice to help you choose the right codec for your project's video.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:54.365Z",
+   "finding_used": "Video codecs compress the video data into a format that can later be decoded and played or edited; AVC (H.264) is widely used, in MP4 and 3GP containers.",
+   "caveat": "Written for web developers."
   },
   "mercado-filmmakers-eye-2013": {
    "kind": "doi",
@@ -1050,6 +1302,20 @@
    "finding_used": "Recognition is easier than recall; interfaces should make information visible so users need not remember it",
    "note": "COA-138 concept page source; read 2026-10-30"
   },
+  "nofilmschool-2015-practical-light-primer": {
+   "kind": "url",
+   "id": "https://nofilmschool.com/2015/07/practical-light-primer-how-practical-lighting-bring-cinematography-to-life",
+   "url": "https://nofilmschool.com/2015/07/practical-light-primer-how-practical-lighting-bring-cinematography-to-life",
+   "title": "A Primer on Practical Lights: How Practicals Can Make Your Cinematography Come to Life | No Film School",
+   "authors": [],
+   "year": "2015",
+   "venue": "nofilmschool.com",
+   "abstract_excerpt": "If there's one simple thing that you can do today to make your cinematography look more professional and polished, it's incorporating practical lights into your scenes.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:46.893Z",
+   "finding_used": "Practical lights are traditionally defined as any light whose source is in frame; they are one of the few ways cinematographers can motivate artificial light sources.",
+   "caveat": "A film-education blog post (expert opinion)."
+  },
   "qntm-2021-ratchets-software-development": {
    "kind": "url",
    "id": "https://qntm.org/ratchet",
@@ -1106,6 +1372,48 @@
    "finding_used": "Ayoola Solarin, review of The Art of Pixar 2020 edition (Hyperallergic, 2021-01-14): color scripts map a story's emotional beats so the whole crew sees the vision; Eggleston planned Toy Story's scenes in chalk pastel on long strips of black paper; color scripts were not invented by Eggleston or Pixar, but Pixar became the first studio to make one for each of its films",
    "caveat": "Opened on 2026-11-04. A book review by a journalist; the 'first studio' claim is the reviewer's and was not traced to a primary source"
   },
+  "w3c-css-color-4": {
+   "kind": "url",
+   "id": "https://www.w3.org/TR/css-color-4/",
+   "url": "https://www.w3.org/TR/css-color-4/",
+   "title": "CSS Color Module Level 4",
+   "authors": [],
+   "year": "",
+   "venue": "www.w3.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:50.722Z",
+   "finding_used": "CSS Color 4 names predefined color spaces (sRGB, Display P3, ITU-R BT.2020 and more) and says colors in HTML and untagged images are treated as sRGB unless otherwise specified.",
+   "caveat": "A web standard (Candidate Recommendation Draft); film delivery uses its own standards."
+  },
+  "w3c-wai-captions-subtitles": {
+   "kind": "url",
+   "id": "https://www.w3.org/WAI/media/av/captions/",
+   "url": "https://www.w3.org/WAI/media/av/captions/",
+   "title": "Captions/Subtitles | Web Accessibility Initiative (WAI) | W3C",
+   "authors": [],
+   "year": "",
+   "venue": "www.w3.org",
+   "abstract_excerpt": "Helps you understand and create captions (also called “subtitles”) for audio and video media accessibility.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:51.842Z",
+   "finding_used": "Captions are a text version of the speech and non-speech audio needed to understand the content, for people who are Deaf or hard of hearing; subtitles are usually only the spoken audio, often translated; closed captions can be turned off, open captions cannot.",
+   "caveat": "Accessibility guidance, not a style guide; it does not set reading speeds."
+  },
+  "w3c-webvtt1": {
+   "kind": "url",
+   "id": "https://www.w3.org/TR/webvtt1/",
+   "url": "https://www.w3.org/TR/webvtt1/",
+   "title": "WebVTT: The Web Video Text Tracks Format",
+   "authors": [],
+   "year": "",
+   "venue": "www.w3.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:51.547Z",
+   "finding_used": "WebVTT is the format for external text tracks used with the HTML track element, for captions or subtitles; a file starts with the string WEBVTT; cue times are written like 00:00:00.000 --> 00:00:04.000; cue settings set the position.",
+   "caveat": "A Candidate Recommendation Draft (May 2026)."
+  },
   "warnock-ju-katz-2024-attachment-at-work-meta-analysis": {
    "kind": "doi",
    "id": "10.1007/s10869-024-09960-9",
@@ -1124,6 +1432,34 @@
    "finding_used": "A 2024 meta-analysis found adult attachment relates to how people do at work, including job performance.",
    "caveat": "Correlational meta-analysis; effect sizes are modest."
   },
+  "whatwg-html-video-poster": {
+   "kind": "url",
+   "id": "https://html.spec.whatwg.org/multipage/media.html#attr-video-poster",
+   "url": "https://html.spec.whatwg.org/multipage/media.html",
+   "title": "HTML Standard",
+   "authors": [],
+   "year": "",
+   "venue": "html.spec.whatwg.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:54.976Z",
+   "finding_used": "The video poster attribute gives an image the browser can show while no video data is available; the element shows its poster frame, if any, or else the first frame.",
+   "caveat": "A web standard; video sites set thumbnails their own way."
+  },
+  "wikipedia-3d-lookup-table": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/3D_lookup_table",
+   "url": "https://en.wikipedia.org/wiki/3D_lookup_table",
+   "title": "3D lookup table - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:49.560Z",
+   "finding_used": "3D LUTs are used for color grading and for mapping one color space to another; a 3D LUT is a lattice of output RGB values indexed by input RGB values, with values in between interpolated.",
+   "caveat": "A secondary source."
+  },
   "wikipedia-acceptance-testing": {
    "kind": "url",
    "id": "https://en.wikipedia.org/wiki/Acceptance_testing",
@@ -1137,6 +1473,34 @@
    "checked_at": "2026-10-30T20:22:39.823Z",
    "finding_used": "Acceptance criteria are the criteria a system must satisfy to be accepted; they are agreed in advance",
    "note": "COA-138 concept page source; read 2026-10-30"
+  },
+  "wikipedia-aspect-ratio-image": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Aspect_ratio_(image)",
+   "url": "https://en.wikipedia.org/wiki/Aspect_ratio_(image)",
+   "title": "Aspect ratio (image) - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:55.901Z",
+   "finding_used": "The aspect ratio of an image is its width to its height, written width:height; common ratios are 1.85:1 and 2.39:1 in cinema and 4:3 and 16:9 in television.",
+   "caveat": "A secondary source."
+  },
+  "wikipedia-blue-hour": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Blue_hour",
+   "url": "https://en.wikipedia.org/wiki/Blue_hour",
+   "title": "Blue hour - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:46.428Z",
+   "finding_used": "Blue hour is twilight when the sun is several degrees below the horizon and the remaining light is mostly blue; at mid-latitudes it lasts about 20 to 30 minutes; it has no official definition.",
+   "caveat": "A secondary source; ranges of 4 to 8 or 3 to 10 degrees below the horizon are both used."
   },
   "wikipedia-capa": {
    "kind": "url",
@@ -1180,6 +1544,20 @@
    "finding_used": "A creative brief is an agreed document the requestor writes before creative work; the team refers back to it when work drifts",
    "note": "COA-138 concept page source; read 2026-10-30"
   },
+  "wikipedia-day-for-night": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Day_for_night",
+   "url": "https://en.wikipedia.org/wiki/Day_for_night",
+   "title": "Day for night - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:46.537Z",
+   "finding_used": "Day for night simulates a night scene while filming in daylight: the scene is underexposed or darkened in post-production, with a blue tint added, typically about two stops under; the daytime sky can be darkened.",
+   "caveat": "A secondary source about live-action film; an image tool's night render is a different path to the same look."
+  },
   "wikipedia-digital-asset-management": {
    "kind": "url",
    "id": "https://en.wikipedia.org/wiki/Digital_asset_management",
@@ -1207,6 +1585,20 @@
    "checked_at": "2026-10-30T20:35:10.217Z",
    "finding_used": "The Flesch-Kincaid grade level is 0.39 x (words per sentence) + 11.8 x (syllables per word) - 15.59, and it weighs sentence length more than word length",
    "caveat": "A secondary source, used only for the formula's numbers because the primary report's full text could not be opened"
+  },
+  "wikipedia-golden-hour-photography": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Golden_hour_(photography)",
+   "url": "https://en.wikipedia.org/wiki/Golden_hour_(photography)",
+   "title": "Golden hour (photography) - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:46.317Z",
+   "finding_used": "Golden hour is shortly after sunrise or before sunset, when daylight is redder and softer and the low sun makes longer shadows; daylight is about 2000 K near sunrise or sunset, 3500 K in golden hour and 5500 K at midday; there is no single sun-angle definition.",
+   "caveat": "A secondary source; the sun-angle ranges differ between planning apps."
   },
   "wikipedia-model-sheet": {
    "kind": "url",
@@ -1320,6 +1712,20 @@
    "finding_used": "A regression is a feature that worked before and stops working after a change; regression tests run after changes to catch it",
    "note": "COA-138 concept page source; read 2026-10-30"
   },
+  "wikipedia-speech-balloon": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Speech_balloon",
+   "url": "https://en.wikipedia.org/wiki/Speech_balloon",
+   "title": "Speech balloon - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:52.324Z",
+   "finding_used": "Balloons are read in the order of the language: left to right in English; stacked balloons are read from the top down; bubbles without tails show a distant or unseen speaker.",
+   "caveat": "A secondary source that flags possible original research."
+  },
   "wikipedia-traditional-animation": {
    "kind": "url",
    "id": "https://en.wikipedia.org/wiki/Traditional_animation",
@@ -1378,6 +1784,48 @@
    "checked_at": "2026-10-30T20:22:41.089Z",
    "finding_used": "Docs as code: write docs with the same tools and workflow as code (version control, review, tests); merges can be blocked without docs",
    "note": "COA-138 concept page source; read 2026-10-30"
+  },
+  "youtube-help-resolution-aspect-ratio": {
+   "kind": "url",
+   "id": "https://support.google.com/youtube/answer/6375112",
+   "url": "https://support.google.com/youtube/answer/6375112",
+   "title": "Video resolution & aspect ratios - Computer - YouTube Help",
+   "authors": [],
+   "year": "",
+   "venue": "support.google.com",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:53.617Z",
+   "finding_used": "For the default 16:9 aspect ratio YouTube lists 2160p 3840x2160, 1440p 2560x1440, 1080p 1920x1080 and 720p 1280x720; other shapes get padding to fit the device.",
+   "caveat": "One site's advice."
+  },
+  "youtube-help-shorts-get-started": {
+   "kind": "url",
+   "id": "https://support.google.com/youtube/answer/10059070",
+   "url": "https://support.google.com/youtube/answer/10059070",
+   "title": "Get started creating YouTube Shorts - YouTube Help",
+   "authors": [],
+   "year": "",
+   "venue": "support.google.com",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:54.209Z",
+   "finding_used": "YouTube Shorts can be made from vertical videos, at a maximum resolution of 1080p.",
+   "caveat": "The page does not give 9:16 in numbers."
+  },
+  "youtube-help-upload-encoding-settings": {
+   "kind": "url",
+   "id": "https://support.google.com/youtube/answer/1722171",
+   "url": "https://support.google.com/youtube/answer/1722171",
+   "title": "YouTube recommended upload encoding settings - YouTube Help",
+   "authors": [],
+   "year": "",
+   "venue": "support.google.com",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T14:43:52.974Z",
+   "finding_used": "YouTube recommends an MP4 container and H.264 video; its standard aspect ratio on a computer is 16:9, and the player adapts to vertical or square video.",
+   "caveat": "One site's upload advice; other sites may differ."
   },
   "zeiss-distortion-honlinger-nasse": {
    "kind": "url",

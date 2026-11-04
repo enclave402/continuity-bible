@@ -443,6 +443,7 @@ export function termCard(id, { film = loadFilm(), full = true } = {}) {
   const lines = [`${t.name}`, `  Means: ${t.plain}`];
   if (full) lines.push(`  On the picture: ${t.does_to_picture}`, `  Pick it when: ${t.when_to_pick}`);
   lines.push(`  Not sure? ${t.safe_default}`);
+  if (t.tokens) lines.push(`  Your tokens (names in your palette file): ${t.tokens}`);
   if (t.feels_like) lines.push(`  Feels like: ${t.feels_like}`);
   if (t.choices) for (const [k, v] of Object.entries(t.choices)) lines.push(`    ${k}: ${v}`);
   if (full) {

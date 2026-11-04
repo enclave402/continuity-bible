@@ -53,7 +53,7 @@ Add an `edit` block at the top of the shot sheet:
 
 ## 2. Write the color script and the light
 
-A color script is one look per part of the film. Write each look once under `grades`, with design-token names from your palette, never hex codes. A scene header names its look with `grade`, and its light sources with `lighting.practicals`, which are prop ids:
+A color script is one look per part of the film. Write each look once under `grades`, with design-token names from your palette, never hex codes. The sample palette `examples/motion/palette.tokens.json` shows a token file, and each color word in the glossary has a **Your tokens** line that says which name goes where. A scene header names its look with `grade`, and its light sources with `lighting.practicals`, which are prop ids:
 
 ```json
 "grades": { "late-night-kitchen": { "key_light": "warm-amber", "saturation": "sat-low" } }
