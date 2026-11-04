@@ -348,6 +348,14 @@
       "status": "active"
     },
     {
+      "doc_id": "ref-light-color-captions-delivery-explainers-h-k",
+      "title": "Light, color, captions and delivery explainers, groups H to K",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "lookup",
+      "canonical_path": "docs/3-reference/LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md",
+      "status": "active"
+    },
+    {
       "doc_id": "ref-film-terms-glossary",
       "title": "Film terms glossary",
       "triadic_leg": "diataxis",

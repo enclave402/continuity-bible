@@ -62,6 +62,30 @@ test("the checks catch a drifted help line, a field with no term and a bad prese
   assert.match(problems, /bokeh cites "no-such-source"/);
 });
 
+test("every color word says how it maps to design tokens, and the check catches one that does not (COA-73)", () => {
+  const color = Object.entries(film.terms).filter(([, t]) => t.group === "I");
+  assert.ok(color.length >= 10, `only ${color.length} color words`);
+  for (const [id, t] of color) assert.ok(t.tokens, `${id} has no tokens line`);
+  assert.ok(!Object.values(film.terms).some((t) => t.tokens && /#[0-9a-f]{3,8}\b/i.test(t.tokens)), "a tokens line names a hex code; the bible stores token names only");
+  // the sample palette holds every token the example grade names, under names the Design Tokens format allows
+  const palette = readJson("examples/motion/palette.tokens.json");
+  for (const name of Object.keys(palette).filter((k) => !k.startsWith("$"))) assert.ok(!/[{}.]/.test(name) && palette[name].$value !== undefined, `palette token ${name}`);
+  for (const [gid, grade] of Object.entries(readJson(MOTION).grades)) for (const [field, v] of Object.entries(grade)) if (!["why", "lut"].includes(field)) assert.ok(palette[v], `grade ${gid}.${field} names "${v}", which is not in the sample palette`);
+  const all = loadAll();
+  delete all.g.terms.saturation.tokens;
+  assert.match(glossaryProblems(all).join("\n"), /saturation has no tokens, which every term of group I needs/);
+});
+
+test("the light and balloon words are choices the guided mode reads (COA-73)", () => {
+  const regime = nodeAt("$.scenes.x.lighting.regime");
+  assert.equal(parseAnswer("blue hour", { node: regime, termId: "lighting-regime" }).value, "blue-hour");
+  assert.equal(parseAnswer("magic hour", { node: regime, termId: "lighting-regime" }).value, "golden-hour");
+  assert.equal(parseAnswer("speech balloon", { node: nodeAt("$.scenes.x.shots[0].overlays[0].type"), termId: "overlay-type" }).value, "bubble");
+  assert.equal(lookupTerms("what is a color script")[0].id, "color-script");
+  assert.equal(lookupTerms("webvtt")[0].id, "caption-file");
+  assert.equal(lookupTerms("cps")[0].id, "characters-per-second");
+});
+
 test("every term has a sketch path, two mistakes, a source line and a safe answer", () => {
   for (const [id, t] of Object.entries(film.terms)) {
     assert.equal(t.sketch, `docs/3-reference/assets/film-terms/${id}.svg`);

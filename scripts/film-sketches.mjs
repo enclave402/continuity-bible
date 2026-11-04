@@ -406,6 +406,18 @@ function topView(p) {
     s += text(lx, ly + 30, "key light (frame left)", { fill: ACC, size: 11 });
     s += camera(160, 158, 90) + text(190, 162, "camera", { anchor: "start", size: 10 });
     s += text(cx + 82, cy - 30, "shadow", { size: 10 });
+  } else if (v === "fill") {
+    const [cx, cy, r] = [160, 66, 92];
+    s += line(cx, cy, 160, 150, { dash: "3 4", op: 0.5 }) + topPerson(cx, cy, -90);
+    for (const [deg, rad, c, fop, labs] of p.lamps) {
+      const [lx, ly] = azimuthPoint(cx, cy, r, deg);
+      s += line(cx, cy, lx, ly, { dash: "3 4", op: 0.5 }) + circ(lx, ly, rad, { fill: c, fop, stroke: c, sw: 2 });
+      for (let k = 0; k < 8; k++) s += line(...polar(lx, ly, rad + 3, k * 45), ...polar(lx, ly, rad + 3 + rad * 0.5, k * 45), { stroke: c });
+      labs.forEach((lab, k) => { s += text(lx, ly + rad + 18 + k * 12, lab, { fill: c, size: k ? 10 : 12, weight: k ? undefined : "bold" }); });
+      const [tx, ty] = azimuthPoint(cx, cy, 40, deg / 2);
+      s += text(tx, ty + 4, "45°", { size: 10 });
+    }
+    s += camera(160, 160, 90) + text(142, 164, "camera", { anchor: "end", size: 10 }) + text(cx + 16, cy - 8, "character", { anchor: "start", size: 10 });
   } else if (v === "focalplane") {
     const [cx, cy] = [42, 90];
     const px = 200;
@@ -1103,7 +1115,8 @@ function cardKind(p) {
       s += framed(x, y, 56, 40, rect(x, y, 56, 40, { fill: bg, stroke: "none" }) + rect(x, y + 28, 56, 12, { fill: a, stroke: "none", fop: 0.8 }) + circ(x + 40, y + 13, 6, { fill: a, stroke: "none" }));
       s += rect(x + 2, y + 50, 52, 18, { rx: 9, fill: "#fff" }) + text(x + 28, y + 63, name, { size: 10 });
     });
-    s += text(160, 34, "the color script, one look per scene", { size: 11 });
+    s += text(160, 34, p.title || "the color script, one look per scene", { size: 11 });
+    if (p.arrow) s += arrow(20, 136, 300, 136, { head: 7 }) + text(160, 156, p.arrow, { size: 10 });
   } else if (v === "medium") {
     s += framed(20, 52, 100, 66, scenery(20, 52, 100, 66)) + text(70, 140, "still", { size: 13, weight: "bold" });
     s += rect(146, 46, 160, 78, { fill: INK, stroke: "none" });
@@ -1121,11 +1134,40 @@ function cardKind(p) {
     for (let i = 0; i < 8; i++) { const y = 46 + i * 15; s += i === 4 ? rect(192, y - 6, 108, 12, { fill: ACC, fop: 0.2, stroke: ACC, sw: 1.5 }) : line(196, y, 290 - (i % 3) * 14, y, { op: 0.5 }); }
     s += arrow(76, 116, 188, 106, { color: ACC, sw: 2, head: 8 });
     s += text(130, 150, p.ref, { size: 10, fill: ACC, weight: "bold" });
+  } else if (v === "gradecard") {
+    const [x, y] = [14, 34];
+    s += framed(x, y, 120, 80, rect(x, y, 120, 80, { fill: "#555", stroke: "none" }) + g(circ(x + 60, y + 30, 26, { fill: ACC, fop: 0.5, stroke: "none" }), { filt: blur(5) }) + poly([[x + 50, y + 34], [x + 70, y + 34], [x + 65, y + 22], [x + 55, y + 22]], { fill: ACC, stroke: "#fff" }) + rect(x, y + 60, 120, 20, { fill: "#777", stroke: "none" }));
+    s += rect(x + 4, y + 90, 112, 20, { rx: 10, fill: "#fff" }) + text(x + 60, y + 104, p.name, { size: 11, weight: "bold" });
+    p.rows.forEach(([field, token], i) => {
+      const ry = 46 + i * 32;
+      s += text(150, ry + 4, field, { anchor: "start", size: 11 }) + rect(226, ry - 10, 84, 20, { rx: 3, fill: "#fff", stroke: ACC }) + text(268, ry + 4, token, { size: 10, fill: ACC });
+    });
+    s += text(160, 22, "one grade: a look made of token names", { size: 11 });
+  } else if (v === "container") {
+    s += rect(36, 18, 248, 142, { rx: 8, fill: PALE, sw: 2 }) + text(54, 44, ".mp4", { anchor: "start", size: 16, weight: "bold" }) + text(270, 42, "the box", { anchor: "end", size: 10 });
+    p.parts.forEach(([lab, sub, acc], i) => {
+      const x = 52 + i * 74;
+      s += rect(x, 62, 66, 76, { rx: 4, fill: "#fff", stroke: acc ? ACC : INK, sw: acc ? 2 : 1.5 }) + text(x + 33, 96, lab, { size: 12, weight: "bold", fill: acc ? ACC : INK });
+      if (sub) s += text(x + 33, 112, sub, { size: 10, fill: acc ? ACC : INK });
+    });
+  } else if (v === "poster") {
+    const [x, y, w, h] = [70, 6, 180, 101];
+    s += framed(x, y, w, h, rect(x, y, w, h, { fill: PALE, stroke: "none" }) + person(x + w / 2, y + 16, 34, { upper: true }));
+    s += circ(x + w - 26, y + h - 24, 15, { fill: ACC, fop: 0.9, stroke: "#fff", sw: 2 }) + poly([[x + w - 31, y + h - 32], [x + w - 18, y + h - 24], [x + w - 31, y + h - 16]], { fill: "#fff", stroke: "none" });
+    for (let i = 0; i < p.frames; i++) s += rect(20 + i * 48, 126, 40, 26, { fill: i === p.pick ? PALE : "#fff" });
+    s += ell(40 + p.pick * 48, 139, 28, 19, { stroke: ACC, sw: 2.5 }) + text(160, 172, "one frame from the film, shown first", { size: 10 });
   }
   return s;
 }
 
 // Kind 10: words on screen.
+/** A stopwatch at (cx, cy) whose hand and shaded slice show secs seconds of one minute. */
+function stopwatch(cx, cy, r, secs) {
+  const end = 90 - (secs / 60) * 360;
+  let s = rect(cx - 6, cy - r - 10, 12, 8, { fill: FILL }) + circ(cx, cy, r, { fill: "#fff", sw: 2 });
+  s += path(`M${cx} ${cy} L${num(polar(cx, cy, r - 4, 90)[0])} ${num(polar(cx, cy, r - 4, 90)[1])} ${arcPath(cx, cy, r - 4, 90, end).replace(/^M[^A]*/, "")} Z`, { fill: ACC, fop: 0.35, stroke: "none" });
+  return s + line(cx, cy, ...polar(cx, cy, r - 6, end), { stroke: ACC, sw: 2.5 }) + text(cx, cy + 20, `${secs} s`, { size: 14, weight: "bold", fill: ACC });
+}
 function bubble(x, y, w, h, tx, ty, o = {}) {
   const tailX = Math.min(Math.max(tx, x + 14), x + w - 26);
   return path(`M${num(x + 8)} ${num(y)} H${num(x + w - 8)} Q${num(x + w)} ${num(y)} ${num(x + w)} ${num(y + 8)} V${num(y + h - 8)} Q${num(x + w)} ${num(y + h)} ${num(x + w - 8)} ${num(y + h)} H${num(tailX + 14)} L${num(tx)} ${num(ty)} L${num(tailX)} ${num(y + h)} H${num(x + 8)} Q${num(x)} ${num(y + h)} ${num(x)} ${num(y + h - 8)} V${num(y + 8)} Q${num(x)} ${num(y)} ${num(x + 8)} ${num(y)} Z`, { fill: o.fill || "#fff", stroke: o.stroke || INK, sw: o.sw || 1.5 });
@@ -1136,11 +1178,7 @@ function wordsKind(p) {
   if (v === "reading") {
     s += bubble(16, 26, 176, 76, 50, 128);
     for (let i = 0; i < 6; i++) s += rect(30 + (i % 3) * 54, 40 + Math.floor(i / 3) * 28, 46, 18, { rx: 3, fill: FILL });
-    const [cx, cy, r] = [256, 70, 34];
-    s += rect(cx - 6, cy - r - 10, 12, 8, { fill: FILL }) + circ(cx, cy, r, { fill: "#fff", sw: 2 });
-    const end = 90 - (p.secs / 60) * 360;
-    s += path(`M${cx} ${cy} L${num(polar(cx, cy, r - 4, 90)[0])} ${num(polar(cx, cy, r - 4, 90)[1])} ${arcPath(cx, cy, r - 4, 90, end).replace(/^M[^A]*/, "")} Z`, { fill: ACC, fop: 0.35, stroke: "none" });
-    s += line(cx, cy, ...polar(cx, cy, r - 6, end), { stroke: ACC, sw: 2.5 }) + text(cx, cy + 20, `${p.secs} s`, { size: 14, weight: "bold", fill: ACC });
+    s += stopwatch(256, 70, 34, p.secs);
     s += text(160, 158, `${p.words} words at ${p.wps} a second = ${p.words / p.wps} s`, { size: 13, weight: "bold" });
   } else if (v === "overlay") {
     const pic = "matrix(1 0 0.4 0.5 60 112)", sheet = "matrix(1 0 0.4 0.5 60 30)";
@@ -1175,6 +1213,50 @@ function wordsKind(p) {
     inner += rect(FX + 8, FY + 98, 108, 24, { rx: 3, fill: "#fff", stroke: ACC }) + text(FX + 62, FY + 114, "lower-third", { size: 11, fill: ACC });
     s += framed(FX, FY, FW, FH, inner);
     s += text(160, FY + FH + 20, "a three by three grid of places", { size: 11 });
+  } else if (v === "balloon") {
+    s += person(222, 80, 12);
+    s += bubble(36, 14, 152, 52, 212, 86, { stroke: ACC, sw: 2 }) + rect(54, 30, 96, 6, { fill: FILL, stroke: "none" }) + rect(54, 44, 116, 6, { fill: FILL, stroke: "none" });
+    s += text(100, 90, "speech balloon", { size: 12, weight: "bold", fill: ACC }) + text(100, 140, "the tail aims", { size: 11 }) + text(100, 154, "at the mouth", { size: 11 });
+  } else if (v === "tail") {
+    const B = [161, 70], M = [262, 120];
+    const tip = [B[0] + p.share * (M[0] - B[0]), B[1] + p.share * (M[1] - B[1])];
+    s += person(262, 100, 24, { upper: true });
+    s += bubble(30, 18, 150, 52, tip[0], tip[1], { stroke: ACC, sw: 2 }) + rect(48, 34, 96, 6, { fill: FILL, stroke: "none" }) + rect(48, 48, 110, 6, { fill: FILL, stroke: "none" });
+    s += line(tip[0], tip[1], M[0] - 4, M[1] - 2, { dash: "2 4", stroke: ACC, sw: 1.5 });
+    s += text(30, 104, "it stops a little", { anchor: "start", size: 11, fill: ACC }) + text(30, 118, "past halfway", { anchor: "start", size: 11, fill: ACC }) + text(30, 140, "and aims at the mouth", { anchor: "start", size: 11 });
+  } else if (v === "caption") {
+    let inner = rect(FX, FY, FW, FH, { fill: PALE, stroke: "none" }) + hills(FX, FY + FH, FW, 60) + sun(FX + 196, FY + 28, 10);
+    inner += rect(FX + 56, FY + FH - 40, 128, 32, { rx: 3, fill: "#fff", stroke: ACC, sw: 2 }) + rect(FX + 66, FY + FH - 33, 108, 6, { fill: FILL, stroke: "none" }) + rect(FX + 78, FY + FH - 20, 84, 6, { fill: FILL, stroke: "none" });
+    s += framed(FX, FY, FW, FH, inner);
+    const [ix, iy] = [308, 30];
+    s += poly([[ix - 12, iy - 4], [ix - 6, iy - 4], [ix, iy - 10], [ix, iy + 10], [ix - 6, iy + 4], [ix - 12, iy + 4]], { fill: FILL }) + line(ix - 16, iy + 12, ix + 6, iy - 12, { stroke: ACC, sw: 2.5 });
+    s += text(160, FY + FH + 20, "two short lines, bottom center", { size: 11 });
+  } else if (v === "vtt") {
+    s += path("M40 10 H262 L284 32 V170 H40 Z", { fill: "#fff" }) + path("M262 10 V32 H284");
+    s += text(56, 38, "WEBVTT", { anchor: "start", size: 13, weight: "bold", fill: ACC });
+    s += text(56, 72, `${p.from} --> ${p.to}`, { anchor: "start", size: 11 }) + text(56, 90, "a line of words", { anchor: "start", size: 11 });
+    s += text(56, 120, "(a blank line, then the next one)", { anchor: "start", size: 10, op: 0.7 });
+    s += text(56, 154, "SRT writes the time 00:00:01,000", { anchor: "start", size: 10 });
+  } else if (v === "cps") {
+    const per = Math.ceil(p.chars / 2);
+    s += rect(14, 36, 196, 64, { rx: 4, fill: "#fff" });
+    for (let i = 0; i < p.chars; i++) s += rect(22 + (i % per) * 11, 46 + Math.floor(i / per) * 24, 9, 16, { rx: 1, fill: FILL, stroke: "none" });
+    s += stopwatch(256, 70, 34, p.secs);
+    s += text(160, 158, `${p.chars} characters at ${p.cps} a second = ${p.chars / p.cps} s`, { size: 13, weight: "bold" });
+  } else if (v === "safe") {
+    const [x, y, w, h] = [48, 8, 224, 126];
+    s += rect(x, y, w, h, { fill: PALE, sw: 2 });
+    for (const [share, c, dash] of [[p.action, INK, "2 3"], [p.words, ACC, "6 3"]]) s += rect(x + w * share, y + h * share, w * (1 - 2 * share), h * (1 - 2 * share), { stroke: c, dash, sw: 1.5 });
+    s += rect(x + w * 0.3, y + h * (1 - p.words) - 18, w * 0.4, 12, { fill: ACC, fop: 0.8, stroke: "none" });
+    // one corner, z times bigger, so the two boxes can be told apart
+    const [ix, iy, iw, ih, z] = [104, 18, 112, 60, 5];
+    const [ax, ay, wx, wy] = [ix + z * w * p.action, iy + z * h * p.action, ix + z * w * p.words, iy + z * h * p.words];
+    s += rect(ix, iy, iw, ih, { fill: "#fff", sw: 1 }) + path(`M${num(ix + iw)} ${iy} H${ix} V${num(iy + ih)}`, { sw: 3 });
+    s += path(`M${num(ax)} ${num(iy + ih)} V${num(ay)} H${num(ix + iw)}`, { dash: "2 3" }) + path(`M${num(wx)} ${num(iy + ih)} V${num(wy)} H${num(ix + iw)}`, { dash: "6 3", stroke: ACC });
+    s += text(ax - 2, iy + ih + 13, "action", { anchor: "end", size: 10 }) + text(wx + 2, iy + ih + 13, "words", { anchor: "start", size: 10, fill: ACC });
+    s += line(x, 152, x + 18, 152, { dash: "2 3" }) + text(x + 24, 156, `action: ${Math.round(p.action * 1000) / 10}% in`, { anchor: "start", size: 11 });
+    s += line(x + 124, 152, x + 142, 152, { dash: "6 3", stroke: ACC }) + text(x + 148, 156, `words: ${Math.round(p.words * 1000) / 10}% in`, { anchor: "start", size: 11, fill: ACC });
+    s += text(160, 174, `to scale on 16:9; the white box is one corner, ${z} times bigger`, { size: 10 });
   }
   return s;
 }
@@ -1208,6 +1290,18 @@ function toneKind(p) {
   } else if (v === "contrast") {
     const face = (fx, bg, skin, ink, lab) => framed(fx, 26, 130, 100, rect(fx, 26, 130, 100, { fill: bg, stroke: "none" }) + person(fx + 65, 40, 34, { skin, cloth: skin, ink, pants: ink }), { stroke: INK }) + text(fx + 65, 146, lab, { size: 11 });
     s += face(20, "#cfcfcf", "#e2e2e2", "#9a9a9a", "low: soft grays") + face(170, "#111", "#fff", "#111", "high: black and white");
+  } else if (v === "kelvin") {
+    const [x0, x1, y, h] = [30, 290, 66, 30];
+    const kx = (k) => x0 + ((k - p.from) / (p.to - p.from)) * (x1 - x0);
+    s += rect(x0, y, x1 - x0, h, { fill: hGrad(x0, x1, p.stops.map(([k, c]) => [num4((k - p.from) / (p.to - p.from)), c, 1])) });
+    for (const [k, lab] of p.marks) s += line(kx(k), y - 6, kx(k), y + h + 6, { sw: 2 }) + text(kx(k), y - 12, `${k} K`, { size: 11, weight: "bold" }) + text(kx(k), y + h + 20, lab, { size: 10 });
+    s += text(x0, 150, "warm", { anchor: "start", size: 11, fill: ACC, weight: "bold" }) + text(x1, 150, "cool", { anchor: "end", size: 11, weight: "bold" }) + text(160, 168, "a bigger number is a bluer light", { size: 10 });
+  } else if (v === "gamut") {
+    const P = ([x, y]) => [24 + x * 290, 172 - y * 190];
+    s += poly(p.locus.map(P), { fill: PALE }) + poly(p.srgb.map(P), { fill: "#fff", stroke: ACC, sw: 2.5 });
+    const [tx, ty] = P(p.token);
+    s += circ(tx, ty, 4, { fill: ACC, stroke: "none" }) + rect(232, 40, 80, 22, { rx: 3, fill: "#fff", stroke: ACC }) + text(272, 55, p.tokenName, { size: 10, fill: ACC, weight: "bold" }) + arrow(232, 54, tx + 6, ty - 3, { color: ACC, head: 7 });
+    s += text(...P([0.3, 0.27]), "sRGB", { size: 13, weight: "bold", fill: ACC }) + text(100, 24, "every color eyes can see", { anchor: "start", size: 10 });
   }
   return s;
 }
@@ -1424,6 +1518,37 @@ function lightKind(p) {
     inner += person(234, 44, 26, { view: "side", flip: true, ink: INK });
     s += framed(30, 14, 260, 152, inner);
     s += text(160, 32, "the lamp is in the shot", { size: 10, fill: "#fff" });
+  } else if (v === "rim") {
+    const dark = "#2b2b2b";
+    let inner = rect(60, 10, 200, 130, { fill: INK, stroke: "none" });
+    inner += g(circ(186, 46, 13, { fill: ACC, fop: 0.7, stroke: "none" }), { filt: blur(4) });
+    inner += person(160, 40, 30, { upper: true, noFace: true, skin: ACC, cloth: ACC, ink: ACC, sw: 6 });
+    inner += person(160, 40, 30, { upper: true, noFace: true, skin: dark, cloth: dark, ink: dark });
+    s += framed(60, 10, 200, 130, inner);
+    s += text(250, 28, "lamp behind", { size: 10, fill: "#fff", anchor: "end" });
+    s += text(160, 160, "a bright edge from a light behind", { size: 11, fill: ACC });
+  } else if (v === "sunpos") {
+    const [x, y, w, h, G] = [30, 12, 260, 124, 104];
+    let inner = rect(x, y, w, h, { fill: p.sky, stroke: "none" }) + rect(x, G, w, y + h - G, { fill: p.ground, stroke: "none" });
+    if (p.sun === "low") {
+      // the figure is fig px tall; a sun elev degrees up casts a shadow fig / tan(elev) long
+      const feet = G + 12, fx = 110, L = p.fig / Math.tan((p.elev * Math.PI) / 180);
+      inner += sun(54, G - 9, 9, { fill: ACC, stroke: ACC }) + poly([[fx - 3, feet], [fx + 3, feet], [fx + 3 + L, feet + 3], [fx - 3 + L, feet + 6]], { fill: INK, fop: 0.75, stroke: "none" });
+      inner += person(fx, feet - p.fig, p.fig / 8, { sw: 0.8 });
+    } else {
+      inner += house(196, G + 14, 54, 52, { fill: "#4a5878" }) + rect(204, G - 15, 11, 9, { fill: ACC, stroke: "none" });
+      inner += text(70, G - 8, "sun just below", { size: 10, fill: "#fff" });
+    }
+    s += framed(x, y, w, h, inner) + line(x, G, x + w, G, { sw: 1.5 });
+    if (p.sun !== "low") s += circ(70, G + 12, 9, { dash: "3 3", stroke: ACC, sw: 2 });
+    s += text(160, y + h + 22, p.label, { size: 11 });
+  } else if (v === "dayfornight") {
+    const fw = 130, fh = 86, y = 30;
+    s += framed(14, y, fw, fh, rect(14, y, fw, fh, { fill: "#fff", stroke: "none" }) + scenery(14, y, fw, fh));
+    const night = rect(176, y, fw, fh, { fill: "#26324d", stroke: "none" }) + path(`M174 ${y + fh} Q${176 + fw * 0.25} ${y + fh * 0.45} ${176 + fw * 0.5} ${y + fh * 0.78} T${178 + fw} ${y + fh * 0.67} V${y + fh} Z`, { fill: "#3b4766", stroke: "none" }) + tree(176 + fw * 0.25, y + fh * 0.92, fh * 0.55, { fill: "#4a5878" }) + circ(176 + fw * 0.75, y + fh * 0.28, 8, { fill: PALE, stroke: "none" }) + circ(176 + fw * 0.75 + 4, y + fh * 0.28 - 3, 7, { fill: "#26324d", stroke: "none" });
+    s += framed(176, y, fw, fh, night);
+    s += arrow(148, y + fh / 2, 172, y + fh / 2, { color: ACC, sw: 2, head: 7 });
+    s += text(79, y + fh + 20, "filmed by day", { size: 11 }) + text(241, y + fh + 20, "darker and bluer: night", { size: 11, fill: ACC });
   }
   return s;
 }
@@ -1529,8 +1654,15 @@ export const PLAN = {
   "lighting-regime": ["light", { v: "regimes", regimes: [["hard", "day-hard|sharp shadow"], ["soft", "day-soft|soft shadow"], ["low", "golden-hour|long shadow"], ["lamp", "night-practical|lamp, dark room"]] }],
   "key-light": ["top", { v: "keylight" }],
   "practical-light": ["light", { v: "practical" }],
+  "fill-light": ["top", { v: "fill", lamps: [[-45, 11, ACC, 0.3, ["key"]], [45, 7, INK, 0.12, ["fill", "half as bright"]]] }],
+  "rim-light": ["light", { v: "rim" }],
+  "color-temperature": ["tone", { v: "kelvin", from: 1500, to: 9000, stops: [[1500, "#ff7a1a"], [2000, "#ff8f3a"], [3200, "#ffc183"], [5600, "#fff6ea"], [9000, "#bcd0ff"]], marks: [[2000, "sunrise"], [3200, "lamp"], [5600, "daylight"]] }],
+  "golden-hour": ["light", { v: "sunpos", sun: "low", elev: 10, fig: 24, sky: "#fff4e8", ground: PALE, label: "sun 10 degrees up: a shadow over 5 times as long" }],
+  "blue-hour": ["light", { v: "sunpos", sun: "below", sky: "#3d5a8a", ground: "#2a3550", label: "a blue sky, a warm window, no shadows" }],
+  "day-for-night": ["light", { v: "dayfornight" }],
   // I: color
-  grade: ["card", { v: "grade", grades: [[INK, ACC, "late-night"], ["#fff", "#f0b89c", "warm-day"], [FILL, "#999", "gray-rain"], ["#f8d9c8", ACC, "sunset"], ["#555", PALE, "moonlit"]] }],
+  "color-script": ["card", { v: "grade", title: "the color script: one look per part, in story order", arrow: "story order", grades: [["#f8d9c8", ACC, "start"], ["#fff", "#f0b89c", "fun"], ["#3d5a8a", PALE, "low point"], [INK, ACC, "last try"], ["#f8d9c8", ACC, "end"]] }],
+  grade: ["card", { v: "gradecard", name: "late-night-kitchen", rows: [["key light", "warm-amber"], ["saturation", "sat-low"], ["contrast", "contrast-soft"]] }],
   "design-token": ["card", { v: "token", name: "warm-amber" }],
   saturation: ["tone", { v: "saturation", hue: 17, swatches: [[0.15, "grayish"], [0.55, "normal"], [1, "very bright"]] }],
   contrast: ["tone", { v: "contrast" }],
@@ -1538,10 +1670,18 @@ export const PLAN = {
   gamma: ["tone", { v: "strip", at: 0.5, label: "gamma", part: "the mid-tones" }],
   gain: ["tone", { v: "strip", at: 1, label: "gain", part: "the highlights" }],
   lut: ["card", { v: "lut" }],
+  // CIE 1931 spectral locus (400 to 700 nm) and the sRGB primaries, in xy
+  "color-space": ["tone", { v: "gamut", locus: [[0.1733, 0.0048], [0.144, 0.0297], [0.1241, 0.0578], [0.0913, 0.1327], [0.0454, 0.295], [0.0082, 0.5384], [0.0139, 0.7502], [0.0743, 0.8338], [0.1547, 0.8059], [0.2296, 0.7543], [0.3016, 0.6923], [0.3731, 0.6245], [0.4441, 0.5547], [0.5125, 0.4866], [0.5752, 0.4242], [0.627, 0.3725], [0.6915, 0.3083], [0.7347, 0.2653]], srgb: [[0.64, 0.33], [0.3, 0.6], [0.15, 0.06]], token: [0.47, 0.42], tokenName: "warm-amber" }],
   // J: words on screen
   "reading-speed": ["words", { v: "reading", words: 6, wps: 3, secs: 2 }],
   overlay: ["words", { v: "overlay" }],
   "overlay-type": ["words", { v: "types", types: ["bubble", "thought", "caption", "lower-third", "title"] }],
+  "speech-balloon": ["words", { v: "balloon" }],
+  "balloon-tail": ["words", { v: "tail", share: 0.55 }],
+  caption: ["words", { v: "caption" }],
+  "caption-file": ["words", { v: "vtt", from: "00:00:01.000", to: "00:00:03.000" }],
+  "characters-per-second": ["words", { v: "cps", chars: 34, cps: 17, secs: 2 }],
+  "title-safe": ["words", { v: "safe", action: 0.035, words: 0.05 }],
   speaker: ["words", { v: "speaker" }],
   "overlay-anchor": ["words", { v: "anchor" }],
   "overlay-time": ["time", { v: "overlaytime", in: 0.5, out: 3.5 }],
@@ -1551,6 +1691,8 @@ export const PLAN = {
   "aspect-ratio": ["scale", { v: "aspect", ratios: [[16, 9, "16:9"], [9, 16, "9:16"], [2.39, 1, "2.39:1"]] }],
   medium: ["card", { v: "medium" }],
   codec: ["card", { v: "codec" }],
+  container: ["card", { v: "container", parts: [["video", "H.264", true], ["sound", "", false], ["details", "name, length", false]] }],
+  "poster-frame": ["card", { v: "poster", frames: 6, pick: 3 }],
 };
 
 /** The drawing kinds; PLAN names one of these for each id. */

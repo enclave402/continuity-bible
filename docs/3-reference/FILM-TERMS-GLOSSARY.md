@@ -45,10 +45,10 @@ Some words here have a page of their own, because the whole repo uses them: [tur
 - **[E] Time and motion** (frame rate, cadence, time-lapse): [Frame rate (fps)](#frame-rate) · [Ones, twos and threes (motion cadence)](#motion-cadence) · [Time scale (time-lapse and slow motion)](#time-scale)
 - **[F] Editing: length, order and joins** (editorial, EDL): [Shot length (duration)](#shot-length) · [Timecode](#timecode) · [Transition (cut, dissolve, fade)](#transition) · [Transition length](#transition-length) · [Cut order (edit decision list, EDL)](#edit-order) · [Target runtime](#runtime)
 - **[G] Scale** (model scale, miniature): [Model scale (scene scale)](#scene-scale) · [Smallest subject size (pixels)](#min-subject-size)
-- **[H] Light** (lighting): [Kind of light (lighting regime)](#lighting-regime) · [Key light](#key-light) · [Practical (a light you can see)](#practical-light)
-- **[I] Color** (grade, color script): [Grade (one look of the color script)](#grade) · [Design-token name](#design-token) · [Saturation](#saturation) · [Contrast](#contrast) · [Lift (shadows)](#lift) · [Gamma (mid-tones)](#gamma) · [Gain (highlights)](#gain) · [LUT (look-up table)](#lut)
-- **[J] Words on screen** (overlays, captions, timed text): [Reading speed (words a second)](#reading-speed) · [Overlay (words on screen)](#overlay) · [Kind of words (overlay type)](#overlay-type) · [Speaker](#speaker) · [Where the words sit (anchor)](#overlay-anchor) · [When the words show (in and out)](#overlay-time) · [Words pointer (text_ref)](#text-ref)
-- **[K] Delivery** (resolution, aspect, codec): [Resolution](#resolution) · [Aspect ratio](#aspect-ratio) · [Still or video (medium)](#medium) · [Codec (video file format)](#codec)
+- **[H] Light** (lighting): [Kind of light (lighting regime)](#lighting-regime) · [Key light](#key-light) · [Fill light](#fill-light) · [Rim light (back light)](#rim-light) · [Practical (a light you can see)](#practical-light) · [Color temperature (warm or cool light)](#color-temperature) · [Golden hour](#golden-hour) · [Blue hour](#blue-hour) · [Day for night](#day-for-night)
+- **[I] Color** (grade, color script): [Color script](#color-script) · [Grade (one look of the color script)](#grade) · [Design-token name](#design-token) · [Saturation](#saturation) · [Contrast](#contrast) · [Lift (shadows)](#lift) · [Gamma (mid-tones)](#gamma) · [Gain (highlights)](#gain) · [LUT (look-up table)](#lut) · [Color space](#color-space)
+- **[J] Words on screen** (overlays, captions, timed text): [Reading speed (words a second)](#reading-speed) · [Characters a second (CPS)](#characters-per-second) · [Overlay (words on screen)](#overlay) · [Kind of words (overlay type)](#overlay-type) · [Speech balloon (bubble)](#speech-balloon) · [Balloon tail](#balloon-tail) · [Caption](#caption) · [Caption file (SRT / WebVTT)](#caption-file) · [Speaker](#speaker) · [Where the words sit (anchor)](#overlay-anchor) · [Title-safe area](#title-safe) · [When the words show (in and out)](#overlay-time) · [Words pointer (text_ref)](#text-ref)
+- **[K] Delivery** (resolution, aspect, codec): [Resolution](#resolution) · [Aspect ratio](#aspect-ratio) · [Still or video (medium)](#medium) · [Codec (video file format)](#codec) · [Container (file type)](#container) · [Poster frame (thumbnail)](#poster-frame)
 
 ## Presets: ready-made looks
 
@@ -1361,12 +1361,12 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **On the picture** It sets the shadows, the brightness and the mood of every shot in the scene.
 - **Pick it when** Every scene in a film. Pick it before the colors.
 - **Not sure?** day-soft outdoors by day; interior-practical for a room lit by its own lamps.
-- **Choices** `day-hard`: bright sun with sharp, dark shadows; `day-soft`: daylight with soft shadows, like through a thin cloud; `overcast`: a gray sky and almost no shadows; `golden-hour`: low warm sun near sunrise or sunset, with long shadows; `blue-hour`: the cool blue light just after sunset or before sunrise; `night-moonlight`: dim, cool moonlight; `night-practical`: night, lit by lamps and screens in the shot; `interior-practical`: a room lit by its own lamps and windows; `mixed`: two kinds at once, like a lamp by a window at dusk.
+- **Choices** `day-hard`: bright sun with sharp, dark shadows; `day-soft`: daylight with soft shadows, like through a thin cloud; `overcast`: a gray sky and almost no shadows; `golden-hour`: low warm sun near sunrise or sunset, with long shadows; `blue-hour`: the cool blue light just after sunset or before sunrise; `night-moonlight`: dim, cool moonlight; `night-practical`: night, lit by lamps and screens in the shot; `interior-practical`: a room lit by its own lamps and windows; `mixed`: two kinds of light about as strong as each other, like a bright lamp by a window at dusk.
 - **Sketch** Four small frames: a sun with a sharp shadow, a cloud with a soft shadow, a low sun with a long shadow, a lamp in a dark room.
 - **Mistakes** Two shots of one scene in different light. Night light with daytime shadows.
 - **Fills** `shot sheet: scene lighting.regime`
-- **Also called** light, lighting, kind of light, golden hour, blue hour
-- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+- **Also called** light, lighting, kind of light
+- **Source** Golden and blue hour: Wikipedia, Golden hour (photography) and Blue hour. Day, overcast, moon and lamp light: LibreTexts Video Production Handbook (9.6 Lighting Design, 7.10 White Balance). The list of nine kinds is this repo's own (ADR-009). Status: `sourced`; COA-73.
 
 ### Key light
 <a id="key-light"></a>
@@ -1375,13 +1375,43 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 
 - **Plain words** The main light on the scene, the one that makes the strongest shadows.
 - **On the picture** Its side and its color shape the faces and set the mood.
-- **Pick it when** Every scene. Say where it comes from, and give its color in the grade.
-- **Not sure?** From one side and a little above, like a window beside the character.
+- **Pick it when** Every scene. Say where it comes from. In soft light, like blue hour or a gray sky, it comes from above.
+- **Not sure?** From one side and a little above, about 45 degrees off the camera, like a window beside the character.
+- **Your tokens** (names in your palette file) Name its color in the grade's key_light as a token, like warm-amber. Your palette file holds the real color.
 - **Sketch** Top view: a figure, a lamp on the left of the frame (frame left) with an arrow to the face, and a shadow falling to the right.
 - **Mistakes** Light from the left in one shot and from the right in the next. A key light from below by accident, which looks spooky.
 - **Fills** `shot sheet: grades.*.key_light`, `shot sheet: scene lighting.key_direction`
 - **Also called** main light, key
-- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+- **Source** LibreTexts Video Production Handbook, 9.6 Lighting Design (the key is the main light, typically 45 degrees from the camera). Status: `sourced`; COA-73.
+
+### Fill light
+<a id="fill-light"></a>
+
+![Top view: a figure, a big lamp on the left labeled key, a smaller lamp on the right labeled fill, and the camera between them.](assets/film-terms/fill-light.svg)
+
+- **Plain words** A softer, weaker light from the other side. It fills in the shadows the key light makes.
+- **On the picture** Lots of fill makes faces flat and calm. Little fill leaves deep shadows and drama.
+- **Pick it when** Most scenes with faces. Use less fill for a scary or sad scene, like a dark hall.
+- **Not sure?** Half as bright as the key light, from the other side of the camera.
+- **Your tokens** (names in your palette file) There is no fill field. Say it with contrast: lots of fill is contrast-soft, little fill is contrast-hard.
+- **Sketch** Top view: a figure, a big lamp on the left labeled key, a smaller lamp on the right labeled fill, and the camera between them.
+- **Mistakes** Fill as bright as the key, so the face looks flat. Fill from the same side as the key, so it fills nothing.
+- **Also called** fill
+- **Source** LibreTexts Video Production Handbook, 9.6 Lighting Design (fill controls the key's shadows from the other side, as bright or dimmer; half as bright is its example). Status: `sourced`; COA-73.
+
+### Rim light (back light)
+<a id="rim-light"></a>
+
+![A dark figure seen from the front, a bright orange edge on its head and shoulders, and a lamp behind it.](assets/film-terms/rim-light.svg)
+
+- **Plain words** A light behind the character that draws a thin bright edge around the head and shoulders.
+- **On the picture** The character stands out from a dark background, as if outlined in light.
+- **Pick it when** Night scenes and dark rooms, where a character in dark clothes would melt into the dark.
+- **Not sure?** One rim light, behind and a little above, on the side away from the key light.
+- **Sketch** A dark figure seen from the front, a bright orange edge on its head and shoulders, and a lamp behind it.
+- **Mistakes** A rim so bright it glows like a halo. A rim with nothing in the world to explain it, like the moon or a lamp.
+- **Also called** back light, backlight, hair light, rim
+- **Source** LibreTexts Video Production Handbook, 9.6 Lighting Design (the back light, also called a hair light, sits behind and separates the subject from the background); Adorama (a practical can act as a rim light). Status: `sourced`; COA-73.
 
 ### Practical (a light you can see)
 <a id="practical-light"></a>
@@ -1391,32 +1421,112 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **Plain words** A lamp, screen or candle you can see in the picture that also lights the scene.
 - **On the picture** It makes the light feel real, because the viewer can see where it comes from.
 - **Pick it when** Night and room scenes: a desk lamp, a phone glow, a fridge light.
-- **Not sure?** One practical per scene, near the main character.
+- **Not sure?** One practical per scene, near the main character. Let the key light seem to come from it.
+- **Your tokens** (names in your palette file) Name their color in practicals as a token, like lamp-tungsten (a warm lamp). List the lamps by prop id, each object's short name.
 - **Sketch** A dark room, a glowing lamp, and lines of light from the lamp onto a face.
 - **Mistakes** A lamp that is switched on but lights nothing. Listing a person as a practical; it must be a prop.
 - **Fills** `shot sheet: grades.*.practicals`, `shot sheet: scene lighting.practicals`
 - **Also called** practical, practicals, lamp in shot
-- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+- **Source** Adorama, What Are Practical Lights (visible on screen, dimmer than film lights, helped by lights made to match them); No Film School 2015 (a practical's source is in frame). Status: `sourced`; COA-73.
+
+### Color temperature (warm or cool light)
+<a id="color-temperature"></a>
+
+![A bar from orange to blue, with marks at 2000 K sunrise, 3200 K lamp and 5600 K daylight.](assets/film-terms/color-temperature.svg)
+
+- **Plain words** How orange or blue a light looks, counted in kelvin (K). Low numbers look warm orange; high numbers look cool blue.
+- **On the picture** Warm light feels cozy, like a lamp. Cool light feels calm, cold or lonely, like a gray day.
+- **Pick it when** When you pick a light's color token: a lamp is warm, the noon sun is near white.
+- **Not sure?** Lamps about 3200 K, daylight about 5600 K, sunrise light about 2000 K.
+- **Your tokens** (names in your palette file) The bible stores no kelvin numbers. Name the token by its warmth, like lamp-tungsten or daylight.
+- **Sketch** A bar from orange to blue, with marks at 2000 K sunrise, 3200 K lamp and 5600 K daylight.
+- **Mistakes** A warm lamp and cool daylight in one shot by accident. Thinking a bigger number means warmer. It means bluer.
+- **Also called** colour temperature, kelvin, white balance, warm light, cool light
+- **Source** LibreTexts Video Production Handbook, 7.10 White Balance (kelvin; daylight about 5600 K, indoor tungsten about 3200 K); Wikipedia, Golden hour (photography) (about 2000 K near sunrise or sunset, 5500 K at midday). Status: `sourced`; COA-73.
+
+### Golden hour
+<a id="golden-hour"></a>
+
+![A low orange sun on the horizon, a small figure, and a long shadow stretching away from the sun.](assets/film-terms/golden-hour.svg)
+
+- **Plain words** The short time just after sunrise or before sunset, when the low sun makes warm, soft light.
+- **On the picture** Warm orange light, soft faces and long shadows. It can feel hopeful, sweet or a little sad.
+- **Pick it when** An ending, a first meeting or a walk home, like the light at the end of a summer day.
+- **Not sure?** golden-hour for a low sun in the evening or the morning.
+- **Your tokens** (names in your palette file) Key light: a warm token like golden-sun. The light is soft, so a soft contrast token fits.
+- **Sketch** A low orange sun on the horizon, a small figure, and a long shadow stretching away from the sun.
+- **Mistakes** Golden light in a scene set at noon. Short shadows. A low sun always makes long ones.
+- **Fills** it is one choice of a field: write `golden-hour`.
+- **Also called** magic hour, sunset light, sunrise light
+- **Source** Wikipedia, Golden hour (photography) (redder, softer light shortly after sunrise or before sunset; longer shadows; no single sun-angle definition). Status: `sourced`; COA-73.
+
+### Blue hour
+<a id="blue-hour"></a>
+
+![A dark blue sky with the sun just under the horizon line, a house with one warm lit window, and no shadows.](assets/film-terms/blue-hour.svg)
+
+- **Plain words** The short time after sunset or before sunrise, when the sun is below the edge of the world and the sky glows blue.
+- **On the picture** Soft, cool light from the whole sky, with no sharp shadows. Lamps and windows look extra warm against it.
+- **Pick it when** A quiet or lonely moment, or the start of a night out, when the streetlights come on.
+- **Not sure?** blue-hour, even with a phone or a lit window in the shot. List those as practicals.
+- **Your tokens** (names in your palette file) Key light from the sky: a cool token like dusk-blue. Lamps, windows and screens get their own tokens.
+- **Sketch** A dark blue sky with the sun just under the horizon line, a house with one warm lit window, and no shadows.
+- **Mistakes** Sharp shadows. The sun is down, so there are none. Calling it night. There is still light in the sky.
+- **Fills** it is one choice of a field: write `blue-hour`.
+- **Also called** twilight, dusk light
+- **Source** Wikipedia, Blue hour (the sun several degrees below the horizon; about 20 to 30 minutes at mid-latitudes); Wikipedia, Golden hour (photography) (no sharp shadows). Status: `sourced`; COA-73.
+
+### Day for night
+<a id="day-for-night"></a>
+
+![Two frames of one hillside: by day with a sun, an arrow, then the same hill and tree in dark blue with a moon.](assets/film-terms/day-for-night.svg)
+
+- **Plain words** Making a night scene out of daytime pictures, by making them darker and bluer afterwards.
+- **On the picture** The scene reads as night, but faces stay easy to see. Pushed too far, it looks fake.
+- **Pick it when** A night scene where the image tool keeps making faces too dark or muddy to read.
+- **Not sure?** Ask for soft day light with no sky in the shot. Then use a dark, cool night grade.
+- **Your tokens** (names in your palette file) Write it as a grade: a cool lift token like shadow-cool, mid-dark for gamma and sat-low.
+- **Sketch** Two frames of one hillside: by day with a sun, an arrow, then the same hill and tree in dark blue with a moon.
+- **Mistakes** A bright sky in the shot, which gives the trick away. Hard sun shadows that no moon could make.
+- **Also called** day-for-night, american night, fake night
+- **Source** Wikipedia, Day for night (filmed in daylight, then darker with a blue tint, typically about two stops; the daytime sky must be darkened). Status: `sourced`; COA-73.
 
 
 ## [I] Color
 
 *Also called:* grade, color script. Research task: COA-73.
 
+### Color script
+<a id="color-script"></a>
+
+![A strip of five small frames in story order: warm at the start, dark blue in the middle, warm again at the end.](assets/film-terms/color-script.svg)
+
+- **Plain words** The plan of the whole film in color: one look per part of the film, in story order.
+- **On the picture** You see the mood change across the film at a glance, and each scene keeps to its plan.
+- **Pick it when** Before you pick colors for any one scene. Like a mood map of the story.
+- **Not sure?** Three to five looks for a short film. Name each one, like school-morning or late-night-kitchen.
+- **Your tokens** (names in your palette file) Each look is one grade under grades. Every value in it is a token name, never a color code.
+- **Sketch** A strip of five small frames in story order: warm at the start, dark blue in the middle, warm again at the end.
+- **Mistakes** Picking each scene's colors alone, so the film has no shape. Twenty looks for a one-minute film.
+- **Fills** `shot sheet: grades`
+- **Also called** colour script, color plan, grades
+- **Source** Ralph Eggleston on the color script (AWN 2015); The Art of Pixar (color scripts); Hyperallergic 2021 (a common animation practice, not a Pixar invention). Status: `sourced`; COA-73.
+
 ### Grade (one look of the color script)
 <a id="grade"></a>
 
-![A strip of five small frames, each a different color mood, with a name tag under each.](assets/film-terms/grade.svg)
+![One frame tagged late-night-kitchen, with its token names listed beside it: key light warm-amber, saturation sat-low, contrast contrast-soft.](assets/film-terms/grade.svg)
 
 - **Plain words** One named color look, like late-night-kitchen, that a scene uses for its light and colors.
 - **On the picture** Every shot in the scene shares the same colors, light and mood.
 - **Pick it when** Each part of the film that feels different: a happy morning, a sad night.
 - **Not sure?** One grade per scene. Name it after the place and time, like school-morning.
-- **Sketch** A strip of five small frames, each a different color mood, with a name tag under each.
+- **Your tokens** (names in your palette file) Each field of a grade holds one token name: key_light, practicals, saturation, contrast, lift, gamma, gain. Your palette file holds the real values.
+- **Sketch** One frame tagged late-night-kitchen, with its token names listed beside it: key light warm-amber, saturation sat-low, contrast contrast-soft.
 - **Mistakes** A new grade for every shot. Typing color codes like #ffaa00; write palette names instead.
-- **Fills** `shot sheet: grades`, `shot sheet: scene grade`
-- **Also called** color grade, colour grade, color script, colour script, grading, look
-- **Source** Ralph Eggleston on the color script (AWN 2015); The Art of Pixar (color scripts); Winder and Dowlatabadi 2019 (color keys). The grade fields themselves: UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `sourced-in-part`; COA-73.
+- **Fills** `shot sheet: scene grade`
+- **Also called** color grade, colour grade, grading, look
+- **Source** The grade fields are the usual grading controls: Blackmagic DaVinci Resolve (lift, gamma, gain, contrast, saturation); Foundry Nuke Grade and ColorCorrect. Winder and Dowlatabadi 2019 (color keys). Status: `sourced`; COA-73.
 
 ### Design-token name
 <a id="design-token"></a>
@@ -1427,10 +1537,11 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **On the picture** Change the color once in the palette, and every shot that uses the name follows.
 - **Pick it when** Every color value in a grade.
 - **Not sure?** Lower-case words joined by dashes: warm-amber, sat-low, contrast-soft.
+- **Your tokens** (names in your palette file) This is the token itself. A palette file, such as palette.tokens.json, gives each name its real color or number.
 - **Sketch** A paint chip labeled warm-amber, with arrows from it to three frames.
-- **Mistakes** A hex code like #ffaa00. Spaces or capitals in the name, like Warm Amber.
+- **Mistakes** A color code like #ffaa00 (a hex code). Spaces or capitals in the name, like Warm Amber.
 - **Also called** token, palette name, color name, swatch name
-- **Source** This repo's rule, ADR-009 (no hex in the bible). Status: `repo-rule`; COA-73.
+- **Source** Design Tokens Format Module 2025.10 (a token is a name with a value; names may not hold { } or a dot); this repo's rule, ADR-009 (no hex in the bible). Status: `sourced`; COA-73.
 
 ### Saturation
 <a id="saturation"></a>
@@ -1441,11 +1552,12 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **On the picture** Low feels tired, sad or old. High feels happy, loud or like a cartoon.
 - **Pick it when** Drop it for sad or quiet scenes. Raise it for joyful ones.
 - **Not sure?** Your palette's normal name, such as sat-normal.
+- **Your tokens** (names in your palette file) Keep three tokens in your palette, like sat-low, sat-normal and sat-high. The grade names one; the palette sets how much.
 - **Sketch** Three swatches of the same color: grayish, normal and very bright.
 - **Mistakes** Very high saturation everywhere, so nothing stands out. A sad scene in loud, bright colors by accident.
 - **Fills** `shot sheet: grades.*.saturation`
 - **Also called** color strength, vividness
-- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+- **Source** Foundry Nuke, Saturation node (saturation is color intensity; 0 gives a gray picture, 1 is no change); Blackmagic DaVinci Resolve color page. Status: `sourced`; COA-73.
 
 ### Contrast
 <a id="contrast"></a>
@@ -1456,10 +1568,11 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **On the picture** Hard contrast feels tense and dramatic. Soft contrast feels gentle and calm.
 - **Pick it when** Hard for danger or a mystery. Soft for dreams and quiet moments.
 - **Not sure?** Your palette's normal name, such as contrast-normal.
+- **Your tokens** (names in your palette file) Keep tokens like contrast-soft, contrast-normal and contrast-hard. A scene with lots of fill light goes with a softer one.
 - **Sketch** Two frames of one face: one in soft grays, one in stark black and white.
 - **Mistakes** Hard contrast that hides faces in black. Contrast so soft the picture looks foggy.
 - **Fills** `shot sheet: grades.*.contrast`
-- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+- **Source** Foundry Nuke, ColorCorrect node (contrast over the whole picture, the shadows, mid-tones or highlights); LibreTexts 9.6 Lighting Design (a dimmer fill makes contrast and shape). Status: `sourced`; COA-73.
 
 ### Lift (shadows)
 <a id="lift"></a>
@@ -1470,11 +1583,12 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **On the picture** Raised shadows look soft and faded. Deep shadows look hard. A tint makes shadows cool or warm.
 - **Pick it when** When the shadows should carry a mood, like cool blue night shadows.
 - **Not sure?** Leave it out, or use your palette's neutral name, such as shadow-neutral.
+- **Your tokens** (names in your palette file) Name the shadows' mood, like shadow-cool or shadow-warm. The palette holds the real tint; the bible never does.
 - **Sketch** A gray strip from black to white, with the dark end circled and labeled lift.
 - **Mistakes** Raising the shadows so far that night looks like fog. Tinting shadows and highlights the same way, which looks like a filter.
 - **Fills** `shot sheet: grades.*.lift`
 - **Also called** shadows, blacks
-- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+- **Source** Foundry Nuke, Grade node (lift sets the color the darkest parts turn); Blackmagic DaVinci Resolve (lift, also called shadows). Status: `sourced`; COA-73.
 
 ### Gamma (mid-tones)
 <a id="gamma"></a>
@@ -1485,11 +1599,12 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **On the picture** Raise it and the picture looks lighter; lower it and it looks heavier. A tint changes skin tone.
 - **Pick it when** When the whole scene should feel brighter or darker without changing the blacks and whites.
 - **Not sure?** Leave it out, or use your palette's neutral name, such as mid-neutral.
+- **Your tokens** (names in your palette file) Name the mid-tones' mood, like mid-neutral, mid-bright or mid-dark. Keep skin close to neutral.
 - **Sketch** A gray strip from black to white, with the middle circled and labeled gamma.
 - **Mistakes** Tinting the mid-tones so skin turns green. Using gamma to fix one dark corner.
 - **Fills** `shot sheet: grades.*.gamma`
 - **Also called** mid-tones, midtones, mids
-- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+- **Source** Foundry Nuke, Grade node (gamma lightens or darkens the mid-tones); Blackmagic DaVinci Resolve (gamma, also called mid-tones). Status: `sourced`; COA-73.
 
 ### Gain (highlights)
 <a id="gain"></a>
@@ -1500,11 +1615,12 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **On the picture** Warm highlights glow like sunlight. Cool highlights feel like moonlight or a screen.
 - **Pick it when** When the light itself should carry the mood.
 - **Not sure?** Leave it out, or use your palette's neutral name, such as highlight-neutral.
+- **Your tokens** (names in your palette file) Name the highlights' mood, like highlight-warm for lamp light or highlight-cool for moonlight.
 - **Sketch** A gray strip from black to white, with the bright end circled and labeled gain.
 - **Mistakes** Pushing highlights until they turn flat white. Warm highlights at night with no warm lamp to explain them.
 - **Fills** `shot sheet: grades.*.gain`
 - **Also called** highlights, whites
-- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+- **Source** Foundry Nuke, Grade node (gain sets the color the brightest parts turn); Blackmagic DaVinci Resolve (gain, also called highlights). Status: `sourced`; COA-73.
 
 ### LUT (look-up table)
 <a id="lut"></a>
@@ -1515,11 +1631,27 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **On the picture** Put on at the end, it changes all colors at once, like a photo filter.
 - **Pick it when** When an editor or color tool has a look file you must match.
 - **Not sure?** Leave it out. Your grade names already set the look.
+- **Your tokens** (names in your palette file) A LUT is a file, not a token. Write its file name in lut, and keep the token names so the look stays readable.
 - **Sketch** A row of plain swatches, an arrow through a box labeled LUT, and a row of tinted swatches.
 - **Mistakes** Stacking two LUTs, which doubles the look. Treating a LUT as the whole grade and skipping the grade names.
 - **Fills** `shot sheet: grades.*.lut`
 - **Also called** look up table, look-up table, lut file, filter
-- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+- **Source** Foundry Nuke, Vectorfield node (applies lookup tables, ready-made files such as .cube); Wikipedia, 3D lookup table (used for grading and to map one color space to another). Status: `sourced`; COA-73.
+
+### Color space
+<a id="color-space"></a>
+
+![A big curved shape holding all colors, a smaller triangle inside it labeled sRGB, and a token chip pointing into the triangle.](assets/film-terms/color-space.svg)
+
+- **Plain words** The set of colors a screen or a file can show, with a name such as sRGB or Rec. 709.
+- **On the picture** The same color numbers look different in two color spaces. Matched, you see the colors you planned.
+- **Pick it when** Once, when you set up the palette and the finished file. Web pages use sRGB.
+- **Not sure?** sRGB for the palette. Rec. 709 for an HD video file.
+- **Your tokens** (names in your palette file) In a .tokens.json file each color says its colorSpace, like srgb. The bible only names the token.
+- **Sketch** A big curved shape holding all colors, a smaller triangle inside it labeled sRGB, and a token chip pointing into the triangle.
+- **Mistakes** Copying color numbers from one color space to another unchanged. A wide color space for a web video most screens cannot show.
+- **Also called** colour space, srgb, rec 709, rec. 709, bt.709, display p3, gamut
+- **Source** W3C CSS Color 4 (sRGB is the default; Display P3 and BT.2020 are named spaces); ITU-R BT.709 (the HDTV standard); Design Tokens Color Module 2025.10 (each color names its colorSpace); Wikipedia, 3D lookup table. Status: `sourced`; COA-73.
 
 
 ## [J] Words on screen
@@ -1534,13 +1666,28 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **Plain words** How many words a second a viewer can read. The tool uses it to keep words on screen long enough.
 - **On the picture** Nothing inside a frame. It sets the shortest time a caption or bubble may stay up.
 - **Pick it when** Any film with words on screen. Go slower for young viewers.
-- **Not sure?** 3 for grown-ups. About 2 for young children.
+- **Not sure?** 3 for grown-ups. About 2.5 for a film for kids. About 2 for young children.
 - **Feels like** At 3 words a second, a 6-word bubble needs 2 seconds.
 - **Sketch** A bubble with six word blocks, a stopwatch at 2 s, and the sum: 6 words at 3 a second is 2 s.
 - **Mistakes** Setting it high so the words fit, which makes them flash by. Forgetting that names and sound words count too.
 - **Fills** `shot sheet: edit.reading_wps`
 - **Also called** reading rate, words per second, wps, caption speed
-- **Source** BBC Subtitle Guidelines (160 to 180 words a minute, 2.67 to 3 a second); DCMP Captioning Key (130 a minute for lower levels, about 2.17 a second). Status: `sourced`; COA-73.
+- **Source** BBC Subtitle Guidelines (160 to 180 words a minute, 2.67 to 3 a second); Netflix English (USA) Timed Text Style Guide (17 characters a second for children's programs against 20 for adults, so about 2.5 words); DCMP Captioning Key (130 a minute for lower levels, about 2.17 a second). Status: `sourced`; COA-73.
+
+### Characters a second (CPS)
+<a id="characters-per-second"></a>
+
+![A caption made of 34 small boxes, one per character, a stopwatch at 2 s, and the sum: 34 at 17 a second is 2 s.](assets/film-terms/characters-per-second.svg)
+
+- **Plain words** Reading speed counted in letters, spaces and marks each second, instead of in words.
+- **On the picture** Nothing in the frame. A caption with more characters than this allows is up too short to read.
+- **Pick it when** When a caption guide or a video site gives its limit in CPS, not in words a second.
+- **Not sure?** 17 for children's films, 20 for grown-ups. This tool counts words instead: 2 or 3 a second.
+- **Feels like** At 17 a second, a caption of 34 characters needs 2 seconds.
+- **Sketch** A caption made of 34 small boxes, one per character, a stopwatch at 2 s, and the sum: 34 at 17 a second is 2 s.
+- **Mistakes** Counting words when the guide means characters. Using the grown-up limit for a children's film.
+- **Also called** cps, characters per second
+- **Source** Netflix English (USA) Timed Text Style Guide (up to 20 characters a second for adults, 17 for children; 42 characters a line). Status: `sourced`; COA-73.
 
 ### Overlay (words on screen)
 <a id="overlay"></a>
@@ -1550,12 +1697,12 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **Plain words** Words shown over the moving picture, like a speech bubble or a caption, kept apart from the picture itself.
 - **On the picture** The words float on top. The picture under them has no text in it.
 - **Pick it when** Any time a viewer must read something: a line someone says, a place name, a title.
-- **Not sure?** One caption or bubble at a time, kept short.
+- **Not sure?** Keep each one short. When two show at once, the first to read sits on the left or on top.
 - **Sketch** A picture frame, and a clear sheet above it holding a speech bubble, with an arrow showing it lies on top.
-- **Mistakes** Asking the picture tool to draw the words into the frame. Two bubbles at once, so nobody knows which to read first.
+- **Mistakes** Asking the picture tool to draw the words into the frame. Two bubbles in the wrong order: the first line goes on the left or on top.
 - **Fills** `shot sheet: overlays`
 - **Also called** text track, caption track, on-screen text, words on screen, overlays
-- **Source** Netflix Timed Text Style Guide; BBC Subtitle Guidelines; this repo's ADR-009 (no words in the picture). One at a time: UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `sourced-in-part`; COA-73.
+- **Source** Netflix Timed Text Style Guide; BBC Subtitle Guidelines; Wikipedia, Speech balloon (read left to right in English, stacks from the top down); this repo's ADR-009 (no words in the picture). Status: `sourced`; COA-73.
 
 ### Kind of words (overlay type)
 <a id="overlay-type"></a>
@@ -1572,6 +1719,64 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **Fills** `shot sheet: overlays[].type`
 - **Also called** type, bubble, caption, lower third, title card, thought bubble
 - **Source** This repo's film rules (scripts/film-shot-list.mjs, rule 7). Status: `repo-rule`; COA-73.
+
+### Speech balloon (bubble)
+<a id="speech-balloon"></a>
+
+![A figure, and a rounded balloon above and to the left of it, with a pointed tail aimed at the mouth.](assets/film-terms/speech-balloon.svg)
+
+- **Plain words** A rounded shape that holds the words a character says out loud, with a tail that points at them.
+- **On the picture** The viewer reads the line and knows at once who said it, even with no sound.
+- **Pick it when** A character talks and the film has no voices, or you want the words seen, like in a comic.
+- **Not sure?** bubble, with the speaker's token, a short line, and the tail toward the speaker's mouth.
+- **Sketch** A figure, and a rounded balloon above and to the left of it, with a pointed tail aimed at the mouth.
+- **Mistakes** Too many words to read in the time it is up. Balloons out of reading order, the right one before the left.
+- **Fills** it is one choice of a field: write `bubble`.
+- **Also called** speech bubble, word balloon, balloon
+- **Source** Blambot, Comic Book Grammar and Tradition (the tail points to the mouth); Wikipedia, Speech balloon (read left to right in English); BBC Subtitle Guidelines (reading speed). Status: `sourced`; COA-73.
+
+### Balloon tail
+<a id="balloon-tail"></a>
+
+![A balloon, a head, and a tail that stops just past halfway, with a dotted line showing it aims at the mouth.](assets/film-terms/balloon-tail.svg)
+
+- **Plain words** The pointed part of a speech balloon that aims at the character who is talking.
+- **On the picture** It shows who said the words, even with two characters in the shot.
+- **Pick it when** Every balloon whose speaker is in the shot. A voice from out of the shot gets no tail.
+- **Not sure?** Aim it at the mouth, and stop it a little more than halfway there.
+- **Sketch** A balloon, a head, and a tail that stops just past halfway, with a dotted line showing it aims at the mouth.
+- **Mistakes** A tail that points at the wrong character. Thought bubbles aimed at the mouth. They go toward the head.
+- **Also called** tail, pointer
+- **Source** Blambot, Comic Book Grammar and Tradition (point to the mouth; end at about 50 to 60 percent of the way; thought tails go to the head); Wikipedia, Speech balloon (no tail for an unseen speaker). Status: `sourced`; COA-73.
+
+### Caption
+<a id="caption"></a>
+
+![A frame with a short two-line text box at the bottom center, and a small sound icon with a line through it.](assets/film-terms/caption.svg)
+
+- **Plain words** Words on screen with no balloon: what is said or heard, or a narrator's line, often at the bottom.
+- **On the picture** Viewers who cannot hear, or who have the sound off, still follow the story.
+- **Pick it when** Narration, a sound like a door bang, a time or a place, or a voice from out of the shot.
+- **Not sure?** caption, at the bottom center, one or two short lines.
+- **Sketch** A frame with a short two-line text box at the bottom center, and a small sound icon with a line through it.
+- **Mistakes** Three lines or more at once. Keep it to two. Leaving out a sound that matters, like a phone buzzing.
+- **Fills** it is one choice of a field: write `caption`.
+- **Also called** subtitles, closed captions, open captions, narration box
+- **Source** W3C WAI, Captions/Subtitles (captions hold the speech and the sounds needed to follow; closed or open); Netflix General Requirements (top or bottom, centered, two lines at most). Status: `sourced`; COA-73.
+
+### Caption file (SRT / WebVTT)
+<a id="caption-file"></a>
+
+![A text file with WEBVTT on top, then one block: 00:00:01.000 --> 00:00:03.000 and a line of words under it.](assets/film-terms/caption-file.svg)
+
+- **Plain words** A plain text file that lists each caption with its start and end time, so a video player can show it.
+- **On the picture** Viewers can turn the words on or off, and the words stay sharp on any screen.
+- **Pick it when** When the film goes on a web page or a video site that reads caption files.
+- **Not sure?** WebVTT (.vtt) for the web. It starts with the word WEBVTT, then one block per caption.
+- **Sketch** A text file with WEBVTT on top, then one block: 00:00:01.000 --> 00:00:03.000 and a line of words under it.
+- **Mistakes** A comma in a WebVTT time. WebVTT uses a dot; SRT uses a comma. No blank line between two captions.
+- **Also called** srt, webvtt, vtt, subtitle file, timed text file
+- **Source** W3C WebVTT (a file starts with WEBVTT; for the HTML track element); Library of Congress, SubRip (SRT) (a number, start --> end with a comma, the words, a blank line). Status: `sourced`; COA-73.
 
 ### Speaker
 <a id="speaker"></a>
@@ -1594,14 +1799,28 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 ![A frame split into a three by three grid, with labels for top-center, above-left of a figure, and lower-third.](assets/film-terms/overlay-anchor.svg)
 
 - **Plain words** Where a bubble or caption sits on the screen: next to a character, or at a place in the frame.
-- **On the picture** It keeps the words near the one who says them, and off faces.
+- **On the picture** It keeps the words near the one who says them, and off mouths, faces and signs.
 - **Pick it when** Every overlay.
-- **Not sure?** above-left of the speaker for a bubble; lower-third for a caption.
+- **Not sure?** above-left of the speaker for a bubble; lower-third for a caption. Keep both 5 percent in from each edge (title-safe).
 - **Sketch** A frame split into a three by three grid, with labels for top-center, above-left of a figure, and lower-third.
 - **Mistakes** A bubble over the speaker's face. A caption in the middle of the action.
 - **Fills** `shot sheet: overlays[].anchor`, `shot sheet: overlays[].anchor.who`, `shot sheet: overlays[].anchor.offset`
 - **Also called** anchor, offset, placement, position of the bubble
-- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+- **Source** BBC Subtitle Guidelines (never cover a speaker's mouth or on-screen text); Netflix General Requirements (top or bottom, centered, clear of on-screen text); EBU R 95 (safe areas). Status: `sourced`; COA-73.
+
+### Title-safe area
+<a id="title-safe"></a>
+
+![A frame with two dashed boxes inside it: the outer one 3.5 percent in, labeled action, the inner one 5 percent in, labeled words.](assets/film-terms/title-safe.svg)
+
+- **Plain words** An inner box, a little smaller than the frame, that keeps words away from the edges.
+- **On the picture** Words stay whole on every screen, even one that cuts off the edges.
+- **Pick it when** Every caption, bubble, name label and title.
+- **Not sure?** Keep words 5 percent in from every edge. Keep the action 3.5 percent in.
+- **Sketch** A frame with two dashed boxes inside it: the outer one 3.5 percent in, labeled action, the inner one 5 percent in, labeled words.
+- **Mistakes** A caption that touches the bottom edge. A name label in a corner, cut off on some screens.
+- **Also called** title safe, graphics safe, safe area, action safe, safe margins
+- **Source** EBU R 95, Safe areas for 16:9 television production (action-safe 3.5 percent and graphics-safe 5 percent in from each edge). Status: `sourced`; COA-73.
 
 ### When the words show (in and out)
 <a id="overlay-time"></a>
@@ -1611,13 +1830,13 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **Plain words** When a bubble or caption shows up and when it leaves, in seconds from the start of the shot.
 - **On the picture** Words appear and vanish with the action, and stay long enough to read.
 - **Pick it when** Every overlay.
-- **Not sure?** In at 0.5 s. Out when the words have had time to be read; the guided tool works it out.
+- **Not sure?** In when the speaker starts talking, or at 0.5 s. Out no sooner than the reading time; the guided tool works it out.
 - **Feels like** At 3 words a second, 6 words need 2 seconds up.
 - **Sketch** A shot bar from 0 to 5 s, with a caption block on top from 0.5 to 3.5 s.
 - **Mistakes** Taking the words away before the reader can finish. Leaving them up after the shot has ended.
 - **Fills** `shot sheet: overlays[].in_s`, `shot sheet: overlays[].out_s`
 - **Also called** in time, out time, in and out, on screen time
-- **Source** Netflix Timed Text Style Guide (at least five sixths of a second, at most 7 seconds); DCMP Captioning Key (at least 1 second and 10 frames, at most 6 seconds). Status: `sourced`; COA-73.
+- **Source** BBC Subtitle Guidelines (5.1: words appear when the speech starts); Netflix Timed Text Style Guide (at least five sixths of a second, at most 7 seconds); DCMP Captioning Key (at least 1 second and 10 frames, at most 6 seconds). Status: `sourced`; COA-73.
 
 ### Words pointer (text_ref)
 <a id="text-ref"></a>
@@ -1652,7 +1871,7 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **Mistakes** Writing 1080p; write 1920x1080. Width and height swapped for a phone video.
 - **Fills** `shot sheet: edit.resolution`, `registry render surface: resolution`
 - **Also called** size in pixels, 1080p, 4k, hd, pixels
-- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+- **Source** YouTube Help, Video resolution and aspect ratios (2160p 3840x2160, 1080p 1920x1080, 720p 1280x720 for 16:9); ITU-R BT.709 (the HDTV standard). Status: `sourced`; COA-73.
 
 ### Aspect ratio
 <a id="aspect-ratio"></a>
@@ -1667,7 +1886,7 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **Mistakes** A shape that does not match the resolution, like 16:9 with 1080x1920. Changing the shape halfway through the film.
 - **Fills** `shot sheet: edit.aspect`
 - **Also called** aspect, shape of the frame, widescreen
-- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+- **Source** YouTube Help, Recommended upload encoding settings (16:9 is standard; vertical and square fit too); YouTube Help, Shorts (vertical); Wikipedia, Aspect ratio (2.39:1 and 1.85:1 in cinema). Status: `sourced`; COA-73.
 
 ### Still or video (medium)
 <a id="medium"></a>
@@ -1693,12 +1912,40 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **Plain words** The way the video file is packed, such as H.264 for the web or ProRes for editing.
 - **On the picture** Nothing you can see if it is chosen well. It sets the file size and which tools can open it.
 - **Pick it when** Once, from where the film will play.
-- **Not sure?** H.264 for the web.
+- **Not sure?** H.264, inside an MP4 file, for the web.
 - **Sketch** Two boxes: a small one labeled H.264, web, and a big one labeled ProRes, editing.
 - **Mistakes** Sending a huge editing file to the web. A format the editing tool cannot open.
 - **Fills** `registry render surface: codec`
 - **Also called** file format, video format, h.264, h264, prores
-- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+- **Source** MDN, Web video codec guide (a codec packs the video; H.264 is widely used); YouTube Help, Recommended upload encoding settings (H.264); Apple, About Apple ProRes (an editing codec, about 147 Mbps at 1080p). Status: `sourced`; COA-73.
+
+### Container (file type)
+<a id="container"></a>
+
+![A box labeled .mp4 holding three smaller boxes: video in H.264, sound, and details.](assets/film-terms/container.svg)
+
+- **Plain words** The file that holds the video, the sound and their details together, named by its ending, like .mp4.
+- **On the picture** Nothing you see. It decides which players and sites can open the file.
+- **Pick it when** Once, at the end, from where the film will play. The codec goes inside it.
+- **Not sure?** MP4, with H.264 video inside. Most sites, phones and players open it.
+- **Sketch** A box labeled .mp4 holding three smaller boxes: video in H.264, sound, and details.
+- **Mistakes** Mixing up the two: .mp4 is the box, H.264 is what is inside. Renaming the file's ending to change its type. That changes nothing inside.
+- **Also called** file type, wrapper, mp4, mov, webm
+- **Source** MDN, Media container formats (a container holds media streams and their details; MP4 is broadly supported); YouTube Help, Recommended upload encoding settings (MP4). Status: `sourced`; COA-73.
+
+### Poster frame (thumbnail)
+<a id="poster-frame"></a>
+
+![A video player with a play button over one still frame of a face, and a strip of frames below with one circled.](assets/film-terms/poster-frame.svg)
+
+- **Plain words** The one still picture shown before the film plays, like a book cover for the video.
+- **On the picture** It is the first thing people see. A clear face or moment makes them press play.
+- **Pick it when** Every film you put on a page or a site. Pick it once the cut is done.
+- **Not sure?** A frame from a key shot that shows the main character's face, with no words drawn in.
+- **Sketch** A video player with a play button over one still frame of a face, and a strip of frames below with one circled.
+- **Mistakes** Leaving it unset, so the player shows the first frame, even a black one. A frame that gives away the ending.
+- **Also called** poster, poster image, thumbnail, cover frame
+- **Source** WHATWG HTML, the video poster attribute (an image shown while no video is ready); MDN, the video element (unset, the first frame is shown). Status: `sourced`; COA-73.
 
 ## Sources
 
@@ -1706,33 +1953,68 @@ Each key is an entry in `research/SOURCES.json`, checked by `scripts/research/ve
 
 | Key | What it is |
 |---|---|
+| `adorama-practical-lights` | What Are Practical Lights in Videography and How Do You Use Them? |
 | `amidi-2011-art-of-pixar-colorscripts` | The Art of Pixar \| Chronicle Books |
+| `apple-prores-about` | About Apple ProRes - Apple Support |
 | `autodesk-flame-2017-wiretap-edl` | Clip Node Metadata (EDL) |
 | `bbc-subtitle-guidelines` | BBC Subtitle Guidelines |
+| `blackmagic-davinci-resolve-color` | DaVinci Resolve – Color \| Blackmagic Design |
+| `blambot-comic-book-grammar` | Comic Book Grammar & Tradition &ndash; Blambot Comic Fonts & Lettering |
 | `blender-manual-cameras` | Cameras - Blender 5.2 LTS Manual |
 | `brown-cinematography-theory-practice-2016` | Cinematography Theory and Practice |
 | `canon-ts-e-tilt-and-shift` | Support |
 | `cmx-1988-edl-diskette-907567` | https://xmil.biz/EDL-X/CMX3600.pdf |
 | `dcmp-captioning-key-presentation-rate` | Captioning Key - Presentation Rate |
 | `dcmp-captioning-key-text` | Captioning Key - Text |
+| `dtcg-color-2025-10` | Design Tokens Color Module 2025.10 |
+| `dtcg-format-2025-10` | Design Tokens Format Module 2025.10 |
+| `ebu-r95-safe-areas` | EBU R 95: Safe areas for 16:9 television production |
 | `ffmpeg-libavutil-timecode-c` | FFmpeg/libavutil/timecode.c at eb5d60786121249f35499c160f9937a1c7fd9c55 · FFmpeg/FFmpeg · GitHub |
+| `foundry-nuke-colorcorrect-node` | ColorCorrect |
+| `foundry-nuke-grade-node` | Grade |
+| `foundry-nuke-saturation-node` | Saturation |
+| `foundry-nuke-vectorfield-node` | Vectorfield |
 | `idtech-2026-ones-twos-threes` | What Does Animating on Ones, Twos & Threes Mean? \| Definitions & More |
+| `itu-r-bt-709` | BT.709: Parameter values for the HDTV standards for production and international programme exchange |
 | `lasseter-1987-principles-traditional-animation` | Principles of traditional animation applied to 3D computer animation |
+| `libretexts-vph-lighting-design` | 9.6: Lighting Design - Humanities LibreTexts |
+| `libretexts-vph-white-balance` | 7.10: White Balance - Humanities LibreTexts |
+| `loc-fdd-subrip-srt` | SubRip Subtitle format (SRT) |
+| `mdn-html-video-element` | <video> HTML video embed element - HTML \| MDN |
+| `mdn-media-container-formats` | Media container formats (file types) - Media \| MDN |
+| `mdn-web-video-codec-guide` | Web video codec guide - Media \| MDN |
 | `mercado-filmmakers-eye-2013` | The Filmmaker's Eye |
+| `netflix-timed-text-style-guide-english-usa` | English (USA) Timed Text Style Guide &ndash; Netflix \| Partner Help Center |
 | `netflix-timed-text-style-guide-general` | Timed Text Style Guide: General Requirements &ndash; Netflix \| Partner Help Center |
 | `nikon-understanding-focal-length` | Understanding Focal Length |
 | `nikon-understanding-maximum-aperture` | Understanding Maximum Aperture |
+| `nofilmschool-2015-practical-light-primer` | A Primer on Practical Lights: How Practicals Can Make Your Cinematography Come to Life \| No Film School |
 | `sarto-2015-awn-eggleston-inside-out` | Ralph Eggleston Talks ‘Inside Out’ \| Animation World Network |
 | `smpte-st-12-1-2014-time-and-control-code` | Time and Control Code |
+| `solarin-2021-hyperallergic-art-of-pixar` | 25 Years of Pixar’s Vibrant, Emotional Color Palettes |
+| `w3c-css-color-4` | CSS Color Module Level 4 |
+| `w3c-wai-captions-subtitles` | Captions/Subtitles \| Web Accessibility Initiative (WAI) \| W3C |
+| `w3c-webvtt1` | WebVTT: The Web Video Text Tracks Format |
+| `whatwg-html-video-poster` | HTML Standard |
+| `wikipedia-3d-lookup-table` | 3D lookup table - Wikipedia |
+| `wikipedia-aspect-ratio-image` | Aspect ratio (image) - Wikipedia |
+| `wikipedia-blue-hour` | Blue hour - Wikipedia |
+| `wikipedia-day-for-night` | Day for night - Wikipedia |
+| `wikipedia-golden-hour-photography` | Golden hour (photography) - Wikipedia |
 | `wikipedia-smpte-timecode` | SMPTE timecode - Wikipedia |
+| `wikipedia-speech-balloon` | Speech balloon - Wikipedia |
 | `wikipedia-traditional-animation` | Traditional animation - Wikipedia |
 | `winder-producing-animation-2019` | Producing Animation |
+| `youtube-help-resolution-aspect-ratio` | Video resolution & aspect ratios - Computer - YouTube Help |
+| `youtube-help-shorts-get-started` | Get started creating YouTube Shorts - YouTube Help |
+| `youtube-help-upload-encoding-settings` | YouTube recommended upload encoding settings - YouTube Help |
 | `zeiss-distortion-honlinger-nasse` | https://lenspire.zeiss.com/photo/app/uploads/2022/02/technical-article-distortion.pdf |
 
 ## How this page was checked
 
 - **Groups A to D** came from the reviewed explainer page, [CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md), which keeps the record of how those 73 entries were researched, read-checked and dry-run.
-- **Groups E to K** are first drafts in the same plain words. Each says UNVERIFIED where no checked source backs it yet, and names the research task that will check it.
+- **Groups H to K** came from the reviewed explainer page, [LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md](LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md), which keeps the record of how those 38 entries were researched, read-checked and dry-run.
+- **Groups E to G** are first drafts in the same plain words. Each says UNVERIFIED where no checked source backs it yet, and names the research task that will check it.
 - **[Reading grade](../4-explanation/concepts/READING-GRADE.md).** `node scripts/film-glossary.mjs --check` scores every entry with `scripts/reading-grade.mjs` and fails one over the repo's limit.
 - **Sketches.** Each sketch is drawn by `scripts/film-sketches.mjs` from numbers, not copied from any film. Lens wedges, angles, focus bands and frame shapes are drawn to scale. A second reviewer checked them against their entries; the record is in ADR-010.
 - **Eighth-grade dry run.** A fresh agent playing a 13-year-old planned a 30-second scene with only these tools. What it got stuck on, and each fix, is in [ADR-010](../4-explanation/decisions/ADR-010-film-fields-explain-themselves.md).

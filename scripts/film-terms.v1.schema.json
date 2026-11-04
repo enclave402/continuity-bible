@@ -14,7 +14,8 @@
       "patternProperties": { "^[A-Z]$": { "type": "object", "required": ["name", "task"], "additionalProperties": false, "properties": {
         "name": { "type": "string", "minLength": 1, "description": "The group's name in plain words." },
         "also_called": { "type": "string", "description": "The trade words for the group, for search." },
-        "task": { "type": "string", "minLength": 1, "description": "The task that researched, or will research, this group." }
+        "task": { "type": "string", "minLength": 1, "description": "The task that researched, or will research, this group." },
+        "needs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Optional parts every term of this group must have, such as tokens for the color words. scripts/film-glossary.mjs checks them." }
       } } },
       "additionalProperties": false
     },
@@ -75,6 +76,7 @@
         "when_to_pick": { "type": "string", "minLength": 1, "description": "When to pick it." },
         "safe_default": { "type": "string", "minLength": 1, "description": "What to type when you are not sure, in words." },
         "feels_like": { "type": "string", "minLength": 1, "description": "For time terms: how long or how fast it feels, in everyday terms." },
+        "tokens": { "type": "string", "minLength": 1, "description": "For color and light words: how the choice maps to your project's design tokens. The bible stores token names, never color codes (ADR-009)." },
         "sketch": { "type": "string", "pattern": "^docs/3-reference/assets/film-terms/[a-z0-9-]+\\.svg$", "description": "Path of the small diagram, from the repo root." },
         "sketch_shows": { "type": "string", "minLength": 1, "description": "What the diagram shows. It is the picture's alt text." },
         "mistakes": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "minLength": 1 }, "description": "Two mistakes beginners make." },

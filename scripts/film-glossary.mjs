@@ -21,6 +21,7 @@
  *   2. every field in the blocks the glossary's covers list names has an x-term that is a real term, and its schema
  *      description starts with that term's plain sentence; every x-value-terms id has a value the field allows;
  *   3. every source key is in research/SOURCES.json; a term with status unverified says UNVERIFIED in its source line;
+ *      every term has the parts its group needs (groups.<letter>.needs, such as tokens for the color words);
  *   4. every term reads at the repo's grade limit or below (scripts/reading-grade.mjs), one entry at a time;
  *   5. every guided question names a field the schema has and a real term;
  *   6. every preset value fits the shot sheet schema and names a real term; no preset sets a length or a timecode;
@@ -113,6 +114,7 @@ export function buildPage({ g, p, schemas, sources }) {
       L.push(`- **On the picture** ${t.does_to_picture}`);
       L.push(`- **Pick it when** ${t.when_to_pick}`);
       L.push(`- **Not sure?** ${t.safe_default}`);
+      if (t.tokens) L.push(`- **Your tokens** (names in your palette file) ${t.tokens}`);
       if (t.feels_like) L.push(`- **Feels like** ${t.feels_like}`);
       if (t.choices) L.push(`- **Choices** ${Object.entries(t.choices).map(([k, v]) => `\`${k}\`: ${v}`).join("; ")}.`);
       L.push(`- **Sketch** ${t.sketch_shows}`);
@@ -131,7 +133,8 @@ export function buildPage({ g, p, schemas, sources }) {
   for (const k of keys) L.push(`| \`${k}\` | ${ESC(sources[k]?.title || "(missing from research/SOURCES.json)")} |`);
   L.push("", "## How this page was checked", "");
   L.push(`- **Groups A to D** came from the reviewed explainer page, [CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md), which keeps the record of how those 73 entries were researched, read-checked and dry-run.`);
-  L.push("- **Groups E to K** are first drafts in the same plain words. Each says UNVERIFIED where no checked source backs it yet, and names the research task that will check it.");
+  L.push(`- **Groups H to K** came from the reviewed explainer page, [LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md](LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md), which keeps the record of how those 38 entries were researched, read-checked and dry-run.`);
+  L.push("- **Groups E to G** are first drafts in the same plain words. Each says UNVERIFIED where no checked source backs it yet, and names the research task that will check it.");
   L.push(`- **Reading grade.** \`node scripts/film-glossary.mjs --check\` scores every entry with \`scripts/reading-grade.mjs\` and fails one over the repo's limit.`);
   L.push("- **Sketches.** Each sketch is drawn by `scripts/film-sketches.mjs` from numbers, not copied from any film. Lens wedges, angles, focus bands and frame shapes are drawn to scale. A second reviewer checked them against their entries; the record is in ADR-010.");
   L.push("- **Eighth-grade dry run.** A fresh agent playing a 13-year-old planned a 30-second scene with only these tools. What it got stuck on, and each fix, is in [ADR-010](../4-explanation/decisions/ADR-010-film-fields-explain-themselves.md).");
@@ -227,7 +230,8 @@ export function glossaryProblems(all = loadAll()) {
     if (t.status === "unverified" && !/UNVERIFIED/.test(t.source)) problems.push(`${termsFile}: ${id} has status unverified but its source line does not say UNVERIFIED. Fix: say UNVERIFIED and name the task that will check it`);
     if (t.status === "sourced" && !(t.source_keys || []).length) problems.push(`${termsFile}: ${id} has status sourced but names no source key. Fix: add the key from research/SOURCES.json, or set status to unverified`);
     if (t.sketch !== `docs/3-reference/assets/film-terms/${id}.svg`) problems.push(`${termsFile}: ${id}.sketch is ${t.sketch}. Fix: use docs/3-reference/assets/film-terms/${id}.svg`);
-    const text = [t.plain, t.does_to_picture, t.when_to_pick, t.safe_default, t.feels_like, ...(t.mistakes || [])].filter(Boolean).join(" ");
+    for (const need of g.groups?.[t.group]?.needs || []) if (!t[need]) problems.push(`${termsFile}: ${id} has no ${need}, which every term of group ${t.group} needs. Why: groups.${t.group}.needs asks for it. Fix: add a ${need} line in plain words`);
+    const text = [t.plain, t.does_to_picture, t.when_to_pick, t.safe_default, t.tokens, t.feels_like, ...(t.mistakes || [])].filter(Boolean).join(" ");
     const grade = fkGrade(text);
     if (grade !== null && grade > maxGrade) problems.push(`${termsFile}: ${id} reads at grade ${grade}, above ${maxGrade}. Why: an eighth grader must be able to use every field. Fix: use shorter sentences and shorter words`);
   }
