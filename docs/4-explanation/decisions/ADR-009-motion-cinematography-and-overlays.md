@@ -5,18 +5,18 @@ triadic_leg: diataxis
 diataxis_mode: understand
 canonical_path: docs/4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md
 status: active
-last_reviewed: 2026-11-02
+last_reviewed: 2026-11-04
 canonical: true
 what: The decision to add film fields to the shot sheet and the registry. They cover the camera, timing, scale, color, light and timed text.
 why: The shot sheet was built for still pictures. A short film needs the camera, the clock and the words on screen written down too.
-how: Read Decision for the fields. Read What it does not do yet for the checks still to build.
+how: Read Decision for the fields. Read The gates that read the fields for what is checked.
 next: To plan a film, copy the blocks you need from examples/motion/shot-sheet.json.
 ---
 
 # ADR-009: film fields enter the shot sheet as optional blocks
 
-**Status:** accepted, 2026-11-02.
-**Task:** COA-69. First user: the origin film, COA-66.
+**Status:** accepted, 2026-11-02. Gates added 2026-11-04.
+**Task:** COA-69 (the fields). COA-346 (the gates and the compile lines). First user: the origin film, COA-66.
 
 ## Context
 
@@ -47,7 +47,7 @@ Every new field is optional. A still story sets none of them and reads exactly a
 2. **No hex in the bible.** Every grade value must look like a design-token name (lower case, digits, dots, dashes). `#ffaa00` fails. The palette owns the colors.
 3. **Numbers in the right range.** Focus band numbers are 0 to 1. Elevation is -90 to 90. Azimuth is 0 up to 360. Timecode is `HH:MM:SS:FF`. To check these, the repo's small schema checker now reads `maximum`, `exclusiveMinimum`, `exclusiveMaximum` and `pattern`.
 
-**Why blocks inside the shot, not a second file.** A shot is one record. Its cast, its props, its camera and its timing are one decision. A second file keyed by shot id would split that record, and the two would drift. The compile step keeps ignoring these blocks for now, so the still prompt block is unchanged.
+**Why blocks inside the shot, not a second file.** A shot is one record. Its cast, its props, its camera and its timing are one decision. A second file keyed by shot id would split that record, and the two would drift. A shot with no film blocks compiles exactly as before; a test proves it.
 
 **Sign rules.** Elevation: 0 is level and down is minus, as the explainer page says. Azimuth: 0 is in front of the main subject and 90 is the subject's own left side. That ties it to the subject's own sides, as in [INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md](../../3-reference/INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md), not to the screen.
 
@@ -56,27 +56,29 @@ Every new field is optional. A still story sets none of them and reads exactly a
 - **Master 1, the story:** the origin film can now write its camera, timing, grade and on-screen text as data that is checked, not as free text in a prompt.
 - **Master 2, the framework:** any short film or animatic can use the same blocks. A still story pays nothing.
 
+## The gates that read the fields
+
+COA-346 built them. They run in `carryContinuity` in `scripts/lib.mjs`, so `node scripts/check.mjs` reports them for every shot sheet, and `scripts/compile-shot.mjs` refuses to compile a sheet they fail. Each one has a test that plants the mistake in `test/motion.test.mjs`. The full list with each message is on [CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](../../3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md), section *What the gate checks*. How to use them: [HOW-TO-PLAN-A-SHORT-FILM.md](../../2-how-to/HOW-TO-PLAN-A-SHORT-FILM.md).
+
+Five choices were made while building them:
+
+1. **A `text_ref` path starts from the registry's folder**, like every other path the registry names. The copy file holds `lines.<id>.text`, the form the origin film already used.
+2. **The compiled block prints CAMERA and TIMING lines, not OVERLAY lines.** These two lines are the motion prompt for an image-to-video tool. The overlays and their words go in `--json` only. The picture carries no words, and naming a speech bubble in an image prompt invites the model to draw one, against the surface's `exclude` list.
+3. **Some checks are gaps, not failures:** the runtime against `target_runtime_s`, `min_subject_px` against the frame and the shot size, and a missing `reading_wps`. A target is an aim; a gap says the number and asks someone to look.
+4. **The reference-only check also reads the registry's own prompt fields:** each surface's rules and each entry's looks. `compile-shot.mjs` prints those into every block, so a work named there would reach every prompt.
+5. **Timecode counts at `edit.frame_rate`.** A timecode is a place in the cut, and the cut has one frame rate. A shot's own `timing.frame_rate` sets how it moves, not where it sits.
+
 ## What it does not do yet
 
-These are the gates that read the new fields. They are written as their own task, so this change stays small and safe.
-
-- Every overlay `speaker` and `anchor.who` resolves to a registry token of the story.
-- Every `text_ref` resolves to an entry in the copy source.
-- Reading time: `out_s - in_s` is at least the words in the copy entry divided by `edit.reading_wps`.
-- `out_s` is after `in_s`, and both fall inside the shot's `duration_s`.
-- `tc_out` is after `tc_in`, and the cut has no gap or overlap.
-- A scene's `grade` is a key of `grades`; every `edit.order` entry names a real scene and shot.
-- `lighting.practicals[]` are prop ids.
-- `min_subject_px` versus the shot size and `resolution`, flagged as a gap.
-- The phrase gate fails any prompt that names a `reference_policy.reference_only` work.
-- `compile-shot.mjs` prints CAMERA, TIMING and OVERLAY lines, and a video surface adds its fps and aspect to KEEP.
-- The runtime is summed from `duration_s` by a script and compared with `target_runtime_s`.
+Nothing is left on this list. Every check it named is built (see above).
 
 ## Sources
 
 Checked, in `research/SOURCES.json`: Brown 2016 (lens, height, angles, moves; finding `eadp-06`), Mercado 2013 (shot types, angles), Winder and Dowlatabadi 2019 (look development, color keys, approvals, rights), Lasseter 1987 (slow in and slow out; timing), Canon on tilt and shift (finding `eadp-04`), the Blender manual (perspective and orthographic, depth of field).
 
-UNVERIFIED, to be carded before the gates above rely on them: SMPTE timecode (`HH:MM:SS:FF`, drop-frame marked with `;`); the CMX 3600 EDL as the common edit list form; caption reading rates used by broadcasters; the color script as a pre-production document in animation studios; animating on ones and twos. The field shapes do not depend on the exact numbers in those sources. The reading-time gate will.
+Checked for COA-346, in `research/corpus/film-timing-and-caption-sources.md`: caption reading rates (the BBC's 160 to 180 words a minute is 2.67 to 3 words a second, finding `ftcs-01`; Netflix and DCMP on how long a caption stays up, `ftcs-02` to `ftcs-05`); SMPTE timecode and drop-frame (`ftcs-06` to `ftcs-08`); the CMX 3600 edit list, whose examples start each record where the last one ended (`ftcs-09`, `ftcs-10`); the color script (`ftcs-11` to `ftcs-13`); animating on ones, twos and threes (`ftcs-14`, `ftcs-15`).
+
+UNVERIFIED: the text of the SMPTE standard itself (it is paywalled; its record was opened, and the numbers come from Wikipedia and FFmpeg's code); that the CMX spec calls out points exclusive in words (its examples show it, the text does not say it); Williams's book on ones and twos (only the publisher's page was opened); that "pre-production" is the word sources use for when a color script is made.
 
 ## Alternatives we did not take
 

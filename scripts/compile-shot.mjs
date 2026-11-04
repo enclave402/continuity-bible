@@ -3,6 +3,11 @@
  * compile-shot.mjs: the continuity block for one scene (or one shot) of a shot sheet, ready to paste into an image chatbot
  * or an API prompt. The cards and the sheet hold tokens and ids; this prints the words.
  *
+ * What this is: the tool that turns one shot of a shot sheet into the block of words you paste into a picture tool.
+ * Why it exists: you write each fact once. This tool prints them all for each shot, so no prompt is typed by hand.
+ * How to use it: run it with a scene name. Add --json to get the same shots as data.
+ * Next step: paste one block per shot into your picture tool. For a film shot, the CAMERA and TIMING lines go to the motion tool too.
+ *
  *   node scripts/compile-shot.mjs <scene> [--shot <id>] [--story <id>] [--out <file>] [--json] [--registry <path>]
  *
  * Reads the registry's shot-sheet and continuity-cards surfaces (--story when more than one sheet holds a scene of that
@@ -20,7 +25,13 @@
  *     and size; this script holds no rule phrase of its own;
  *   - AVOID: the held props' negative tokens, the negative tokens of every outfit worn in the shot (bare leg, detached
  *     hood: what the model tends to get wrong about that outfit), every other value's words of the sheet surface's
- *     exclusive markers, and the render surface's exclude list (plus the word text when its no_text is true).
+ *     exclusive markers, and the render surface's exclude list (plus the word text when its no_text is true);
+ *   - for a film shot (ADR-009), after the SHOT line: CAMERA (lens, height, elevation, azimuth, roll, move, speed, easing,
+ *     focus band, scale) and TIMING (length, frame rate, timecode, cadence, time scale, transitions). These two lines
+ *     are the motion prompt for an image-to-video tool. A video surface adds its frame rate and aspect to the KEEP label.
+ *     Overlays are carried in --json (who, when, the words from the copy file) and never printed in the block: the
+ *     picture carries no words, and naming a balloon in an image prompt invites the model to draw one. A shot with no
+ *     film blocks prints exactly as it did before them.
  * The character comes first and the setting after, the order the carded research recommends for a prompt. The whole gate
  * runs first: nothing is compiled from a sheet the gate fails, so a block never carries a contradiction. Exit 1 on a named
  * problem, 2 on usage. --json prints the same shots as data; --out writes built output (never edit it; edit the sheet).
@@ -29,7 +40,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadNames } from "./names.mjs";
-import { CARD_REQUIRED, SCENE_REQUIRED, WARDROBE_LAYERS, avoidWords, buildIndex, carryContinuity, checkRegistry, continuityStories, loadRegistry, outfitOf, readJson, readWardrobe, registryPath, surfacesOf } from "./lib.mjs";
+import { CARD_REQUIRED, SCENE_REQUIRED, WARDROBE_LAYERS, avoidWords, buildIndex, carryContinuity, checkRegistry, continuityStories, copyReader, loadRegistry, outfitOf, readJson, readWardrobe, registryPath, surfacesOf } from "./lib.mjs";
 
 const filled = (v) => v !== null && v !== undefined && String(v).trim() !== "";
 const scalarsOf = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => !k.startsWith("_") && ["string", "number", "boolean"].includes(typeof v)));
@@ -83,8 +94,52 @@ export function surfaceRules(renderSurface) {
   const keep = [...list(renderSurface.style_lock), ...list(renderSurface.must_keep), ...list(renderSurface.hands_rule), ...(typeof renderSurface.no_text === "string" ? list(renderSurface.no_text) : [])];
   const avoid = [...list(renderSurface.exclude), ...(renderSurface.no_text === true ? ["text"] : [])];
   const size = filled(renderSurface.size) ? renderSurface.size : filled(renderSurface.aspect) ? renderSurface.aspect : "";
-  const label = [renderSurface.name, size].filter(filled).join(", ");
+  // a video surface's delivery spec goes on the label too: its aspect (unless the size already says it) and its frame rate
+  const video = renderSurface.medium === "video" ? [filled(renderSurface.aspect) && !String(size).includes(renderSurface.aspect) ? renderSurface.aspect : "", filled(renderSurface.fps) ? `${renderSurface.fps} fps` : ""] : [];
+  const label = [renderSurface.name, size, ...video].filter(filled).join(", ");
   return { keep, avoid, label };
+}
+
+const AZIMUTH_WORDS = ["in front of the subject", "at the subject's own front-left", "at the subject's own left side", "at the subject's own back-left", "behind the subject", "at the subject's own back-right", "at the subject's own right side", "at the subject's own front-right"];
+const CADENCE_WORDS = { ones: "on ones", twos: "on twos", threes: "on threes", stepped: "stepped (held poses)", mixed: "mixed cadence" };
+const pct = (n) => `${Math.round(n * 100)}%`;
+
+/**
+ * The CAMERA line of a film shot: where the camera stands, its lens, how it moves and what is sharp, from the shot's camera
+ * block and its scale (ADR-009). Azimuth uses the subject's own sides, as the sheet does (0 in front, 90 their left).
+ * Empty when the shot has no camera block.
+ */
+export function cameraLine(camera, scale = {}) {
+  if (!camera || typeof camera !== "object") return "";
+  const c = camera;
+  const num = (v) => typeof v === "number" && Number.isFinite(v);
+  const lens = [num(c.lens_equiv_mm) ? `${c.lens_equiv_mm} mm lens` : "", filled(c.projection) ? c.projection : ""].filter(filled).join(", ");
+  const elevation = num(c.elevation_deg) ? `elevation ${c.elevation_deg} deg (${c.elevation_deg === 0 ? "level" : c.elevation_deg === -90 ? "straight down" : c.elevation_deg === 90 ? "straight up" : c.elevation_deg < 0 ? "looking down" : "looking up"})` : "";
+  const azimuth = num(c.azimuth_deg) ? `azimuth ${c.azimuth_deg} deg (${AZIMUTH_WORDS[Math.round(c.azimuth_deg / 45) % 8]})` : "";
+  const move = filled(c.camera_move) || filled(c.move_speed) || filled(c.easing)
+    ? `move ${[filled(c.camera_move) ? c.camera_move : "", num(c.move_speed) ? `${c.move_speed} m/s` : filled(c.move_speed) ? c.move_speed : "", filled(c.easing) ? `easing ${c.easing}` : ""].filter(filled).join(", ")}` : "";
+  const fp = c.focus_plane && num(c.focus_plane.position) ? c.focus_plane : null;
+  const blur = c.dof_falloff && (filled(c.dof_falloff.top) || filled(c.dof_falloff.bottom)) ? `blur ${[filled(c.dof_falloff.top) ? `${c.dof_falloff.top} above` : "", filled(c.dof_falloff.bottom) ? `${c.dof_falloff.bottom} below` : ""].filter(filled).join(" and ")}` : "";
+  const focus = fp ? [`focus band centred ${pct(fp.position)} up the frame`, num(fp.height) ? `${pct(fp.height)} of the frame tall` : "", blur].filter(filled).join(", ") : blur;
+  const parts = [lens, num(c.height_m) ? `height ${c.height_m} m` : "", elevation, azimuth, num(c.roll_deg) ? `roll ${c.roll_deg} deg` : "", move, focus, filled(c.bokeh) ? `bokeh ${c.bokeh}` : "", filled(scale?.scene_scale) ? `scale ${scale.scene_scale}` : ""].filter(filled);
+  return parts.length ? `CAMERA: ${parts.join("; ")}.` : "";
+}
+
+/**
+ * The TIMING line of a film shot: how long, at what frame rate, where in the cut, the animation cadence, the speed of the
+ * world and the transitions. The length and frame rate are the ones carryContinuity worked out (the shot's own, or from
+ * timecode and the edit block). Empty when the shot has no timing block.
+ */
+export function timingLine(timing) {
+  if (!timing || typeof timing !== "object") return "";
+  const t = timing;
+  const num = (v) => typeof v === "number" && Number.isFinite(v);
+  const length = [num(t.duration_s) ? `${t.duration_s} s` : "", num(t.frame_rate) ? `at ${t.frame_rate} fps` : ""].filter(filled).join(" ");
+  const tc = filled(t.tc_in) && filled(t.tc_out) ? `${t.tc_in} to ${t.tc_out}` : "";
+  const scale = num(t.time_scale) ? `time scale ${t.time_scale} (${t.time_scale === 1 ? "real time" : t.time_scale > 1 ? "time-lapse" : "slow motion"})` : "";
+  const moves = [filled(t.transition_in) ? `in by ${t.transition_in}` : "", filled(t.transition_out) ? `out by ${t.transition_out}` : "", num(t.transition_s) ? `transition ${t.transition_s} s` : ""].filter(filled).join(", ");
+  const parts = [length, tc, CADENCE_WORDS[t.motion_cadence] || "", scale, moves].filter(filled);
+  return parts.length ? `TIMING: ${parts.join("; ")}.` : "";
 }
 
 export function formatShot(scene, shot, { names, story, surface, characters, lead = "look", renderSurfaces = {}, outfits = {} }) {
@@ -138,6 +193,8 @@ export function formatShot(scene, shot, { names, story, surface, characters, lea
     `=== ${scene.slug} · shot ${shot.id}${filled(shot.size) ? ` (${shot.size})` : ""}${filled(scene.story_day) ? ` · ${scene.story_day}${filled(scene.day?.label) ? `: ${r(scene.day.label)}` : ""}` : ""} ===`,
     ...people.map((p) => p.line),
     sentence([filled(shot.size) && `SHOT: ${shot.size}`, setting && `SETTING: ${setting}`, filled(scene.time_of_day) && `TIME: ${scene.time_of_day}`, weather && `WEATHER: ${weather}`]),
+    cameraLine(shot.camera, shot.scale),
+    timingLine(shot.timing),
     shot.props.length ? `ALSO IN FRAME: ${shot.props.map(propText).join("; ")}.` : "",
     filled(shot.action) ? `STAGING: ${r(shot.action)}.` : "",
     changes.length ? `CHANGED SINCE THE LAST SHOT: ${changes.join("; ")}.` : shot.first_of_day || !continuity ? "" : "CHANGED SINCE THE LAST SHOT: nothing.",
@@ -150,7 +207,13 @@ export function formatShot(scene, shot, { names, story, surface, characters, lea
     characters: people.map(({ line, ...rest }) => rest), also_in_frame: shot.props.map((p) => ({ id: p, text: propText(p) })),
     staging: filled(shot.action) ? r(shot.action) : "", changes,
     surface: shot.surface ? { id: shot.surface, name: renderSurface?.name ?? "", label: rules.label, keep, avoid: rules.avoid.map((a) => r(a)), continuity } : null,
-    avoid, block: lines.join("\n"),
+    avoid,
+    // the film blocks, only when the shot has them, so a still shot's data is exactly as before
+    ...(shot.camera ? { camera: shot.camera } : {}),
+    ...(shot.timing ? { timing: shot.timing } : {}),
+    ...(shot.scale ? { scale: shot.scale } : {}),
+    ...(shot.overlays ? { overlays: shot.overlays.map((o) => (o.text === undefined ? o : { ...o, text: r(o.text) })) } : {}),
+    block: lines.join("\n"),
   };
 }
 
@@ -171,7 +234,7 @@ export function compileContinuity(registry, { story, scene: slug, shot: shotId }
   let wardrobe;
   try { wardrobe = readWardrobe(root, pair.cards); } catch (e) { throw problem(e.message); }
   const outfits = wardrobe?.data?.characters || {};
-  const carried = carryContinuity({ cards, sheet, characters, index: buildIndex(registry).index, story: pair.story, cardsFile: pair.cards.file, sheetFile: pair.sheet.file, cardRequired: pair.cards.required || CARD_REQUIRED, sceneRequired: pair.sheet.required || SCENE_REQUIRED, renderSurfaces: registry.render_surfaces, registryFile: path.basename(registry._file), outfits });
+  const carried = carryContinuity({ cards, sheet, characters, index: buildIndex(registry).index, story: pair.story, cardsFile: pair.cards.file, sheetFile: pair.sheet.file, cardRequired: pair.cards.required || CARD_REQUIRED, sceneRequired: pair.sheet.required || SCENE_REQUIRED, renderSurfaces: registry.render_surfaces, registryFile: path.basename(registry._file), outfits, copyOf: copyReader(root) });
   const compiled = carried.scenes[slug];
   const shots = shotId !== undefined ? compiled.shots.filter((s) => s.id === String(shotId)) : compiled.shots;
   if (shotId !== undefined && !shots.length) throw problem(`no shot "${shotId}" in ${slug}. Shots: ${compiled.shots.map((s) => s.id).join(", ")}`);

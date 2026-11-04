@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-169 parts. 63 explain themselves. The rest are in the baseline and get their header when next changed.
+170 parts. 66 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -54,9 +54,10 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/2-how-to/HOW-TO-CHECK-A-SIMULATED-PANEL.md](../2-how-to/HOW-TO-CHECK-A-SIMULATED-PANEL.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-ENFORCE-STORY-INVARIANTS-AND-AFFORDANCES.md](../2-how-to/HOW-TO-ENFORCE-STORY-INVARIANTS-AND-AFFORDANCES.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-INGEST-RESEARCH.md](../2-how-to/HOW-TO-INGEST-RESEARCH.md) | *no header yet (in the baseline)* |
-| [docs/2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md](../2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md) | *no header yet (in the baseline)* |
+| [docs/2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md](../2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md) | How to keep each character's clothes, props and marks the same from one picture to the next, with cards and a shot sheet. |
 | [docs/2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md](../2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-PLAN-A-DIORAMA-FILM.md](../2-how-to/HOW-TO-PLAN-A-DIORAMA-FILM.md) | the method for a tilt-shift doll film (real places built as miniatures, doll figures, no spoken voice) using the film fields of the [shot sheet](../3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md). The worked example is `examples/film/origin-film/`, a film of 88.5 seconds in fifteen cuts. |
+| [docs/2-how-to/HOW-TO-PLAN-A-SHORT-FILM.md](../2-how-to/HOW-TO-PLAN-A-SHORT-FILM.md) | How to plan a short film or an animatic in the shot sheet, so the gate checks the camera, the clock and the words on screen. |
 | [docs/2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md](../2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-RESOLVE-CHARACTER-DRIFT.md](../2-how-to/HOW-TO-RESOLVE-CHARACTER-DRIFT.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-SYNC-A-PRODUCT-REPO.md](../2-how-to/HOW-TO-SYNC-A-PRODUCT-REPO.md) | A way to copy files from this bible into a product repo and keep the copies in sync. |
@@ -140,7 +141,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/cleanup_scratch.sh](../../scripts/cleanup_scratch.sh) | *no header yet (in the baseline)* |
 | [scripts/cleanup-context-scratch.mjs](../../scripts/cleanup-context-scratch.mjs) | *no header yet (in the baseline)* |
 | [scripts/compile-prop-index.mjs](../../scripts/compile-prop-index.mjs) | *no header yet (in the baseline)* |
-| [scripts/compile-shot.mjs](../../scripts/compile-shot.mjs) | *no header yet (in the baseline)* |
+| [scripts/compile-shot.mjs](../../scripts/compile-shot.mjs) | the tool that turns one shot of a shot sheet into the block of words you paste into a picture tool. |
 | [scripts/concept-links.mjs](../../scripts/concept-links.mjs) | a check that ties every doc to the concept pages. A concept page explains one term in plain words. |
 | [scripts/continuity-cards.v1.schema.json](../../scripts/continuity-cards.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/edition.v1.schema.json](../../scripts/edition.v1.schema.json) | *no header yet (in the baseline)* |
@@ -201,7 +202,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/invariants.test.mjs](../../test/invariants.test.mjs) | *no header yet (in the baseline)* |
 | [test/jev-narrative-linter.test.mjs](../../test/jev-narrative-linter.test.mjs) | *no header yet (in the baseline)* |
 | [test/lessons-feed.test.mjs](../../test/lessons-feed.test.mjs) | *no header yet (in the baseline)* |
-| [test/motion.test.mjs](../../test/motion.test.mjs) | tests for the motion and film blocks. They must fit the shot sheet and registry schemas, and a bad value fails by name. |
+| [test/motion.test.mjs](../../test/motion.test.mjs) | tests for the motion and film blocks. They must fit the schemas, pass each gate that reads them, and fail by name. |
 | [test/mutate.test.mjs](../../test/mutate.test.mjs) | *no header yet (in the baseline)* |
 | [test/new-character.test.mjs](../../test/new-character.test.mjs) | *no header yet (in the baseline)* |
 | [test/origin-film.test.mjs](../../test/origin-film.test.mjs) | the proof that the film is sound (runtime, cited history, readable balloons, facing props, tokens) and that a broken sheet fails by name. It runs the renderer's checks on the example film and on edited copies of it. |

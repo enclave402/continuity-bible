@@ -815,14 +815,48 @@ export function renderPhrases(renderSurfaces) {
 }
 
 /**
+ * The outside works a prompt may never name: every render surface's reference_policy.reference_only list (ADR-009). A work
+ * may be studied for its look, but naming it in a prompt asks a model to copy it. Matched as whole words, any case.
+ */
+export function referenceOnlyWorks(renderSurfaces) {
+  const out = [];
+  for (const [id, s] of Object.entries(renderSurfaces || {})) {
+    if (id.startsWith("_") || !s || typeof s !== "object") continue;
+    for (const work of listOf(s.reference_policy?.reference_only)) out.push({ work, re: wordRe(work, "i"), at: `render_surfaces.${id}.reference_policy.reference_only`, surface: id });
+  }
+  return out;
+}
+
+/** The registry's own fields that compile-shot.mjs prints into a prompt: the surfaces' rules and each entry's looks. */
+function registryPromptText(registry) {
+  const out = [];
+  for (const [id, s] of Object.entries(registry.render_surfaces || {})) {
+    if (id.startsWith("_") || !s || typeof s !== "object") continue;
+    for (const field of ["style_lock", "must_keep", "exclude", "hands_rule", "no_text"]) listOf(s[field]).forEach((text) => out.push({ where: `render_surfaces.${id}.${field}`, text }));
+  }
+  for (const [id, c] of Object.entries(registry.characters || {})) {
+    for (const [form, value] of Object.entries(c?.forms || {})) {
+      if (typeof value === "string") out.push({ where: `characters.${id}.forms.${form}`, text: value });
+      else for (const [k, text] of Object.entries(value?.values || {})) if (typeof text === "string") out.push({ where: `characters.${id}.forms.${form}.values.${k}`, text });
+    }
+    for (const field of ["prompt_tokens", "negative_tokens"]) listOf(c?.[field]).forEach((text) => out.push({ where: `characters.${id}.${field}`, text }));
+  }
+  return out;
+}
+
+/**
  * The inverted gate for render rules, the same shape as the one for names: a surface's phrases are written once, in the
  * registry, and every declared template (render_templates globs), token source and structured surface that retypes one
  * verbatim fails with the file, the phrase and the fix. A rule copied into a template goes stale the day the surface
- * changes; the compiler and the builders read the surface instead.
+ * changes; the compiler and the builders read the surface instead. The same files, and the registry's own prompt fields,
+ * may not name a reference-only work at all.
  */
 function renderPhraseProblems(registry, surfaces, root) {
   const failures = [];
   const phrases = renderPhrases(registry.render_surfaces);
+  const works = referenceOnlyWorks(registry.render_surfaces);
+  const namesWork = (rel, where, text, out) => { for (const w of works) if (w.re.test(text)) out.push(`${rel}: ${where}: names "${w.work}", a reference-only work (${w.at}). Fix: describe the look in your own words on the surface (style_lock, must_keep); a reference-only work may be studied, never named in a prompt or a template`); };
+  for (const { where, text } of registryPromptText(registry)) namesWork(registry._file, where, text, failures);
   const tracked = textFiles(root);
   const files = new Map(); // abs -> { rel, skip }
   const declare = (rel, skip = []) => { const abs = fromRoot(root, rel); if (fs.existsSync(abs) && fs.statSync(abs).isFile()) files.set(abs, { rel, skip: new Set(skip) }); };
@@ -834,13 +868,14 @@ function renderPhraseProblems(registry, surfaces, root) {
     for (const rel of hits.length ? hits : [g]) { declare(rel); templates += 1; }
   }
   const count = Object.keys(registry.render_surfaces || {}).filter((k) => !k.startsWith("_")).length;
-  if (!phrases.length) return { failures, templates, surfaces: count };
+  if (!phrases.length && !works.length) return { failures, templates, surfaces: count };
   for (const s of surfaces) if (!s.error && ["scenes", "continuity", "prose", "continuity-cards", "shot-sheet"].includes(s.type)) declare(s.file, s.skip_keys || []);
   for (const t of registry.token_sources || []) { const re = globToRegExp(t.file); for (const rel of tracked.filter((r) => re.test(r))) declare(rel, t.skip_keys || []); }
   const self = path.relative(root, registry._file);
   const hit = (text, where, rel, out) => {
     const lower = String(text).toLowerCase();
     for (const p of phrases) if (lower.includes(p.phrase.toLowerCase())) out.push(`${rel}: ${where}: retypes the render surface phrase "${p.phrase}" (${p.at}). Fix: read it from the surface: node scripts/compile-shot.mjs prints KEEP and AVOID from render_surfaces.${p.surface}, and a builder reads that entry from the registry`);
+    namesWork(rel, where, text, out);
   };
   const walkStrings = (value, skip, where, rel, out) => {
     if (typeof value === "string") return hit(value, where || "$", rel, out);
@@ -858,6 +893,75 @@ function renderPhraseProblems(registry, surfaces, root) {
   return { failures, templates, surfaces: count };
 }
 
+// ---- film fields (ADR-009): the numbers a script computes, never a person ----
+const TIMECODE = /^([0-9]{2}):([0-5][0-9]):([0-5][0-9])([:;])([0-9]{2})$/;
+const EPSILON = 1e-9;
+const round3 = (n) => Math.round(n * 1000) / 1000;
+
+/**
+ * A timecode label (HH:MM:SS:FF, SMPTE ST 12) as a frame count, or { problem }. The frame field runs from 00 to one below the
+ * whole frame rate. A semicolon before the frames marks drop-frame, which only 29.97 and 59.94 frames a second use: it skips
+ * the labels 00 and 01 (00 to 03 at 59.94) at the start of each minute except every tenth, so the label keeps pace with the
+ * clock (research findings ftcs-07, ftcs-08). The count is the real frame count, so two labels subtract to frames and
+ * divide by fps to seconds.
+ */
+export function timecodeFrames(tc, fps) {
+  const m = String(tc).match(TIMECODE);
+  if (!m) return { problem: `"${tc}" is not a timecode written HH:MM:SS:FF` };
+  if (!(fps > 0)) return { problem: `"${tc}" has no frame rate to count its frames in` };
+  const [hh, mm, ss, ff] = [m[1], m[2], m[3], m[5]].map(Number);
+  const drop = m[4] === ";";
+  const whole = Math.round(fps);
+  if (ff >= whole) return { problem: `"${tc}" has frame ${m[5]}, but at ${fps} frames a second the frame field runs 00 to ${String(whole - 1).padStart(2, "0")}` };
+  let frames = (hh * 3600 + mm * 60 + ss) * whole + ff;
+  if (drop) {
+    if (![30, 60].includes(whole) || Number.isInteger(fps)) return { problem: `"${tc}" is drop-frame (a ; before the frames), which only 29.97 and 59.94 frames a second use, not ${fps}` };
+    const skipped = whole / 15; // 2 labels a minute at 29.97, 4 at 59.94
+    if (ss === 0 && ff < skipped && mm % 10 !== 0) return { problem: `"${tc}" is a label drop-frame skips (frames 00 to ${String(skipped - 1).padStart(2, "0")} of minute ${m[2]} do not exist)` };
+    const minutes = hh * 60 + mm;
+    frames -= skipped * (minutes - Math.floor(minutes / 10));
+  }
+  return { frames, drop };
+}
+
+/** The words of a copy line, split on spaces. A name token counts as one word. */
+export const wordCount = (text) => String(text).trim().split(/\s+/).filter(Boolean).length;
+
+/**
+ * A reader for the copy files that hold the words on screen (COA-68). An overlay's text_ref is "<file>#<line id>", the file
+ * relative to the registry's folder like every other path the registry names, and the line is lines.<id> with its text.
+ * Each file is read once. Returns { file, id, line } or { problem } for one text_ref.
+ */
+export function copyReader(root) {
+  const files = new Map();
+  return (ref) => {
+    const parts = String(ref).split("#");
+    const [file, id] = parts;
+    if (parts.length !== 2 || !filled(file) || !filled(id)) return { problem: `"${ref}" is not written <file>#<line id>` };
+    if (!files.has(file)) {
+      const abs = fromRoot(root, file);
+      let entry;
+      if (!fs.existsSync(abs)) entry = { problem: `${file} does not exist` };
+      else { try { entry = { data: readJson(abs) }; } catch (e) { entry = { problem: e.message }; } }
+      files.set(file, entry);
+    }
+    const read = files.get(file);
+    if (read.problem) return { file, id, problem: read.problem };
+    const line = read.data?.lines?.[id];
+    if (!line || typeof line !== "object") return { file, id, problem: `${file} has no line "${id}" under lines` };
+    if (!filled(line.text)) return { file, id, problem: `line "${id}" in ${file} has no text` };
+    return { file, id, line };
+  };
+}
+
+/**
+ * Shot sizes that show a whole figure, or more of the place than the figure (the long and extreme long shots: research
+ * finding eadp-07). A speaker in one may fall below min_subject_px, so the gate asks someone to look. A size counts when it
+ * starts with one of these words: "wide two-shot" does, "medium wide" does not.
+ */
+export const WHOLE_FIGURE_SIZES = ["extreme wide", "extreme long", "establishing", "wide", "long", "full"];
+const wholeFigure = (size) => new RegExp(`^(?:${WHOLE_FIGURE_SIZES.map(escapeRe).join("|")})(?![a-z])`).test(String(size || "").trim().toLowerCase());
+
 /**
  * Carry state through one story's shot sheet, from its continuity cards. Pure: takes the two parsed files, returns the
  * compiled scenes (each shot with every present character's state after that shot's changes, the changes applied and what
@@ -871,8 +975,20 @@ function renderPhraseProblems(registry, surfaces, root) {
  *     hair replaces, accessories, marks and carries add or remove, hands moves a prop from who to `to`;
  *   - a character holds only what they carry at that moment: the card, an earlier add, or a hand-over;
  *   - marks that end a story day and are missing from that character's next card are a gap (healed, or forgotten?).
+ * The film fields (ADR-009), when a sheet has them:
+ *   - a scene's grade is a key of grades; lighting.practicals are prop ids;
+ *   - an overlay's speaker and anchor.who are characters of the story; out_s is after in_s and inside the shot's length;
+ *     text_ref resolves through copyOf (copyReader) to a line, and the line stays up long enough to read at edit.reading_wps;
+ *   - tc_in and tc_out are real timecode at the cut's frame rate, tc_out is after tc_in, and they agree with duration_s;
+ *   - edit.order names real shots, once each; in the cut, each shot's tc_in is the tc_out of the shot before (no gap, no
+ *     overlap: an edit list's out point is the first frame of the next shot, as CMX's own examples show: ftcs-09, ftcs-10);
+ *   - reading speed is the author's edit.reading_wps; the BBC's 160 to 180 words a minute is 2.67 to 3 a second (ftcs-01);
+ *   - gaps: min_subject_px taller than the frame, or a speaker in a whole-figure shot; the runtime summed from the shots
+ *     differs from edit.target_runtime_s, or cannot be summed; overlays with no reading speed to check them against.
+ * Each compiled shot carries its camera, timing (with the frame rate and length worked out), scale (edit.scale under the
+ * shot's own) and overlays (ids resolved, the line's words when copyOf finds them). result.film has the cut and runtime_s.
  */
-export function carryContinuity({ cards, sheet, characters = {}, index, story, cardsFile = "the cards file", sheetFile = "the shot sheet", cardRequired = CARD_REQUIRED, sceneRequired = SCENE_REQUIRED, renderSurfaces = null, registryFile = "character-registry.json", outfits = {} }) {
+export function carryContinuity({ cards, sheet, characters = {}, index, story, cardsFile = "the cards file", sheetFile = "the shot sheet", cardRequired = CARD_REQUIRED, sceneRequired = SCENE_REQUIRED, renderSurfaces = null, registryFile = "character-registry.json", outfits = {}, copyOf = null }) {
   const failures = [];
   const outfitsOf = (id) => outfits?.[id]?.outfits;
   const gaps = [];
@@ -888,6 +1004,89 @@ export function carryContinuity({ cards, sheet, characters = {}, index, story, c
     if (characters[p].kind !== "prop") { failures.push(`${where}: ${field} "${p}" is ${nameOf(p)} (kind ${characters[p].kind}), not a prop. Fix: list a prop id here; a person belongs under characters`); return false; }
     seen.push(p); // a prop on a card or in a hand is used on this surface, like a prop a scene lists
     return true;
+  };
+  // the film fields (ADR-009): the edit block holds the film's defaults; a still sheet has none and nothing below fires
+  const edit = sheet?.edit && typeof sheet.edit === "object" ? sheet.edit : {};
+  const frameHeight = Number(String(edit.resolution || "").split("x")[1]) || 0;
+  const cutShots = []; // every shot in reading order, with what the cut checks need
+  const once = new Set(); // a sheet-wide gap is said once
+  const gapOnce = (text) => { if (!once.has(text)) { once.add(text); gaps.push(text); } };
+  if (edit.scale?.min_subject_px > frameHeight && frameHeight) gaps.push(`gap: ${sheetFile}: edit.scale.min_subject_px ${edit.scale.min_subject_px} is taller than the ${frameHeight} px frame (${edit.resolution}); no subject can meet it. Lower it, or raise edit.resolution`);
+  const characterOf = (ref, where, field) => {
+    if (!filled(ref)) return undefined;
+    const id = castId(ref, characters, index);
+    if (!id) { failures.push(`${where}: ${field} "${ref}" is no registry id, token or known name of ${story}. Fix: write {{<id>}} of an entry allowed in ${story}, or add the entry first`); return undefined; }
+    if (!allowed(characters[id], story)) failures.push(`${where}: ${field} "${ref}" is ${nameOf(id)} of ${characters[id].story}, not a character of ${story}. Fix: add "${story}" to ${id}.also_in if it is the same person, or name a character of ${story}`);
+    else seen.push(id);
+    return id;
+  };
+  /** One shot's film blocks: checks them and returns what the compiled shot carries. */
+  const filmOf = (shot, where, inShot) => {
+    const out = {};
+    const timing = shot?.timing && typeof shot.timing === "object" ? shot.timing : null;
+    const fps = timing?.frame_rate ?? edit.frame_rate;
+    let duration = typeof timing?.duration_s === "number" ? timing.duration_s : undefined;
+    let tc = null;
+    if (timing && (timing.tc_in !== undefined || timing.tc_out !== undefined)) {
+      // tc_in and tc_out are places in the cut, so they count at the cut's frame rate, the edit's, before the shot's own
+      const cutFps = edit.frame_rate ?? timing.frame_rate;
+      if (timing.tc_in === undefined || timing.tc_out === undefined) failures.push(`${where}: timing has ${timing.tc_in === undefined ? "tc_out but no tc_in" : "tc_in but no tc_out"}. Fix: write both, or neither and use duration_s`);
+      else if (!(cutFps > 0)) failures.push(`${where}: timing has timecode but no frame rate to count it in. Fix: set edit.frame_rate at the top of the sheet`);
+      else {
+        const a = timecodeFrames(timing.tc_in, cutFps), b = timecodeFrames(timing.tc_out, cutFps);
+        if (a.problem) failures.push(`${where}: timing.tc_in ${a.problem}. Fix: write HH:MM:SS:FF with the frames below the frame rate`);
+        if (b.problem) failures.push(`${where}: timing.tc_out ${b.problem}. Fix: write HH:MM:SS:FF with the frames below the frame rate`);
+        if (!a.problem && !b.problem) {
+          if (a.drop !== b.drop) failures.push(`${where}: tc_in ${timing.tc_in} and tc_out ${timing.tc_out} mix drop-frame (;) and non-drop-frame (:). Fix: use one kind of timecode in the whole cut`);
+          else if (b.frames <= a.frames) failures.push(`${where}: tc_out ${timing.tc_out} is not after tc_in ${timing.tc_in}. Fix: the shot ends after it starts; correct one of them`);
+          else {
+            tc = { in: a.frames, out: b.frames, drop: a.drop, fps: cutFps, in_label: timing.tc_in, out_label: timing.tc_out };
+            const span = (b.frames - a.frames) / cutFps;
+            if (duration !== undefined && Math.abs(span - duration) > 0.5 / cutFps) failures.push(`${where}: duration_s is ${duration} s but tc_in to tc_out is ${b.frames - a.frames} frames, ${round3(span)} s at ${cutFps} frames a second. Fix: correct one of them, or leave out duration_s and let the timecode say it`);
+            if (duration === undefined) duration = span;
+          }
+        }
+      }
+    }
+    if (timing) out.timing = { ...timing, ...(fps > 0 ? { frame_rate: fps } : {}), ...(duration !== undefined ? { duration_s: round3(duration) } : {}) };
+    if (shot?.camera && typeof shot.camera === "object") out.camera = { ...shot.camera };
+    const scale = { ...(edit.scale && typeof edit.scale === "object" ? edit.scale : {}), ...(shot?.scale && typeof shot.scale === "object" ? shot.scale : {}) };
+    if (Object.keys(scale).length) out.scale = scale;
+    if (shot?.scale?.min_subject_px > frameHeight && frameHeight) gaps.push(`gap: ${where}: scale.min_subject_px ${shot.scale.min_subject_px} is taller than the ${frameHeight} px frame (${edit.resolution}); no subject can meet it. Lower it, or raise edit.resolution`);
+    if (scale.min_subject_px !== undefined && inShot.length && !frameHeight) gapOnce(`gap: ${sheetFile}: min_subject_px is measured at edit.resolution, which is not set, so nobody can tell if a subject is big enough. Set edit.resolution (such as 1920x1080)`);
+    const overlays = Array.isArray(shot?.overlays) ? shot.overlays : null;
+    if (overlays) {
+      out.overlays = [];
+      const wps = edit.reading_wps;
+      overlays.forEach((ov, k) => {
+        if (!ov || typeof ov !== "object") return;
+        const ow = `${where}: overlay ${filled(ov.id) ? ov.id : `[${k}]`}`;
+        const speaker = characterOf(ov.speaker, ow, "speaker");
+        const anchorWho = characterOf(ov.anchor?.who, ow, "anchor.who");
+        const timed = typeof ov.in_s === "number" && typeof ov.out_s === "number";
+        if (timed && ov.out_s <= ov.in_s) failures.push(`${ow}: out_s ${ov.out_s} is not after in_s ${ov.in_s}. Fix: the text leaves after it appears; set out_s above in_s`);
+        if (timed && duration !== undefined && ov.out_s > duration + EPSILON) failures.push(`${ow}: leaves at ${ov.out_s} s but the shot lasts ${round3(duration)} s. Fix: end it by ${round3(duration)} s, or lengthen the shot`);
+        const compiled = { id: ov.id, type: ov.type, ...(speaker ? { speaker } : {}), ...(ov.anchor ? { anchor: { ...(anchorWho ? { who: anchorWho } : {}), ...(filled(ov.anchor.offset) ? { offset: ov.anchor.offset } : {}) } } : {}), in_s: ov.in_s, out_s: ov.out_s, text_ref: ov.text_ref };
+        if (filled(ov.text_ref) && copyOf) {
+          const found = copyOf(ov.text_ref);
+          if (found.problem) failures.push(`${ow}: text_ref "${ov.text_ref}" does not resolve: ${found.problem}. Fix: write the words in the copy file as lines.<id>.text, and point text_ref at <file>#<id> (the file's path is from the registry's folder)`);
+          else {
+            compiled.text = String(found.line.text);
+            compiled.words = wordCount(found.line.text);
+            if (!(wps > 0)) gapOnce(`gap: ${sheetFile}: overlays have words but edit.reading_wps is not set, so nobody checks that each stays up long enough to read. Set edit.reading_wps (words a second) at the top of the sheet; the BBC's 160 to 180 words a minute is 2.67 to 3 (research finding ftcs-01)`);
+            else if (timed && ov.out_s > ov.in_s) {
+              const need = compiled.words / wps;
+              if (ov.out_s - ov.in_s + EPSILON < need) failures.push(`${ow}: shows ${compiled.words} words for ${round3(ov.out_s - ov.in_s)} s; at ${wps} words a second it needs ${round3(need)} s. Fix: keep it up until ${round3(ov.in_s + need)} s or later, or shorten the line in ${found.file}`);
+            }
+          }
+        }
+        out.overlays.push(compiled);
+      });
+      // a speaker the viewer must recognize, in a shot that shows the whole figure small: ask someone to look
+      const speakers = [...new Set(out.overlays.flatMap((o) => [o.speaker, o.anchor?.who]).filter((id) => id && inShot.includes(id)))];
+      if (speakers.length && wholeFigure(shot?.size) && scale.min_subject_px !== undefined && frameHeight) gaps.push(`gap: ${where}: a ${/shot$/i.test(String(shot.size).trim()) ? String(shot.size).trim() : `${String(shot.size).trim()} shot`} shows a whole figure, and ${speakers.map(nameOf).join(" and ")} ${speakers.length > 1 ? "speak" : "speaks"} in it. Check each is at least ${scale.min_subject_px} px tall at ${edit.resolution}, or tighten the shot; a face too small in the frame loses its likeness`);
+    }
+    return { out, entry: { film: !!timing, duration, tc } };
   };
   // the cards
   for (const [id, byDay] of Object.entries(cards?.cards || {})) {
@@ -932,6 +1131,9 @@ export function carryContinuity({ cards, sheet, characters = {}, index, story, c
     const dayOk = filled(day) && !!days[day];
     if (filled(day) && !days[day]) failures.push(`${at}: story_day "${day}" is not a key of story_days in ${cardsFile}${dayKeys.length ? ` (${dayKeys.join(", ")})` : ""}. Fix: add it there with a label, or correct it here`);
     if (filled(scene?.location) && locations && !locations[scene.location]) failures.push(`${at}: location "${scene.location}" is not a key of locations (${Object.keys(locations).join(", ")}). Fix: add it to locations with its look, or correct it here`);
+    const grades = sheet?.grades && typeof sheet.grades === "object" ? Object.keys(sheet.grades).filter((k) => !k.startsWith("_")) : [];
+    if (filled(scene?.grade) && !grades.includes(scene.grade)) failures.push(`${at}: grade "${scene.grade}" is not a key of grades (${grades.join(", ") || "the sheet has none yet"}). Fix: add it to grades at the top of the sheet with its token names, or correct it here`);
+    for (const p of listOf(scene?.lighting?.practicals)) propOk(p, at, "lighting.practicals");
     if (dayOk && day !== currentDay) startDay(day);
     const ensure = (id, where) => {
       if (state.has(id)) return state.get(id);
@@ -1025,11 +1227,46 @@ export function carryContinuity({ cards, sheet, characters = {}, index, story, c
         return { id: c.id, ...scalarsOf(Object.fromEntries(Object.entries(c.entry).filter(([k]) => k !== "who"))), holding, state: cloneState(s) };
       });
       const props = listOf(shot?.props).filter((p) => propOk(p, where, "props"));
-      compiled.shots.push({ id: shotId, index: i, ...scalarsOf(Object.fromEntries(Object.entries(shot || {}).filter(([k]) => k !== "id"))), surface: sid, continuity: surfaceCarriesContinuity(sid, renderSurfaces), characters: people, props, changes: applied, in_shot: inShot, first_of_day: dayOk && i === 0 && compiled.shots.length === 0 && Object.values(scenes).every((sc) => sc.story_day !== day) });
+      const film = filmOf(shot, where, inShot);
+      cutShots.push({ key: `${slug}/${shotId}`, where, ...film.entry });
+      compiled.shots.push({ id: shotId, index: i, ...scalarsOf(Object.fromEntries(Object.entries(shot || {}).filter(([k]) => k !== "id"))), surface: sid, continuity: surfaceCarriesContinuity(sid, renderSurfaces), characters: people, props, changes: applied, in_shot: inShot, first_of_day: dayOk && i === 0 && compiled.shots.length === 0 && Object.values(scenes).every((sc) => sc.story_day !== day), ...film.out });
     });
     scenes[slug] = compiled;
   }
-  return { failures, gaps, scenes, ids: [...new Set(seen)], labels: seen.length };
+  // the cut: edit.order when the sheet gives one (the edit decision list), else every shot with timing in reading order
+  const byKey = new Map(cutShots.map((s) => [s.key, s]));
+  let cut = cutShots.filter((s) => s.film);
+  if (Array.isArray(edit.order)) {
+    const used = new Set();
+    cut = [];
+    edit.order.forEach((key, i) => {
+      const s = byKey.get(key);
+      if (!s) { failures.push(`${sheetFile}: edit.order[${i}] "${key}" names no shot of this sheet. Fix: write <scene>/<shot id> of a real shot (such as ${cutShots[0]?.key || "scene-01/1a"}), or remove it`); return; }
+      if (used.has(key)) { failures.push(`${sheetFile}: edit.order[${i}] "${key}" is already in the cut. Fix: a shot has one place in the cut; remove the repeat, or make a new shot`); return; }
+      used.add(key);
+      cut.push(s);
+    });
+    for (const s of cutShots) if (s.film && !used.has(s.key)) gaps.push(`gap: ${s.where}: has timing but is not in edit.order, so it is not in the cut. Add "${s.key}" to edit.order, or take out its timing`);
+  }
+  // in the cut, each shot starts on the frame the shot before it ends on
+  for (let i = 1; i < cut.length; i++) {
+    const [a, b] = [cut[i - 1], cut[i]];
+    if (!a.tc || !b.tc) continue;
+    if (a.tc.fps !== b.tc.fps || a.tc.drop !== b.tc.drop) { failures.push(`${b.where}: its timecode counts at ${b.tc.fps}${b.tc.drop ? " drop-frame" : ""} but ${a.key} before it counts at ${a.tc.fps}${a.tc.drop ? " drop-frame" : ""}. Fix: set edit.frame_rate, so the whole cut counts at one rate, and use one kind of timecode`); continue; }
+    const step = b.tc.in - a.tc.out;
+    if (step > 0) failures.push(`${b.where}: tc_in ${b.tc.in_label} leaves a gap of ${step} frame(s) after ${a.key}, which ends at ${a.tc.out_label}. Fix: set tc_in to ${a.tc.out_label}; a shot's out point is the first frame of the next shot`);
+    if (step < 0) failures.push(`${b.where}: tc_in ${b.tc.in_label} overlaps ${a.key}, which ends at ${a.tc.out_label}, by ${-step} frame(s). Fix: set tc_in to ${a.tc.out_label}; a shot's out point is the first frame of the next shot`);
+  }
+  // the runtime is summed here, never typed (AGENTS.md, Ethos 16), and compared with the aim
+  const timed = cut.filter((s) => s.duration !== undefined);
+  const runtime = round3(timed.reduce((sum, s) => sum + s.duration, 0));
+  const target = edit.target_runtime_s;
+  if (typeof target === "number") {
+    if (!cut.length) gaps.push(`gap: ${sheetFile}: edit.target_runtime_s is ${target} s but no shot has timing yet, so there is no runtime to compare`);
+    else if (timed.length < cut.length) gaps.push(`gap: ${sheetFile}: the runtime cannot be summed: ${cut.filter((s) => s.duration === undefined).map((s) => s.key).join(", ")} ${cut.length - timed.length > 1 ? "have" : "has"} no duration_s or tc_in and tc_out`);
+    else if (Math.abs(runtime - target) > EPSILON) gaps.push(`gap: ${sheetFile}: the shots in the cut run ${runtime} s, ${round3(Math.abs(runtime - target))} s ${runtime > target ? "over" : "under"} edit.target_runtime_s (${target} s). Trim or add shots, or change the target`);
+  }
+  return { failures, gaps, scenes, ids: [...new Set(seen)], labels: seen.length, film: { cut: cut.map((s) => s.key), runtime_s: timed.length === cut.length ? runtime : undefined } };
 }
 
 // ---- the check ----
@@ -1218,7 +1455,7 @@ export function checkRegistry(registry) {
         outfits = wardrobe.data.characters || {};
       } catch (e) { failures.push(e.message); }
     }
-    const carried = carryContinuity({ cards, sheet, characters, index, story: pair.story, cardsFile: pair.cards?.file, sheetFile: pair.sheet?.file, cardRequired: pair.cards?.required || CARD_REQUIRED, sceneRequired: pair.sheet?.required || SCENE_REQUIRED, renderSurfaces: registry.render_surfaces, registryFile: path.basename(registry._file), outfits });
+    const carried = carryContinuity({ cards, sheet, characters, index, story: pair.story, cardsFile: pair.cards?.file, sheetFile: pair.sheet?.file, cardRequired: pair.cards?.required || CARD_REQUIRED, sceneRequired: pair.sheet?.required || SCENE_REQUIRED, renderSurfaces: registry.render_surfaces, registryFile: path.basename(registry._file), outfits, copyOf: copyReader(root) });
     failures.push(...carried.failures);
     gaps.push(...carried.gaps);
     stats.labels += carried.labels;
