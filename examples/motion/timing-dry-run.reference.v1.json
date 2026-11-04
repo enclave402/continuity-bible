@@ -1,0 +1,43 @@
+{
+ "_about": {
+  "what": "The reference timing for the time, editing and scale dry run: a 30-second toy-town scene, the timing an editor would give it, and how close a beginner must come.",
+  "why": "A dry run only proves something if the target and the tolerance are written down before the run. This file was committed before the first run, so the answer could not be bent to fit it.",
+  "how": "Hand the brief to the beginner as it is. Save their answers in the same shape as a run file, then run node scripts/film-timing-match.mjs with this file and theirs.",
+  "next": "Read the record of the runs in docs/3-reference/TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md."
+ },
+ "task": "COA-72",
+ "written": "2026-11-04",
+ "brief": "Plan the timing of a 30-second film. It is a real town, made to look like a tiny model railway on a table (a toy look). Keep the toy look in every shot. Nobody talks, and there are no words on screen. The six shots are chosen already, in this order. 1 town-dawn: the whole town from high above, early in the morning. Clouds race over the roofs, so we see time passing. This shot shows where we are. 2 train-in: a train pulls into the little station while cars zip along the road. 3 step-off: a girl steps off the train, looks left and right, and waves. 4 ticket: close on her hand. She holds a ticket with a heart drawn on it. 5 hug: her friend runs up, and the two of them hug on the platform. This is the big moment of the film. Let the feeling sink in. 6 town-dusk: later that day. The sun drops fast behind the hills and the town lights come on. The film ends on black. For the whole film, choose the frame rate and the model scale. For each shot, choose its length in seconds, its time scale, ones or twos, how it begins and how it ends, and how long any dissolve or fade lasts.",
+ "answer_shape": {
+  "_about": "What the beginner hands back, with every null filled in: one shot block per shot, in brief order. The field names are the shot sheet's own (scripts/shot-sheet.v1.schema.json). It holds no answers, so it can be handed over with the brief.",
+  "edit": { "frame_rate": null, "target_runtime_s": 30, "scale": { "scene_scale": null } },
+  "shots": [ { "id": "town-dawn", "timing": { "duration_s": null, "time_scale": null, "motion_cadence": null, "transition_in": null, "transition_out": null, "transition_s": null } } ]
+ },
+ "reference": {
+  "frame_rate": { "ref": 24, "in": [24, 25], "why": "A film for a screen, not a phone or TV feed. 24 is the movie rate; 25 is the European TV rate, close enough to pass." },
+  "scene_scale": { "ref": "1:87", "n_between": [48, 220], "why": "\"Like a tiny model railway\" is HO, 1:87. Any model-railway scale passes, from O (1:48) to Z (1:220)." },
+  "total_s": { "ref": 30, "between": [29, 31], "why": "The brief asks for 30 seconds, and the shots can be added up, so a beginner can land within a second." },
+  "shots": {
+   "town-dawn": { "duration_s": 3, "time_scale": [10, 600], "why": "An opening wide shot that shows the place: two or three seconds. Clouds that race need a time-lapse, 10 times real speed or more." },
+   "train-in": { "duration_s": 4, "time_scale": [2, 10], "why": "A normal shot: about 4 seconds. Cars that zip, in a toy look: faster than real time, but not a time-lapse." },
+   "step-off": { "duration_s": 4.5, "time_scale": [2, 10], "why": "Three small actions (step, look, wave): a little longer than a normal shot. The toy look again, so faster than real time." },
+   "ticket": { "duration_s": 2, "time_scale": [1, 10], "why": "A close insert of one thing: under two seconds is usual. A still hand looks the same at real time or toy speed." },
+   "hug": { "duration_s": 8, "time_scale": [1, 10], "why": "The big moment: a long shot lets a feeling sink in. Slow motion fails here: it makes a model look big and real, which breaks the toy look the brief asks for." },
+   "town-dusk": { "duration_s": 8.5, "time_scale": [10, 600], "why": "The sun dropping fast is a time-lapse. As the last shot it takes the time that is left, and it holds while the picture fades out." }
+  },
+  "duration_band": { "plus_minus_s": 1.5, "plus_minus_share": 0.4, "floor_s": 1, "why": "A shot passes if its length is within 1.5 seconds or 40 percent of the reference, whichever is wider, and is at least 1 second. People judge a time against its own size, so a long shot gets a wider band than a short one." },
+  "joins": {
+   "start": { "in": ["fade", "cut"], "why": "A film may open on a cut or fade up from black." },
+   "town-dawn>train-in": { "in": ["cut"], "why": "The same morning, the next moment: a cut." },
+   "train-in>step-off": { "in": ["cut"], "why": "The same moment: a cut." },
+   "step-off>ticket": { "in": ["cut"], "why": "The same moment, closer: a cut." },
+   "ticket>hug": { "in": ["cut"], "why": "The same moment: a cut." },
+   "hug>town-dusk": { "in": ["dissolve", "fade"], "why": "\"Later that day\" is a jump in time: a dissolve or a fade." },
+   "end": { "in": ["fade"], "why": "\"The film ends on black\" is a fade out." }
+  },
+  "join_rule": "A join between two shots is the first shot's transition_out, unless that is a cut or missing; then it is the next shot's transition_in. The start is the first shot's transition_in, and the end is the last shot's transition_out. Missing means cut.",
+  "transition_s": { "between": [0.5, 2.5], "why": "Every dissolve or fade must say how long it lasts, and dissolves and fades usually last 1 to 2 seconds." },
+  "not_scored": { "motion_cadence": "Recorded, not scored: ones or twos is a matter of style here, since nothing in the brief needs one or the other." }
+ },
+ "pass": "Every scored item is inside its band. The checker prints each item, its band and the beginner's answer."
+}
