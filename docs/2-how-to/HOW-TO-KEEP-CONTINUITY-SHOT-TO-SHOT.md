@@ -5,8 +5,12 @@ triadic_leg: diataxis
 diataxis_mode: solve
 canonical_path: docs/2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md
 status: active
-last_reviewed: 2026-10-17
+last_reviewed: 2026-11-04
 canonical: true
+what: How to keep each character's clothes, props and marks the same from one picture to the next, with cards and a shot sheet.
+why: You write each fact once. The tool carries it from shot to shot and stops you when a coat vanishes or a prop jumps hands.
+how: Follow the steps in order, inside your story folder, with the scripts one folder up.
+next: To make the shots move, read HOW-TO-PLAN-A-SHORT-FILM.md next.
 ---
 
 # How to keep continuity from shot to shot
@@ -510,6 +514,7 @@ A rule is a phrase of two or more words. A single word in an `exclude` list (*pe
 
 ## Where to go next
 
+- To make the shots move: [HOW-TO-PLAN-A-SHORT-FILM.md](HOW-TO-PLAN-A-SHORT-FILM.md). It adds camera, timing and timed words on screen to the same shot sheet. The gate then checks the words can be read in time and the cut has no gaps, and each compiled block gets CAMERA and TIMING lines. A shot with none of these fields compiles exactly as on this page.
 - Every field of both files, the render surfaces and every check: [Continuity card and shot sheet fields](../3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md).
 - The reasoning, the research it rests on, and what the continuity-norms research still has to confirm: [ADR-005](../4-explanation/decisions/ADR-005-continuity-card-and-shot-sheet.md).
 - The example story in this repository (three people, two props, three scenes): `examples/continuity/`, compiled with `node scripts/compile-shot.mjs 14-read-at-1152` from the repository root.

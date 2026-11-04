@@ -157,6 +157,10 @@
     {
       "file": "examples/story/variants*.json",
       "why": "a test edit names a character by token and is resolved before the text is searched; the applied record quotes drafts as tokens"
+    },
+    {
+      "file": "examples/motion/copy/*.json",
+      "why": "the example film's words on screen; a speaker or a name in a line is a token, and an overlay points at the line with text_ref"
     }
   ],
   "records": [

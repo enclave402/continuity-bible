@@ -5,7 +5,7 @@ triadic_leg: diataxis
 diataxis_mode: lookup
 canonical_path: docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md
 status: active
-last_reviewed: 2026-11-02
+last_reviewed: 2026-11-04
 canonical: true
 what: Every field of the continuity cards and the shot sheet, and the film fields for camera, timing and text.
 why: So you can fill in a card or a shot without guessing what a field means or what values it takes.
@@ -219,7 +219,7 @@ A shot sheet for a short film or an animatic can add the blocks below. Every one
           "id": "14a", "size": "medium two-shot",
           "camera": { "elevation_deg": -15, "azimuth_deg": 45, "height_m": 1.6, "lens_equiv_mm": 50, "focus_plane": { "position": 0.4, "height": 0.33 }, "dof_falloff": { "top": "medium", "bottom": "medium" }, "camera_move": "push-in", "move_speed": "slow", "easing": "in-out" },
           "timing": { "duration_s": 5, "motion_cadence": "twos", "time_scale": 1, "transition_in": "fade", "transition_out": "cut", "transition_s": 0.5 },
-          "overlays": [{ "id": "14a-1", "type": "caption", "in_s": 0.5, "out_s": 3.5, "anchor": { "offset": "lower-third" }, "text_ref": "copy/film.json#s14-caption-1" }]
+          "overlays": [{ "id": "14a-1", "type": "caption", "in_s": 0.5, "out_s": 3.5, "anchor": { "offset": "lower-third" }, "text_ref": "examples/motion/copy/film.json#s14-caption-1" }]
         }
       ]
     }
@@ -235,8 +235,8 @@ A shot sheet for a short film or an animatic can add the blocks below. Every one
 | `edit.resolution` | delivery size in pixels, `WIDTHxHEIGHT` (`1920x1080`). `min_subject_px` is measured at this size |
 | `edit.aspect` | delivery aspect ratio: `16:9`, `9:16`, `2.39:1` |
 | `edit.target_runtime_s` | the running time you aim for. The real runtime is summed from the shots by a script, never typed |
-| `edit.order[]` | the cut order as `<scene>/<shot id>`, when it differs from reading order: the edit decision list (EDL). Left out, the cut follows the sheet |
-| `edit.reading_wps` | reading speed for overlays, in words per second |
+| `edit.order[]` | the cut order as `<scene>/<shot id>`, when it differs from reading order: the edit decision list (EDL). Left out, the cut is every shot with `timing`, in reading order |
+| `edit.reading_wps` | reading speed for overlays, in words per second. The BBC's 160 to 180 words a minute is 2.67 to 3 a second (research finding `ftcs-01`). Go slower for children: the DCMP's 130 words a minute for young viewers is about 2.17 (`ftcs-04`) |
 | `edit.scale` | the film's default scale (below) |
 
 ### Grades: the color script (top of the sheet)
@@ -284,7 +284,7 @@ A shot sheet for a short film or an animatic can add the blocks below. Every one
 | Field | Meaning | Allowed |
 |---|---|---|
 | `timing.duration_s` | how long the shot is on screen | above 0 |
-| `timing.tc_in`, `timing.tc_out` | where the shot starts and ends in the cut, as timecode `HH:MM:SS:FF`; a `;` before the frames marks drop-frame | |
+| `timing.tc_in`, `timing.tc_out` | where the shot starts and ends in the cut, as timecode `HH:MM:SS:FF`, counted at `edit.frame_rate`. `tc_out` is the first frame after the shot, so the next shot's `tc_in` equals it. A `;` before the frames marks drop-frame, for 29.97 and 59.94 only | |
 | `timing.frame_rate` | when this shot differs from `edit.frame_rate` | above 0 |
 | `timing.motion_cadence` | `ones` (a new drawing every frame), `twos`, `threes`, `stepped` (held poses), `mixed` | |
 | `timing.time_scale` | the speed of the world's own action, apart from the camera: 1 real time, 10 time-lapse, 0.5 slow motion | above 0 |
@@ -309,7 +309,7 @@ Speech bubbles, captions and lower-thirds are records on a text track, never dra
 | `overlays[].speaker` | who says it, as a token (`{{sam-hayes}}`); left out for a caption with no speaker |
 | `overlays[].anchor` | `{ who, offset }`: the token the bubble points at, and where in screen words (`above-left`, `lower-third`) |
 | `overlays[].in_s`, `overlays[].out_s` | when it appears and leaves, in seconds from the start of the shot; required |
-| `overlays[].text_ref` | where the words live in the copy source (`copy/film.json#s14-bubble-1`); required |
+| `overlays[].text_ref` | where the words live: `<copy file>#<line id>`, the path from the registry's folder (`examples/motion/copy/film.json#s14-bubble-1`); required |
 
 ### Render surfaces for film
 
@@ -323,9 +323,53 @@ A render surface may add these fields in `character-registry.json`:
 | `look_dev.approved_test_frames[]` | paths of in-house test frames approved as the target |
 | `reference_policy.reference_only[]` | outside works a prompt may never name; their pictures never ship |
 
-### What is checked now, and what is not yet
+### The copy file
 
-The schema checks every shape above: unknown fields, allowed words, number ranges, timecode, `1:N` scale, resolution and token-name forms. `test/motion.test.mjs` proves each one and proves a still sheet is unchanged. The gates that compare values across files (speakers are tokens, `text_ref` resolves, reading time, grade keys, the reference-only phrase check, CAMERA and TIMING lines in the compiled block) are listed in ADR-009 under *What it does not do yet*. The compiled block ignores the film blocks until then.
+The words on screen live in a copy file, one line per caption or bubble, so a typo is fixed once (COA-68). An overlay points at a line with `text_ref`. The example: `examples/motion/copy/film.json`.
+
+```json
+{ "lines": { "s14-bubble-1": { "kind": "bubble", "speaker": "{{sam-hayes}}", "text": "{{chloe-jenkins:nickname}}, is this a red flag?" } } }
+```
+
+Declare the copy file as a token source in the registry, so a name typed in a line fails like anywhere else. The gate counts a line's words by the spaces between them; a name token counts as one word.
+
+### What the gate checks
+
+The schema checks every shape above: unknown fields, allowed words, number ranges, timecode form, `1:N` scale, resolution and token-name forms. Then `node scripts/check.mjs` compares values across files. Each check below has a test that plants the mistake (`test/motion.test.mjs`). Why each is built this way: [ADR-009](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md).
+
+| Check | Fails with |
+|---|---|
+| an overlay's `speaker` and `anchor.who` are characters of the story | `overlay 14b-1: speaker "{{nobody}}" is no registry id, token or known name of main-story` |
+| `text_ref` finds a line with text in the copy file | `text_ref "...#nowhere" does not resolve: ... has no line "nowhere" under lines` |
+| each overlay stays up for its words at `edit.reading_wps` | `overlay 14a-1: shows 6 words for 1.5 s; at 3 words a second it needs 2 s` |
+| `out_s` is after `in_s`, and inside the shot's length | `out_s 2 is not after in_s 2`; `leaves at 5 s but the shot lasts 4 s` |
+| timecode is real at the frame rate, `tc_out` is after `tc_in`, and both agree with `duration_s` | `has frame 24, but at 24 frames a second the frame field runs 00 to 23`; `duration_s is 5 s but tc_in to tc_out is 96 frames` |
+| in the cut, each `tc_in` is the `tc_out` of the shot before | `leaves a gap of 2 frame(s) after ...`; `overlaps ... by 1 frame(s)` |
+| a scene's `grade` is a key of `grades` | `grade "day" is not a key of grades (night)` |
+| each `edit.order` entry is a real shot, listed once | `names no shot of this sheet`; `is already in the cut` |
+| `lighting.practicals[]` are prop ids | `lighting.practicals "ann" is Ann (kind person), not a prop` |
+| no template, token source, structured surface or registry prompt field names a `reference_policy.reference_only` work | `names "Wes Anderson", a reference-only work` |
+
+These print as gaps (lines that start `gap:`), which pass but ask someone to look:
+
+| Gap | When |
+|---|---|
+| the runtime | the shots in the cut, summed by the gate, differ from `edit.target_runtime_s`, or a shot in the cut has no length |
+| `min_subject_px` against the frame | it is taller than the frame height of `edit.resolution`, or there is no `edit.resolution` to measure it at |
+| `min_subject_px` against the shot size | a character who speaks or is pointed at stands in a shot that shows a whole figure: a size that starts with `extreme wide`, `extreme long`, `establishing`, `wide`, `long` or `full` (`WHOLE_FIGURE_SIZES` in `scripts/lib.mjs`) |
+| no reading speed | overlays have words, but `edit.reading_wps` is not set |
+| left out of the cut | a shot has `timing` but is not in `edit.order` |
+
+### What the compiled block adds for a film shot
+
+`node scripts/compile-shot.mjs <scene>` adds two lines after the SHOT line of a shot with film blocks. Together they are the motion prompt for an image-to-video tool:
+
+```text
+CAMERA: 50 mm lens, perspective; height 1.6 m; elevation -15 deg (looking down); azimuth 45 deg (at the subject's own front-left); move push-in, slow, easing in-out; focus band centred 40% up the frame, 33% of the frame tall, blur medium above and medium below; scale 1:87.
+TIMING: 5 s at 24 fps; on twos; time scale 1 (real time); in by fade, out by cut, transition 0.5 s.
+```
+
+A surface with `medium: video` adds its aspect and frame rate to the KEEP label: `KEEP (Diorama film, 16:9 landscape, 24 fps)`. The overlays are not printed in the block, because the picture carries no words. `--json` carries them, each with its speaker id, times and the line's words, for whoever letters the film. A shot with no film blocks prints exactly as it did before.
 
 ## Left out on purpose
 

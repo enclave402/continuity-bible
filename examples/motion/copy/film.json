@@ -1,0 +1,20 @@
+{
+  "_about": {
+    "what": "What this is: the words on screen for the example film sheet, one entry per caption or bubble.",
+    "why": "Why it exists: an overlay in a shot sheet holds only text_ref, a pointer to a line here. The words live in one place, so they can be fixed or translated once.",
+    "how": "How to use it: point an overlay at a line as examples/motion/copy/film.json#<id>. The path is from the registry's folder. The gate counts each line's words and checks the overlay stays up long enough to read.",
+    "next": "Next step: run node scripts/check.mjs after you change a line; a line too long for its overlay fails by name.",
+    "source": "Both lines come from the kitchen scene in examples/scenes.json: its title and its first line of dialogue."
+  },
+  "lines": {
+    "s14-caption-1": {
+      "kind": "caption",
+      "text": "Read at 11:52"
+    },
+    "s14-bubble-1": {
+      "kind": "bubble",
+      "speaker": "{{sam-hayes}}",
+      "text": "{{chloe-jenkins:nickname}}, is this a red flag?"
+    }
+  }
+}

@@ -20,6 +20,20 @@
    "finding_used": "Ainsworth's Strange Situation sorted one-year-olds' behaviour on reunion with the mother into secure, avoidant and ambivalent patterns.",
    "caveat": "DOI is the 2015 Psychology Press reissue of the 1978 Erlbaum book."
   },
+  "amidi-2011-art-of-pixar-colorscripts": {
+   "kind": "url",
+   "id": "https://chroniclebooks.com/products/the-art-of-pixar.html",
+   "url": "https://www.chroniclebooks.com/products/the-art-of-pixar.html",
+   "title": "The Art of Pixar | Chronicle Books",
+   "authors": [],
+   "year": "",
+   "venue": "www.chroniclebooks.com",
+   "abstract_excerpt": "Over the past 25 years, Pixar's team of artists, writers, and directors have shaped the world of contemporary animation with their feature films and shorts. From classics such as Toy Story and A Bug's Life to recent masterpieces such as Up, Toy Story 3, and Cars 2, this comprehensive collection offers a behind-the-scen",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T06:45:15.451Z",
+   "finding_used": "Amid Amidi, The Art of Pixar: The Complete Colorscripts and Select Art from 25 Years of Animation (Chronicle Books, 2011-10-19, 320 pages, ISBN 9780811879637, foreword by John Lasseter): publishes in full the color scripts for every Pixar film to that date",
+   "caveat": "Only the publisher's product page was opened (title, author, date, blurb); the book itself was not read. The page now sells it as a 25th anniversary edition"
+  },
   "arxiv-2107-11721": {
    "kind": "arxiv",
    "id": "2107.11721",
@@ -422,6 +436,34 @@
    "checked_how": "arxiv-api",
    "checked_at": "2026-10-18T00:15:16.638Z"
   },
+  "autodesk-flame-2017-wiretap-edl": {
+   "kind": "url",
+   "id": "https://help.autodesk.com/cloudhelp/2017/ENU/Flame-API/files/GUID-7B9C5ECD-0983-4B1D-8AEA-2B7C902EC09A.htm",
+   "url": "https://help.autodesk.com/cloudhelp/2017/ENU/Flame-API/files/GUID-7B9C5ECD-0983-4B1D-8AEA-2B7C902EC09A.htm",
+   "title": "Clip Node Metadata (EDL)",
+   "authors": [],
+   "year": "",
+   "venue": "help.autodesk.com",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T06:45:10.009Z",
+   "finding_used": "Autodesk Flame 2017 API help, Clip Node Metadata (EDL): its EDL follows CMX 3600; transition C is a cut, D is a dissolve followed by a 3-digit length in frames; the last four timecodes are source in, source out, record in, record out; a 4-frame segment is written 00:00:00:00 00:00:00:04 and the next event starts at the same record time",
+   "caveat": "Opened on 2026-11-04. A vendor's own extension of CMX 3600 (extra DLEDL comment lines), with tiny frame-level examples; it shows exclusive out points by example, not by a stated rule"
+  },
+  "bbc-subtitle-guidelines": {
+   "kind": "url",
+   "id": "https://www.bbc.co.uk/accessibility/forproducts/guides/subtitles/",
+   "url": "https://www.bbc.co.uk/accessibility/forproducts/guides/subtitles/",
+   "title": "BBC Subtitle Guidelines",
+   "authors": [],
+   "year": "",
+   "venue": "www.bbc.co.uk",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T06:44:29.702Z",
+   "finding_used": "BBC Subtitle Guidelines (version 1.2.5, March 2026), section 4 Timing: the recommended subtitle speed is 160-180 words per minute (0.33 to 0.375 second per word); section 4.1: aim for a minimum of about 0.3 second per word on screen (1.2 seconds for 4 words); section 20.2: children's subtitles follow the speed of speech, with no fixed number",
+   "caveat": "Opened in full on 2026-11-04. A broadcaster's house guideline, not a reading study; it says timing is an editorial call and the rate may rise to match fast speech. It gives no word rate for children"
+  },
   "blender-manual-cameras": {
    "kind": "url",
    "id": "https://docs.blender.org/manual/en/latest/render/cameras.html",
@@ -639,6 +681,20 @@
    "checked_how": "http 200",
    "checked_at": "2026-10-18T02:28:27.373Z"
   },
+  "cmx-1988-edl-diskette-907567": {
+   "kind": "url",
+   "id": "https://xmil.biz/EDL-X/CMX3600.pdf",
+   "url": "https://xmil.biz/EDL-X/CMX3600.pdf",
+   "title": "https://xmil.biz/EDL-X/CMX3600.pdf",
+   "authors": [],
+   "year": "",
+   "venue": "xmil.biz",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T06:44:59.093Z",
+   "finding_used": "CMX, Description of the CMX EDL Diskette (drawing 907567 rev B, 1988), pages 12-14 and appendix D: each event line has 9 fields (event number, reel, channels, transition C/D/Wxxx/K, transition length in frames 001-255, source in, source out, record in, record out or duration); a dissolve is two lines with the same event number, From source then To source with D and a 3-digit frame count; worked examples show out minus in equals duration and each record in equals the previous record out",
+   "caveat": "A scan of the CMX company document, posted by a third party (not an official publisher page); opened on 2026-11-04 and read as page images, since the PDF has no text layer. It never says 'exclusive' in words: that out points are exclusive is read from its worked examples. It says field 9 is for reference only; CMX systems compute edits from fields 6-8. The formal standard SMPTE 258M was not opened"
+  },
   "cooper-stage-gate-overview": {
    "kind": "url",
    "id": "https://www.stage-gate.com/blog/the-stage-gate-model-an-overview/",
@@ -653,6 +709,48 @@
    "finding_used": "Stage-Gate (Cooper): stages of work separated by gates, each a go/kill decision point; work must complete prescribed tasks before approval to proceed (PDMA definition)",
    "caveat": "The originator's firm's page; gates are management decisions",
    "note": "COA-138 concept page primary source; read 2026-10-30; Cooper's original paper is doi 10.1016/0007-6813(90)90040-I (Business Horizons 1990), paywalled"
+  },
+  "dcmp-captioning-key-presentation-rate": {
+   "kind": "url",
+   "id": "https://dcmp.org/learn/captioningkey/601",
+   "url": "https://dcmp.org/learn/captioningkey/601",
+   "title": "Captioning Key - Presentation Rate",
+   "authors": [],
+   "year": "",
+   "venue": "dcmp.org",
+   "abstract_excerpt": "A reoccurring question about captioning is whether captions should be verbatim or edited. Among the advocates for verbatim are organizations of deaf and hard of hearing persons who do not believe that their right for equal access to information and dialogue is served by any deletion or change of words. Supporters of edited captions include parents and teachers who call for the editing of captions ",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T06:44:35.367Z",
+   "finding_used": "DCMP Captioning Key, Presentation Rate, Specifications: count words (including speaker IDs and sound effects); educational media should not exceed 130 words per minute for lower level, 140 for middle level and 160 for upper level",
+   "caveat": "Opened on 2026-11-04. A US guideline for captioned educational media for deaf and hard of hearing students, not for general adult viewing; quotes, famous speakers, poems and lyrics are captioned verbatim whatever the rate"
+  },
+  "dcmp-captioning-key-text": {
+   "kind": "url",
+   "id": "https://dcmp.org/learn/captioningkey/597",
+   "url": "https://dcmp.org/learn/captioningkey/597",
+   "title": "Captioning Key - Text",
+   "authors": [],
+   "year": "",
+   "venue": "dcmp.org",
+   "abstract_excerpt": "Mixed case characters are preferred for readability. However, capital letters are used for screaming or shouting.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T06:44:45.843Z",
+   "finding_used": "DCMP Captioning Key, Text, Caption Duration: captions should last at least 40 frames (1 second and 10 frames) and at most 6 seconds",
+   "caveat": "Opened on 2026-11-04. Stated in frames; '1 second and 10 frames' implies 30 fps, so about 1.33 seconds (our arithmetic, not the page's). Background music notes are an exception to the maximum"
+  },
+  "ffmpeg-libavutil-timecode-c": {
+   "kind": "url",
+   "id": "https://github.com/FFmpeg/FFmpeg/blob/eb5d60786121249f35499c160f9937a1c7fd9c55/libavutil/timecode.c",
+   "url": "https://github.com/FFmpeg/FFmpeg/blob/eb5d60786121249f35499c160f9937a1c7fd9c55/libavutil/timecode.c",
+   "title": "FFmpeg/libavutil/timecode.c at eb5d60786121249f35499c160f9937a1c7fd9c55 · FFmpeg/FFmpeg · GitHub",
+   "authors": [],
+   "year": "",
+   "venue": "github.com",
+   "abstract_excerpt": "Mirror of https://git.ffmpeg.org/ffmpeg.git. Contribute to FFmpeg/FFmpeg development by creating an account on GitHub.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T06:44:56.924Z",
+   "finding_used": "FFmpeg's timecode code (libavutil/timecode.c, commit eb5d607, 2026-03-13) drops fps/30 x 2 frame numbers per minute (2 at 29.97, 4 at 59.94) except every tenth minute; it refuses drop-frame unless the rate is a multiple of 30000/1001; it writes ';' before the frames for drop-frame and ':' otherwise, reads any separator other than ':' as drop-frame, and shows frames as framenum modulo the whole-number rate (0 to rate-1)",
+   "caveat": "Open-source vendor code, not the standard. It allows drop-frame at any multiple of 29.97 (so 119.88 drops 8), wider than '29.97 and 59.94 only'. Its comment cites SMPTE ST 12-1:2014 sec 12.1: above 30 fps the binary code stores frame pairs (0-29 plus a flag), while the text form counts 0 to rate-1"
   },
   "gitlab-docs-code-owners": {
    "kind": "url",
@@ -741,6 +839,20 @@
    "finding_used": "A DAM is a searchable, centralized repository with versioning, metadata, access control and rule-driven workflows",
    "caveat": "Vendor explainer page",
    "note": "COA-138 concept page primary source; read 2026-10-30; cited by the Wikipedia article on digital asset management"
+  },
+  "idtech-2026-ones-twos-threes": {
+   "kind": "url",
+   "id": "https://www.idtech.com/blog/what-does-animating-on-ones-twos-and-threes-mean",
+   "url": "https://www.idtech.com/blog/what-does-animating-on-ones-twos-and-threes-mean",
+   "title": "What Does Animating on Ones, Twos & Threes Mean? | Definitions & More",
+   "authors": [],
+   "year": "",
+   "venue": "www.idtech.com",
+   "abstract_excerpt": "The default timing of 2D animation is 24 frames per second. This means that there would be 24 individual drawings for every second’s worth of animation. So …",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T06:45:28.314Z",
+   "finding_used": "iD Tech blog (Ryan Barone, 2026-09-11): at 24 fps, on 1s is 24 new drawings a second, on 2s is 12 (the most common, best for everyday motion), on 3s is 8 (slow scenes, often anime); timings can be mixed in one animation",
+   "caveat": "Opened on 2026-11-04. A short education-company blog post for young learners, not a reference work"
   },
   "kincaid-1975-derivation-readability-formulas": {
    "kind": "url",
@@ -838,6 +950,34 @@
    "finding_used": "Shot-size names, headroom, lead room, rule of thirds, Dutch angle and high/low angle conventions and their emotional effect",
    "caveat": "Composition conventions, not rules; the author states each can be broken on purpose"
   },
+  "netflix-timed-text-style-guide-english-usa": {
+   "kind": "url",
+   "id": "https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide",
+   "url": "https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide",
+   "title": "English (USA) Timed Text Style Guide &ndash; Netflix | Partner Help Center",
+   "authors": [],
+   "year": "",
+   "venue": "partnerhelp.netflixstudios.com",
+   "abstract_excerpt": "This document covers the language specific requirements for U.S. English. Please make sure to also review the General Requirements...",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T06:44:29.977Z",
+   "finding_used": "Netflix English (USA) Timed Text Style Guide, sections I.14 (SDH) and II.17 (subtitles), Reading Speed Limits: adult programs up to 20 characters per second, children's programs up to 17 characters per second; 42 characters per line",
+   "caveat": "Opened on 2026-11-04 (change log to 2025-12-19). A vendor spec for English only, counted in characters, not words; other language guides set other limits (not checked)"
+  },
+  "netflix-timed-text-style-guide-general": {
+   "kind": "url",
+   "id": "https://partnerhelp.netflixstudios.com/hc/en-us/articles/215758617-Timed-Text-Style-Guide-General-Requirements",
+   "url": "https://partnerhelp.netflixstudios.com/hc/en-us/articles/215758617-Timed-Text-Style-Guide-General-Requirements",
+   "title": "Timed Text Style Guide: General Requirements &ndash; Netflix | Partner Help Center",
+   "authors": [],
+   "year": "",
+   "venue": "partnerhelp.netflixstudios.com",
+   "abstract_excerpt": "To get help on DTT topics, visit this support form. Any timed text created specifically for Netflix – Originals or non-Originals –...",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T06:44:29.851Z",
+   "finding_used": "Netflix Timed Text Style Guide: General Requirements, section 1 Duration: minimum 5/6 of a second per subtitle event (20 frames at 24 fps), maximum 7 seconds per event",
+   "caveat": "Opened on 2026-11-04 (change log to 2022-10-07). A vendor delivery spec for Netflix partners; reading-speed limits are not here but in each language guide"
+  },
   "nikon-understanding-focal-length": {
    "kind": "url",
    "id": "https://www.nikonusa.com/learn-and-explore/a/tips-and-techniques/understanding-focal-length.html",
@@ -923,6 +1063,48 @@
    "checked_at": "2026-10-30T20:35:10.619Z",
    "finding_used": "A ratchet is a lint-time script that counts instances of a pattern a team has stopped using: too many fails with the reason, too few fails and asks you to lower the expected count, so the count only goes down",
    "caveat": "One practitioner's blog post (2021-11-21), not a study; it describes one team's practice"
+  },
+  "sarto-2015-awn-eggleston-inside-out": {
+   "kind": "url",
+   "id": "https://www.awn.com/animationworld/ralph-eggleston-talks-inside-out",
+   "url": "https://www.awn.com/animationworld/ralph-eggleston-talks-inside-out",
+   "title": "Ralph Eggleston Talks ‘Inside Out’ | Animation World Network",
+   "authors": [],
+   "year": "",
+   "venue": "www.awn.com",
+   "abstract_excerpt": "The Oscar-winning director of ‘For the Birds’ discusses his work as production designer on Pixar’s upcoming animated feature.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T06:45:25.571Z",
+   "finding_used": "Ralph Eggleston, production designer of Inside Out, interviewed by Dan Sarto (Animation World Network, 2015-05-26): a color script is a shorthand version of the film that covers its emotions in color and light; for Inside Out he painted 500-600 panels, cut to about 200, and moved them like a storyboard, tracking change sequence by sequence",
+   "caveat": "Opened on 2026-11-04. One artist's account of one film in an interview, not a definition from a standard or a study"
+  },
+  "smpte-st-12-1-2014-time-and-control-code": {
+   "kind": "doi",
+   "id": "10.5594/SMPTE.ST12-1.2014",
+   "url": "https://doi.org/10.5594/SMPTE.ST12-1.2014",
+   "title": "Time and Control Code",
+   "authors": [],
+   "year": "",
+   "venue": "IEEE",
+   "abstract_excerpt": "",
+   "checked_how": "crossref",
+   "checked_at": "2026-11-04T06:44:45.993Z",
+   "finding_used": "SMPTE ST 12-1:2014 Time and Control Code is the standard that defines SMPTE timecode (hours, minutes, seconds, frames) and its drop-frame flag",
+   "caveat": "Only the Crossref record (title, publisher IEEE, approved 2014-02-20) was opened; the standard is paywalled and was not read. Its numbers are confirmed from wikipedia-smpte-timecode and ffmpeg-libavutil-timecode-c, not from the standard"
+  },
+  "solarin-2021-hyperallergic-art-of-pixar": {
+   "kind": "url",
+   "id": "https://hyperallergic.com/610771/the-art-of-pixar-chronicle-books/",
+   "url": "https://hyperallergic.com/the-art-of-pixar-chronicle-books/",
+   "title": "25 Years of Pixar’s Vibrant, Emotional Color Palettes",
+   "authors": [],
+   "year": "",
+   "venue": "hyperallergic.com",
+   "abstract_excerpt": "Revised and expanded, The Art of Pixar gathers color scripts from the studio’s short and feature films, mapping out the emotional beats of each story in lush hues.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T06:45:25.910Z",
+   "finding_used": "Ayoola Solarin, review of The Art of Pixar 2020 edition (Hyperallergic, 2021-01-14): color scripts map a story's emotional beats so the whole crew sees the vision; Eggleston planned Toy Story's scenes in chalk pastel on long strips of black paper; color scripts were not invented by Eggleston or Pixar, but Pixar became the first studio to make one for each of its films",
+   "caveat": "Opened on 2026-11-04. A book review by a journalist; the 'first studio' claim is the reviewer's and was not traced to a primary source"
   },
   "warnock-ju-katz-2024-attachment-at-work-meta-analysis": {
    "kind": "doi",
@@ -1110,6 +1292,20 @@
    "finding_used": "SSOT: every data element is mastered (edited) in only one place; other uses reference it",
    "note": "COA-138 concept page source; read 2026-10-30"
   },
+  "wikipedia-smpte-timecode": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/SMPTE_timecode",
+   "url": "https://en.wikipedia.org/wiki/SMPTE_timecode",
+   "title": "SMPTE timecode - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T06:44:46.123Z",
+   "finding_used": "SMPTE timecode is shown as hour:minute:second:frame (HH:MM:SS:FF); drop-frame timecode skips frame numbers 0 and 1 at the start of every minute except minutes divisible by ten (18 numbers per 10 minutes at 29.97 fps); drop-frame is usually shown with a semicolon or period before the frames (HH:MM:SS;FF) or between all pairs; no video frames are dropped, only numbers",
+   "caveat": "A secondary source, used because the standard is paywalled. It gives the rule for 29.97 fps only; it says nothing about 59.94 fps, and says the drop-frame bit is only valid for 29.97 and 30 fps"
+  },
   "wikipedia-software-regression": {
    "kind": "url",
    "id": "https://en.wikipedia.org/wiki/Software_regression",
@@ -1123,6 +1319,34 @@
    "checked_at": "2026-10-30T20:22:39.958Z",
    "finding_used": "A regression is a feature that worked before and stops working after a change; regression tests run after changes to catch it",
    "note": "COA-138 concept page source; read 2026-10-30"
+  },
+  "wikipedia-traditional-animation": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Traditional_animation",
+   "url": "https://en.wikipedia.org/wiki/Traditional_animation",
+   "title": "Traditional animation - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T06:45:26.285Z",
+   "finding_used": "Traditional animation, section 'Shooting on twos': on twos, one drawing is shown for every two frames of 24 fps film, so 12 drawings a second; quick moves go back to 'on ones' (a new drawing every frame); 'on threes' or 'on fours' holds each drawing 1/8 to 1/6 of a second, and an average of 8 drawings a second is also called on threes",
+   "caveat": "A secondary source, used for the definition because the Williams book was not opened"
+  },
+  "williams-2009-animators-survival-kit": {
+   "kind": "url",
+   "id": "https://www.faber.co.uk/product/9780571238347-the-animators-survival-kit/",
+   "url": "https://www.faber.co.uk/product/9780571238347-the-animators-survival-kit/",
+   "title": "The Animator&#039;s Survival Kit by Richard E. Williams | Film | Faber",
+   "authors": [],
+   "year": "",
+   "venue": "www.faber.co.uk",
+   "abstract_excerpt": "The essential guide to animation, from the award-winning director of Who Framed Roger Rabbit?",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T06:45:37.406Z",
+   "finding_used": "Richard E. Williams, The Animator's Survival Kit (Faber, paperback ISBN 9780571238347, date published 2009-11-05), sold as the essential guide to animation",
+   "caveat": "Only the publisher's product page was opened (title, author, format, date); the book was not read, so what it says about ones and twos is UNVERIFIED here. The first-edition year (often given as 2001) was not checked"
   },
   "winder-producing-animation-2019": {
    "kind": "doi",
