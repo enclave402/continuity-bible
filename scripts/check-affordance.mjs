@@ -2,6 +2,11 @@
 /**
  * scripts/check-affordance.mjs — Universal Gaze-Affordance & Orientation Linter.
  *
+ * What this is: an affordance checker (an "affordance" is what a tool lets a person do, such as reading a screen) that stops phones, screens and writing from facing the camera instead of the character.
+ * Why it exists: AI picture tools turn backwards screens and text toward the viewer, which breaks the scene.
+ * How to use it: node scripts/check-affordance.mjs --batch <folder>, or --prompt to print the rubric.
+ * Next step: save a vision AI answer next to each picture and run --batch before you publish.
+ *
  * WHY THIS EXISTS (Andrej Karpathy Principle):
  * When AI models draw a character holding a smartphone or tablet from the front,
  * they almost always make an annoying mistake: they turn the glowing screen outward toward
@@ -37,14 +42,19 @@ Look at the person in this picture holding or looking at a handheld device (like
    - Does the screen face outward toward the camera lens (making the person look at the solid back chassis / camera bump)?
    - Or does the screen face inward toward the person's eyes, with the back chassis facing the camera?
 
+Then check any writing or print (on a notebook, letter, book, or page) that the person holds, reads, or writes:
+
+3. Does the text read right-side-up to the person who uses it? Text that looks upside-down to the camera is correct when the person is the one reading or writing it. It is a violation when the text is turned to face the camera, so the person would have to read or write it upside-down or backwards.
+
 EVALUATION RULES:
-- PASS: The screen is turned toward the person's eyes (or the back of the phone faces the camera).
-- FAIL: Gaze-Affordance Decoupling detected (the screen is turned outward toward the camera while the person stares at the back of the phone).
+- PASS: The screen is turned toward the person's eyes (or the back of the phone faces the camera), and any text reads right-side-up to the person who uses it.
+- FAIL: Gaze-Affordance Decoupling detected (the screen is turned outward toward the camera while the person stares at the back of the phone), or diegetic text is turned to face the camera instead of the person.
 
 Respond strictly in JSON format:
 {
   "device_detected": boolean,
   "canonical_view_bias_detected": boolean,
+  "diegetic_text_orientation_violation": boolean,
   "verdict": "PASS" | "FAIL",
   "reason": "1-sentence plain explanation"
 }
@@ -75,8 +85,10 @@ export function parseAffordanceResult(rawJson) {
 export function checkPromptAffordanceGuards(promptText) {
   const text = (promptText || '').toLowerCase();
   const mentionsDevice = /phone|smartphone|screen|tablet|device|mobile/.test(text);
+  // Writing and print props: text must read right-side-up to the person who uses it (the Table Test)
+  const mentionsText = /notebook|journal|diary|letter|notepad|handwrit|\bbook\b|\bpage\b|\bpaper\b/.test(text);
 
-  if (!mentionsDevice) {
+  if (!mentionsDevice && !mentionsText) {
     return { relevant: false, pass: true };
   }
 
@@ -86,13 +98,22 @@ export function checkPromptAffordanceGuards(promptText) {
     return { relevant: true, pass: true };
   }
 
-  // Check for gaze-affordance grounding tokens
+  // Check for gaze-affordance grounding tokens (devices) and text-orientation grounding tokens (writing)
   const hasOrientationGrounding = /back chassis|chassis facing|screen angled toward|screen faces (her|him|them|face|chest)|back of (the )?phone/.test(text);
+  const hasTextGrounding = /right-side-up (to|toward) (her|him|them)|reads? (right-side-up )?(to|toward) (her|him|them)|upside-down to (the )?(camera|viewer)|top (edge|margin) (faces|points) (toward|to) (her|him|them)/.test(text);
+
+  const warnings = [];
+  if (mentionsDevice && !hasOrientationGrounding) {
+    warnings.push('Prompt describes character looking at a phone from front/medium view without specifying "back chassis facing camera" or "screen angled inward toward face". High risk of AI backwards-screen generation.');
+  }
+  if (mentionsText && !hasTextGrounding) {
+    warnings.push('Prompt describes writing or print from front/medium view without saying the text reads right-side-up to the character (for example "right-side-up to her" or "top edge faces her"). High risk of AI text turned to face the camera.');
+  }
 
   return {
     relevant: true,
-    pass: hasOrientationGrounding,
-    warning: hasOrientationGrounding ? null : 'Prompt describes character looking at a phone from front/medium view without specifying "back chassis facing camera" or "screen angled inward toward face". High risk of AI backwards-screen generation.'
+    pass: warnings.length === 0,
+    warning: warnings.length ? warnings.join(' ') : null
   };
 }
 
@@ -166,7 +187,10 @@ function judge(file, raw, problem) {
   const device = d.device_detected === true;
   const bias = d.canonical_view_bias_detected === true;
   const said = typeof d.reason === 'string' && d.reason.trim() ? d.reason.trim() : '';
-  const out = { ...row, checked: true, device_detected: device, canonical_view_bias_detected: bias };
+  const text = d.diegetic_text_orientation_violation === true;
+  const out = { ...row, checked: true, device_detected: device, canonical_view_bias_detected: bias, diegetic_text_orientation_violation: text };
+  // a violation wins over any other answer: text turned to face the camera is the mistake this gate stops, phone or not
+  if (text) return { ...out, verdict: 'FAIL', reason: said || 'Text on a page or screen is turned toward the camera instead of the person who reads or writes it.' };
   if (!device) return { ...out, verdict: 'PASS', reason: said || 'No phone or tablet in the picture, so there is nothing to get backwards.' };
   // a "PASS" that also reports the bias contradicts itself; the bias wins, because a backwards phone is what this gate stops
   if (bias || d.verdict !== 'PASS') return { ...out, verdict: 'FAIL', reason: said || 'The screen faces the camera while the person looks at the back of the device.' };

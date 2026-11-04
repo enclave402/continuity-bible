@@ -123,3 +123,17 @@ By productizing this self-announcing architecture:
 - The repository becomes **transparent and auditable** to prospective buyers, licensors, and technical teams.
 - Creators do not need to memorize ad-hoc prompt tricks; the system compiler automatically injects correct 2D screen projections based on scene blocking.
 - Narrative continuity transitions from speculative LLM memory into an empirical, testable software engineering discipline.
+
+---
+
+## 7. Diegetic Text and Screen Orientation (the Same Rule for Writing)
+
+**Rule.** Any reading, writing, or screen prop (a phone, notebook, letter, or book) takes its orientation from the character who uses it, not from the viewer. Its baseline (the line the text sits on) and its top edge face the character's own body frame. Text that looks upside-down to the camera is correct when the character is the one reading or writing it.
+
+**Why.** Image models turn text and screens to face the camera, the same mistake as a wrist watch on the wrong arm. The intrinsic frame here is the character's own sightline and seat, so the rule uses the same intrinsic-versus-screen split as sections 2 and 3.
+
+**Full standard.** The two plain tests (the Eyeline Test for screens and the Table Test for paper) and their prompt templates live in [The Who-Is-Using-It Rule](AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md). This section does not repeat them. Its only job is to say the same rule covers text.
+
+**Check.** The rendering gate `scripts/check-affordance.mjs` asks the vision check for `diegetic_text_orientation_violation` on every picture and fails a picture where text faces the camera. Its prompt guard (`--check-prompt`) asks for text-orientation wording on front-facing notebook, letter, and book prompts.
+
+Run `node scripts/check-affordance.mjs --prompt` to print the rubric, and `npm test` to test it.

@@ -1,3 +1,7 @@
+// What this is: tests for the affordance gate, which checks that phones, screens and writing face the character.
+// Why it exists: a backwards phone or notebook breaks a picture, and these tests stop that without a human eye.
+// How to use it: npm test (or node --test test/affordance.test.mjs).
+// Next step: if a test fails, read the reason in its assert message, then fix the checker, not the test.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -147,4 +151,35 @@ test("--batch says plainly when answers are missing, the folder is wrong, or an 
     assert.equal(viaEnv.status, 1);
     assert.match(viaEnv.stdout, /2 PASS, 1 FAIL/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+// Diegetic text (COA-338). Why: a notebook, letter or book turned to face the camera is the same mistake as a backwards phone.
+test("AFFORDANCE_INSPECTION_PROMPT asks the vision check about text orientation toward the person who uses it", () => {
+  assert.match(AFFORDANCE_INSPECTION_PROMPT, /diegetic_text_orientation_violation/);
+  assert.match(AFFORDANCE_INSPECTION_PROMPT, /right-side-up to the person who uses it/);
+});
+
+test("batchCheckAffordance fails a picture whose text is turned to the camera, even with no device, and keeps old answers passing", async () => {
+  const answers = {
+    "notebook-backwards.png": { device_detected: false, canonical_view_bias_detected: false, diegetic_text_orientation_violation: true, verdict: "FAIL", reason: "The handwriting faces the camera while she writes." },
+    "notebook-right.png": { device_detected: false, canonical_view_bias_detected: false, diegetic_text_orientation_violation: false, verdict: "PASS", reason: "Text reads right-side-up to her." },
+    "old-answer.png": { device_detected: false, canonical_view_bias_detected: false, verdict: "PASS", reason: "Saved before the text rule existed." },
+  };
+  const summary = await batchCheckAffordance({ files: Object.keys(answers), inspector: (f) => answers[path.basename(f)] });
+  assert.deepEqual(summary.results.map((r) => r.verdict), ["FAIL", "PASS", "PASS"]);
+  assert.equal(summary.results[0].diegetic_text_orientation_violation, true);
+  assert.match(summary.results[0].reason, /handwriting faces the camera/);
+});
+
+test("checkPromptAffordanceGuards asks for text orientation on a front-facing notebook prompt, and accepts the grounded wording", () => {
+  const unguarded = checkPromptAffordanceGuards("Front medium shot of Milo writing in a notebook at the kitchen table.");
+  assert.equal(unguarded.relevant, true);
+  assert.equal(unguarded.pass, false);
+  assert.match(unguarded.warning, /right-side-up to the character/);
+
+  const guarded = checkPromptAffordanceGuards("Front medium shot of Milo writing in a notebook; the handwriting reads right-side-up to him, top edge faces him.");
+  assert.equal(guarded.pass, true);
+
+  const sideOn = checkPromptAffordanceGuards("Profile shot of Milo's notebook lying on the bench.");
+  assert.equal(sideOn.pass, true, "no front view, no text rule to check");
 });

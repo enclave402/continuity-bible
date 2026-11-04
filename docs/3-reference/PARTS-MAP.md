@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-170 parts. 66 explain themselves. The rest are in the baseline and get their header when next changed.
+170 parts. 68 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -125,7 +125,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/anchor.mjs](../../scripts/anchor.mjs) | *no header yet (in the baseline)* |
 | [scripts/build.mjs](../../scripts/build.mjs) | *no header yet (in the baseline)* |
 | [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | the shape of the character registry, the one file that holds every name. |
-| [scripts/check-affordance.mjs](../../scripts/check-affordance.mjs) | *no header yet (in the baseline)* |
+| [scripts/check-affordance.mjs](../../scripts/check-affordance.mjs) | an affordance checker (an "affordance" is what a tool lets a person do, such as reading a screen) that stops phones, screens and writing from facing the camera instead of the character. |
 | [scripts/check-docs.mjs](../../scripts/check-docs.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-private.config.json](../../scripts/check-private.config.json) | *no header yet (in the baseline)* |
 | [scripts/check-private.mjs](../../scripts/check-private.mjs) | check-private.mjs, the publication gate. |
@@ -191,7 +191,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 | Part | What this is |
 |---|---|
-| [test/affordance.test.mjs](../../test/affordance.test.mjs) | *no header yet (in the baseline)* |
+| [test/affordance.test.mjs](../../test/affordance.test.mjs) | tests for the affordance gate, which checks that phones, screens and writing face the character. |
 | [test/anchor.test.mjs](../../test/anchor.test.mjs) | *no header yet (in the baseline)* |
 | [test/coherence.test.mjs](../../test/coherence.test.mjs) | *no header yet (in the baseline)* |
 | [test/compile-prop-index.test.mjs](../../test/compile-prop-index.test.mjs) | *no header yet (in the baseline)* |
