@@ -348,6 +348,14 @@
       "status": "active"
     },
     {
+      "doc_id": "ref-time-editing-scale-explainers-e-g",
+      "title": "Time, editing and scale explainers, groups E to G",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "lookup",
+      "canonical_path": "docs/3-reference/TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md",
+      "status": "active"
+    },
+    {
       "doc_id": "ref-light-color-captions-delivery-explainers-h-k",
       "title": "Light, color, captions and delivery explainers, groups H to K",
       "triadic_leg": "diataxis",

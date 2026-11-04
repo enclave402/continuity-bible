@@ -42,9 +42,9 @@ Some words here have a page of their own, because the whole repo uses them: [tur
 - **[B] The lens** (optics): [Focal length (mm)](#focal-length) · [35 mm-equivalent focal length](#lens-equivalent) · [Angle of view / field of view](#angle-of-view) · [Crop factor](#crop-factor) · [Aperture (f-stop)](#aperture) · [T-stop](#t-stop) · [Focus distance](#focus-distance) · [Focal plane / plane of focus](#focal-plane) · [Depth of field](#depth-of-field) · [Circle of confusion](#circle-of-confusion) · [Hyperfocal distance](#hyperfocal-distance) · [Bokeh](#bokeh) · [Tilt-shift](#tilt-shift) · [Scheimpflug principle](#scheimpflug) · [Miniature faking (synthetic tilt-shift)](#miniature-faking) · [Focus band position](#focus-band-position) · [Focus band height](#focus-band-height) · [Blur falloff](#blur-falloff) · [Lens distortion: barrel](#barrel-distortion) · [Lens distortion: pincushion](#pincushion-distortion) · [Projection: perspective vs orthographic / isometric](#projection)
 - **[C] Where the camera stands and what the frame holds** (camera position and framing): [Camera height](#camera-height) · [Elevation / tilt angle](#elevation) · [High angle](#high-angle) · [Low angle](#low-angle) · [Bird's-eye view](#birds-eye-view) · [Top-down / overhead](#top-down) · [Azimuth](#azimuth) · [Dutch angle (roll)](#dutch-angle) · [Extreme close-up (ECU)](#extreme-close-up) · [Close-up (CU)](#close-up) · [Medium close-up (MCU)](#medium-close-up) · [Medium shot (MS)](#medium-shot) · [Medium wide / cowboy shot (MWS)](#medium-wide-shot) · [Wide shot / long shot (WS / LS)](#wide-shot) · [Extreme wide shot (EWS / ELS)](#extreme-wide-shot) · [Establishing shot](#establishing-shot) · [Insert](#insert) · [Two-shot](#two-shot) · [Over-the-shoulder (OTS)](#over-the-shoulder) · [Point of view (POV)](#point-of-view) · [Headroom](#headroom) · [Lead room / nose room](#lead-room) · [Rule of thirds](#rule-of-thirds) · [Eyeline](#eyeline) · [180-degree rule / screen direction](#rule-180) · [Shot size](#shot-size)
 - **[D] How the camera moves** (camera movement): [Pan](#pan) · [Tilt](#tilt) · [Dolly push-in](#push-in) · [Dolly pull-out](#pull-out) · [Truck](#truck) · [Pedestal](#pedestal) · [Crane / jib](#crane) · [Arc / orbit](#orbit) · [Zoom (optical)](#zoom) · [Digital zoom](#digital-zoom) · [Rack focus / focus pull](#rack-focus) · [Handheld](#handheld) · [Locked-off](#locked-off) · [Drone / aerial](#aerial) · [Parallax](#parallax) · [Move speed](#move-speed) · [Easing (ease-in / ease-out)](#easing) · [Drift](#drift) · [Camera move](#camera-move)
-- **[E] Time and motion** (frame rate, cadence, time-lapse): [Frame rate (fps)](#frame-rate) · [Ones, twos and threes (motion cadence)](#motion-cadence) · [Time scale (time-lapse and slow motion)](#time-scale)
-- **[F] Editing: length, order and joins** (editorial, EDL): [Shot length (duration)](#shot-length) · [Timecode](#timecode) · [Transition (cut, dissolve, fade)](#transition) · [Transition length](#transition-length) · [Cut order (edit decision list, EDL)](#edit-order) · [Target runtime](#runtime)
-- **[G] Scale** (model scale, miniature): [Model scale (scene scale)](#scene-scale) · [Smallest subject size (pixels)](#min-subject-size)
+- **[E] Time and motion** (frame rate, shutter angle, cadence, time-lapse, speed ramp): [Frame rate (fps)](#frame-rate) · [Shutter angle (motion blur)](#shutter-angle) · [Ones, twos and threes (motion cadence)](#motion-cadence) · [Time scale (time-lapse and slow motion)](#time-scale) · [Time-lapse](#time-lapse) · [Speed ramp (a speed change in one shot)](#speed-ramp)
+- **[F] Editing: length, order and joins** (editorial, average shot length, timecode, EDL, animatic): [Shot length (duration)](#shot-length) · [Average shot length (ASL)](#average-shot-length) · [Timecode](#timecode) · [Transition (cut, dissolve, fade)](#transition) · [Transition length](#transition-length) · [Cut order (edit decision list, EDL)](#edit-order) · [Animatic (timed storyboard)](#animatic) · [Target runtime](#runtime)
+- **[G] Scale and staging** (model scale, miniature, forced perspective, blocking): [Model scale (scene scale)](#scene-scale) · [Figure height (how tall people are in the world)](#figure-height) · [Forced perspective](#forced-perspective) · [Smallest subject size (pixels)](#min-subject-size) · [Blocking (where people stand and move)](#blocking)
 - **[H] Light** (lighting): [Kind of light (lighting regime)](#lighting-regime) · [Key light](#key-light) · [Fill light](#fill-light) · [Rim light (back light)](#rim-light) · [Practical (a light you can see)](#practical-light) · [Color temperature (warm or cool light)](#color-temperature) · [Golden hour](#golden-hour) · [Blue hour](#blue-hour) · [Day for night](#day-for-night)
 - **[I] Color** (grade, color script): [Color script](#color-script) · [Grade (one look of the color script)](#grade) · [Design-token name](#design-token) · [Saturation](#saturation) · [Contrast](#contrast) · [Lift (shadows)](#lift) · [Gamma (mid-tones)](#gamma) · [Gain (highlights)](#gain) · [LUT (look-up table)](#lut) · [Color space](#color-space)
 - **[J] Words on screen** (overlays, captions, timed text): [Reading speed (words a second)](#reading-speed) · [Characters a second (CPS)](#characters-per-second) · [Overlay (words on screen)](#overlay) · [Kind of words (overlay type)](#overlay-type) · [Speech balloon (bubble)](#speech-balloon) · [Balloon tail](#balloon-tail) · [Caption](#caption) · [Caption file (SRT / WebVTT)](#caption-file) · [Speaker](#speaker) · [Where the words sit (anchor)](#overlay-anchor) · [Title-safe area](#title-safe) · [When the words show (in and out)](#overlay-time) · [Words pointer (text_ref)](#text-ref)
@@ -57,7 +57,7 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 | Preset | What it looks like | What it sets, and why |
 |---|---|---|
 | **Everyday** `everyday` | A plain, safe shot: the camera at eye height, level, a normal lens and no move. Nothing looks strange. | `size` = `"medium"` ([Medium shot (MS)](#medium-shot)): Waist up is the starting size for most scenes.<br>`camera.lens_equiv_mm` = `50` ([Focal length (mm)](#focal-length)): 50 is closest to how your own eyes see.<br>`camera.height_m` = `1.6` ([Camera height](#camera-height)): The eye height of a standing adult.<br>`camera.elevation_deg` = `0` ([Elevation / tilt angle](#elevation)): Level, so nobody looks bigger or smaller than they are.<br>`camera.azimuth_deg` = `45` ([Azimuth](#azimuth)): The three-quarter view shows the face and gives it shape.<br>`camera.camera_move` = `"static"` ([Locked-off](#locked-off)): A still camera is the safe default for every shot. |
-| **Toy town** `toy-town` | Makes a real place look like a tiny model on a table: seen from high up, with one thin sharp stripe and the world moving a little too fast. | `size` = `"extreme wide"` ([Extreme wide shot (EWS / ELS)](#extreme-wide-shot)): The place is the subject, so it needs the whole view.<br>`camera.elevation_deg` = `-35` ([High angle](#high-angle)): Look down from up high, the way you look at a model on a table. The toy look barely works at eye level.<br>`camera.lens_equiv_mm` = `85` ([Focal length (mm)](#focal-length)): A long lens from far away, so the whole street reads as one flat model. Not checked yet (UNVERIFIED): no source we checked says a long lens helps the toy look.<br>`camera.focus_plane` = `{"position":0.45,"height":0.25}` ([Miniature faking (synthetic tilt-shift)](#miniature-faking)): One thin sharp stripe across the middle, with blur above and below, is what makes a place read as a model.<br>`camera.dof_falloff` = `{"top":"hard","bottom":"hard"}` ([Blur falloff](#blur-falloff)): Hard falloff gives a strong toy look.<br>`camera.camera_move` = `"static"` ([Locked-off](#locked-off)): A still camera lets the tiny world move inside the frame.<br>`timing.time_scale` = `4` ([Time scale (time-lapse and slow motion)](#time-scale)): People and cars at four times real speed move like wind-up toys. Not checked yet (UNVERIFIED): a common trick in toy-town videos, not yet checked against a source.<br>`scale.scene_scale` = `"1:87"` ([Model scale (scene scale)](#scene-scale)): Model-railway size, so every tool reads the world as a model. |
+| **Toy town** `toy-town` | Makes a real place look like a tiny model on a table: seen from high up, with one thin sharp stripe and the world moving a little too fast. | `size` = `"extreme wide"` ([Extreme wide shot (EWS / ELS)](#extreme-wide-shot)): The place is the subject, so it needs the whole view.<br>`camera.elevation_deg` = `-35` ([High angle](#high-angle)): Look down from up high, the way you look at a model on a table. The toy look barely works at eye level.<br>`camera.lens_equiv_mm` = `85` ([Focal length (mm)](#focal-length)): A long lens from far away, so the whole street reads as one flat model. Not checked yet (UNVERIFIED): no source we checked says a long lens helps the toy look.<br>`camera.focus_plane` = `{"position":0.45,"height":0.25}` ([Miniature faking (synthetic tilt-shift)](#miniature-faking)): One thin sharp stripe across the middle, with blur above and below, is what makes a place read as a model.<br>`camera.dof_falloff` = `{"top":"hard","bottom":"hard"}` ([Blur falloff](#blur-falloff)): Hard falloff gives a strong toy look.<br>`camera.camera_move` = `"static"` ([Locked-off](#locked-off)): A still camera lets the tiny world move inside the frame.<br>`timing.time_scale` = `4` ([Time scale (time-lapse and slow motion)](#time-scale)): People and cars at four times real speed move like wind-up toys: video run faster looks more like a model (Wikipedia, Miniature faking). The 4 is this repo's pick between 2 and about 9, the square-root rule for 1:87 run backward.<br>`scale.scene_scale` = `"1:87"` ([Model scale (scene scale)](#scene-scale)): Model-railway size, so every tool reads the world as a model. |
 | **Small and alone** `feel-small` | The character looks small and alone: the camera looks down on them from a little above, and slowly backs away. | `size` = `"wide"` ([Wide shot / long shot (WS / LS)](#wide-shot)): The whole person with space around them shows how alone they are.<br>`camera.elevation_deg` = `-15` ([High angle](#high-angle)): A gentle high angle makes the subject look smaller. Big angles shout.<br>`camera.lens_equiv_mm` = `35` ([Focal length (mm)](#focal-length)): A slightly wide lens fits more empty space around them.<br>`camera.camera_move` = `"pull-out"` ([Dolly pull-out](#pull-out)): Backing away feels like letting go or being left alone.<br>`camera.move_speed` = `"slow"` ([Move speed](#move-speed)): Slow keeps it calm and sad.<br>`camera.easing` = `"in-out"` ([Easing (ease-in / ease-out)](#easing)): The move starts and stops gently. |
 | **Big and strong** `feel-strong` | The character looks big, strong or in charge: the camera looks up at them from a little below. | `size` = `"medium"` ([Medium shot (MS)](#medium-shot)): Waist up shows the face and the stance.<br>`camera.elevation_deg` = `15` ([Low angle](#low-angle)): A gentle low angle makes the subject look bigger and stronger.<br>`camera.height_m` = `1` ([Camera height](#camera-height)): Below the character's eyes, so the camera looks up.<br>`camera.lens_equiv_mm` = `50` ([Focal length (mm)](#focal-length)): A normal lens, so the nose and chin do not bloat from below.<br>`camera.camera_move` = `"static"` ([Locked-off](#locked-off)): A still frame lets the character's strength do the work. |
 | **Heart to heart** `heart-to-heart` | A close, quiet shot for a big feeling: the face fills the frame, the camera is level and still, and the background goes soft. | `size` = `"close-up"` ([Close-up (CU)](#close-up)): Every feeling on the face is readable.<br>`camera.lens_equiv_mm` = `85` ([Focal length (mm)](#focal-length)): 85 is the usual lens for a face.<br>`camera.elevation_deg` = `0` ([Elevation / tilt angle](#elevation)): Level, so we meet the character as an equal.<br>`camera.azimuth_deg` = `30` ([Azimuth](#azimuth)): Close to the front, so we see both eyes.<br>`camera.focus_plane` = `{"position":0.6,"height":0.5}` ([Depth of field](#depth-of-field)): A tall sharp stripe keeps the whole face sharp while the room goes soft.<br>`camera.dof_falloff` = `{"top":"soft","bottom":"soft"}` ([Blur falloff](#blur-falloff)): Soft falloff fades gently, with no hard edge across the face.<br>`camera.camera_move` = `"static"` ([Locked-off](#locked-off)): Still, so nothing pulls the eye off the face. |
@@ -1160,7 +1160,7 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 
 ## [E] Time and motion
 
-*Also called:* frame rate, cadence, time-lapse. Research task: COA-72.
+*Also called:* frame rate, shutter angle, cadence, time-lapse, speed ramp. Research task: COA-72.
 
 ### Frame rate (fps)
 <a id="frame-rate"></a>
@@ -1172,11 +1172,28 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **Pick it when** Once for the whole film, at the start. Change it for one shot only if that shot must move differently.
 - **Not sure?** 24. It is the usual movie rate, and drawn animation is planned around it.
 - **Feels like** 24 frames go by in one second, about the time it takes to say "one hippo".
+- **How it feels to watch** 24 feels like a movie at the cinema. More frames feel smoother, more like live video.
 - **Sketch** A one-second strip of film cut into 24 small frames, with a bracket over it labeled 1 s.
 - **Mistakes** Mixing 24 and 30 in one cut, so motion stutters. Planning timecode at 30 when the film runs at 24.
 - **Fills** `shot sheet: edit.frame_rate`, `shot sheet: timing.frame_rate`, `registry render surface: fps`
 - **Also called** fps, frames per second, frame rate
 - **Source** iD Tech 2026 (24 fps is the usual rate for drawn animation); Wikipedia, SMPTE timecode. Status: `sourced`; COA-72.
+
+### Shutter angle (motion blur)
+<a id="shutter-angle"></a>
+
+![Three shutter discs, open 45, 180 and 270 degrees, each above a ball whose blur grows with the opening.](assets/film-terms/shutter-angle.svg)
+
+- **Plain words** How long each frame catches light, shown as a slice of a circle: half the circle (180 degrees) is half the time between frames.
+- **On the picture** A big angle smears fast moves into a soft blur. A small angle makes each frame crisp, so motion stutters.
+- **Pick it when** Keep 180 for most shots. Go small for a jolting fight, and big for a dreamy blur.
+- **Not sure?** 180 degrees, the usual movie setting. A drawn film has no shutter, so ask for normal motion blur.
+- **Feels like** At 24 fps and 180 degrees, each frame catches light for 1/48 of a second.
+- **How it feels to watch** At 180, motion feels normal, like a movie. Near 45, it feels jumpy and tense, like an old newsreel.
+- **Sketch** Three shutter discs, open 45, 180 and 270 degrees, each above a ball whose blur grows with the opening.
+- **Mistakes** Thinking a bigger angle makes the film faster. It only adds blur. A small angle on a calm shot, so a gentle walk looks jerky.
+- **Also called** shutter, shutter speed, motion blur, 180-degree shutter, 180 shutter
+- **Source** RED 101, Shutter Angles and Creative Control (near 180 is the most common, about 1/48 s at 24 fps; bigger smears, smaller stutters; well under 180 looks like 1950s newsreels); Wikipedia, Rotary disc shutter (the formula; tight shutters in action and war films). Status: `sourced`; COA-72.
 
 ### Ones, twos and threes (motion cadence)
 <a id="motion-cadence"></a>
@@ -1185,10 +1202,11 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 
 - **Plain words** How many frames each drawing stays on screen. On ones is a new drawing every frame; on twos, every two frames.
 - **On the picture** Ones look smooth and fast. Twos look like classic hand-drawn cartoons. Threes look slower and choppier.
-- **Pick it when** Twos for most animation. Ones for fast action. Threes or held poses for slow, calm moments.
-- **Not sure?** Twos. At 24 fps that is 12 drawings a second, the most common choice.
+- **Pick it when** Twos for most animation. Ones for fast action. Threes, or poses that freeze then jump, for slow, calm moments.
+- **Not sure?** Twos. At 24 fps that is 12 drawings a second, the most common choice. A filmed place, not a drawing, moves on ones.
 - **Feels like** On twos, each drawing stays up for one twelfth of a second, quicker than a blink.
-- **Choices** `ones`: a new drawing every frame; `twos`: each drawing held for two frames; `threes`: each drawing held for three frames; `stepped`: held poses that jump from one to the next; `mixed`: some parts on ones, some on twos.
+- **How it feels to watch** Ones feel smooth and quick, like real life. Twos feel lively, like a hand-drawn cartoon. Threes feel slow and steppy.
+- **Choices** `ones`: a new drawing every frame; `twos`: each drawing held for two frames; `threes`: each drawing held for three frames; `stepped`: the picture freezes in one pose, then jumps to the next; `mixed`: some parts on ones, some on twos.
 - **Sketch** Two rows of eight frame boxes. Top row, on ones: A B C D E F G H. Bottom row, on twos: A A B B C C D D.
 - **Mistakes** Thinking twos halves the frame rate; the film still plays at 24. Fast action on threes, so it looks jerky.
 - **Fills** `shot sheet: timing.motion_cadence`
@@ -1202,19 +1220,51 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 
 - **Plain words** How fast the world inside the shot moves, apart from the camera. 1 is real time.
 - **On the picture** Above 1, clouds race and people zip by (time-lapse). Below 1, a splash hangs in the air (slow motion).
-- **Pick it when** Time-lapse to show time passing or a busy town. Slow motion for one big moment, like a dropped glass.
-- **Not sure?** 1, real time. Change it only on purpose.
+- **Pick it when** Time-lapse (10 or more) to show time passing. Slow motion (below 1) for one big moment. About 4 for a toy look.
+- **Not sure?** 1 for a life-size film. A toy look: about 4 in every shot, people too. A time-lapse still gets 30.
 - **Feels like** At 10, one real minute flies by in 6 seconds. At 0.5, a one-second jump takes two seconds.
+- **How it feels to watch** Fast feels busy, funny or toy-like. Slow feels huge and heavy, as if the moment is too big to pass.
 - **Sketch** Three clocks: 0.5 with one short arrow, 1 with a normal arrow, 10 with a fan of arrows.
-- **Mistakes** Speeding up the world when you meant the camera; the camera has its own move speed. Slow motion on a talking shot, so lips do not match the words.
+- **Mistakes** Speeding up the world when you meant the camera; the camera has its own move speed. Slow motion in a toy-town film, even for a big moment. Slow things look big, so hold the shot longer instead.
 - **Fills** `shot sheet: timing.time_scale`
-- **Also called** time-lapse, time lapse, slow motion, fast forward, speed of the world
-- **Source** UNVERIFIED: no checked source yet; COA-72 runs the research for this group. Status: `unverified`; COA-72.
+- **Also called** slow motion, fast motion, fast forward, speed of the world, toy speed
+- **Source** Wikipedia, Time-lapse photography (pictures taken slower than they play: 1 a second played at 30 looks 30 times faster) and Slow motion (taken faster than they play). Toy look: Wikipedia, Miniature faking (video run faster looks more like a model); the Cinematography Mailing List (a model looks full size when slowed by the square root of its scale number, 6 times for 1:36, so for 1:87 the toy speed-up tops out near 9). The 4 is this repo's pick inside that range; a time-lapse is a much bigger speed-up, for time passing. Status: `sourced`; COA-72.
+
+### Time-lapse
+<a id="time-lapse"></a>
+
+![A sky with one cloud drawn in five places as it races across, a house below, and: 2 real minutes become 4 seconds.](assets/film-terms/time-lapse.svg)
+
+- **Plain words** Pictures taken far apart in time, then played at normal speed, so hours go by in seconds.
+- **On the picture** Clouds race, shadows swing across the ground, and a plant grows before your eyes.
+- **Pick it when** To show time passing, like a day going by over a town.
+- **Not sure?** Write it as a time scale of 30: one real minute goes by in 2 seconds.
+- **Feels like** At 30, a 4-second shot shows 2 real minutes.
+- **How it feels to watch** Time feels like it is flying. It can feel calm and dreamy, or busy as the world rushes past.
+- **Sketch** A sky with one cloud drawn in five places as it races across, a house below, and: 2 real minutes become 4 seconds.
+- **Mistakes** A time-lapse on someone who talks, so their lips race. A shot too short for the change to show. A time-lapse needs longer than a plain opening shot.
+- **Also called** timelapse, time lapse, sped up, hours in seconds
+- **Source** Wikipedia, Time-lapse photography (pictures taken much slower than they play; 1 a second played at 30 looks 30 times faster; slower than about 8 a second, so 3 times or more at 24, counts as time-lapse) and Slow motion (a growing plant seen to grow). Status: `sourced`; COA-72.
+
+### Speed ramp (a speed change in one shot)
+<a id="speed-ramp"></a>
+
+![A speed graph over one shot: flat at 1, a smooth dip down to 0.25, then a smooth climb back to 1.](assets/film-terms/speed-ramp.svg)
+
+- **Plain words** A change of speed inside one shot, like real speed that slides into slow motion, then back.
+- **On the picture** The action glides into slow motion at the key moment, then snaps back to normal.
+- **Pick it when** One key moment inside fast action, like a jump at its highest point.
+- **Not sure?** Leave it out, and give each shot one speed. The shot sheet holds one time scale for each shot.
+- **How it feels to watch** Time seems to stretch at the big moment, then snap back. Used a lot, it feels showy.
+- **Sketch** A speed graph over one shot: flat at 1, a smooth dip down to 0.25, then a smooth climb back to 1.
+- **Mistakes** A ramp on every shot, so no moment stands out. Changing speed in one jump, with no easing, so it looks like a skip.
+- **Also called** speed ramping, ramp, time remapping, retime, variable speed
+- **Source** Wikipedia, Slow motion (speed ramping is a change of the camera's frame rate over time, as in The Matrix). One time scale per shot: this repo's shot sheet (ADR-009). Status: `sourced`; COA-72.
 
 
 ## [F] Editing: length, order and joins
 
-*Also called:* editorial, EDL. Research task: COA-72.
+*Also called:* editorial, average shot length, timecode, EDL, animatic. Research task: COA-72.
 
 ### Shot length (duration)
 <a id="shot-length"></a>
@@ -1223,14 +1273,31 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 
 - **Plain words** How long the shot stays on screen, in seconds.
 - **On the picture** Short shots feel quick and urgent. Long shots feel calm, or let a feeling sink in.
-- **Pick it when** Every shot in a film. Give a shot with words enough time to read them.
-- **Not sure?** 4 seconds for a normal shot. 2 to 3 for an establishing shot or an insert.
+- **Pick it when** Every shot. An opening wide shot (establishing shot): 2 to 3. A close look at one thing (insert): 2 or less.
+- **Not sure?** 4 seconds for a normal shot, near the average of recent films.
 - **Feels like** 4 seconds is about one slow breath in and out.
+- **How it feels to watch** Quick cuts feel like a chase. A long hold feels like standing still with the character.
 - **Sketch** A ruler in seconds from 0 to 6, with one bar from 0 to 4 labeled 4 s.
-- **Mistakes** Shots so short the eye cannot find the subject. Typing the whole film's length here instead of in the target runtime.
+- **Mistakes** Shots too short to find the subject or read the words. Typing the whole film's length here instead of in the target runtime.
 - **Fills** `shot sheet: timing.duration_s`
 - **Also called** duration, how long, length of the shot, seconds
-- **Source** The 2 to 3 seconds come from the Insert and Establishing shot entries. The 4 seconds: UNVERIFIED: no checked source yet; COA-72 runs the research for this group. Status: `unverified`; COA-72.
+- **Source** Cutting and others 2011 (160 films, 1935 to 2010: the average shot fell from about 10 seconds to below 4 after 2000). The 2 to 3 and the 2 or less come from the Establishing shot and Insert entries. Status: `sourced`; COA-72.
+
+### Average shot length (ASL)
+<a id="average-shot-length"></a>
+
+![A 30-second bar split into 7 shots of different lengths, and the sum: 30 s divided by 7 shots is about 4.3 s.](assets/film-terms/average-shot-length.svg)
+
+- **Plain words** The film's length divided by how many shots it has: the length of a typical shot.
+- **On the picture** Nothing inside one frame. A low number means many quick cuts; a high one means long, slow shots.
+- **Pick it when** To check the pace of a whole film, after you set every shot length.
+- **Not sure?** About 4 seconds, like many recent films. A 30-second film then has about 7 or 8 shots.
+- **Feels like** 4 seconds a shot is 15 shots a minute.
+- **How it feels to watch** About 4 feels like a film today. About 10 feels slow and patient, like a film from the 1940s.
+- **Sketch** A 30-second bar split into 7 shots of different lengths, and the sum: 30 s divided by 7 shots is about 4.3 s.
+- **Mistakes** Making every shot the same length to hit the average. Real cuts vary. Thinking a lower number is always better. A calm film needs long shots.
+- **Also called** asl, average shot, cutting rate, pace, pacing
+- **Source** Wikipedia, Shot (filmmaking) (ASL is the length divided by the shots: The Mist, 117 minutes in 1292 shots, is 5.4 seconds); Cutting and others 2011 (about 10 seconds in the 1930s and 1940s, below 4 after 2000). Status: `sourced`; COA-72.
 
 ### Timecode
 <a id="timecode"></a>
@@ -1242,6 +1309,7 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **Pick it when** When an editor or another tool must line shots up to the frame. Otherwise use shot length.
 - **Not sure?** Leave it out and use shot length. The tool adds up the time for you.
 - **Feels like** 00:00:01:00 is one second in. The last two digits count frames, 00 to 23 at 24 fps.
+- **How it feels to watch** You never see it. You feel it only when it is wrong: a flash of black, or one frame of the wrong shot.
 - **Sketch** A clock split into four boxes, 00, 00, 05 and 12, labeled hours, minutes, seconds and frames.
 - **Mistakes** Counting frames from 01 instead of 00. Starting a shot one frame after the last one ends; the next shot starts on the same label, or the cut has a gap.
 - **Fills** `shot sheet: timing.tc_in`, `shot sheet: timing.tc_out`
@@ -1258,12 +1326,13 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **Pick it when** Cut almost always. Dissolve or fade for a jump in time or place. Fade from black to open, and to black to end.
 - **Not sure?** cut. Most shots in every film are joined by cuts.
 - **Feels like** A cut takes no time at all. A one-second dissolve is one slow blink.
+- **How it feels to watch** A cut feels like a blink: you hardly notice it. A dissolve feels like time drifting by. A smash cut feels like a shock.
 - **Choices** `cut`: jumps to the next shot at once; `dissolve`: melts one shot into the next; `fade`: goes to black, or comes up from black; `whip`: a fast blurred turn into the next shot; `wipe`: a line or shape pushes the old shot off the screen; `match-cut`: cuts between two shots whose shapes or moves line up; `smash-cut`: a sudden cut to something very different.
 - **Sketch** Two shot bars, A and B. Cut: they meet at one line. Dissolve: they overlap, A fading out as B fades in.
 - **Mistakes** A dissolve between two shots of the same moment, which looks like time jumped. Many kinds in one short film, so it feels like a slideshow.
 - **Fills** `shot sheet: timing.transition_in`, `shot sheet: timing.transition_out`
 - **Also called** cut, dissolve, fade, whip, wipe, match cut, smash cut, crossfade
-- **Source** The CMX EDL spec and Autodesk's Flame EDL help (C is a cut, D a dissolve, W a wipe). Fade, whip, match cut and smash cut: UNVERIFIED: no checked source yet; COA-72 runs the research for this group. Status: `sourced-in-part`; COA-72.
+- **Source** The CMX EDL spec and Autodesk's Flame EDL help (C is a cut, D a dissolve, W a wipe). Wikipedia: Film transition (the cut is the most common; fades open and close a film or act), Dissolve (filmmaking) (time has passed), Match cut, Smash cut and Whip pan. Status: `sourced`; COA-72.
 
 ### Transition length
 <a id="transition-length"></a>
@@ -1271,15 +1340,16 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 ![Two overlapping shot bars with a bracket over the overlap, labeled 1 s.](assets/film-terms/transition-length.svg)
 
 - **Plain words** How many seconds a dissolve, fade or wipe takes.
-- **On the picture** Short ones feel quick and light. Long ones feel slow, sleepy or sad.
-- **Pick it when** Only with a dissolve, fade or wipe. A cut has no length.
-- **Not sure?** 1 second.
+- **On the picture** The two shots overlap, or the screen sits in black, for that many seconds.
+- **Pick it when** Only with a dissolve, fade or wipe. A cut has no length. One number covers both ends of a shot: use the longer.
+- **Not sure?** 1 second. Fades and dissolves usually last 1 to 2 seconds.
 - **Feels like** Half a second is a quick blink. Two seconds is a slow sigh.
+- **How it feels to watch** A short one feels light and quick. A long one feels slow, sleepy or sad, like a memory.
 - **Sketch** Two overlapping shot bars with a bracket over the overlap, labeled 1 s.
 - **Mistakes** A length on a cut, which does nothing. A dissolve longer than one of the two shots.
 - **Fills** `shot sheet: timing.transition_s`
 - **Also called** dissolve length, fade length, how long the dissolve
-- **Source** The CMX EDL spec (a dissolve's length is counted in frames). The 1 second: UNVERIFIED: no checked source yet; COA-72 runs the research for this group. Status: `sourced-in-part`; COA-72.
+- **Source** The CMX EDL spec (a dissolve's length is counted in frames); Wikipedia, Dissolve (filmmaking) (fades and dissolves usually last 1 to 2 seconds, 24 to 48 frames; short ones of 6 to 12 frames soften a hard cut). Status: `sourced`; COA-72.
 
 ### Cut order (edit decision list, EDL)
 <a id="edit-order"></a>
@@ -1290,11 +1360,27 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **On the picture** Nothing inside a frame. It sets which shot comes after which.
 - **Pick it when** Only when the film plays shots in a different order from the sheet, like a flashback moved earlier.
 - **Not sure?** Leave it out. The film then plays the shots in the order the sheet lists them.
+- **How it feels to watch** Viewers feel only the order the film plays. A shot moved earlier can feel like a memory or a twist.
 - **Sketch** Five numbered cards, rearranged into a row with arrows: 1, 3, 2, 4, 5.
 - **Mistakes** Listing a shot twice. Naming a shot that is not in the sheet.
 - **Fills** `shot sheet: edit.order`
 - **Also called** edl, edit decision list, cut list, running order, order
 - **Source** The CMX EDL spec; Autodesk's Flame EDL help. Status: `sourced`; COA-72.
+
+### Animatic (timed storyboard)
+<a id="animatic"></a>
+
+![A strip of storyboard frames of different widths, each as long as its shot, over a rough sound wave and a ruler in seconds.](assets/film-terms/animatic.svg)
+
+- **Plain words** The storyboard pictures played in order as a rough film, each held for its shot length, often with rough sound.
+- **On the picture** No final pictures yet. You watch still sketches change at each cut, so you can feel the timing.
+- **Pick it when** Before you make any final frames, to test whether the shot lengths and order work.
+- **Not sure?** One still per shot, held for its shot length, with any sound you have. Fix the timing here first.
+- **How it feels to watch** It feels like a slideshow, but you can already tell if a moment drags or rushes.
+- **Sketch** A strip of storyboard frames of different widths, each as long as its shot, over a rough sound wave and a ruler in seconds.
+- **Mistakes** Polishing the final pictures first, then finding the timing is wrong. Holding every still for the same time, so the animatic tests nothing.
+- **Also called** animated storyboard, timed storyboard, photomatic, rough cut of stills
+- **Source** Wikipedia, Storyboard, section Animatics (stills from a storyboard, in time with rough sound, show how a scene will look and feel with motion and timing; editing at this stage saves work). Status: `sourced`; COA-72.
 
 ### Target runtime
 <a id="runtime"></a>
@@ -1304,18 +1390,19 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **Plain words** How long you want the whole film to last, in seconds.
 - **On the picture** Nothing inside a frame. The tool adds up your shots and tells you if they run long or short.
 - **Pick it when** Once, at the start, as your aim.
-- **Not sure?** Whatever your brief asks. A short scene is often about 30 seconds.
+- **Not sure?** Whatever your brief asks. If it says nothing, 30 seconds: the length of a usual TV ad.
 - **Feels like** 30 seconds is counting slowly from 1 to 30.
+- **How it feels to watch** 30 seconds feels like a TV ad: just enough for one small story with a start and an end.
 - **Sketch** A bar from 0 to 30 s, filled by shot blocks of different widths, with a flag at 30.
 - **Mistakes** Typing the real total by hand; the tool adds it up for you. Planning shots with no target, so the film keeps growing.
 - **Fills** `shot sheet: edit.target_runtime_s`
 - **Also called** running time, runtime, length of the film, total length
-- **Source** This repo's shot sheet fields (ADR-009). "Often about 30 seconds": UNVERIFIED: no checked source yet; COA-72 runs the research for this group. Status: `unverified`; COA-72.
+- **Source** This repo's shot sheet fields (ADR-009). The 30 seconds: Thinkbox, TV ads explained (the standard TV ad is 30 seconds long). Status: `sourced`; COA-72.
 
 
-## [G] Scale
+## [G] Scale and staging
 
-*Also called:* model scale, miniature. Research task: COA-72.
+*Also called:* model scale, miniature, forced perspective, blocking. Research task: COA-72.
 
 ### Model scale (scene scale)
 <a id="scene-scale"></a>
@@ -1325,27 +1412,75 @@ A preset fills the camera, timing, scale and size values a shot does not set its
 - **Plain words** How big the world should look, written 1:N. 1:87 means everything looks 87 times smaller than real life.
 - **On the picture** 1:1 looks life-size. 1:87 looks like a model railway on a table. Smaller worlds need more blur to sell it.
 - **Pick it when** A toy-town or model film. Leave it out for a life-size story.
-- **Not sure?** Leave it out, which means life size. For a model look, 1:87, model-railway size.
+- **Not sure?** Leave it out, which means life size. For a model look, write 1:87, model-railway size.
+- **How it feels to watch** A small scale feels cute and toy-like, as if you could reach in and pick the world up.
 - **Sketch** A house next to a tiny model house beside a ruler, labeled 1:1 and 1:87.
-- **Mistakes** Writing 87:1, which means 87 times bigger. A model scale with no blur, so it just looks like a real place.
+- **Mistakes** Writing 87:1, which means 87 times bigger. A model scale with no blur, no high angle and no speed-up, so it just looks like a real place.
 - **Fills** `shot sheet: edit.scale.scene_scale`, `shot sheet: scale.scene_scale`
 - **Also called** model scale, scale, ho scale, n gauge, miniature scale
-- **Source** The miniature look: Canon, tilt and shift on TS-E lenses. That HO is 1:87 and N gauge 1:160: UNVERIFIED: no checked source yet; COA-72 runs the research for this group. Status: `unverified`; COA-72.
+- **Source** Wikipedia, HO scale (1:87, from the NMRA and NEM standards) and N scale (1:160, or 1:148 for British models). The model look: Wikipedia, Miniature faking (blur, a high angle, and video run faster); Canon, tilt and shift on TS-E lenses. Status: `sourced`; COA-72.
+
+### Figure height (how tall people are in the world)
+<a id="figure-height"></a>
+
+![A ruler in millimeters with two little people: 20 mm tall at 1:87 and 11 mm tall at 1:160.](assets/film-terms/figure-height.svg)
+
+- **Plain words** How tall a person is in the world of the film: their real height divided by the model scale.
+- **On the picture** It sets how big everything else must be beside them: a door, a step, a train.
+- **Pick it when** A model-look film, when you put people next to trains, houses or a ruler.
+- **Not sure?** A grown-up 175 cm tall is about 2 cm at 1:87, and about 1 cm at 1:160.
+- **Feels like** At 1:87 a grown-up is about as tall as a penny is wide.
+- **How it feels to watch** When people match the world around them, it feels real. One person too big or too small breaks the spell.
+- **Sketch** A ruler in millimeters with two little people: 20 mm tall at 1:87 and 11 mm tall at 1:160.
+- **Mistakes** Multiplying by the scale number instead of dividing by it. People of two scales in one shot, so one looks like a giant.
+- **Also called** figure size, model figure, person height, how tall
+- **Source** Arithmetic: real height divided by N (175 cm / 87 is 20 mm; 175 cm / 160 is 11 mm). The scales: Wikipedia, HO scale (1:87, 3.5 mm to the foot) and N scale (1:160). Status: `sourced`; COA-72.
+
+### Forced perspective
+<a id="forced-perspective"></a>
+
+![Side view: a camera, a small house close to it and a big house far away, both filling the same view lines.](assets/film-terms/forced-perspective.svg)
+
+- **Plain words** A trick of distance: a thing near the camera looks big, and a thing far away looks small, whatever its real size.
+- **On the picture** A small model up close can look like a huge building far off. Two people side by side can look giant and tiny.
+- **Pick it when** To make a giant, a tiny person or a huge place out of a small set.
+- **Not sure?** Leave it out. If you use it, keep near and far parts both sharp and lit the same, or the trick shows.
+- **How it feels to watch** When it works, viewers just believe it. When it fails, it feels cheap, like a cardboard set.
+- **Sketch** Side view: a camera, a small house close to it and a big house far away, both filling the same view lines.
+- **Mistakes** A blurry near model, which gives away that it is small and close. Light on the model that does not match the far scene.
+- **Also called** forced perspective shot, foreground miniature, near and far trick
+- **Source** Wikipedia, Forced perspective (scaled objects and their distance from the camera; actors placed several feet apart in The Lord of the Rings; both parts sharp and lit to match). Status: `sourced`; COA-72.
 
 ### Smallest subject size (pixels)
 <a id="min-subject-size"></a>
 
-![A frame 1080 pixels tall with a small figure and a bracket beside it labeled 180 px.](assets/film-terms/min-subject-size.svg)
+![A frame 1080 pixels tall with a small figure and a bracket beside it labeled 216 px.](assets/film-terms/min-subject-size.svg)
 
 - **Plain words** The smallest height, in pixels, that a talking character may have on screen, so the face can still be read.
 - **On the picture** Nothing by itself. The tool warns when a speaker may be too small to know.
 - **Pick it when** A film with wide shots where people talk, or a model look where people are tiny.
-- **Not sure?** About one sixth of the frame height: 180 on a frame 1080 pixels tall.
-- **Sketch** A frame 1080 pixels tall with a small figure and a bracket beside it labeled 180 px.
+- **Not sure?** About one fifth of the frame height: 216 on a frame 1080 tall. Smaller, and viewers may not know who is who.
+- **How it feels to watch** Big enough, and you know who is talking at a glance. Too small, and you hunt the screen for the speaker.
+- **Sketch** A frame 1080 pixels tall with a small figure and a bracket beside it labeled 216 px.
 - **Mistakes** A number taller than the frame itself. Setting it, then making a speaker a speck in an extreme wide shot.
 - **Fills** `shot sheet: edit.scale.min_subject_px`, `shot sheet: scale.min_subject_px`
 - **Also called** min subject px, minimum subject size, smallest face
-- **Source** This repo's shot sheet fields (ADR-009). The one-sixth guide: UNVERIFIED: no checked source yet; COA-72 runs the research for this group. Status: `unverified`; COA-72.
+- **Source** This repo's shot sheet fields (ADR-009). The one-fifth guide: TP-Link, DORI standards (from the camera standard IEC 62676-4: you can tell if a person is someone seen before at 125 pixels a meter, so a grown-up 175 cm tall needs about 219). Status: `sourced`; COA-72.
+
+### Blocking (where people stand and move)
+<a id="blocking"></a>
+
+![Top view of a set: two people, A and B, with dashed arrows for their moves numbered in order, an X where each stops, and the camera.](assets/film-terms/blocking.svg)
+
+- **Plain words** The plan of where each character stands and moves in a scene, and when, worked out before the shots.
+- **On the picture** It decides who is near, who is far, who crosses the frame, and where the eye goes first.
+- **Pick it when** Every scene with more than one character, or with someone who walks.
+- **Not sure?** Draw the scene from above: a dot for each character, an arrow for each move, and the camera. Keep the main one clearest.
+- **How it feels to watch** Good blocking feels natural: you look where you should without knowing why. Bad blocking feels busy.
+- **Sketch** Top view of a set: two people, A and B, with dashed arrows for their moves numbered in order, an X where each stops, and the camera.
+- **Mistakes** Moving everyone at once, so the eye does not know where to look. A character who ends a move in one place, then starts the next shot somewhere else.
+- **Also called** staging, blocking the scene, marks, positions, stage directions
+- **Source** Wikipedia, Blocking (stage) (the precise arrangement of actors, set in rehearsal for sight lines and lighting); Wikipedia, Twelve basic principles of animation (staging makes what matters most completely clear). Status: `sourced`; COA-72.
 
 
 ## [H] Light
@@ -1963,7 +2098,9 @@ Each key is an entry in `research/SOURCES.json`, checked by `scripts/research/ve
 | `blender-manual-cameras` | Cameras - Blender 5.2 LTS Manual |
 | `brown-cinematography-theory-practice-2016` | Cinematography Theory and Practice |
 | `canon-ts-e-tilt-and-shift` | Support |
+| `cml-miniature-formula` | Miniature Formula |
 | `cmx-1988-edl-diskette-907567` | https://xmil.biz/EDL-X/CMX3600.pdf |
+| `cutting-2011-quicker-faster-darker` | Quicker, Faster, Darker: Changes in Hollywood Film over 75 Years |
 | `dcmp-captioning-key-presentation-rate` | Captioning Key - Presentation Rate |
 | `dcmp-captioning-key-text` | Captioning Key - Text |
 | `dtcg-color-2025-10` | Design Tokens Color Module 2025.10 |
@@ -1989,21 +2126,40 @@ Each key is an entry in `research/SOURCES.json`, checked by `scripts/research/ve
 | `nikon-understanding-focal-length` | Understanding Focal Length |
 | `nikon-understanding-maximum-aperture` | Understanding Maximum Aperture |
 | `nofilmschool-2015-practical-light-primer` | A Primer on Practical Lights: How Practicals Can Make Your Cinematography Come to Life \| No Film School |
+| `red-101-shutter-angle` | Shutter Angles & Creative Control |
 | `sarto-2015-awn-eggleston-inside-out` | Ralph Eggleston Talks ‘Inside Out’ \| Animation World Network |
 | `smpte-st-12-1-2014-time-and-control-code` | Time and Control Code |
 | `solarin-2021-hyperallergic-art-of-pixar` | 25 Years of Pixar’s Vibrant, Emotional Color Palettes |
+| `thinkbox-tv-ads-explained` | TV ads explained |
+| `tp-link-dori-standards` | DORI Standards for Choosing the Right VIGI Camera Distance \| TP-Link United Kingdom |
 | `w3c-css-color-4` | CSS Color Module Level 4 |
 | `w3c-wai-captions-subtitles` | Captions/Subtitles \| Web Accessibility Initiative (WAI) \| W3C |
 | `w3c-webvtt1` | WebVTT: The Web Video Text Tracks Format |
 | `whatwg-html-video-poster` | HTML Standard |
 | `wikipedia-3d-lookup-table` | 3D lookup table - Wikipedia |
 | `wikipedia-aspect-ratio-image` | Aspect ratio (image) - Wikipedia |
+| `wikipedia-blocking-stage` | Blocking (stage) - Wikipedia |
 | `wikipedia-blue-hour` | Blue hour - Wikipedia |
 | `wikipedia-day-for-night` | Day for night - Wikipedia |
+| `wikipedia-dissolve-filmmaking` | Dissolve (filmmaking) - Wikipedia |
+| `wikipedia-film-transition` | Film transition - Wikipedia |
+| `wikipedia-forced-perspective` | Forced perspective - Wikipedia |
 | `wikipedia-golden-hour-photography` | Golden hour (photography) - Wikipedia |
+| `wikipedia-ho-scale` | HO scale - Wikipedia |
+| `wikipedia-match-cut` | Match cut - Wikipedia |
+| `wikipedia-miniature-faking` | Miniature faking - Wikipedia |
+| `wikipedia-n-scale` | N scale - Wikipedia |
+| `wikipedia-rotary-disc-shutter` | Rotary disc shutter - Wikipedia |
+| `wikipedia-shot-filmmaking` | Shot (filmmaking) - Wikipedia |
+| `wikipedia-slow-motion` | Slow motion - Wikipedia |
+| `wikipedia-smash-cut` | Smash cut - Wikipedia |
 | `wikipedia-smpte-timecode` | SMPTE timecode - Wikipedia |
 | `wikipedia-speech-balloon` | Speech balloon - Wikipedia |
+| `wikipedia-storyboard` | Storyboard - Wikipedia |
+| `wikipedia-time-lapse-photography` | Time-lapse photography - Wikipedia |
 | `wikipedia-traditional-animation` | Traditional animation - Wikipedia |
+| `wikipedia-twelve-principles-animation` | Twelve basic principles of animation - Wikipedia |
+| `wikipedia-whip-pan` | Whip pan - Wikipedia |
 | `winder-producing-animation-2019` | Producing Animation |
 | `youtube-help-resolution-aspect-ratio` | Video resolution & aspect ratios - Computer - YouTube Help |
 | `youtube-help-shorts-get-started` | Get started creating YouTube Shorts - YouTube Help |
@@ -2013,8 +2169,8 @@ Each key is an entry in `research/SOURCES.json`, checked by `scripts/research/ve
 ## How this page was checked
 
 - **Groups A to D** came from the reviewed explainer page, [CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md), which keeps the record of how those 73 entries were researched, read-checked and dry-run.
+- **Groups E to G** came from the reviewed explainer page, [TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md](TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md), which keeps the record of how those 19 entries were researched, read-checked and dry-run.
 - **Groups H to K** came from the reviewed explainer page, [LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md](LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md), which keeps the record of how those 38 entries were researched, read-checked and dry-run.
-- **Groups E to G** are first drafts in the same plain words. Each says UNVERIFIED where no checked source backs it yet, and names the research task that will check it.
 - **[Reading grade](../4-explanation/concepts/READING-GRADE.md).** `node scripts/film-glossary.mjs --check` scores every entry with `scripts/reading-grade.mjs` and fails one over the repo's limit.
 - **Sketches.** Each sketch is drawn by `scripts/film-sketches.mjs` from numbers, not copied from any film. Lens wedges, angles, focus bands and frame shapes are drawn to scale. A second reviewer checked them against their entries; the record is in ADR-010.
 - **Eighth-grade dry run.** A fresh agent playing a 13-year-old planned a 30-second scene with only these tools. What it got stuck on, and each fix, is in [ADR-010](../4-explanation/decisions/ADR-010-film-fields-explain-themselves.md).

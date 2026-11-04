@@ -737,6 +737,20 @@
    "checked_how": "http 200",
    "checked_at": "2026-10-18T02:28:27.373Z"
   },
+  "cml-miniature-formula": {
+   "kind": "url",
+   "id": "https://cinematography.net/edited-pages/MiniatureFormula.htm",
+   "url": "https://cinematography.net/edited-pages/MiniatureFormula.htm",
+   "title": "Miniature Formula",
+   "authors": [],
+   "year": "",
+   "venue": "cinematography.net",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:25.259Z",
+   "finding_used": "Cinematography Mailing List, Miniature Formula (cinematographers Jim Sofranko, Geoff Boyle, Art Adams): to make a model look full size, film it at normal speed times the square root of the scale number: a 1:36 model at 6 times normal (144 fps at 24), a 1:48 model at about 6.9 times (166 fps); test it, since it depends on the action",
+   "caveat": "Working cinematographers on a mailing list, not a textbook. A second thread on the same site (Miniaturesfps) says the rule comes from gravity and matters most for falls, water and explosions, less for a still model. The reverse use (speeding a real place up to look like a model) is this repo's inference"
+  },
   "cmx-1988-edl-diskette-907567": {
    "kind": "url",
    "id": "https://xmil.biz/EDL-X/CMX3600.pdf",
@@ -765,6 +779,26 @@
    "finding_used": "Stage-Gate (Cooper): stages of work separated by gates, each a go/kill decision point; work must complete prescribed tasks before approval to proceed (PDMA definition)",
    "caveat": "The originator's firm's page; gates are management decisions",
    "note": "COA-138 concept page primary source; read 2026-10-30; Cooper's original paper is doi 10.1016/0007-6813(90)90040-I (Business Horizons 1990), paywalled"
+  },
+  "cutting-2011-quicker-faster-darker": {
+   "kind": "doi",
+   "id": "10.1068/i0441aap",
+   "url": "https://doi.org/10.1068/i0441aap",
+   "title": "Quicker, Faster, Darker: Changes in Hollywood Film over 75 Years",
+   "authors": [
+    "James E Cutting",
+    "Kaitlin L Brunick",
+    "Jordan E DeLong",
+    "Catalina Iricinschi",
+    "Ayse Candan"
+   ],
+   "year": "2011",
+   "venue": "i-Perception",
+   "abstract_excerpt": "We measured 160 English-language films released from 1935 to 2010 and found four changes. First, shot lengths have gotten shorter, a trend also reported by others. Second, contemporary films have more motion and movement than earlier films. Third, in contemporary films shorter shots also have proportionately more motion than longer shots, whereas there is no such relation in older films. And final",
+   "checked_how": "crossref",
+   "checked_at": "2026-11-04T15:17:26.978Z",
+   "finding_used": "Cutting, Brunick, DeLong, Iricinschi and Candan (2011), 160 English-language films from 1935 to 2010: average shot lengths fell from about 10 s in the 1930s and 1940s to below 4 s after 2000; in recent films, shorter shots also carry more motion",
+   "caveat": "Read in full through Europe PMC (PMC3485803). Hollywood features for adults; a short film or a cartoon may pace differently"
   },
   "dcmp-captioning-key-presentation-rate": {
    "kind": "url",
@@ -1330,6 +1364,20 @@
    "finding_used": "A ratchet is a lint-time script that counts instances of a pattern a team has stopped using: too many fails with the reason, too few fails and asks you to lower the expected count, so the count only goes down",
    "caveat": "One practitioner's blog post (2021-11-21), not a study; it describes one team's practice"
   },
+  "red-101-shutter-angle": {
+   "kind": "url",
+   "id": "https://www.red.com/red-101/shutter-angle-tutorial",
+   "url": "https://www.reddigitalcinema.com/red-101/shutter-angle-tutorial",
+   "title": "Shutter Angles & Creative Control",
+   "authors": [],
+   "year": "",
+   "venue": "www.reddigitalcinema.com",
+   "abstract_excerpt": "RED DIGITAL CINEMA | RED 101 | Shutter Angles & Creative Control",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:16.285Z",
+   "finding_used": "RED 101, Shutter Angles and Creative Control: shutter angle describes the shutter speed relative to the frame rate; the most common cinema setting is near 180 degrees, about 1/48 s at 24 fps; larger angles make motion look more smeared, smaller ones more stuttered and disjointed; angles much below 180 mimic 1950s newsreels; a larger angle can give softer, more fluid motion, a smaller one crisper detail in fast action",
+   "caveat": "A camera maker's teaching page about live-action cameras. A drawn or generated film has no shutter, so here the angle stands for how much motion blur each frame shows"
+  },
   "sarto-2015-awn-eggleston-inside-out": {
    "kind": "url",
    "id": "https://www.awn.com/animationworld/ralph-eggleston-talks-inside-out",
@@ -1371,6 +1419,34 @@
    "checked_at": "2026-11-04T06:45:25.910Z",
    "finding_used": "Ayoola Solarin, review of The Art of Pixar 2020 edition (Hyperallergic, 2021-01-14): color scripts map a story's emotional beats so the whole crew sees the vision; Eggleston planned Toy Story's scenes in chalk pastel on long strips of black paper; color scripts were not invented by Eggleston or Pixar, but Pixar became the first studio to make one for each of its films",
    "caveat": "Opened on 2026-11-04. A book review by a journalist; the 'first studio' claim is the reviewer's and was not traced to a primary source"
+  },
+  "thinkbox-tv-ads-explained": {
+   "kind": "url",
+   "id": "https://www.thinkbox.tv/getting-on-tv/tv-advertising-basics/tv-ads-explained",
+   "url": "https://www.thinkbox.tv/getting-on-tv/tv-advertising-basics/tv-ads-explained",
+   "title": "TV ads explained",
+   "authors": [],
+   "year": "",
+   "venue": "www.thinkbox.tv",
+   "abstract_excerpt": "Learn how to create and buy effective TV ads. Understand ad lengths, airtime costs, placement strategies, and the approval process to get started confidently.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:47.057Z",
+   "finding_used": "Thinkbox, TV ads explained, Length of ads: the standard TV ad is 30 seconds long; lengths vary, typically in 10-second steps, to fit ad breaks of about 2.5 to 3.5 minutes",
+   "caveat": "From the UK commercial TV marketing body, about TV ads. A short film has no standard length; 30 seconds is used here only as a familiar unit"
+  },
+  "tp-link-dori-standards": {
+   "kind": "url",
+   "id": "https://www.tp-link.com/uk/support/faq/4098/",
+   "url": "https://www.tp-link.com/uk/support/faq/4098/",
+   "title": "DORI Standards for Choosing the Right VIGI Camera Distance | TP-Link United Kingdom",
+   "authors": [],
+   "year": "",
+   "venue": "www.tp-link.com",
+   "abstract_excerpt": "Learn how DORI standards help evaluate VIGI camera viewing capabilities for detection, observation, recognition, and identification. Find the camera and lens for your security needs.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:57.094Z",
+   "finding_used": "TP-Link (VIGI), DORI standards: based on IEC EN 62676-4:2015, a security camera detects a person at 25 pixels per meter, observes distinctive clothing at 62, recognizes (tells with high certainty whether it is someone seen before) at 125, and identifies at 250",
+   "caveat": "A camera maker's summary of a CCTV standard, which was not opened. It is about real people on security cameras, not drawn characters, so it is used here as a floor for knowing who is who"
   },
   "w3c-css-color-4": {
    "kind": "url",
@@ -1488,6 +1564,20 @@
    "finding_used": "The aspect ratio of an image is its width to its height, written width:height; common ratios are 1.85:1 and 2.39:1 in cinema and 4:3 and 16:9 in television.",
    "caveat": "A secondary source."
   },
+  "wikipedia-blocking-stage": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Blocking_(stage)",
+   "url": "https://en.wikipedia.org/wiki/Blocking_(stage)",
+   "title": "Blocking (stage) - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:53.757Z",
+   "finding_used": "Blocking (stage): the precise arrangement of actors (where they stand and move) to perform a play, ballet, film or opera; the director works it out in rehearsal, for sight lines and the lighting, one scene at a time, and notes are kept of each position and move",
+   "caveat": "A secondary source, written mostly about theatre"
+  },
   "wikipedia-blue-hour": {
    "kind": "url",
    "id": "https://en.wikipedia.org/wiki/Blue_hour",
@@ -1572,6 +1662,34 @@
    "finding_used": "DAM indexes assets with metadata for retrieval and reuse, tracks lifecycle states (creation, approval, live, archived) and keeps versions",
    "note": "COA-138 concept page source; read 2026-10-30"
   },
+  "wikipedia-dissolve-filmmaking": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Dissolve_(filmmaking)",
+   "url": "https://en.wikipedia.org/wiki/Dissolve_(filmmaking)",
+   "title": "Dissolve (filmmaking) - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:33.828Z",
+   "finding_used": "Dissolve (filmmaking): a dissolve overlaps two shots for the length of the effect and generally, but not always, shows that time has passed; fades and dissolves typically last 1 to 2 seconds (24 to 48 frames); short dissolves of 6 to 12 frames soften a hard cut; the length follows the mood or pace wanted",
+   "caveat": "A secondary source. The 1 to 2 seconds is a typical range, not a rule"
+  },
+  "wikipedia-film-transition": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Film_transition",
+   "url": "https://en.wikipedia.org/wiki/Film_transition",
+   "title": "Film transition - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:32.147Z",
+   "finding_used": "Film transition: the cut is the most basic and common transition, one image instantly replaced by another; other transitions include dissolves, L cuts, fades (usually to black), match cuts and wipes; fade-ins generally open a film or act and fade-outs end one; a dissolve changes one shot into another gradually",
+   "caveat": "A secondary source"
+  },
   "wikipedia-flesch-kincaid-readability-tests": {
    "kind": "url",
    "id": "https://en.wikipedia.org/wiki/Flesch%E2%80%93Kincaid_readability_tests",
@@ -1585,6 +1703,20 @@
    "checked_at": "2026-10-30T20:35:10.217Z",
    "finding_used": "The Flesch-Kincaid grade level is 0.39 x (words per sentence) + 11.8 x (syllables per word) - 15.59, and it weighs sentence length more than word length",
    "caveat": "A secondary source, used only for the formula's numbers because the primary report's full text could not be opened"
+  },
+  "wikipedia-forced-perspective": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Forced_perspective",
+   "url": "https://en.wikipedia.org/wiki/Forced_perspective",
+   "title": "Forced perspective - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:52.094Z",
+   "finding_used": "Forced perspective: scaled objects and their distance from the camera make something look farther, closer, larger or smaller than it is; in the Lord of the Rings films, actors who seem to stand side by side were several feet apart in depth; near and far parts must both be sharp, with enough depth of field, and lit to match",
+   "caveat": "A secondary source about live-action sets; in a drawn or generated picture the same trick is a choice of sizes and distances"
   },
   "wikipedia-golden-hour-photography": {
    "kind": "url",
@@ -1600,6 +1732,48 @@
    "finding_used": "Golden hour is shortly after sunrise or before sunset, when daylight is redder and softer and the low sun makes longer shadows; daylight is about 2000 K near sunrise or sunset, 3500 K in golden hour and 5500 K at midday; there is no single sun-angle definition.",
    "caveat": "A secondary source; the sun-angle ranges differ between planning apps."
   },
+  "wikipedia-ho-scale": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/HO_scale",
+   "url": "https://en.wikipedia.org/wiki/HO_scale",
+   "title": "HO scale - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:48.752Z",
+   "finding_used": "HO scale: a model railway scale of 1:87 (3.5 mm to 1 foot); the NMRA standard S-1.2 defines it as 1:87.1, and the European NEM 010 as exactly 1:87",
+   "caveat": "A secondary source reporting the two standards, which were not opened"
+  },
+  "wikipedia-match-cut": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Match_cut",
+   "url": "https://en.wikipedia.org/wiki/Match_cut",
+   "title": "Match cut - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:35.501Z",
+   "finding_used": "Match cut: a cut between two shots whose compositions are matched by action or subject, such as the spinning bone that becomes a satellite in 2001: A Space Odyssey",
+   "caveat": "A secondary source"
+  },
+  "wikipedia-miniature-faking": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Miniature_faking",
+   "url": "https://en.wikipedia.org/wiki/Miniature_faking",
+   "title": "Miniature faking - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:23.353Z",
+   "finding_used": "Miniature faking (diorama effect): a photo of a life-size place made to look like a model; blur imitates the shallow depth of field of close-up photography; many are shot from a high angle; for video, running it faster than it was recorded strengthens the miniature look, since it seems to remove the inertia of large objects",
+   "caveat": "A secondary source. It gives no number for how much faster"
+  },
   "wikipedia-model-sheet": {
    "kind": "url",
    "id": "https://en.wikipedia.org/wiki/Model_sheet",
@@ -1613,6 +1787,20 @@
    "checked_at": "2026-10-30T20:22:38.983Z",
    "finding_used": "A model sheet standardizes a character's appearance, poses and gestures so many artists keep the character consistent",
    "note": "COA-138 concept page source; read 2026-10-30"
+  },
+  "wikipedia-n-scale": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/N_scale",
+   "url": "https://en.wikipedia.org/wiki/N_scale",
+   "title": "N scale - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:50.424Z",
+   "finding_used": "N scale: 1:148 to 1:160 depending on maker and country; standard-gauge models in the US and Europe are 1:160, and British commercial models 1:148",
+   "caveat": "A secondary source"
   },
   "wikipedia-phase-gate-process": {
    "kind": "url",
@@ -1656,6 +1844,20 @@
    "finding_used": "A reference implementation implements a specification and shows its correct behavior; testing it against the spec finds errors in both",
    "note": "COA-138 concept page source; read 2026-10-30"
   },
+  "wikipedia-rotary-disc-shutter": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Rotary_disc_shutter",
+   "url": "https://en.wikipedia.org/wiki/Rotary_disc_shutter",
+   "title": "Rotary disc shutter - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:18.080Z",
+   "finding_used": "Rotary disc shutter, section Shutter angle: shutter angle / 360 degrees = exposure time / frame interval; cinematographers set it to control motion blur; 180 degrees is considered normal; tight shutters create a stuttering stop-motion look popular in action and war films",
+   "caveat": "A secondary source. The formula is the standard one; the war-film claim names no film on this page"
+  },
   "wikipedia-separation-of-duties": {
    "kind": "url",
    "id": "https://en.wikipedia.org/wiki/Separation_of_duties",
@@ -1670,6 +1872,20 @@
    "finding_used": "Separation of duties requires more than one person to complete a task, as a control against error and misuse",
    "note": "COA-138 concept page source; read 2026-10-30"
   },
+  "wikipedia-shot-filmmaking": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Shot_(filmmaking)",
+   "url": "https://en.wikipedia.org/wiki/Shot_(filmmaking)",
+   "title": "Shot (filmmaking) - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:28.647Z",
+   "finding_used": "Shot (filmmaking): the average shot length (ASL) of a film is one of its cinemetric measures, its length divided by its number of shots; The Mist runs 117 minutes in 1292 shots, an ASL of 5.4 s; Russian Ark is one 96-minute take, an ASL of about 5,760 s",
+   "caveat": "A secondary source. An average hides how much single shots vary"
+  },
   "wikipedia-single-source-of-truth": {
    "kind": "url",
    "id": "https://en.wikipedia.org/wiki/Single_source_of_truth",
@@ -1683,6 +1899,34 @@
    "checked_at": "2026-10-30T20:22:39.251Z",
    "finding_used": "SSOT: every data element is mastered (edited) in only one place; other uses reference it",
    "note": "COA-138 concept page source; read 2026-10-30"
+  },
+  "wikipedia-slow-motion": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Slow_motion",
+   "url": "https://en.wikipedia.org/wiki/Slow_motion",
+   "title": "Slow motion - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:21.566Z",
+   "finding_used": "Slow motion: frames are captured much faster than they are played back (overcranking, faster than 24 frames a second); speed ramping is a change of the capture frame rate over time, for example from 60 to 24 frames a second within 10 seconds of capture, as in The Matrix",
+   "caveat": "A secondary source. It describes camera speed; the speed curves of editing software are not covered"
+  },
+  "wikipedia-smash-cut": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Smash_cut",
+   "url": "https://en.wikipedia.org/wiki/Smash_cut",
+   "title": "Smash cut - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:37.174Z",
+   "finding_used": "Smash cut: one scene abruptly cuts to another, at a moment where a cut would not be expected, for comic, story or emotional effect, such as a character waking from a nightmare",
+   "caveat": "A secondary source"
   },
   "wikipedia-smpte-timecode": {
    "kind": "url",
@@ -1726,6 +1970,34 @@
    "finding_used": "Balloons are read in the order of the language: left to right in English; stacked balloons are read from the top down; bubbles without tails show a distant or unseen speaker.",
    "caveat": "A secondary source that flags possible original research."
   },
+  "wikipedia-storyboard": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Storyboard",
+   "url": "https://en.wikipedia.org/wiki/Storyboard",
+   "title": "Storyboard - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:30.327Z",
+   "finding_used": "Storyboard, section Animatics: an animatic is a sequence of still images, usually from a storyboard, shown in sync with rough dialogue or a rough soundtrack, to show how a scene will look and feel with motion and timing; editing at the animatic stage saves animating scenes that would later be cut; agencies use animatics as cheap test commercials",
+   "caveat": "A secondary source. It says nothing about how long each still is held"
+  },
+  "wikipedia-time-lapse-photography": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Time-lapse_photography",
+   "url": "https://en.wikipedia.org/wiki/Time-lapse_photography",
+   "title": "Time-lapse photography - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:19.875Z",
+   "finding_used": "Time-lapse photography: frames are captured at a much lower rate than they are played; 1 frame a second played at 30 frames a second looks 30 times faster; mild forms near normal speed are called fast motion or fast forward; camera speeds of 8 to 22 frames a second usually count as undercranked fast motion, slower ones as time-lapse",
+   "caveat": "A secondary source. It says the line between fast motion and time-lapse is not fixed in all production circles"
+  },
   "wikipedia-traditional-animation": {
    "kind": "url",
    "id": "https://en.wikipedia.org/wiki/Traditional_animation",
@@ -1739,6 +2011,34 @@
    "checked_at": "2026-11-04T06:45:26.285Z",
    "finding_used": "Traditional animation, section 'Shooting on twos': on twos, one drawing is shown for every two frames of 24 fps film, so 12 drawings a second; quick moves go back to 'on ones' (a new drawing every frame); 'on threes' or 'on fours' holds each drawing 1/8 to 1/6 of a second, and an average of 8 drawings a second is also called on threes",
    "caveat": "A secondary source, used for the definition because the Williams book was not opened"
+  },
+  "wikipedia-twelve-principles-animation": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation",
+   "url": "https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation",
+   "title": "Twelve basic principles of animation - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:55.431Z",
+   "finding_used": "Twelve basic principles of animation, Staging: akin to staging in theatre and film, it directs the audience's attention and makes clear what matters most in a scene; Johnston and Thomas defined it as the presentation of any idea so that it is completely and unmistakably clear",
+   "caveat": "A secondary source reporting Johnston and Thomas (The Illusion of Life, 1981), which was not opened"
+  },
+  "wikipedia-whip-pan": {
+   "kind": "url",
+   "id": "https://en.wikipedia.org/wiki/Whip_pan",
+   "url": "https://en.wikipedia.org/wiki/Whip_pan",
+   "title": "Whip pan - Wikipedia",
+   "authors": [],
+   "year": "",
+   "venue": "en.wikipedia.org",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-04T15:17:38.843Z",
+   "finding_used": "Whip pan: the camera pans so fast that the picture blurs into streaks; like a natural wipe, it gives a motivated way to move from one shot to the next",
+   "caveat": "A short secondary page"
   },
   "williams-2009-animators-survival-kit": {
    "kind": "url",
