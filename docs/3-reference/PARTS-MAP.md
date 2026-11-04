@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-170 parts. 68 explain themselves. The rest are in the baseline and get their header when next changed.
+182 parts. 80 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -65,12 +65,13 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/2-how-to/HOW-TO-TRACK-PROPS-AND-WARDROBE.md](../2-how-to/HOW-TO-TRACK-PROPS-AND-WARDROBE.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md](../2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md](AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md) | A rule that keeps handheld tools and screens turned toward the character who uses them. |
-| [docs/3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md) | Plain answers for camera and look words, such as lens, camera height, shot size and camera move. |
+| [docs/3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md) | Where the first 73 film word entries came from, and the record of how they were researched, read-checked and dry-run. |
 | [docs/3-reference/CONCEPT-INDEX.md](CONCEPT-INDEX.md) | the list of every process term this repository explains, each with its own page. |
 | [docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md) | Every field of the continuity cards and the shot sheet, and the film fields for camera, timing and text. |
 | [docs/3-reference/CONTINUITY-ISSUE-CLASSES.md](CONTINUITY-ISSUE-CLASSES.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md](CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md) | A fast tool that checks story text and lines against customer mindsets. It runs in half a second. |
 | [docs/3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md](FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md) | The facial DNA rule. Every person in the registry has five written face facts, and no two people share them. |
+| [docs/3-reference/FILM-TERMS-GLOSSARY.md](FILM-TERMS-GLOSSARY.md) | Every film word the shot sheet uses, in plain words, with a safe answer and a small sketch for each. |
 | [docs/3-reference/INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md](INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md) | A rule that keeps props and watches on the same wrist across all panels. |
 | [docs/3-reference/LAUNCH-READINESS-2026-10-20.md](LAUNCH-READINESS-2026-10-20.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/NAMING.md](NAMING.md) | the record of what this project is called, why, what was rejected, what is still free, and what to do about a domain if that day ever comes. It exists so nobody re-runs the research. *(header not finished; in the baseline)* |
@@ -113,6 +114,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md](../4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/decisions/ADR-008-simulated-panel-checks.md](../4-explanation/decisions/ADR-008-simulated-panel-checks.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md) | The decision to add film fields to the shot sheet and the registry. They cover the camera, timing, scale, color, light and timed text. |
+| [docs/4-explanation/decisions/ADR-010-film-fields-explain-themselves.md](../4-explanation/decisions/ADR-010-film-fields-explain-themselves.md) | The decision to make every film field explain itself, in the schema, in a guided mode, in every error and in a glossary with a sketch per word. |
 | [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | the search goal for this repository, stated as a single term with the surfaces it must appear on. Not a marketing plan — a register, so the phrase is planted once, in the right places, and never open to negotiation again. *(header not finished; in the baseline)* |
 | [docs/CONTRIBUTING.md](../CONTRIBUTING.md) | a pointer for contributing docs, so the docs folder still leads to its placement rules. |
@@ -145,7 +147,14 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/concept-links.mjs](../../scripts/concept-links.mjs) | a check that ties every doc to the concept pages. A concept page explains one term in plain words. |
 | [scripts/continuity-cards.v1.schema.json](../../scripts/continuity-cards.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/edition.v1.schema.json](../../scripts/edition.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/film-glossary.mjs](../../scripts/film-glossary.mjs) | the tool that turns scripts/film-terms.v1.json into the glossary page and one small sketch per term. |
+| [scripts/film-presets.v1.json](../../scripts/film-presets.v1.json) | Film presets: named looks a beginner can pick for a shot, such as toy town, instead of typing camera numbers. |
+| [scripts/film-presets.v1.schema.json](../../scripts/film-presets.v1.schema.json) | the shape of the film presets file, scripts/film-presets.v1.json. |
 | [scripts/film-shot-list.mjs](../../scripts/film-shot-list.mjs) | the renderer for a diorama film (ADR-009 film fields). It reads <dir>/shot-sheet.json, <dir>/copy/film.json, the film's own character-registry.json (or the repo's) and research/SOURCES.json, and prints one block per cut: camera angle, focus band, lighting, grade, scale, doll staging, action and timed overlays. The balloon page is the same overlays as HTML and CSS only. |
+| [scripts/film-sketches.mjs](../../scripts/film-sketches.mjs) | the sketch maker for film words. It turns one entry of film-terms.v1.json into a small drawing. |
+| [scripts/film-terms.mjs](../../scripts/film-terms.mjs) | the shared code behind the film glossary. It finds the term for a field, reads a plain answer, fills presets and explains errors. |
+| [scripts/film-terms.v1.json](../../scripts/film-terms.v1.json) | The film terms glossary as data: one entry per camera, timing, light, color and caption word, in plain words. |
+| [scripts/film-terms.v1.schema.json](../../scripts/film-terms.v1.schema.json) | the shape of the film terms glossary, scripts/film-terms.v1.json. |
 | [scripts/git-hooks/pre-commit](../../scripts/git-hooks/pre-commit) | the checks git runs on your machine before each commit. |
 | [scripts/git-hooks/pre-push](../../scripts/git-hooks/pre-push) | *no header yet (in the baseline)* |
 | [scripts/install-git-hooks.sh](../../scripts/install-git-hooks.sh) | *no header yet (in the baseline)* |
@@ -158,6 +167,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/new-character.mjs](../../scripts/new-character.mjs) | *no header yet (in the baseline)* |
 | [scripts/panel.mjs](../../scripts/panel.mjs) | *no header yet (in the baseline)* |
 | [scripts/parts-map.mjs](../../scripts/parts-map.mjs) | the tool that writes the parts map. The map lists every script, schema, data file and doc, each with its own "What this is" line. |
+| [scripts/plan-film.mjs](../../scripts/plan-film.mjs) | the guided way to fill the film fields of a shot sheet. Before each question it shows what the word means and a safe answer. |
 | [scripts/prop-index.v1.schema.json](../../scripts/prop-index.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/reading-grade.mjs](../../scripts/reading-grade.mjs) | the shared reading grade tool. It gives a school grade for a piece of text. |
 | [scripts/render.mjs](../../scripts/render.mjs) | *no header yet (in the baseline)* |
@@ -198,6 +208,8 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/concept-links.test.mjs](../../test/concept-links.test.mjs) | *no header yet (in the baseline)* |
 | [test/continuity.test.mjs](../../test/continuity.test.mjs) | *no header yet (in the baseline)* |
 | [test/facial-dna-invariants.test.mjs](../../test/facial-dna-invariants.test.mjs) | a test that every person in the registry has facial DNA, and no two people share the same face facts. |
+| [test/film-sketches.test.mjs](../../test/film-sketches.test.mjs) | the proof that every film word in the glossary has one sketch, that each sketch is safe, plain SVG, and that the lens, easing and distortion math behind the drawings is right. |
+| [test/film-terms.test.mjs](../../test/film-terms.test.mjs) | tests that every film field explains itself: in the schema, in the guided questions and in each error. |
 | [test/gate.test.mjs](../../test/gate.test.mjs) | *no header yet (in the baseline)* |
 | [test/invariants.test.mjs](../../test/invariants.test.mjs) | *no header yet (in the baseline)* |
 | [test/jev-narrative-linter.test.mjs](../../test/jev-narrative-linter.test.mjs) | *no header yet (in the baseline)* |

@@ -1,0 +1,1738 @@
+---
+title: Film terms glossary
+doc_id: ref-film-terms-glossary
+triadic_leg: diataxis
+diataxis_mode: lookup
+canonical_path: docs/3-reference/FILM-TERMS-GLOSSARY.md
+status: active
+last_reviewed: 2026-11-04
+canonical: true
+what: Every film word the shot sheet uses, in plain words, with a safe answer and a small sketch for each.
+why: A film field may ask for a word you do not know. This page tells you what it means and what to type, so you need no other tool.
+how: Find the word in the list. Read Not sure? first; it is the safe answer. Or ask the tool, node scripts/plan-film.mjs --explain followed by the word.
+next: Plan one shot with node scripts/plan-film.mjs --ask. It shows these words before each question.
+---
+
+# Film terms glossary
+
+> **Built page.** `scripts/film-glossary.mjs` builds this page from `scripts/film-terms.v1.json`. Do not edit it here: edit that file and run the script. Why it works this way: [ADR-010](../4-explanation/decisions/ADR-010-film-fields-explain-themselves.md).
+
+> **[Amnesiac](../4-explanation/concepts/SELF-EXPLAINING-PART.md) landing.** You are planning a short film, and a field asks for a word you do not know. You do not need to know any film words. Find the word below. Each entry says what it means, what it does to the picture, when to pick it, what to type if you are not sure, two mistakes beginners make, and the source we checked it against. Each has a small sketch too.
+
+## How to use this page
+
+1. Find the word in the list just below, or ask the tool: `node scripts/plan-film.mjs --explain dolly`.
+2. Read **Not sure?** first. It is the safe answer. Type it and move on; come back when the shot needs more.
+3. Want the tool to ask you, one question at a time? Run `node scripts/plan-film.mjs --ask`. It shows the plain words and the safe answer before each question, and it reads answers like "15 down" or "make it look tiny".
+4. Want a ready-made look instead of numbers? Pick a preset from the table below, and write `"preset": "toy-town"` on a shot.
+5. **Fills** says which field of the shot sheet or the registry takes the word. A field's own help text starts with the same plain sentence.
+
+**Status** says how far each entry is checked:
+
+- `sourced`: checked against the sources it names.
+- `sourced-in-part`: some claims checked; the rest say UNVERIFIED and name the task that will check them.
+- `unverified`: a first draft in plain words; no checked source yet, and the source line names the task that will check it.
+- `repo-rule`: a rule of this repo, not a film fact; the source line names the rule.
+
+Some words here have a page of their own, because the whole repo uses them: [turnaround](../4-explanation/concepts/CHARACTER-CARD.md) (character card), [provenance](../4-explanation/concepts/MADE-BY-RECORD.md) (made-by record).
+
+## All the terms on this page
+
+- **[A] How the film looks** (look development): [Style frame](#style-frame) · [Mood board](#mood-board) · [Reference board](#reference-board) · [Look bible](#look-bible) · [Turnaround](#turnaround) · [Color key](#color-key) · [Style lock](#style-lock) · [Reference-only provenance](#reference-only) · [License note](#license-note) · [Approval status](#approval-status)
+- **[B] The lens** (optics): [Focal length (mm)](#focal-length) · [35 mm-equivalent focal length](#lens-equivalent) · [Angle of view / field of view](#angle-of-view) · [Crop factor](#crop-factor) · [Aperture (f-stop)](#aperture) · [T-stop](#t-stop) · [Focus distance](#focus-distance) · [Focal plane / plane of focus](#focal-plane) · [Depth of field](#depth-of-field) · [Circle of confusion](#circle-of-confusion) · [Hyperfocal distance](#hyperfocal-distance) · [Bokeh](#bokeh) · [Tilt-shift](#tilt-shift) · [Scheimpflug principle](#scheimpflug) · [Miniature faking (synthetic tilt-shift)](#miniature-faking) · [Focus band position](#focus-band-position) · [Focus band height](#focus-band-height) · [Blur falloff](#blur-falloff) · [Lens distortion: barrel](#barrel-distortion) · [Lens distortion: pincushion](#pincushion-distortion) · [Projection: perspective vs orthographic / isometric](#projection)
+- **[C] Where the camera stands and what the frame holds** (camera position and framing): [Camera height](#camera-height) · [Elevation / tilt angle](#elevation) · [High angle](#high-angle) · [Low angle](#low-angle) · [Bird's-eye view](#birds-eye-view) · [Top-down / overhead](#top-down) · [Azimuth](#azimuth) · [Dutch angle (roll)](#dutch-angle) · [Extreme close-up (ECU)](#extreme-close-up) · [Close-up (CU)](#close-up) · [Medium close-up (MCU)](#medium-close-up) · [Medium shot (MS)](#medium-shot) · [Medium wide / cowboy shot (MWS)](#medium-wide-shot) · [Wide shot / long shot (WS / LS)](#wide-shot) · [Extreme wide shot (EWS / ELS)](#extreme-wide-shot) · [Establishing shot](#establishing-shot) · [Insert](#insert) · [Two-shot](#two-shot) · [Over-the-shoulder (OTS)](#over-the-shoulder) · [Point of view (POV)](#point-of-view) · [Headroom](#headroom) · [Lead room / nose room](#lead-room) · [Rule of thirds](#rule-of-thirds) · [Eyeline](#eyeline) · [180-degree rule / screen direction](#rule-180) · [Shot size](#shot-size)
+- **[D] How the camera moves** (camera movement): [Pan](#pan) · [Tilt](#tilt) · [Dolly push-in](#push-in) · [Dolly pull-out](#pull-out) · [Truck](#truck) · [Pedestal](#pedestal) · [Crane / jib](#crane) · [Arc / orbit](#orbit) · [Zoom (optical)](#zoom) · [Digital zoom](#digital-zoom) · [Rack focus / focus pull](#rack-focus) · [Handheld](#handheld) · [Locked-off](#locked-off) · [Drone / aerial](#aerial) · [Parallax](#parallax) · [Move speed](#move-speed) · [Easing (ease-in / ease-out)](#easing) · [Drift](#drift) · [Camera move](#camera-move)
+- **[E] Time and motion** (frame rate, cadence, time-lapse): [Frame rate (fps)](#frame-rate) · [Ones, twos and threes (motion cadence)](#motion-cadence) · [Time scale (time-lapse and slow motion)](#time-scale)
+- **[F] Editing: length, order and joins** (editorial, EDL): [Shot length (duration)](#shot-length) · [Timecode](#timecode) · [Transition (cut, dissolve, fade)](#transition) · [Transition length](#transition-length) · [Cut order (edit decision list, EDL)](#edit-order) · [Target runtime](#runtime)
+- **[G] Scale** (model scale, miniature): [Model scale (scene scale)](#scene-scale) · [Smallest subject size (pixels)](#min-subject-size)
+- **[H] Light** (lighting): [Kind of light (lighting regime)](#lighting-regime) · [Key light](#key-light) · [Practical (a light you can see)](#practical-light)
+- **[I] Color** (grade, color script): [Grade (one look of the color script)](#grade) · [Design-token name](#design-token) · [Saturation](#saturation) · [Contrast](#contrast) · [Lift (shadows)](#lift) · [Gamma (mid-tones)](#gamma) · [Gain (highlights)](#gain) · [LUT (look-up table)](#lut)
+- **[J] Words on screen** (overlays, captions, timed text): [Reading speed (words a second)](#reading-speed) · [Overlay (words on screen)](#overlay) · [Kind of words (overlay type)](#overlay-type) · [Speaker](#speaker) · [Where the words sit (anchor)](#overlay-anchor) · [When the words show (in and out)](#overlay-time) · [Words pointer (text_ref)](#text-ref)
+- **[K] Delivery** (resolution, aspect, codec): [Resolution](#resolution) · [Aspect ratio](#aspect-ratio) · [Still or video (medium)](#medium) · [Codec (video file format)](#codec)
+
+## Presets: ready-made looks
+
+A preset fills the camera, timing, scale and size values a shot does not set itself. The shot's own values win. Write `"preset": "<id>"` on a shot, or a list of ids; later ones win over earlier ones. The presets live in `scripts/film-presets.v1.json`.
+
+| Preset | What it looks like | What it sets, and why |
+|---|---|---|
+| **Everyday** `everyday` | A plain, safe shot: the camera at eye height, level, a normal lens and no move. Nothing looks strange. | `size` = `"medium"` ([Medium shot (MS)](#medium-shot)): Waist up is the starting size for most scenes.<br>`camera.lens_equiv_mm` = `50` ([Focal length (mm)](#focal-length)): 50 is closest to how your own eyes see.<br>`camera.height_m` = `1.6` ([Camera height](#camera-height)): The eye height of a standing adult.<br>`camera.elevation_deg` = `0` ([Elevation / tilt angle](#elevation)): Level, so nobody looks bigger or smaller than they are.<br>`camera.azimuth_deg` = `45` ([Azimuth](#azimuth)): The three-quarter view shows the face and gives it shape.<br>`camera.camera_move` = `"static"` ([Locked-off](#locked-off)): A still camera is the safe default for every shot. |
+| **Toy town** `toy-town` | Makes a real place look like a tiny model on a table: seen from high up, with one thin sharp stripe and the world moving a little too fast. | `size` = `"extreme wide"` ([Extreme wide shot (EWS / ELS)](#extreme-wide-shot)): The place is the subject, so it needs the whole view.<br>`camera.elevation_deg` = `-35` ([High angle](#high-angle)): Look down from up high, the way you look at a model on a table. The toy look barely works at eye level.<br>`camera.lens_equiv_mm` = `85` ([Focal length (mm)](#focal-length)): A long lens from far away, so the whole street reads as one flat model. Not checked yet (UNVERIFIED): no source we checked says a long lens helps the toy look.<br>`camera.focus_plane` = `{"position":0.45,"height":0.25}` ([Miniature faking (synthetic tilt-shift)](#miniature-faking)): One thin sharp stripe across the middle, with blur above and below, is what makes a place read as a model.<br>`camera.dof_falloff` = `{"top":"hard","bottom":"hard"}` ([Blur falloff](#blur-falloff)): Hard falloff gives a strong toy look.<br>`camera.camera_move` = `"static"` ([Locked-off](#locked-off)): A still camera lets the tiny world move inside the frame.<br>`timing.time_scale` = `4` ([Time scale (time-lapse and slow motion)](#time-scale)): People and cars at four times real speed move like wind-up toys. Not checked yet (UNVERIFIED): a common trick in toy-town videos, not yet checked against a source.<br>`scale.scene_scale` = `"1:87"` ([Model scale (scene scale)](#scene-scale)): Model-railway size, so every tool reads the world as a model. |
+| **Small and alone** `feel-small` | The character looks small and alone: the camera looks down on them from a little above, and slowly backs away. | `size` = `"wide"` ([Wide shot / long shot (WS / LS)](#wide-shot)): The whole person with space around them shows how alone they are.<br>`camera.elevation_deg` = `-15` ([High angle](#high-angle)): A gentle high angle makes the subject look smaller. Big angles shout.<br>`camera.lens_equiv_mm` = `35` ([Focal length (mm)](#focal-length)): A slightly wide lens fits more empty space around them.<br>`camera.camera_move` = `"pull-out"` ([Dolly pull-out](#pull-out)): Backing away feels like letting go or being left alone.<br>`camera.move_speed` = `"slow"` ([Move speed](#move-speed)): Slow keeps it calm and sad.<br>`camera.easing` = `"in-out"` ([Easing (ease-in / ease-out)](#easing)): The move starts and stops gently. |
+| **Big and strong** `feel-strong` | The character looks big, strong or in charge: the camera looks up at them from a little below. | `size` = `"medium"` ([Medium shot (MS)](#medium-shot)): Waist up shows the face and the stance.<br>`camera.elevation_deg` = `15` ([Low angle](#low-angle)): A gentle low angle makes the subject look bigger and stronger.<br>`camera.height_m` = `1` ([Camera height](#camera-height)): Below the character's eyes, so the camera looks up.<br>`camera.lens_equiv_mm` = `50` ([Focal length (mm)](#focal-length)): A normal lens, so the nose and chin do not bloat from below.<br>`camera.camera_move` = `"static"` ([Locked-off](#locked-off)): A still frame lets the character's strength do the work. |
+| **Heart to heart** `heart-to-heart` | A close, quiet shot for a big feeling: the face fills the frame, the camera is level and still, and the background goes soft. | `size` = `"close-up"` ([Close-up (CU)](#close-up)): Every feeling on the face is readable.<br>`camera.lens_equiv_mm` = `85` ([Focal length (mm)](#focal-length)): 85 is the usual lens for a face.<br>`camera.elevation_deg` = `0` ([Elevation / tilt angle](#elevation)): Level, so we meet the character as an equal.<br>`camera.azimuth_deg` = `30` ([Azimuth](#azimuth)): Close to the front, so we see both eyes.<br>`camera.focus_plane` = `{"position":0.6,"height":0.5}` ([Depth of field](#depth-of-field)): A tall sharp stripe keeps the whole face sharp while the room goes soft.<br>`camera.dof_falloff` = `{"top":"soft","bottom":"soft"}` ([Blur falloff](#blur-falloff)): Soft falloff fades gently, with no hard edge across the face.<br>`camera.camera_move` = `"static"` ([Locked-off](#locked-off)): Still, so nothing pulls the eye off the face. |
+| **Slow realization** `realization` | The camera slowly moves in as the character understands something, or as the tension builds. It feels like leaning in. | `size` = `"medium close-up"` ([Medium close-up (MCU)](#medium-close-up)): Start near enough to read the face, with room to move in.<br>`camera.lens_equiv_mm` = `50` ([Focal length (mm)](#focal-length)): A normal lens keeps the move feeling real.<br>`camera.elevation_deg` = `0` ([Elevation / tilt angle](#elevation)): Level.<br>`camera.camera_move` = `"push-in"` ([Dolly push-in](#push-in)): Moving in feels like leaning in to a secret.<br>`camera.move_speed` = `"slow"` ([Move speed](#move-speed)): Slow and short: about three to five seconds.<br>`camera.easing` = `"in-out"` ([Easing (ease-in / ease-out)](#easing)): The move starts and stops gently. |
+| **New place** `new-place` | Shows where and when we are at the start of a scene: a wide view of the whole place, held still. | `size` = `"establishing"` ([Establishing shot](#establishing-shot)): The first shot of a scene shows where and when we are.<br>`camera.lens_equiv_mm` = `24` ([Focal length (mm)](#focal-length)): A wide lens fits the whole place in.<br>`camera.elevation_deg` = `0` ([Elevation / tilt angle](#elevation)): Level; raise the camera instead of tipping it.<br>`camera.camera_move` = `"static"` ([Locked-off](#locked-off)): Still, so the viewer can take the place in.<br>`timing.transition_in` = `"cut"` ([Transition (cut, dissolve, fade)](#transition)): A cut moves us there at once. |
+| **Dreamy** `dream` | A soft, floating look for a dream or a memory: gentle blur, a slow drift and dissolves in and out. | `camera.camera_move` = `"drift"` ([Drift](#drift)): A slow drift makes the frame feel alive and floating.<br>`camera.move_speed` = `"slow"` ([Move speed](#move-speed)): Slow and calm.<br>`camera.focus_plane` = `{"position":0.5,"height":0.4}` ([Focus band height](#focus-band-height)): A middle-sized sharp stripe, soft above and below.<br>`camera.dof_falloff` = `{"top":"soft","bottom":"soft"}` ([Blur falloff](#blur-falloff)): Soft falloff fades gently, for a dreamy look.<br>`timing.transition_in` = `"dissolve"` ([Transition (cut, dissolve, fade)](#transition)): A dissolve says we have moved in time or into a memory.<br>`timing.transition_out` = `"dissolve"` ([Transition (cut, dissolve, fade)](#transition)): Dissolve back out.<br>`timing.transition_s` = `1` ([Transition length](#transition-length)): One second, one slow blink. |
+| **Panic** `panic` | A raw, nervous shot for a chase or a fright: the camera is carried by hand, close and wide, and things happen fast. | `camera.camera_move` = `"handheld"` ([Handheld](#handheld)): A carried camera shakes a little, which feels nervous and real.<br>`camera.move_speed` = `"fast"` ([Move speed](#move-speed)): Fast feels urgent.<br>`camera.lens_equiv_mm` = `24` ([Focal length (mm)](#focal-length)): A wide lens up close makes space feel tight and wild.<br>`timing.motion_cadence` = `"ones"` ([Ones, twos and threes (motion cadence)](#motion-cadence)): Fast action looks smooth on ones.<br>`timing.transition_out` = `"smash-cut"` ([Transition (cut, dissolve, fade)](#transition)): A sudden cut out keeps the jolt going. |
+| **Map view** `map-view` | Looks straight down at a flat thing, like a desk, a map or a game board, with no shrinking toward the back. | `size` = `"insert"` ([Insert](#insert)): A flat thing fills the frame.<br>`camera.elevation_deg` = `-90` ([Top-down / overhead](#top-down)): Straight down turns a table into a flat map.<br>`camera.projection` = `"orthographic"` ([Projection: perspective vs orthographic / isometric](#projection)): Nothing shrinks with distance, like a map or a game board.<br>`camera.camera_move` = `"static"` ([Locked-off](#locked-off)): Still, so hands working in the frame are easy to follow. |
+| **Something is wrong** `uneasy` | The picture leans sideways so the world feels off balance: a lie, a villain, a shock. | `camera.roll_deg` = `15` ([Dutch angle (roll)](#dutch-angle)): A rolled camera slants the horizon, so the world feels off balance.<br>`camera.camera_move` = `"static"` ([Locked-off](#locked-off)): Still, so the slant reads as a choice, not a mistake. |
+| **Time passing** `time-passing` | Shows time going by fast: the camera holds still while clouds race and shadows swing across the place. | `size` = `"wide"` ([Wide shot / long shot (WS / LS)](#wide-shot)): A wide view shows the place change.<br>`camera.camera_move` = `"static"` ([Locked-off](#locked-off)): A still camera makes the speed of the world stand out.<br>`timing.time_scale` = `30` ([Time scale (time-lapse and slow motion)](#time-scale)): Thirty times real speed: one real minute goes by in two seconds. |
+| **Slow motion** `slow-motion` | One big moment stretched out, like a dropped glass hanging in the air. | `timing.time_scale` = `0.5` ([Time scale (time-lapse and slow motion)](#time-scale)): Half speed: a one-second fall takes two seconds.<br>`timing.motion_cadence` = `"ones"` ([Ones, twos and threes (motion cadence)](#motion-cadence)): Slow motion needs a new drawing every frame to stay smooth. |
+
+## [A] How the film looks
+
+*Also called:* look development. Research task: COA-71.
+
+### Style frame
+<a id="style-frame"></a>
+
+![A small framed picture labeled "target", next to three blank frames with arrows pointing back to it.](assets/film-terms/style-frame.svg)
+
+- **Plain words** One finished test picture that shows exactly how the film should look before you make the rest.
+- **On the picture** Nothing yet. It is the target the real frames must match: colors, line, light, mood.
+- **Pick it when** Before you draw scene one, like choosing a paint sample before painting the whole room.
+- **Not sure?** Make one style frame of your main character in your main place. One is enough to start.
+- **Sketch** A small framed picture labeled "target", next to three blank frames with arrows pointing back to it.
+- **Mistakes** Making ten frames in ten looks. Skipping it and fixing the look later, one frame at a time.
+- **Fills** `registry render surface: look_dev.style_frames`, `registry render surface: look_dev.style_frames[].ref`, `registry render surface: look_dev.style_frames[].shows`, `registry render surface: look_dev.approved_test_frames`
+- **Source** Winder and Dowlatabadi 2019 (pre-production, visual development). Status: `sourced`; COA-71.
+
+### Mood board
+<a id="mood-board"></a>
+
+![A board with nine small squares: photos, color swatches, a texture, one word like "cozy".](assets/film-terms/mood-board.svg)
+
+- **Plain words** A page of pictures, colors and textures that together show the feeling you want.
+- **On the picture** Not a frame itself. It steers the colors and mood of every frame you make later.
+- **Pick it when** At the start, when you can feel the film but cannot describe it yet. Like a collage for a room makeover.
+- **Not sure?** Collect six to twelve images you love, then write one line on why each one is there.
+- **Sketch** A board with nine small squares: photos, color swatches, a texture, one word like "cozy".
+- **Mistakes** Fifty images with no theme. Copying one image on the board instead of using the feeling.
+- **Source** Winder and Dowlatabadi 2019 (visual development). Status: `sourced`; COA-71.
+
+### Reference board
+<a id="reference-board"></a>
+
+![Four photos of bikes, each with a label: "gears", "handlebars", "wheel size", "seat".](assets/film-terms/reference-board.svg)
+
+- **Plain words** A board of other people's pictures that show one exact thing, such as how rain or a kitchen looks.
+- **On the picture** It tells the artist or image tool what to get right. It never gets copied.
+- **Pick it when** You need a detail right, like how a bike's gears look, and a quick look saves guessing.
+- **Not sure?** Make one board per thing, and label each image with what it is there to show.
+- **Sketch** Four photos of bikes, each with a label: "gears", "handlebars", "wheel size", "seat".
+- **Mistakes** No labels, so no one knows what to take from each picture. Shipping a reference image in the film.
+- **Source** Winder and Dowlatabadi 2019 (visual development, rights and clearances). Status: `sourced`; COA-71.
+
+### Look bible
+<a id="look-bible"></a>
+
+![A binder cover titled "Look", with tabs: Characters, Places, Colors, Light, Never.](assets/film-terms/look-bible.svg)
+
+- **Plain words** The one document that collects every rule about how the film looks: colors, lines, light, characters, places.
+- **On the picture** Every frame gets checked against it, so frame one and frame two hundred match.
+- **Pick it when** More than one person or one tool makes pictures for the film, like a recipe book for a team.
+- **Not sure?** Start with one page: style frame, color list, "always" list, "never" list. Grow it as you go.
+- **Sketch** A binder cover titled "Look", with tabs: Characters, Places, Colors, Light, Never.
+- **Mistakes** Writing it once and never updating it. Keeping rules in chat messages instead of the bible.
+- **Source** Winder and Dowlatabadi 2019 (style guide, pre-production). Status: `sourced`; COA-71.
+
+### Turnaround
+<a id="turnaround"></a>
+
+![Four small figures in a row, same height, with faint lines through head, waist and feet.](assets/film-terms/turnaround.svg)
+
+- **Plain words** A set of drawings of one character from the front, side, back and three-quarter view, all the same size.
+- **On the picture** The character keeps the same shape and height whichever way they face.
+- **Pick it when** A character will be seen from more than one side, which is almost always.
+- **Not sure?** Four views: front, three-quarter, side, back. Line up the eyes and feet across all four.
+- **Sketch** Four small figures in a row, same height, with faint lines through head, waist and feet.
+- **Mistakes** Different heights in each view. Only a front view, so the back is guessed every time.
+- **Source** Winder and Dowlatabadi 2019 (model sheets); this repo's prop and wardrobe reference (four-view turnaround). Status: `sourced`; COA-71.
+
+### Color key
+<a id="color-key"></a>
+
+![A strip of five thumbnails, one per scene, each a different blob of colors with the scene number under it.](assets/film-terms/color-key.svg)
+
+- **Plain words** One small painting per scene that fixes the colors and light for that scene.
+- **On the picture** Every frame in that scene shares the same palette and time of day.
+- **Pick it when** A scene changes mood or time, like a sunny morning that turns into a storm.
+- **Not sure?** One color key per scene, painted small and loose. Pick five main colors.
+- **Sketch** A strip of five thumbnails, one per scene, each a different blob of colors with the scene number under it.
+- **Mistakes** Painting detail instead of color. Letting two frames in one scene use different sunsets.
+- **Source** Winder and Dowlatabadi 2019 (color keys, color script). Status: `sourced`; COA-71.
+
+### Style lock
+<a id="style-lock"></a>
+
+![A sticky note with one sentence on it, stuck on the corner of three frames.](assets/film-terms/style-lock.svg)
+
+- **Plain words** One sentence that names the look and tells the image tool what to keep every time.
+- **On the picture** The same line, paint and finish in every frame, because the same sentence goes into every prompt.
+- **Pick it when** Always. It already exists in this tool as a field on each picture type (the tool calls these render surfaces).
+- **Not sure?** Write one sentence: medium, line, color, light. Example: "flat ink lines, soft pastel fills, warm daylight".
+- **Sketch** A sticky note with one sentence on it, stuck on the corner of three frames.
+- **Mistakes** A paragraph instead of a sentence. Changing it halfway through the film.
+- **Source** This repo's continuity card and shot sheet fields; Winder and Dowlatabadi 2019 (style guide). Status: `sourced`; COA-71.
+
+### Reference-only provenance
+<a id="reference-only"></a>
+
+![A photo with a red "REF ONLY" stamp and a line underneath: "from: (link)".](assets/film-terms/reference-only.svg)
+
+- **Plain words** A tag that says where a picture came from and that it is only for looking at, never for copying or showing.
+- **On the picture** Nothing should show it. The tool's checker (the gate) flags a prompt, the text sent to the image tool, naming the reference work.
+- **Pick it when** You saved a frame from a show or an artist's page to study. Like a library book you must give back.
+- **Not sure?** Tag every outside picture "reference only". Write the source link next to it.
+- **Sketch** A photo with a red "REF ONLY" stamp and a line underneath: "from: (link)".
+- **Mistakes** Naming the show in your prompt. Letting a reference image slip into the final film.
+- **Fills** `registry render surface: look_dev.style_frames[].reference_only`, `registry render surface: reference_policy`, `registry render surface: reference_policy.reference_only`
+- **Source** Winder and Dowlatabadi 2019 (rights, clearances and legal review). Status: `sourced`; COA-71.
+
+### License note
+<a id="license-note"></a>
+
+![A card with four blanks: Owner, License, Allowed, Link.](assets/film-terms/license-note.svg)
+
+- **Plain words** A short line saying who owns a picture or font and what you are allowed to do with it.
+- **On the picture** Nothing. It decides whether the picture may appear in your film at all.
+- **Pick it when** Every time you bring in something you did not make, like music, a photo, or a font.
+- **Not sure?** Write "license unknown: reference only, do not ship". Find the answer before it ships.
+- **Sketch** A card with four blanks: Owner, License, Allowed, Link.
+- **Mistakes** Treating "found on the internet" as free. Forgetting fonts and sound.
+- **Fills** `registry render surface: look_dev.style_frames[].license`
+- **Source** Winder and Dowlatabadi 2019 (rights and clearances). Status: `sourced`; COA-71.
+
+### Approval status
+<a id="approval-status"></a>
+
+![Three frames with a label under each: "draft", "approved" with a green check, "rejected" with a red cross.](assets/film-terms/approval-status.svg)
+
+- **Plain words** A word on each picture that says whether it is still a try, is approved, or was turned down.
+- **On the picture** Only approved pictures get copied into the film. Tries and rejects stay out.
+- **Pick it when** Someone has to say yes before art moves on, like a teacher checking a draft.
+- **Not sure?** Three words: draft, approved, rejected. Everything starts as draft.
+- **Sketch** Three frames with a label under each: "draft", "approved" with a green check, "rejected" with a red cross.
+- **Mistakes** Using an unapproved frame because it was handy. Deleting rejected tries instead of keeping them labeled.
+- **Fills** `registry render surface: look_dev.style_frames[].status`
+- **Source** Winder and Dowlatabadi 2019 (approval process, pre-production). Status: `sourced`; COA-71.
+
+
+## [B] The lens
+
+*Also called:* optics. Research task: COA-71.
+
+### Focal length (mm)
+<a id="focal-length"></a>
+
+![Three frames of the same person: 24 (whole room, big nose), 50 (normal), 85 (face fills frame, flat).](assets/film-terms/focal-length.svg)
+
+- **Plain words** A number in millimeters that says how zoomed in your camera is. Small number sees wide; big number sees far and close.
+- **On the picture** Low numbers fit more in and stretch space. High numbers fit less in and flatten space.
+- **Pick it when** A wide room scene wants 24 to 35. A face wants 85. Everyday life looks like 50.
+- **Not sure?** Use 50. It is closest to how your own eyes see, so nothing looks strange.
+- **Sketch** Three frames of the same person: 24 (whole room, big nose), 50 (normal), 85 (face fills frame, flat).
+- **Mistakes** Using a wide lens up close, which bloats faces. Changing the number between two shots of the same moment.
+- **Fills** `shot sheet: camera.lens_equiv_mm`
+- **Source** Nikon, Understanding Focal Length; Brown 2016 (lens chapter). Status: `sourced`; COA-71.
+
+### 35 mm-equivalent focal length
+<a id="lens-equivalent"></a>
+
+![Two cameras, one big and one small, both pointing at one frame labeled "same view = 50 mm eq."](assets/film-terms/lens-equivalent.svg)
+
+- **Plain words** The lens number translated so every camera uses the same scale, the one old film cameras used.
+- **On the picture** Nothing by itself. It makes "50" mean the same view on a phone, a camera, or a software camera.
+- **Pick it when** You are writing lens numbers that another tool or person must read the same way.
+- **Not sure?** Always write the equivalent number. In this tool the lens field is already the equivalent.
+- **Sketch** Two cameras, one big and one small, both pointing at one frame labeled "same view = 50 mm eq."
+- **Mistakes** Copying a phone's real lens number (like 6 mm) into the field. Mixing real and equivalent numbers.
+- **Source** Nikon, Understanding Focal Length (separate FX and DX ranges); Brown 2016 (sensor size and lens). Status: `sourced`; COA-71.
+
+### Angle of view / field of view
+<a id="angle-of-view"></a>
+
+![A camera seen from above with two lines making a pie wedge; wide wedge labeled 24 mm, narrow wedge 85 mm.](assets/film-terms/angle-of-view.svg)
+
+- **Plain words** How wide a slice of the world the camera sees, measured in degrees like a slice of pie.
+- **On the picture** A big angle shows a lot but small. A small angle shows little but big.
+- **Pick it when** Some tools ask for degrees instead of millimeters. 50 mm is about 40 degrees across.
+- **Not sure?** Leave it to the lens number. If a tool wants degrees, use about 40.
+- **Sketch** A camera seen from above with two lines making a pie wedge; wide wedge labeled 24 mm, narrow wedge 85 mm.
+- **Mistakes** Setting both a lens number and an angle that disagree. Using 90 degrees or more, which warps edges.
+- **Also called** angle of view, field of view, fov
+- **Source** Nikon, Understanding Focal Length; Blender manual (lens in mm or as field of view). Status: `sourced`; COA-71.
+
+### Crop factor
+<a id="crop-factor"></a>
+
+![A big rectangle (full frame) with a smaller rectangle inside it (cropped), both around the same picture.](assets/film-terms/crop-factor.svg)
+
+- **Plain words** A multiplier that fixes the lens number when a camera's sensor, the chip that catches the picture, is smaller than old film.
+- **On the picture** A smaller sensor sees a tighter view from the same lens, as if zoomed in.
+- **Pick it when** You copy a lens number from a real small camera and need the equivalent. Phones and small cameras have one.
+- **Not sure?** Use 1.0, which means full frame (the old film size) and no fixing needed. Write equivalent numbers and forget it.
+- **Sketch** A big rectangle (full frame) with a smaller rectangle inside it (cropped), both around the same picture.
+- **Mistakes** Applying it twice. Applying it to a number that was already equivalent.
+- **Source** Nikon, Understanding Focal Length (separate FX and DX ranges); Brown 2016. Status: `sourced`; COA-71.
+
+### Aperture (f-stop)
+<a id="aperture"></a>
+
+![Two circles, one wide open labeled f/2, one a small dot labeled f/16, each above a frame with blurry or sharp trees.](assets/film-terms/aperture.svg)
+
+- **Plain words** How big the hole in the lens is, written as f and a number. Small number, big hole; big number, small hole.
+- **On the picture** A small number (f/2) blurs the background a lot. A big number (f/11) keeps everything sharp.
+- **Pick it when** One face must pop from a busy street: f/2. A whole landscape must stay sharp: f/11.
+- **Not sure?** Use f/5.6. It gives a little softness behind the subject without hiding the place.
+- **Sketch** Two circles, one wide open labeled f/2, one a small dot labeled f/16, each above a frame with blurry or sharp trees.
+- **Mistakes** Thinking a bigger number means more blur. Blurring so hard the room disappears.
+- **Also called** f-stop
+- **Source** Nikon, Understanding Maximum Aperture; Blender manual (F-Stop: lower values give more blur). Status: `sourced`; COA-71.
+
+### T-stop
+<a id="t-stop"></a>
+
+![A lens ring marked "T2.8" next to one marked "f/2.8", with an about-equals sign and "about the same blur".](assets/film-terms/t-stop.svg)
+
+- **Plain words** Like the f-stop, but measured by how much light really gets through the glass. Used on movie lenses.
+- **On the picture** Brightness matches from lens to lens. The blur is about the same as at the same f-stop.
+- **Pick it when** You are matching real movie footage shot with real lenses. Software cameras do not need it.
+- **Not sure?** Ignore it and use the f-stop. In this tool, only the f-stop matters.
+- **Sketch** A lens ring marked "T2.8" next to one marked "f/2.8", with an about-equals sign and "about the same blur".
+- **Mistakes** Treating T and f numbers as two different settings. Filling both with different values.
+- **Source** Brown 2016 (lens chapter, f-stops and T-stops). Status: `sourced`; COA-71.
+
+### Focus distance
+<a id="focus-distance"></a>
+
+![Camera on the left, a dotted line to a face on the right, a label "focus: 3 m" on the line.](assets/film-terms/focus-distance.svg)
+
+- **Plain words** How far from the camera the sharpest point is, in the scene's own units like meters or feet.
+- **On the picture** Whatever sits at that distance is crisp. Things nearer or farther go soft.
+- **Pick it when** Always. Put it on the thing that matters, usually the eyes of the character who is talking.
+- **Not sure?** Set it to the main character's eyes. Many tools let you pick an object instead of a number.
+- **Sketch** Camera on the left, a dotted line to a face on the right, a label "focus: 3 m" on the line.
+- **Mistakes** Focus on the wall behind the character. Forgetting to move it when the character walks closer.
+- **Source** Blender manual (focus object, focus distance); Brown 2016 (lens chapter). Status: `sourced`; COA-71.
+
+### Focal plane / plane of focus
+<a id="focal-plane"></a>
+
+![Camera seen from above, a straight line in front of it, two figures standing exactly on the line.](assets/film-terms/focal-plane.svg)
+
+- **Plain words** An invisible flat wall at the focus distance. Everything touching that wall is sharpest.
+- **On the picture** A thin sharp slice of the scene, square to the camera, with softness in front and behind.
+- **Pick it when** Two characters must both be sharp: put them the same distance from the camera, on the same wall.
+- **Not sure?** Let it sit on the main character's face. You rarely set it apart from focus distance.
+- **Sketch** Camera seen from above, a straight line in front of it, two figures standing exactly on the line.
+- **Mistakes** One character a step closer, so one face is soft. Expecting a tilted or curved wall; it is flat unless the lens tilts.
+- **Also called** focal plane, plane of focus
+- **Source** Brown 2016 (lens chapter); Canon, tilt and shift on TS-E lenses (the plane tilts only with tilt). Status: `sourced`; COA-71.
+
+### Depth of field
+<a id="depth-of-field"></a>
+
+![A row of fence posts; in one frame only the middle post is sharp, in another all posts are sharp.](assets/film-terms/depth-of-field.svg)
+
+- **Plain words** How much of the scene, from near to far, looks sharp at once.
+- **On the picture** Shallow: one sharp face, soft everything else. Deep: sharp from the flowers to the mountains.
+- **Pick it when** Shallow for feelings and faces. Deep for places, crowds and action you must follow.
+- **Not sure?** Medium. Use f/5.6 and a 50 lens; the character is sharp and the room still reads.
+- **Sketch** A row of fence posts; in one frame only the middle post is sharp, in another all posts are sharp.
+- **Mistakes** Shallow focus on a group, so half the faces are soft. Blur that hides where the scene happens.
+- **Source** Nikon, Understanding Maximum Aperture; Brown 2016 (depth of field). Status: `sourced`; COA-71.
+
+### Circle of confusion
+<a id="circle-of-confusion"></a>
+
+![A dot that grows into a soft disc in three steps, with a line marking "still looks sharp" after step two.](assets/film-terms/circle-of-confusion.svg)
+
+- **Plain words** How big a point of light can smear before your eye calls it blurry. It sets where "sharp" ends.
+- **On the picture** A bigger allowed smear counts more of the scene as sharp; a smaller one counts less.
+- **Pick it when** Almost never by hand. Tools use it inside their depth of field math.
+- **Not sure?** Leave the tool's default. For full frame it is about 0.03 mm.
+- **Sketch** A dot that grows into a soft disc in three steps, with a line marking "still looks sharp" after step two.
+- **Mistakes** Changing it to get more blur; use the f-stop instead. Thinking it is a visible circle in the shot.
+- **Source** Brown 2016 (depth of field, circle of confusion). Status: `sourced`; COA-71.
+
+### Hyperfocal distance
+<a id="hyperfocal-distance"></a>
+
+![Camera at left, a bracket from a midpoint to a far mountain labeled "all sharp".](assets/film-terms/hyperfocal-distance.svg)
+
+- **Plain words** The focus distance where everything from about half that distance to the far horizon stays sharp.
+- **On the picture** Nothing soft from the middle ground to the far distance. Good for big places.
+- **Pick it when** A landscape or city shot with no single character, like a view from a hill.
+- **Not sure?** Do not use it. Focus on the character; let the tool handle the rest.
+- **Sketch** Camera at left, a bracket from a midpoint to a far mountain labeled "all sharp".
+- **Mistakes** Using it for a face scene, so the face is as sharp as the trash can behind it. Mixing it up with "far focus".
+- **Source** Brown 2016 (depth of field, hyperfocal distance). Status: `sourced`; COA-71.
+
+### Bokeh
+<a id="bokeh"></a>
+
+![A dark frame with a sharp face outline and a cluster of soft glowing circles behind it.](assets/film-terms/bokeh.svg)
+
+- **Plain words** The look of the blurry parts of the picture, especially how out-of-focus lights turn into soft discs.
+- **On the picture** Street lights behind a face become round glowing circles. Blur looks creamy or busy.
+- **Pick it when** Night scenes with lights behind the character, like a city street or fairy lights.
+- **Not sure?** Round and soft. Most tools do this by default when you add blur.
+- **Sketch** A dark frame with a sharp face outline and a cluster of soft glowing circles behind it.
+- **Mistakes** Asking for bokeh in a bright, sharp scene; there is nothing to blur. Hexagon shapes when the look is soft.
+- **Fills** `shot sheet: camera.bokeh`
+- **Source** Blender manual (aperture blades shape the bokeh); Brown 2016 (lens chapter). Status: `sourced`; COA-71.
+
+### Tilt-shift
+<a id="tilt-shift"></a>
+
+![A camera with its lens pushed up (shift) in one drawing and tipped forward (tilt) in another.](assets/film-terms/tilt-shift.svg)
+
+- **Plain words** A lens that can tip or slide sideways instead of staying square to the camera.
+- **On the picture** Tilt moves the sharp slice so it leans, or shrinks to a thin band. Shift straightens tall buildings.
+- **Pick it when** Tall buildings whose sides must stay straight, or a "toy town" look with a thin sharp band.
+- **Not sure?** Off. Keep the lens square. Use the miniature controls below if you want the toy look.
+- **Sketch** A camera with its lens pushed up (shift) in one drawing and tipped forward (tilt) in another.
+- **Mistakes** Using tilt and expecting straight buildings; that is shift. Overdoing it so the picture looks broken.
+- **Source** Canon, The Principles of Tilt and Shift on TS-E lenses. Status: `sourced`; COA-71.
+
+### Scheimpflug principle
+<a id="scheimpflug"></a>
+
+![Three lines (lens, sensor, sharp slice) drawn so they all cross at one point.](assets/film-terms/scheimpflug.svg)
+
+- **Plain words** The geometry rule behind tilt: when the lens tips, the sharp slice tips too, and the three planes meet in one line.
+- **On the picture** You can make a table top sharp from near edge to far edge, or make only a thin stripe sharp.
+- **Pick it when** You need a tilted sharp slice on purpose, like a long table seen from one end.
+- **Not sure?** Skip it. It is the "why" behind tilt, not a setting you type in.
+- **Sketch** Three lines (lens, sensor, sharp slice) drawn so they all cross at one point.
+- **Mistakes** Trying to set it as a number. Using it when a deeper depth of field would do the same job.
+- **Source** Canon, tilt and shift on TS-E lenses (tilting the plane of focus); Brown 2016. Status: `sourced`; COA-71.
+
+### Miniature faking (synthetic tilt-shift)
+<a id="miniature-faking"></a>
+
+![A city from above: a crisp middle stripe, blurry roofs at top, blurry street at bottom.](assets/film-terms/miniature-faking.svg)
+
+- **Plain words** A fake tilt-shift blur that makes a real-size scene look like a tiny model, with a sharp band and soft top and bottom.
+- **On the picture** Streets look like toys. Only a flat stripe is sharp; above and below melts away.
+- **Pick it when** You want a "toy town" or model-railway feeling, like a city seen from a tall roof.
+- **Not sure?** Off. If you try it, use it from a high angle; it barely works at eye level.
+- **Sketch** A city from above: a crisp middle stripe, blurry roofs at top, blurry street at bottom.
+- **Mistakes** Using it at eye level, which just looks like bad focus. Making the sharp band too thin to read faces.
+- **Also called** synthetic tilt-shift
+- **Source** Canon, tilt and shift on TS-E lenses (tilt to restrict sharpness); Blender manual (depth of field). Status: `sourced`; COA-71.
+
+### Focus band position
+<a id="focus-band-position"></a>
+
+![A frame with a flat bar; a ruler at the side marked 0 at the bottom, 1 at the top, bar at 0.5.](assets/film-terms/focus-band-position.svg)
+
+- **Plain words** Where the sharp stripe sits in the frame, from 0 at the bottom to 1 at the top.
+- **On the picture** Whatever lies on that stripe is sharp; the picture softens away from it.
+- **Pick it when** Your subject is not in the middle, like a character low in the frame at 0.3.
+- **Not sure?** 0.5, the middle. Then move it until it lands on your character.
+- **Sketch** A frame with a flat bar; a ruler at the side marked 0 at the bottom, 1 at the top, bar at 0.5.
+- **Mistakes** Leaving it in the middle while the character stands at the bottom. Typing pixels instead of a 0 to 1 number.
+- **Fills** `shot sheet: camera.focus_plane.position`
+- **Source** Canon, tilt and shift (the sharp zone follows the tilted plane); this repo's shot sheet fields. Status: `sourced`; COA-71.
+
+### Focus band height
+<a id="focus-band-height"></a>
+
+![Two frames: one with a thin sharp bar, one with a bar a third of the frame tall.](assets/film-terms/focus-band-height.svg)
+
+- **Plain words** How tall the sharp stripe is, as a share of the frame, from 0 to 1.
+- **On the picture** A thin band (0.15) is a strong toy look. A tall band (0.6) is gentle and mostly sharp.
+- **Pick it when** A thin band for a model-town feel; a tall band when a face must stay fully sharp.
+- **Not sure?** About 0.33, one third of the frame. Faces stay readable and the effect still shows.
+- **Sketch** Two frames: one with a thin sharp bar, one with a bar a third of the frame tall.
+- **Mistakes** A band thinner than the character's head. Setting height but forgetting position.
+- **Fills** `shot sheet: camera.focus_plane.height`
+- **Source** Canon, tilt and shift (tilt restricts sharpness to a narrow part); Blender manual (depth of field). Status: `sourced`; COA-71.
+
+### Blur falloff
+<a id="blur-falloff"></a>
+
+![A gray bar that fades to white slowly on one side and in a sharp step on the other, labeled soft and hard, with the sharp part marked.](assets/film-terms/blur-falloff.svg)
+
+- **Plain words** How fast the picture goes from sharp to blurry as you leave the sharp stripe.
+- **On the picture** Soft falloff fades gently. Hard falloff snaps from crisp to mush in a few lines.
+- **Pick it when** Gentle for a dreamy look. Hard for a strong toy look or a comic-style focus stripe.
+- **Not sure?** Medium, and the same on top and bottom. It reads as a real lens.
+- **Choices** `none`: no blur at all; `soft`: fades gently; `medium`: like a real lens; `hard`: snaps from sharp to blurry, a strong toy look.
+- **Sketch** A gray bar that fades to white slowly on one side and in a sharp step on the other, labeled soft and hard, with the sharp part marked.
+- **Mistakes** Different top and bottom falloff by accident. Hard falloff across a face.
+- **Fills** `shot sheet: camera.dof_falloff`, `shot sheet: camera.dof_falloff.top`, `shot sheet: camera.dof_falloff.bottom`
+- **Source** Blender manual (depth of field); Brown 2016 (depth of field is a gradual zone, not an edge). Status: `sourced`; COA-71.
+
+### Lens distortion: barrel
+<a id="barrel-distortion"></a>
+
+![A square grid whose outer lines bulge outward like a barrel.](assets/film-terms/barrel-distortion.svg)
+
+- **Plain words** Straight lines bow outward, as if the picture were wrapped around a barrel. Common on wide lenses.
+- **On the picture** Door frames and horizons bulge. Faces near the edge look stretched.
+- **Pick it when** You want a cheap action-camera or fisheye feel, like a skateboard video.
+- **Not sure?** None. Keep lines straight, which is also what most image tools do.
+- **Sketch** A square grid whose outer lines bulge outward like a barrel.
+- **Mistakes** Adding it to a tidy indoor scene by accident. Combining it with a wide lens on a face.
+- **Also called** lens distortion, barrel
+- **Source** Zeiss, Distortion (Hönlinger and Nasse); Brown 2016 (lens chapter). Status: `sourced`; COA-71.
+
+### Lens distortion: pincushion
+<a id="pincushion-distortion"></a>
+
+![A square grid whose outer lines pinch inward like a pincushion.](assets/film-terms/pincushion-distortion.svg)
+
+- **Plain words** Straight lines bend inward toward the center, like a cushion pulled tight in the middle. Common on long lenses.
+- **On the picture** Edges of walls curve in. Usually small, but it ruins straight buildings.
+- **Pick it when** Almost never on purpose. Only when matching real footage from a long zoom lens.
+- **Not sure?** None. Leave distortion at zero.
+- **Sketch** A square grid whose outer lines pinch inward like a pincushion.
+- **Mistakes** Confusing it with barrel; the bend goes the other way. Trying to fix it with the lens number.
+- **Also called** lens distortion, pincushion
+- **Source** Zeiss, Distortion (Hönlinger and Nasse). Status: `sourced`; COA-71.
+
+### Projection: perspective vs orthographic / isometric
+<a id="projection"></a>
+
+![Two cubes: one with edges converging (perspective), one with edges parallel (orthographic), tipped so three faces show.](assets/film-terms/projection.svg)
+
+- **Plain words** Perspective means far things look smaller, as they do to your eyes. Orthographic means things keep the same size however far away they are. Isometric is one tipped orthographic view.
+- **On the picture** Perspective: roads narrow to a point. Orthographic: parallel lines stay parallel, like a map or a game board.
+- **Pick it when** Perspective for stories. Orthographic or isometric for maps, diagrams, or a game-like look.
+- **Not sure?** Perspective. It is how people see, and every other term here assumes it.
+- **Choices** `perspective`: far things look smaller, like real eyes; `orthographic`: size never changes with distance, like a map or a game board.
+- **Sketch** Two cubes: one with edges converging (perspective), one with edges parallel (orthographic), tipped so three faces show.
+- **Mistakes** Mixing orthographic frames into a perspective film; the jump is jarring. Setting a lens number on an orthographic camera, which does nothing.
+- **Fills** `shot sheet: camera.projection`
+- **Also called** projection, perspective vs orthographic, isometric
+- **Source** Blender manual, camera types (perspective, orthographic). Status: `sourced`; COA-71.
+
+
+## [C] Where the camera stands and what the frame holds
+
+*Also called:* camera position and framing. Research task: COA-71.
+
+### Camera height
+<a id="camera-height"></a>
+
+![A side view: a figure, a camera on a stand at the figure's eye line, a label with the height.](assets/film-terms/camera-height.svg)
+
+- **Plain words** How high off the ground the camera sits, in the scene's units, such as meters.
+- **On the picture** At eye height, people look like equals. Lower makes them tall; higher makes them small.
+- **Pick it when** Always. A child's story at a child's eye height feels like being that child.
+- **Not sure?** The main character's eye height, even if they are small or sitting. A standing adult's is about 1.6 meters.
+- **Sketch** A side view: a figure, a camera on a stand at the figure's eye line, a label with the height.
+- **Mistakes** Adult eye height for a scene about a dog or a child. Changing height between two shots of one talk.
+- **Fills** `shot sheet: camera.height_m`
+- **Source** Brown 2016 (camera angles and height); Mercado 2013. Status: `sourced`; COA-71.
+
+### Elevation / tilt angle
+<a id="elevation"></a>
+
+![A camera seen from the side with a curved arrow; "+20" above, "-20" below, "0" in line with the ground.](assets/film-terms/elevation.svg)
+
+- **Plain words** How far the camera is tipped up or down, in degrees. Zero is level. Down is a minus number, so 15 down is -15.
+- **On the picture** Tip down and you see floor and the tops of heads. Tip up and you see ceiling and chins.
+- **Pick it when** A tall tower needs tipping up. A tabletop needs tipping down.
+- **Not sure?** 0 degrees, level, unless you chose a high or low angle on purpose. Otherwise raise or lower the camera, do not tip it.
+- **Sketch** A camera seen from the side with a curved arrow; "+20" above, "-20" below, "0" in line with the ground.
+- **Mistakes** Tipping up at a building so its walls lean inward. Tipping instead of moving the camera up.
+- **Fills** `shot sheet: camera.elevation_deg`
+- **Also called** elevation, tilt angle
+- **Source** Brown 2016 (camera angles); Mercado 2013 (high and low angle shots). Status: `sourced`; COA-71.
+
+### High angle
+<a id="high-angle"></a>
+
+![Camera high at left looking down a slanted line onto a small figure.](assets/film-terms/high-angle.svg)
+
+- **Plain words** The camera looks down on the subject from above their eye height.
+- **On the picture** The subject looks smaller, weaker, or alone. You see more floor.
+- **Pick it when** A character feels lost or small, like a kid alone in a big hallway.
+- **Not sure?** Use a gentle one, about 15 degrees down. Big angles shout.
+- **Sketch** Camera high at left looking down a slanted line onto a small figure.
+- **Mistakes** Using it on the hero in their strong moment. Using it on everyone, so nobody looks strong.
+- **Source** Mercado 2013 (high angle); Brown 2016. Status: `sourced`; COA-71.
+
+### Low angle
+<a id="low-angle"></a>
+
+![Camera low at left looking up a slanted line at a tall figure against the sky.](assets/film-terms/low-angle.svg)
+
+- **Plain words** The camera looks up at the subject from below their eye height.
+- **On the picture** The subject looks bigger, stronger, or scary. You see more ceiling or sky.
+- **Pick it when** A character takes charge or a monster appears, like a giant stepping over you.
+- **Not sure?** Gentle, about 15 degrees up. Save steep angles for the biggest moments.
+- **Sketch** Camera low at left looking up a slanted line at a tall figure against the sky.
+- **Mistakes** Low angle on a sad, small moment. Shooting up so close that the nose and chin bloat.
+- **Source** Mercado 2013 (low angle); Brown 2016. Status: `sourced`; COA-71.
+
+### Bird's-eye view
+<a id="birds-eye-view"></a>
+
+![A town square from far above, tiny figures as dots, long shadows.](assets/film-terms/birds-eye-view.svg)
+
+- **Plain words** The camera is very high and looks almost straight down, like a bird flying over.
+- **On the picture** People turn into dots and patterns. You see the layout of the whole place.
+- **Pick it when** Showing a maze, a crowd, or how far apart two people are.
+- **Not sure?** Do not use it for talking scenes. Use a wide shot at eye height instead.
+- **Sketch** A town square from far above, tiny figures as dots, long shadows.
+- **Mistakes** Using it so often it stops feeling special. Faces cannot be read, so no dialogue here.
+- **Source** Mercado 2013 (high angle, extreme long shot); Brown 2016. Status: `sourced`; COA-71.
+
+### Top-down / overhead
+<a id="top-down"></a>
+
+![A camera drawn above a table, arrow straight down, the table shown as a flat rectangle with objects.](assets/film-terms/top-down.svg)
+
+- **Plain words** The camera points straight down, 90 degrees, at a flat surface or a person below.
+- **On the picture** A table or a bed becomes a flat map. Bodies look squashed.
+- **Pick it when** Hands working on a desk, a recipe, a map, or someone lying on a bed.
+- **Not sure?** Only for flat things like desks and maps. Faces look odd from straight above.
+- **Sketch** A camera drawn above a table, arrow straight down, the table shown as a flat rectangle with objects.
+- **Mistakes** Trying to show a face this way. Forgetting the camera's shadow would fall into the shot.
+- **Also called** top-down, overhead
+- **Source** Brown 2016 (camera angles, overhead); Mercado 2013. Status: `sourced`; COA-71.
+
+### Azimuth
+<a id="azimuth"></a>
+
+![A top-down circle around a figure, marks at 0 (front), 45, 90 (side), 180 (back), camera at 45.](assets/film-terms/azimuth.svg)
+
+- **Plain words** Which way around the character the camera stands, in degrees like a compass: 0 is straight in front.
+- **On the picture** 0 is a face-on view. 45 shows the face and one cheek. 90 is a profile. 180 is the back.
+- **Pick it when** Two people talking: one at 45 to the left, the other at 45 to the right.
+- **Not sure?** 45 degrees, the three-quarter view. It shows the face and gives it shape.
+- **Sketch** A top-down circle around a figure, marks at 0 (front), 45, 90 (side), 180 (back), camera at 45.
+- **Mistakes** Face-on at 0 for every shot, which looks like a passport photo. Jumping past 90 and flipping which way people face.
+- **Fills** `shot sheet: camera.azimuth_deg`
+- **Source** Brown 2016 (frontal, three-quarter and profile angles). Status: `sourced`; COA-71.
+
+### Dutch angle (roll)
+<a id="dutch-angle"></a>
+
+![A frame with the horizon drawn at a 15 degree slant and a leaning lamppost.](assets/film-terms/dutch-angle.svg)
+
+- **Plain words** The camera is rolled sideways so the horizon slants.
+- **On the picture** Walls and floors tilt. The world feels off balance or dangerous.
+- **Pick it when** Something is wrong: a lie, a dream, a villain, a sudden shock.
+- **Not sure?** 0 degrees, level. Tilting by mistake is the most common framing error.
+- **Sketch** A frame with the horizon drawn at a 15 degree slant and a leaning lamppost.
+- **Mistakes** A small accidental tilt that just looks sloppy. Using it in a calm scene.
+- **Fills** `shot sheet: camera.roll_deg`
+- **Also called** roll
+- **Source** Mercado 2013 (canted shot); Brown 2016. Status: `sourced`; COA-71.
+
+### Extreme close-up (ECU)
+<a id="extreme-close-up"></a>
+
+![A frame holding only a pair of eyes, eyebrows cut off at the top.](assets/film-terms/extreme-close-up.svg)
+
+- **Plain words** The frame shows one small part, like just the eyes or a hand on a key.
+- **On the picture** That detail fills the screen. Nothing else is visible.
+- **Pick it when** One tiny thing matters: a tear, a trembling finger, a phone screen.
+- **Not sure?** Hold it short and use it once. Follow it with a wider shot so viewers know where they are.
+- **Sketch** A frame holding only a pair of eyes, eyebrows cut off at the top.
+- **Mistakes** Living in it, so the audience loses the room. Cutting through the face at the mouth or chin.
+- **Fills** it is one choice of a field: write `extreme close-up`.
+- **Also called** ecu
+- **Source** Mercado 2013 (extreme close up); Brown 2016 (shot sizes). Status: `sourced`; COA-71.
+
+### Close-up (CU)
+<a id="close-up"></a>
+
+![A frame with a head and the top of the shoulders, a little space above the hair.](assets/film-terms/close-up.svg)
+
+- **Plain words** The frame holds the face from about the shoulders up.
+- **On the picture** Every feeling on the face is readable. The background is just a hint.
+- **Pick it when** A character hears bad news or decides something. Feelings time.
+- **Not sure?** Use it for reactions, not for action. Cut the frame at mid chest, not at the neck.
+- **Sketch** A frame with a head and the top of the shoulders, a little space above the hair.
+- **Mistakes** Cutting at the neck, which looks like a floating head. Too much empty space above the head.
+- **Fills** it is one choice of a field: write `close-up`.
+- **Also called** cu
+- **Source** Mercado 2013 (close up); Brown 2016. Status: `sourced`; COA-71.
+
+### Medium close-up (MCU)
+<a id="medium-close-up"></a>
+
+![A frame cut just below the armpits, head near the top third.](assets/film-terms/medium-close-up.svg)
+
+- **Plain words** The frame holds the head and chest, cut around mid chest.
+- **On the picture** The face still reads clearly and you see a bit of posture and clothes.
+- **Pick it when** Ordinary talking scenes, like two friends across a table.
+- **Not sure?** This or the medium shot are the safest for dialogue. Pick this when the face matters more.
+- **Sketch** A frame cut just below the armpits, head near the top third.
+- **Mistakes** Cutting exactly at the elbows or the chin. Mixing it with a medium shot of the same person mid-sentence.
+- **Fills** it is one choice of a field: write `medium close-up`.
+- **Also called** mcu
+- **Source** Mercado 2013 (medium close up); Brown 2016. Status: `sourced`; COA-71.
+
+### Medium shot (MS)
+<a id="medium-shot"></a>
+
+![A frame cut at the waist, hands visible, head below the top edge.](assets/film-terms/medium-shot.svg)
+
+- **Plain words** The frame holds a person from about the waist up.
+- **On the picture** You see the face and the hands. Gestures and props read.
+- **Pick it when** Someone talks while doing something, like cooking or holding a map.
+- **Not sure?** This is the default shot size for most scenes. Start here and move in or out.
+- **Sketch** A frame cut at the waist, hands visible, head below the top edge.
+- **Mistakes** Cutting at the knees or exactly at the waist joint. Using only medium shots, which feels flat.
+- **Fills** it is one choice of a field: write `medium`.
+- **Also called** ms
+- **Source** Mercado 2013 (medium shot); Brown 2016. Status: `sourced`; COA-71.
+
+### Medium wide / cowboy shot (MWS)
+<a id="medium-wide-shot"></a>
+
+![A frame cut at mid thigh, with a belt and holster clearly inside the frame.](assets/film-terms/medium-wide-shot.svg)
+
+- **Plain words** The frame holds a person from mid thigh up, named for westerns that needed the gun belt in view.
+- **On the picture** Body language shows, and anything on the hips or in the hands is visible.
+- **Pick it when** Stance matters: a standoff, a dance step, a tool on a belt.
+- **Not sure?** Use a medium shot unless the hips or a belt item must be seen.
+- **Sketch** A frame cut at mid thigh, with a belt and holster clearly inside the frame.
+- **Mistakes** Cutting right at the knees. Using it for a close emotional beat.
+- **Fills** it is one choice of a field: write `medium wide`.
+- **Also called** medium wide, cowboy shot, mws
+- **Source** Brown 2016 (shot sizes, cowboy shot); Mercado 2013 (medium long shot). Status: `sourced`; COA-71.
+
+### Wide shot / long shot (WS / LS)
+<a id="wide-shot"></a>
+
+![A frame with a full standing figure, floor under the feet, a doorway and furniture around.](assets/film-terms/wide-shot.svg)
+
+- **Plain words** The whole person is in the frame, head to feet, with some of the place around them.
+- **On the picture** You see where they are and how they move. Faces are small.
+- **Pick it when** Showing the place, a walk, a dance, or how two people stand apart.
+- **Not sure?** Open each scene with one so people know where they are. Then move in.
+- **Sketch** A frame with a full standing figure, floor under the feet, a doorway and furniture around.
+- **Mistakes** Cutting off the feet. Expecting the audience to read a small face's expression.
+- **Fills** it is one choice of a field: write `wide`.
+- **Also called** wide shot, long shot, ws, ls
+- **Source** Mercado 2013 (long shot); Brown 2016. Status: `sourced`; COA-71.
+
+### Extreme wide shot (EWS / ELS)
+<a id="extreme-wide-shot"></a>
+
+![A frame of hills and sky with a tiny figure on a road, smaller than a fingernail.](assets/film-terms/extreme-wide-shot.svg)
+
+- **Plain words** The place is the subject; people are tiny or not even there.
+- **On the picture** Sky, land or city fill the frame. A figure is a speck that shows scale.
+- **Pick it when** The story moves to a new place, or someone is alone in a big world.
+- **Not sure?** One per new location, held a few seconds. Skip it inside small rooms.
+- **Sketch** A frame of hills and sky with a tiny figure on a road, smaller than a fingernail.
+- **Mistakes** Trying to tell a feeling with it; faces are gone. Using it in a tiny room where it cannot exist.
+- **Fills** it is one choice of a field: write `extreme wide`.
+- **Also called** ews, els
+- **Source** Mercado 2013 (extreme long shot); Brown 2016. Status: `sourced`; COA-71.
+
+### Establishing shot
+<a id="establishing-shot"></a>
+
+![A school front at morning, bus pulling up, sun low, frame labeled "Scene 3 start".](assets/film-terms/establishing-shot.svg)
+
+- **Plain words** The first shot of a scene that shows where and when we are.
+- **On the picture** The whole place, often wide, with clues to time of day and weather.
+- **Pick it when** The scene jumps to a new place or a new time, like "next morning, at school".
+- **Not sure?** Start every new location with one wide shot. Two or three seconds is enough.
+- **Sketch** A school front at morning, bus pulling up, sun low, frame labeled "Scene 3 start".
+- **Mistakes** Skipping it, so viewers do not know they moved. Making it so long the scene stalls.
+- **Fills** it is one choice of a field: write `establishing`.
+- **Source** Mercado 2013 (establishing shot); Brown 2016. Status: `sourced`; COA-71.
+
+### Insert
+<a id="insert"></a>
+
+![A frame of a hand holding a note with big readable words, nothing else.](assets/film-terms/insert.svg)
+
+- **Plain words** A short close shot of an object or detail cut into the scene, like a note or a clock.
+- **On the picture** The object fills the frame for a moment so everyone sees it clearly.
+- **Pick it when** The audience must read or notice a thing, like a text message or a key turning.
+- **Not sure?** Keep it under two seconds and match the light of the scene around it.
+- **Sketch** A frame of a hand holding a note with big readable words, nothing else.
+- **Mistakes** An insert lit differently from the scene. Showing a detail nobody needs.
+- **Fills** it is one choice of a field: write `insert`.
+- **Source** Brown 2016 (shot types, inserts); Mercado 2013. Status: `sourced`; COA-71.
+
+### Two-shot
+<a id="two-shot"></a>
+
+![Two figures side by side from the waist up, slightly angled toward each other.](assets/film-terms/two-shot.svg)
+
+- **Plain words** A frame that holds two people at once.
+- **On the picture** You see both faces and the space between them. Their distance tells the relationship.
+- **Pick it when** Two characters talk or react together, like sharing a secret or an argument.
+- **Not sure?** Medium two-shot, both from the waist up, a little room between them.
+- **Sketch** Two figures side by side from the waist up, slightly angled toward each other.
+- **Mistakes** One person cut in half at the edge. Both facing the camera like a photo instead of each other.
+- **Fills** it is one choice of a field: write `two-shot`.
+- **Source** Mercado 2013 (two shot); Brown 2016. Status: `sourced`; COA-71.
+
+### Over-the-shoulder (OTS)
+<a id="over-the-shoulder"></a>
+
+![A dark shoulder and head edge at lower left, a lit face at right center.](assets/film-terms/over-the-shoulder.svg)
+
+- **Plain words** The camera looks past one person's shoulder at the other person's face.
+- **On the picture** A blurry shoulder and ear at the edge; the other face clear in the middle.
+- **Pick it when** Conversations. Pair it with the mirror shot from the other side.
+- **Not sure?** Put the shoulder in the left third for one person and the right third for the other.
+- **Sketch** A dark shoulder and head edge at lower left, a lit face at right center.
+- **Mistakes** Shoulder covering half the frame. Jumping to the other side of the pair, so they swap places (see the 180-degree rule).
+- **Fills** it is one choice of a field: write `over-the-shoulder`.
+- **Also called** ots
+- **Source** Mercado 2013 (over the shoulder); Brown 2016. Status: `sourced`; COA-71.
+
+### Point of view (POV)
+<a id="point-of-view"></a>
+
+![Three small frames: a face looking left; what they see; the face reacting.](assets/film-terms/point-of-view.svg)
+
+- **Plain words** The camera shows exactly what a character sees, as if we were inside their head.
+- **On the picture** No sign of the character. Their hands may appear. The view moves as they would.
+- **Pick it when** We should feel what they feel: peeking through a door, reading a letter, falling.
+- **Not sure?** Show the character looking first, then the POV, then their reaction. That tells us whose eyes these are.
+- **Sketch** Three small frames: a face looking left; what they see; the face reacting.
+- **Mistakes** A POV with no shot of who is looking. Camera height that does not match the character's eyes.
+- **Fills** it is one choice of a field: write `point of view`.
+- **Also called** pov
+- **Source** Mercado 2013 (subjective shot); Brown 2016 (POV). Status: `sourced`; COA-71.
+
+### Headroom
+<a id="headroom"></a>
+
+![Three frames: too much space above the head, none at all, and a correct small gap with a check mark and the eyes on the top third line.](assets/film-terms/headroom.svg)
+
+- **Plain words** The empty space between the top of the head and the top of the frame.
+- **On the picture** A little space looks natural. Too much makes the person sink; none makes them cramped.
+- **Pick it when** Every shot with a person in it. Tighter shots need less; wider shots need more.
+- **Not sure?** Eyes about one third down from the top. That gives the right headroom in most sizes.
+- **Sketch** Three frames: too much space above the head, none at all, and a correct small gap with a check mark and the eyes on the top third line.
+- **Mistakes** Centering the head, which leaves a huge gap above it. Chopping off the top of the hair in a medium shot.
+- **Source** Mercado 2013 (headroom, composition basics); Brown 2016. Status: `sourced`; COA-71.
+
+### Lead room / nose room
+<a id="lead-room"></a>
+
+![A profile face on the left third, empty space on the right, arrow from nose into the space.](assets/film-terms/lead-room.svg)
+
+- **Plain words** Extra space in front of a face or a moving thing, on the side it looks or travels toward.
+- **On the picture** A person looking right sits a bit left, so they have room to look into.
+- **Pick it when** Someone looks or walks sideways, like a cyclist or a character in profile.
+- **Not sure?** Put the character on the third away from where they face. Leave the open side for their gaze.
+- **Sketch** A profile face on the left third, empty space on the right, arrow from nose into the space.
+- **Mistakes** Face jammed against the edge it looks at. Lead room on the wrong side, so they look out of frame.
+- **Also called** lead room, nose room
+- **Source** Mercado 2013 (lead room, look room); Brown 2016. Status: `sourced`; COA-71.
+
+### Rule of thirds
+<a id="rule-of-thirds"></a>
+
+![A frame with two vertical and two horizontal lines, a face at the top-left crossing.](assets/film-terms/rule-of-thirds.svg)
+
+- **Plain words** Split the frame into three columns and three rows, and put important things on the lines or crossings.
+- **On the picture** Eyes sit on the top line, horizons on the top or bottom line. Nothing is dead center.
+- **Pick it when** Any shot you are unsure how to arrange. It is the starter grid.
+- **Not sure?** Eyes on the top third line, horizon on a third line. Center only on purpose.
+- **Sketch** A frame with two vertical and two horizontal lines, a face at the top-left crossing.
+- **Mistakes** Horizon across the exact middle. Treating it as a law and never breaking it for effect.
+- **Source** Mercado 2013 (rule of thirds); Brown 2016 (composition). Status: `sourced`; COA-71.
+
+### Eyeline
+<a id="eyeline"></a>
+
+![Two frames side by side: left face looks right, right face looks left, a dotted line joining their eyes.](assets/film-terms/eyeline.svg)
+
+- **Plain words** The direction a character's eyes point, which tells us what they are looking at.
+- **On the picture** If two people talk, one looks slightly right and the other slightly left, so they seem to see each other.
+- **Pick it when** Every cut between two people, or between a person and a thing.
+- **Not sure?** Make each person look toward the other's side of the frame, a little off the lens, never into it.
+- **Sketch** Two frames side by side: left face looks right, right face looks left, a dotted line joining their eyes.
+- **Mistakes** Both looking the same way, so they seem to look at a third thing. Looking straight into the lens by accident.
+- **Source** Brown 2016 (eyelines, cinematic continuity); Mercado 2013. Status: `sourced`; COA-71.
+
+### 180-degree rule / screen direction
+<a id="rule-180"></a>
+
+![Top view: two figures, a dashed line through them, a shaded half circle on one side holding all camera positions.](assets/film-terms/rule-180.svg)
+
+- **Plain words** Draw a line between two characters and keep the camera on one side of it. Left stays left and right stays right.
+- **On the picture** The two people never swap sides between cuts. Anyone walking keeps going the same way.
+- **Pick it when** Any scene with two people, or a journey across the frame.
+- **Not sure?** Pick a side at the start of the scene and stay there. Cross only with a visible camera move.
+- **Sketch** Top view: two figures, a dashed line through them, a shaded half circle on one side holding all camera positions.
+- **Mistakes** One shot from the far side, so the characters flip. A car driving right, then left, in the same trip.
+- **Also called** 180-degree rule, screen direction
+- **Source** Brown 2016 (the 180 degree line, screen direction); Mercado 2013; this repo's laterality reference. Status: `sourced`; COA-71.
+
+### Shot size
+<a id="shot-size"></a>
+
+![One standing figure with lines across it at the eyes, chest, waist, thighs and feet, each labeled with a shot size.](assets/film-terms/shot-size.svg)
+
+- **Plain words** How much of the subject the frame holds, from just the eyes to a whole town.
+- **On the picture** Close sizes show feelings. Wide sizes show the place and how people move.
+- **Pick it when** Every shot. Open a scene wide, then move in.
+- **Not sure?** medium (waist up). Start there and move in or out.
+- **Sketch** One standing figure with lines across it at the eyes, chest, waist, thighs and feet, each labeled with a shot size.
+- **Mistakes** Every shot the same size, which feels flat. A size too wide to read the face of the person talking.
+- **Fills** `shot sheet: size`
+- **Also called** size, framing, how close
+- **Source** Mercado 2013; Brown 2016 (shot sizes). Status: `sourced`; COA-74.
+
+
+## [D] How the camera moves
+
+*Also called:* camera movement. Research task: COA-71.
+
+### Pan
+<a id="pan"></a>
+
+![A camera on a dot with a curved arrow left to right, two frames showing the start and end views.](assets/film-terms/pan.svg)
+
+- **Plain words** The camera stays in one spot and turns left or right, like turning your head.
+- **On the picture** The view slides sideways. Near things move faster than far things.
+- **Pick it when** Following someone walking past, or showing a room from one place.
+- **Not sure?** Slow, and finish on something that matters. Start still, end still.
+- **Sketch** A camera on a dot with a curved arrow left to right, two frames showing the start and end views.
+- **Mistakes** Panning fast, which smears the picture. Panning across nothing with no reason to stop.
+- **Fills** it is one choice of a field: write `pan`.
+- **Source** Brown 2016 (camera movement); Mercado 2013 (pan shot). Status: `sourced`; COA-71.
+
+### Tilt
+<a id="tilt"></a>
+
+![A camera on a dot with a curved arrow up and down, frames showing floor then ceiling.](assets/film-terms/tilt.svg)
+
+- **Plain words** The camera stays in one spot and tips up or down, like nodding.
+- **On the picture** The view climbs a tower or slides from a face down to hands.
+- **Pick it when** Revealing something tall, or moving from feet to face as a character enters.
+- **Not sure?** Slow, and end level if people will talk next.
+- **Sketch** A camera on a dot with a curved arrow up and down, frames showing floor then ceiling.
+- **Mistakes** Confusing it with crane up; tilt turns, crane lifts. Ending on a slanted, empty frame.
+- **Fills** it is one choice of a field: write `tilt`.
+- **Source** Brown 2016 (camera movement); Mercado 2013 (tilt shot). Status: `sourced`; COA-71.
+
+### Dolly push-in
+<a id="push-in"></a>
+
+![Camera on wheels with an arrow toward a figure, two frames: smaller figure, then larger.](assets/film-terms/push-in.svg)
+
+- **Plain words** The whole camera rolls forward toward the subject.
+- **On the picture** The subject grows and the background slides past them. It feels like leaning in.
+- **Pick it when** A realization, a secret, a moment that tightens, like reading a hidden message.
+- **Not sure?** Slow and short: from a medium shot to a close-up over three to five seconds.
+- **Sketch** Camera on wheels with an arrow toward a figure, two frames: smaller figure, then larger.
+- **Mistakes** Pushing in on nothing happening. Using zoom instead; zoom does not move the background the same way.
+- **Fills** it is one choice of a field: write `push-in`.
+- **Source** Brown 2016 (move in, dolly); Mercado 2013 (dolly shot). Status: `sourced`; COA-71.
+
+### Dolly pull-out
+<a id="pull-out"></a>
+
+![Camera on wheels with an arrow away from a figure, two frames: large figure, then small in a big room.](assets/film-terms/pull-out.svg)
+
+- **Plain words** The whole camera rolls backward, away from the subject.
+- **On the picture** The subject shrinks and the place grows around them. It feels like letting go or being left alone.
+- **Pick it when** An ending, a loss, or revealing where someone really is.
+- **Not sure?** Slow. End on a wide shot that could be the last shot of the scene.
+- **Sketch** Camera on wheels with an arrow away from a figure, two frames: large figure, then small in a big room.
+- **Mistakes** Pulling out in the middle of a conversation. Backing into a wall in the scene's layout.
+- **Fills** it is one choice of a field: write `pull-out`.
+- **Source** Brown 2016 (move out, dolly); Mercado 2013 (dolly shot). Status: `sourced`; COA-71.
+
+### Truck
+<a id="truck"></a>
+
+![Camera on a rail with an arrow sideways, a figure walking in the same direction beside it.](assets/film-terms/truck.svg)
+
+- **Plain words** The whole camera slides sideways, left or right, keeping its facing.
+- **On the picture** Like looking out a train window: near things rush, far things crawl.
+- **Pick it when** Walking beside a character, or passing along a row of things.
+- **Not sure?** Match the character's walking speed and keep them in the same spot in frame.
+- **Sketch** Camera on a rail with an arrow sideways, a figure walking in the same direction beside it.
+- **Mistakes** Mixing it up with pan; truck moves, pan turns. Letting the character drift out of frame.
+- **Fills** it is one choice of a field: write `truck`.
+- **Source** Brown 2016 (tracking and crab moves); Mercado 2013 (tracking shot). Status: `sourced`; COA-71.
+
+### Pedestal
+<a id="pedestal"></a>
+
+![A camera on a pole with an up-down arrow, frames showing shoes then face, both level.](assets/film-terms/pedestal.svg)
+
+- **Plain words** The whole camera rises or lowers straight up or down, staying level, like an elevator.
+- **On the picture** The view rises along a body or a shelf without tipping. Horizons stay level.
+- **Pick it when** Moving from a child's eye height to an adult's, or climbing a bookshelf.
+- **Not sure?** Use tilt instead unless lines must stay straight. Keep it slow.
+- **Sketch** A camera on a pole with an up-down arrow, frames showing shoes then face, both level.
+- **Mistakes** Confusing it with tilt. Rising so high the character's head leaves the frame.
+- **Fills** it is one choice of a field: write `pedestal`.
+- **Source** Brown 2016 (boom up and down, camera movement). Status: `sourced`; COA-71.
+
+### Crane / jib
+<a id="crane"></a>
+
+![A camera on a long arm with a pivot, a curved arrow from low to high, two frames: a face, a rooftop view.](assets/film-terms/crane.svg)
+
+- **Plain words** The camera swings on a long arm, so it can fly up, over, and down in one move.
+- **On the picture** A sweeping lift from a face to a whole street, or a drop from the sky to a door.
+- **Pick it when** Big openings and endings, or revealing how big a place is.
+- **Not sure?** Use one at the start or end of the film only. Keep the move smooth and slow.
+- **Sketch** A camera on a long arm with a pivot, a curved arrow from low to high, two frames: a face, a rooftop view.
+- **Mistakes** Craning in a small talking scene. Fast swings that make the picture swim.
+- **Fills** it is one choice of a field: write `crane`.
+- **Also called** crane, jib
+- **Source** Brown 2016 (crane moves); Mercado 2013 (crane shot). Status: `sourced`; COA-71.
+
+### Arc / orbit
+<a id="orbit"></a>
+
+![Top view: a figure in the center, a camera on a circle around them with an arrow along the circle.](assets/film-terms/orbit.svg)
+
+- **Plain words** The camera circles around the subject while keeping it in the middle of the frame.
+- **On the picture** The background spins behind a steady subject. It feels like a big moment or a trap.
+- **Pick it when** A character stands in the eye of a storm: a decision, a dance, a surrounded hero.
+- **Not sure?** A quarter circle, slow. Full circles get dizzy fast.
+- **Sketch** Top view: a figure in the center, a camera on a circle around them with an arrow along the circle.
+- **Mistakes** Crossing the 180 line without meaning to; it flips left and right. Spinning twice.
+- **Fills** it is one choice of a field: write `orbit`.
+- **Also called** arc, orbit
+- **Source** Brown 2016 (circle track, arc); Mercado 2013. Status: `sourced`; COA-71.
+
+### Zoom (optical)
+<a id="zoom"></a>
+
+![A still camera, a frame with a small face, then the same frame with the face big and the background big too.](assets/film-terms/zoom.svg)
+
+- **Plain words** The camera stays still and the lens changes its number, so the view magnifies without the camera moving.
+- **On the picture** Everything gets bigger together and space flattens. The background does not slide like a dolly.
+- **Pick it when** A quick jab of attention, like a news camera finding a face in a crowd.
+- **Not sure?** Use a dolly instead for most shots. If you zoom, keep it short.
+- **Sketch** A still camera, a frame with a small face, then the same frame with the face big and the background big too.
+- **Mistakes** Zooming in a dreamy scene where a dolly would feel real. Slow zooms that nobody notices but that flatten the picture.
+- **Fills** it is one choice of a field: write `zoom`.
+- **Also called** optical
+- **Source** Brown 2016 (zoom versus dolly); Mercado 2013 (zoom shot). Status: `sourced`; COA-71.
+
+### Digital zoom
+<a id="digital-zoom"></a>
+
+![A frame, then a small rectangle inside it blown up to full size with jagged edges.](assets/film-terms/digital-zoom.svg)
+
+- **Plain words** Cropping the picture and stretching it bigger, with no lens change.
+- **On the picture** The same picture gets grainy and soft. Nothing about the view actually changes.
+- **Pick it when** Only when fixing a frame later and you have more pixels than you need.
+- **Not sure?** Never in the plan. Change the lens number or move the camera instead.
+- **Sketch** A frame, then a small rectangle inside it blown up to full size with jagged edges.
+- **Mistakes** Treating it like a real zoom. Zooming past the size your delivery needs.
+- **Source** Brown 2016 (punch-in versus optical zoom; image resolution). Status: `sourced`; COA-71.
+
+### Rack focus / focus pull
+<a id="rack-focus"></a>
+
+![Two frames: sharp face and blurry phone, then blurry face and sharp phone, with an arrow between.](assets/film-terms/rack-focus.svg)
+
+- **Plain words** The sharp point moves from one thing to another during the shot, like your eyes refocusing.
+- **On the picture** A face goes soft as the phone behind it turns sharp, or the other way around.
+- **Pick it when** Two things in one frame matter one after the other, like a face and then what it sees.
+- **Not sure?** One rack per shot, slow enough to see. Start sharp on what matters first.
+- **Sketch** Two frames: sharp face and blurry phone, then blurry face and sharp phone, with an arrow between.
+- **Mistakes** Racking in a deep-focus shot, where nothing changes. Racking so fast it reads as a mistake.
+- **Fills** it is one choice of a field: write `rack-focus`.
+- **Also called** rack focus, focus pull
+- **Source** Brown 2016 (focus pulls); Blender manual (focus object, focus distance). Status: `sourced`; COA-71.
+
+### Handheld
+<a id="handheld"></a>
+
+![A frame with slightly wavy edges and a small arrow cluster showing jitter.](assets/film-terms/handheld.svg)
+
+- **Plain words** The camera is carried by a person, so it shakes and drifts a little.
+- **On the picture** A nervous, real, "I was there" feeling. Lines wobble slightly.
+- **Pick it when** Panic, chases, news, or a scene that should feel raw.
+- **Not sure?** Off. Use a steady camera. If you want a little life, add a tiny slow drift.
+- **Sketch** A frame with slightly wavy edges and a small arrow cluster showing jitter.
+- **Mistakes** So much shake that viewers feel sick. Handheld in a calm scene for no reason.
+- **Fills** it is one choice of a field: write `handheld`.
+- **Source** Brown 2016 (handheld and steady-rig shots); Mercado 2013. Status: `sourced`; COA-71.
+
+### Locked-off
+<a id="locked-off"></a>
+
+![A camera on a three-legged stand with a small padlock icon, a frame with a still room.](assets/film-terms/locked-off.svg)
+
+- **Plain words** The camera sits on a stand and does not move at all during the shot.
+- **On the picture** A perfectly still frame. Only the characters move. It feels calm and clear.
+- **Pick it when** Most dialogue scenes, jokes that need a still frame, and any time in doubt.
+- **Not sure?** This is the safe default for every shot. Add a move only when a move entry's feeling matches your scene.
+- **Sketch** A camera on a three-legged stand with a small padlock icon, a frame with a still room.
+- **Mistakes** Thinking a still camera is boring; still frames make movement inside them stronger. Adding a drift on the next shot without meaning to.
+- **Fills** it is one choice of a field: write `static`.
+- **Source** Brown 2016 (static shots, motivated movement). Status: `sourced`; COA-71.
+
+### Drone / aerial
+<a id="aerial"></a>
+
+![A camera with small propellers above a town, an arrow forward, a frame of rooftops.](assets/film-terms/aerial.svg)
+
+- **Plain words** The camera flies high above the ground, moving freely over the scene.
+- **On the picture** Rooftops, roads and fields sweep by. People are tiny.
+- **Pick it when** Opening a film over a town, or a journey across land.
+- **Not sure?** One at the start, slow and straight. Do not fly during conversations.
+- **Sketch** A camera with small propellers above a town, an arrow forward, a frame of rooftops.
+- **Mistakes** Flying in a scene with faces that must be read. A spinning camera that loses the direction of the journey.
+- **Fills** it is one choice of a field: write `aerial`.
+- **Also called** drone, aerial
+- **Source** Brown 2016 (aerial shots, camera movement). Status: `sourced`; COA-71.
+
+### Parallax
+<a id="parallax"></a>
+
+![Two frames of a sideways move: the near post jumps a long way, the far tree barely moves, arrows of different length.](assets/film-terms/parallax.svg)
+
+- **Plain words** When the camera moves, near things slide across the picture faster than far things.
+- **On the picture** Depth you can feel: a fence whips past, hills barely move. This is what makes a dolly feel real.
+- **Pick it when** You want a flat scene to feel deep: place something near, something mid, something far, then move.
+- **Not sure?** Let it happen. Put at least one object close to the camera before any dolly or truck.
+- **Sketch** Two frames of a sideways move: the near post jumps a long way, the far tree barely moves, arrows of different length.
+- **Mistakes** Moving the camera in a scene with nothing near, so it feels like a zoom. Painting layers that all slide at one speed.
+- **Source** Brown 2016 (dolly versus zoom; depth cues in camera movement). Status: `sourced`; COA-71.
+
+### Move speed
+<a id="move-speed"></a>
+
+![A frame with three arrows labeled slow, medium, fast, the fast one with a blur trail.](assets/film-terms/move-speed.svg)
+
+- **Plain words** How fast the camera moves, written as a word like slow, or as units per second.
+- **On the picture** Slow feels calm or tense. Fast feels urgent or playful. Too fast smears the picture.
+- **Pick it when** Every moving shot. Match the speed to the mood and to the character's own speed.
+- **Not sure?** Slow. For a push-in, cover the distance in three to five seconds.
+- **Feels like** Slow covers a push-in in 3 to 5 seconds, about one calm breath.
+- **Choices** `slow`: calm; a push-in takes 3 to 5 seconds; `medium`: an everyday pace; `fast`: urgent or playful; too fast smears the picture.
+- **Sketch** A frame with three arrows labeled slow, medium, fast, the fast one with a blur trail.
+- **Mistakes** Fast moves on a soft lens, which smears. Different speeds for the same kind of move in one scene.
+- **Fills** `shot sheet: camera.move_speed`
+- **Source** Brown 2016 (camera movement, motivated moves); Lasseter 1987 (timing). Status: `sourced`; COA-71.
+
+### Easing (ease-in / ease-out)
+<a id="easing"></a>
+
+![A speed curve shaped like a gentle hill next to a boxy curve with sharp corners labeled "no easing".](assets/film-terms/easing.svg)
+
+- **Plain words** The move starts slowly, speeds up, then slows to a stop, instead of jerking on and off.
+- **On the picture** Smooth, natural motion, like a real hand pushing a cart. No sudden jolts.
+- **Pick it when** Every camera move that starts or stops inside the shot.
+- **Not sure?** On, at both ends. Most tools call it "ease in and out" or "slow in, slow out".
+- **Feels like** Like a cart a person pushes: it gets going gently and stops gently.
+- **Choices** `none`: starts and stops at full speed, with a jolt; `in`: starts slowly; `out`: slows to a stop; `in-out`: starts slowly and slows to a stop.
+- **Sketch** A speed curve shaped like a gentle hill next to a boxy curve with sharp corners labeled "no easing".
+- **Mistakes** Turning it off, so moves snap. Easing so long the camera never reaches speed.
+- **Fills** `shot sheet: camera.easing`
+- **Also called** ease-in, ease-out
+- **Source** Lasseter 1987 (slow in and slow out); Brown 2016 (camera movement). Status: `sourced`; COA-71.
+
+### Drift
+<a id="drift"></a>
+
+![A camera with a tiny wavy arrow, and two frames that are almost the same, nudged a hair.](assets/film-terms/drift.svg)
+
+- **Plain words** The camera floats very slowly, a little at a time, as if it were breathing.
+- **On the picture** The frame is almost still but feels alive. Nobody sees the move, only the life.
+- **Pick it when** A calm shot that feels too frozen when locked off, like a quiet room at night.
+- **Not sure?** Slow, and less than one step of travel over the whole shot.
+- **Sketch** A camera with a tiny wavy arrow, and two frames that are almost the same, nudged a hair.
+- **Mistakes** Drifting so far it becomes a real move with no reason. Drift on every shot, so the film feels seasick.
+- **Fills** it is one choice of a field: write `drift`.
+- **Also called** slow drift, float
+- **Source** UNVERIFIED: no checked source names drift; the Handheld entry suggests it. COA-72 runs the research. Status: `unverified`; COA-74.
+
+### Camera move
+<a id="camera-move"></a>
+
+![A camera in the middle with small arrows around it: turn, move forward, slide, rise, circle.](assets/film-terms/camera-move.svg)
+
+- **Plain words** How the camera moves during the shot: it stays still, turns, moves along, rises or flies.
+- **On the picture** A still camera feels calm. A move pulls the viewer in, shows more, or adds energy.
+- **Pick it when** Every shot. Stay still unless the move matches the feeling of the scene.
+- **Not sure?** static (locked off). Add a move only on purpose.
+- **Sketch** A camera in the middle with small arrows around it: turn, move forward, slide, rise, circle.
+- **Mistakes** A different move in every shot, which feels busy. Moving the camera when nothing in the scene gives it a reason.
+- **Fills** `shot sheet: camera.camera_move`
+- **Also called** move, movement, camera movement
+- **Source** Brown 2016 (camera movement, motivated moves); Mercado 2013. Status: `sourced`; COA-74.
+
+
+## [E] Time and motion
+
+*Also called:* frame rate, cadence, time-lapse. Research task: COA-72.
+
+### Frame rate (fps)
+<a id="frame-rate"></a>
+
+![A one-second strip of film cut into 24 small frames, with a bracket over it labeled 1 s.](assets/film-terms/frame-rate.svg)
+
+- **Plain words** How many still pictures the film shows each second, written as fps (frames per second).
+- **On the picture** 24 looks like a movie. 30 looks like TV or a phone video. More frames make motion smoother.
+- **Pick it when** Once for the whole film, at the start. Change it for one shot only if that shot must move differently.
+- **Not sure?** 24. It is the usual movie rate, and drawn animation is planned around it.
+- **Feels like** 24 frames go by in one second, about the time it takes to say "one hippo".
+- **Sketch** A one-second strip of film cut into 24 small frames, with a bracket over it labeled 1 s.
+- **Mistakes** Mixing 24 and 30 in one cut, so motion stutters. Planning timecode at 30 when the film runs at 24.
+- **Fills** `shot sheet: edit.frame_rate`, `shot sheet: timing.frame_rate`, `registry render surface: fps`
+- **Also called** fps, frames per second, frame rate
+- **Source** iD Tech 2026 (24 fps is the usual rate for drawn animation); Wikipedia, SMPTE timecode. Status: `sourced`; COA-72.
+
+### Ones, twos and threes (motion cadence)
+<a id="motion-cadence"></a>
+
+![Two rows of eight frame boxes. Top row, on ones: A B C D E F G H. Bottom row, on twos: A A B B C C D D.](assets/film-terms/motion-cadence.svg)
+
+- **Plain words** How many frames each drawing stays on screen. On ones is a new drawing every frame; on twos, every two frames.
+- **On the picture** Ones look smooth and fast. Twos look like classic hand-drawn cartoons. Threes look slower and choppier.
+- **Pick it when** Twos for most animation. Ones for fast action. Threes or held poses for slow, calm moments.
+- **Not sure?** Twos. At 24 fps that is 12 drawings a second, the most common choice.
+- **Feels like** On twos, each drawing stays up for one twelfth of a second, quicker than a blink.
+- **Choices** `ones`: a new drawing every frame; `twos`: each drawing held for two frames; `threes`: each drawing held for three frames; `stepped`: held poses that jump from one to the next; `mixed`: some parts on ones, some on twos.
+- **Sketch** Two rows of eight frame boxes. Top row, on ones: A B C D E F G H. Bottom row, on twos: A A B B C C D D.
+- **Mistakes** Thinking twos halves the frame rate; the film still plays at 24. Fast action on threes, so it looks jerky.
+- **Fills** `shot sheet: timing.motion_cadence`
+- **Also called** on ones, on twos, on threes, cadence, animating on twos
+- **Source** Wikipedia, Traditional animation (shooting on twos); iD Tech 2026 (ones, twos and threes). Status: `sourced`; COA-72.
+
+### Time scale (time-lapse and slow motion)
+<a id="time-scale"></a>
+
+![Three clocks: 0.5 with one short arrow, 1 with a normal arrow, 10 with a fan of arrows.](assets/film-terms/time-scale.svg)
+
+- **Plain words** How fast the world inside the shot moves, apart from the camera. 1 is real time.
+- **On the picture** Above 1, clouds race and people zip by (time-lapse). Below 1, a splash hangs in the air (slow motion).
+- **Pick it when** Time-lapse to show time passing or a busy town. Slow motion for one big moment, like a dropped glass.
+- **Not sure?** 1, real time. Change it only on purpose.
+- **Feels like** At 10, one real minute flies by in 6 seconds. At 0.5, a one-second jump takes two seconds.
+- **Sketch** Three clocks: 0.5 with one short arrow, 1 with a normal arrow, 10 with a fan of arrows.
+- **Mistakes** Speeding up the world when you meant the camera; the camera has its own move speed. Slow motion on a talking shot, so lips do not match the words.
+- **Fills** `shot sheet: timing.time_scale`
+- **Also called** time-lapse, time lapse, slow motion, fast forward, speed of the world
+- **Source** UNVERIFIED: no checked source yet; COA-72 runs the research for this group. Status: `unverified`; COA-72.
+
+
+## [F] Editing: length, order and joins
+
+*Also called:* editorial, EDL. Research task: COA-72.
+
+### Shot length (duration)
+<a id="shot-length"></a>
+
+![A ruler in seconds from 0 to 6, with one bar from 0 to 4 labeled 4 s.](assets/film-terms/shot-length.svg)
+
+- **Plain words** How long the shot stays on screen, in seconds.
+- **On the picture** Short shots feel quick and urgent. Long shots feel calm, or let a feeling sink in.
+- **Pick it when** Every shot in a film. Give a shot with words enough time to read them.
+- **Not sure?** 4 seconds for a normal shot. 2 to 3 for an establishing shot or an insert.
+- **Feels like** 4 seconds is about one slow breath in and out.
+- **Sketch** A ruler in seconds from 0 to 6, with one bar from 0 to 4 labeled 4 s.
+- **Mistakes** Shots so short the eye cannot find the subject. Typing the whole film's length here instead of in the target runtime.
+- **Fills** `shot sheet: timing.duration_s`
+- **Also called** duration, how long, length of the shot, seconds
+- **Source** The 2 to 3 seconds come from the Insert and Establishing shot entries. The 4 seconds: UNVERIFIED: no checked source yet; COA-72 runs the research for this group. Status: `unverified`; COA-72.
+
+### Timecode
+<a id="timecode"></a>
+
+![A clock split into four boxes, 00, 00, 05 and 12, labeled hours, minutes, seconds and frames.](assets/film-terms/timecode.svg)
+
+- **Plain words** A clock written on every frame, as hours:minutes:seconds:frames, like 00:00:05:12.
+- **On the picture** Nothing you can see. It tells every tool where a shot starts and ends in the cut, to the frame.
+- **Pick it when** When an editor or another tool must line shots up to the frame. Otherwise use shot length.
+- **Not sure?** Leave it out and use shot length. The tool adds up the time for you.
+- **Feels like** 00:00:01:00 is one second in. The last two digits count frames, 00 to 23 at 24 fps.
+- **Sketch** A clock split into four boxes, 00, 00, 05 and 12, labeled hours, minutes, seconds and frames.
+- **Mistakes** Counting frames from 01 instead of 00. Starting a shot one frame after the last one ends; the next shot starts on the same label, or the cut has a gap.
+- **Fills** `shot sheet: timing.tc_in`, `shot sheet: timing.tc_out`
+- **Also called** tc, tc in, tc out, in point, out point, smpte timecode
+- **Source** SMPTE ST 12-1:2014, read through Wikipedia, SMPTE timecode; FFmpeg's timecode code; the CMX EDL spec. Status: `sourced`; COA-72.
+
+### Transition (cut, dissolve, fade)
+<a id="transition"></a>
+
+![Two shot bars, A and B. Cut: they meet at one line. Dissolve: they overlap, A fading out as B fades in.](assets/film-terms/transition.svg)
+
+- **Plain words** How one shot turns into the next: a cut jumps at once, and a dissolve melts one into the other.
+- **On the picture** A cut keeps things moving. A dissolve or fade says time has passed. A whip or smash cut jolts.
+- **Pick it when** Cut almost always. Dissolve or fade for a jump in time or place. Fade from black to open, and to black to end.
+- **Not sure?** cut. Most shots in every film are joined by cuts.
+- **Feels like** A cut takes no time at all. A one-second dissolve is one slow blink.
+- **Choices** `cut`: jumps to the next shot at once; `dissolve`: melts one shot into the next; `fade`: goes to black, or comes up from black; `whip`: a fast blurred turn into the next shot; `wipe`: a line or shape pushes the old shot off the screen; `match-cut`: cuts between two shots whose shapes or moves line up; `smash-cut`: a sudden cut to something very different.
+- **Sketch** Two shot bars, A and B. Cut: they meet at one line. Dissolve: they overlap, A fading out as B fades in.
+- **Mistakes** A dissolve between two shots of the same moment, which looks like time jumped. Many kinds in one short film, so it feels like a slideshow.
+- **Fills** `shot sheet: timing.transition_in`, `shot sheet: timing.transition_out`
+- **Also called** cut, dissolve, fade, whip, wipe, match cut, smash cut, crossfade
+- **Source** The CMX EDL spec and Autodesk's Flame EDL help (C is a cut, D a dissolve, W a wipe). Fade, whip, match cut and smash cut: UNVERIFIED: no checked source yet; COA-72 runs the research for this group. Status: `sourced-in-part`; COA-72.
+
+### Transition length
+<a id="transition-length"></a>
+
+![Two overlapping shot bars with a bracket over the overlap, labeled 1 s.](assets/film-terms/transition-length.svg)
+
+- **Plain words** How many seconds a dissolve, fade or wipe takes.
+- **On the picture** Short ones feel quick and light. Long ones feel slow, sleepy or sad.
+- **Pick it when** Only with a dissolve, fade or wipe. A cut has no length.
+- **Not sure?** 1 second.
+- **Feels like** Half a second is a quick blink. Two seconds is a slow sigh.
+- **Sketch** Two overlapping shot bars with a bracket over the overlap, labeled 1 s.
+- **Mistakes** A length on a cut, which does nothing. A dissolve longer than one of the two shots.
+- **Fills** `shot sheet: timing.transition_s`
+- **Also called** dissolve length, fade length, how long the dissolve
+- **Source** The CMX EDL spec (a dissolve's length is counted in frames). The 1 second: UNVERIFIED: no checked source yet; COA-72 runs the research for this group. Status: `sourced-in-part`; COA-72.
+
+### Cut order (edit decision list, EDL)
+<a id="edit-order"></a>
+
+![Five numbered cards, rearranged into a row with arrows: 1, 3, 2, 4, 5.](assets/film-terms/edit-order.svg)
+
+- **Plain words** The list of shots in the order the finished film plays them.
+- **On the picture** Nothing inside a frame. It sets which shot comes after which.
+- **Pick it when** Only when the film plays shots in a different order from the sheet, like a flashback moved earlier.
+- **Not sure?** Leave it out. The film then plays the shots in the order the sheet lists them.
+- **Sketch** Five numbered cards, rearranged into a row with arrows: 1, 3, 2, 4, 5.
+- **Mistakes** Listing a shot twice. Naming a shot that is not in the sheet.
+- **Fills** `shot sheet: edit.order`
+- **Also called** edl, edit decision list, cut list, running order, order
+- **Source** The CMX EDL spec; Autodesk's Flame EDL help. Status: `sourced`; COA-72.
+
+### Target runtime
+<a id="runtime"></a>
+
+![A bar from 0 to 30 s, filled by shot blocks of different widths, with a flag at 30.](assets/film-terms/runtime.svg)
+
+- **Plain words** How long you want the whole film to last, in seconds.
+- **On the picture** Nothing inside a frame. The tool adds up your shots and tells you if they run long or short.
+- **Pick it when** Once, at the start, as your aim.
+- **Not sure?** Whatever your brief asks. A short scene is often about 30 seconds.
+- **Feels like** 30 seconds is counting slowly from 1 to 30.
+- **Sketch** A bar from 0 to 30 s, filled by shot blocks of different widths, with a flag at 30.
+- **Mistakes** Typing the real total by hand; the tool adds it up for you. Planning shots with no target, so the film keeps growing.
+- **Fills** `shot sheet: edit.target_runtime_s`
+- **Also called** running time, runtime, length of the film, total length
+- **Source** This repo's shot sheet fields (ADR-009). "Often about 30 seconds": UNVERIFIED: no checked source yet; COA-72 runs the research for this group. Status: `unverified`; COA-72.
+
+
+## [G] Scale
+
+*Also called:* model scale, miniature. Research task: COA-72.
+
+### Model scale (scene scale)
+<a id="scene-scale"></a>
+
+![A house next to a tiny model house beside a ruler, labeled 1:1 and 1:87.](assets/film-terms/scene-scale.svg)
+
+- **Plain words** How big the world should look, written 1:N. 1:87 means everything looks 87 times smaller than real life.
+- **On the picture** 1:1 looks life-size. 1:87 looks like a model railway on a table. Smaller worlds need more blur to sell it.
+- **Pick it when** A toy-town or model film. Leave it out for a life-size story.
+- **Not sure?** Leave it out, which means life size. For a model look, 1:87, model-railway size.
+- **Sketch** A house next to a tiny model house beside a ruler, labeled 1:1 and 1:87.
+- **Mistakes** Writing 87:1, which means 87 times bigger. A model scale with no blur, so it just looks like a real place.
+- **Fills** `shot sheet: edit.scale.scene_scale`, `shot sheet: scale.scene_scale`
+- **Also called** model scale, scale, ho scale, n gauge, miniature scale
+- **Source** The miniature look: Canon, tilt and shift on TS-E lenses. That HO is 1:87 and N gauge 1:160: UNVERIFIED: no checked source yet; COA-72 runs the research for this group. Status: `unverified`; COA-72.
+
+### Smallest subject size (pixels)
+<a id="min-subject-size"></a>
+
+![A frame 1080 pixels tall with a small figure and a bracket beside it labeled 180 px.](assets/film-terms/min-subject-size.svg)
+
+- **Plain words** The smallest height, in pixels, that a talking character may have on screen, so the face can still be read.
+- **On the picture** Nothing by itself. The tool warns when a speaker may be too small to know.
+- **Pick it when** A film with wide shots where people talk, or a model look where people are tiny.
+- **Not sure?** About one sixth of the frame height: 180 on a frame 1080 pixels tall.
+- **Sketch** A frame 1080 pixels tall with a small figure and a bracket beside it labeled 180 px.
+- **Mistakes** A number taller than the frame itself. Setting it, then making a speaker a speck in an extreme wide shot.
+- **Fills** `shot sheet: edit.scale.min_subject_px`, `shot sheet: scale.min_subject_px`
+- **Also called** min subject px, minimum subject size, smallest face
+- **Source** This repo's shot sheet fields (ADR-009). The one-sixth guide: UNVERIFIED: no checked source yet; COA-72 runs the research for this group. Status: `unverified`; COA-72.
+
+
+## [H] Light
+
+*Also called:* lighting. Research task: COA-73.
+
+### Kind of light (lighting regime)
+<a id="lighting-regime"></a>
+
+![Four small frames: a sun with a sharp shadow, a cloud with a soft shadow, a low sun with a long shadow, a lamp in a dark room.](assets/film-terms/lighting-regime.svg)
+
+- **Plain words** The main kind of light in a scene, in one word, like hard daylight or lamps at night.
+- **On the picture** It sets the shadows, the brightness and the mood of every shot in the scene.
+- **Pick it when** Every scene in a film. Pick it before the colors.
+- **Not sure?** day-soft outdoors by day; interior-practical for a room lit by its own lamps.
+- **Choices** `day-hard`: bright sun with sharp, dark shadows; `day-soft`: daylight with soft shadows, like through a thin cloud; `overcast`: a gray sky and almost no shadows; `golden-hour`: low warm sun near sunrise or sunset, with long shadows; `blue-hour`: the cool blue light just after sunset or before sunrise; `night-moonlight`: dim, cool moonlight; `night-practical`: night, lit by lamps and screens in the shot; `interior-practical`: a room lit by its own lamps and windows; `mixed`: two kinds at once, like a lamp by a window at dusk.
+- **Sketch** Four small frames: a sun with a sharp shadow, a cloud with a soft shadow, a low sun with a long shadow, a lamp in a dark room.
+- **Mistakes** Two shots of one scene in different light. Night light with daytime shadows.
+- **Fills** `shot sheet: scene lighting.regime`
+- **Also called** light, lighting, kind of light, golden hour, blue hour
+- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+
+### Key light
+<a id="key-light"></a>
+
+![Top view: a figure, a lamp on the left of the frame (frame left) with an arrow to the face, and a shadow falling to the right.](assets/film-terms/key-light.svg)
+
+- **Plain words** The main light on the scene, the one that makes the strongest shadows.
+- **On the picture** Its side and its color shape the faces and set the mood.
+- **Pick it when** Every scene. Say where it comes from, and give its color in the grade.
+- **Not sure?** From one side and a little above, like a window beside the character.
+- **Sketch** Top view: a figure, a lamp on the left of the frame (frame left) with an arrow to the face, and a shadow falling to the right.
+- **Mistakes** Light from the left in one shot and from the right in the next. A key light from below by accident, which looks spooky.
+- **Fills** `shot sheet: grades.*.key_light`, `shot sheet: scene lighting.key_direction`
+- **Also called** main light, key
+- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+
+### Practical (a light you can see)
+<a id="practical-light"></a>
+
+![A dark room, a glowing lamp, and lines of light from the lamp onto a face.](assets/film-terms/practical-light.svg)
+
+- **Plain words** A lamp, screen or candle you can see in the picture that also lights the scene.
+- **On the picture** It makes the light feel real, because the viewer can see where it comes from.
+- **Pick it when** Night and room scenes: a desk lamp, a phone glow, a fridge light.
+- **Not sure?** One practical per scene, near the main character.
+- **Sketch** A dark room, a glowing lamp, and lines of light from the lamp onto a face.
+- **Mistakes** A lamp that is switched on but lights nothing. Listing a person as a practical; it must be a prop.
+- **Fills** `shot sheet: grades.*.practicals`, `shot sheet: scene lighting.practicals`
+- **Also called** practical, practicals, lamp in shot
+- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+
+
+## [I] Color
+
+*Also called:* grade, color script. Research task: COA-73.
+
+### Grade (one look of the color script)
+<a id="grade"></a>
+
+![A strip of five small frames, each a different color mood, with a name tag under each.](assets/film-terms/grade.svg)
+
+- **Plain words** One named color look, like late-night-kitchen, that a scene uses for its light and colors.
+- **On the picture** Every shot in the scene shares the same colors, light and mood.
+- **Pick it when** Each part of the film that feels different: a happy morning, a sad night.
+- **Not sure?** One grade per scene. Name it after the place and time, like school-morning.
+- **Sketch** A strip of five small frames, each a different color mood, with a name tag under each.
+- **Mistakes** A new grade for every shot. Typing color codes like #ffaa00; write palette names instead.
+- **Fills** `shot sheet: grades`, `shot sheet: scene grade`
+- **Also called** color grade, colour grade, color script, colour script, grading, look
+- **Source** Ralph Eggleston on the color script (AWN 2015); The Art of Pixar (color scripts); Winder and Dowlatabadi 2019 (color keys). The grade fields themselves: UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `sourced-in-part`; COA-73.
+
+### Design-token name
+<a id="design-token"></a>
+
+![A paint chip labeled warm-amber, with arrows from it to three frames.](assets/film-terms/design-token.svg)
+
+- **Plain words** A short name for a color in your palette, like warm-amber, used instead of a color code.
+- **On the picture** Change the color once in the palette, and every shot that uses the name follows.
+- **Pick it when** Every color value in a grade.
+- **Not sure?** Lower-case words joined by dashes: warm-amber, sat-low, contrast-soft.
+- **Sketch** A paint chip labeled warm-amber, with arrows from it to three frames.
+- **Mistakes** A hex code like #ffaa00. Spaces or capitals in the name, like Warm Amber.
+- **Also called** token, palette name, color name, swatch name
+- **Source** This repo's rule, ADR-009 (no hex in the bible). Status: `repo-rule`; COA-73.
+
+### Saturation
+<a id="saturation"></a>
+
+![Three swatches of the same color: grayish, normal and very bright.](assets/film-terms/saturation.svg)
+
+- **Plain words** How strong and pure the colors are, from gray to bright.
+- **On the picture** Low feels tired, sad or old. High feels happy, loud or like a cartoon.
+- **Pick it when** Drop it for sad or quiet scenes. Raise it for joyful ones.
+- **Not sure?** Your palette's normal name, such as sat-normal.
+- **Sketch** Three swatches of the same color: grayish, normal and very bright.
+- **Mistakes** Very high saturation everywhere, so nothing stands out. A sad scene in loud, bright colors by accident.
+- **Fills** `shot sheet: grades.*.saturation`
+- **Also called** color strength, vividness
+- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+
+### Contrast
+<a id="contrast"></a>
+
+![Two frames of one face: one in soft grays, one in stark black and white.](assets/film-terms/contrast.svg)
+
+- **Plain words** How big the gap is between the darkest and the brightest parts of the picture.
+- **On the picture** Hard contrast feels tense and dramatic. Soft contrast feels gentle and calm.
+- **Pick it when** Hard for danger or a mystery. Soft for dreams and quiet moments.
+- **Not sure?** Your palette's normal name, such as contrast-normal.
+- **Sketch** Two frames of one face: one in soft grays, one in stark black and white.
+- **Mistakes** Hard contrast that hides faces in black. Contrast so soft the picture looks foggy.
+- **Fills** `shot sheet: grades.*.contrast`
+- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+
+### Lift (shadows)
+<a id="lift"></a>
+
+![A gray strip from black to white, with the dark end circled and labeled lift.](assets/film-terms/lift.svg)
+
+- **Plain words** The color and brightness of the darkest parts of the picture, the shadows.
+- **On the picture** Raised shadows look soft and faded. Deep shadows look hard. A tint makes shadows cool or warm.
+- **Pick it when** When the shadows should carry a mood, like cool blue night shadows.
+- **Not sure?** Leave it out, or use your palette's neutral name, such as shadow-neutral.
+- **Sketch** A gray strip from black to white, with the dark end circled and labeled lift.
+- **Mistakes** Raising the shadows so far that night looks like fog. Tinting shadows and highlights the same way, which looks like a filter.
+- **Fills** `shot sheet: grades.*.lift`
+- **Also called** shadows, blacks
+- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+
+### Gamma (mid-tones)
+<a id="gamma"></a>
+
+![A gray strip from black to white, with the middle circled and labeled gamma.](assets/film-terms/gamma.svg)
+
+- **Plain words** The color and brightness of the middle tones, like skin and walls.
+- **On the picture** Raise it and the picture looks lighter; lower it and it looks heavier. A tint changes skin tone.
+- **Pick it when** When the whole scene should feel brighter or darker without changing the blacks and whites.
+- **Not sure?** Leave it out, or use your palette's neutral name, such as mid-neutral.
+- **Sketch** A gray strip from black to white, with the middle circled and labeled gamma.
+- **Mistakes** Tinting the mid-tones so skin turns green. Using gamma to fix one dark corner.
+- **Fills** `shot sheet: grades.*.gamma`
+- **Also called** mid-tones, midtones, mids
+- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+
+### Gain (highlights)
+<a id="gain"></a>
+
+![A gray strip from black to white, with the bright end circled and labeled gain.](assets/film-terms/gain.svg)
+
+- **Plain words** The color and brightness of the brightest parts of the picture, the highlights.
+- **On the picture** Warm highlights glow like sunlight. Cool highlights feel like moonlight or a screen.
+- **Pick it when** When the light itself should carry the mood.
+- **Not sure?** Leave it out, or use your palette's neutral name, such as highlight-neutral.
+- **Sketch** A gray strip from black to white, with the bright end circled and labeled gain.
+- **Mistakes** Pushing highlights until they turn flat white. Warm highlights at night with no warm lamp to explain them.
+- **Fills** `shot sheet: grades.*.gain`
+- **Also called** highlights, whites
+- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+
+### LUT (look-up table)
+<a id="lut"></a>
+
+![A row of plain swatches, an arrow through a box labeled LUT, and a row of tinted swatches.](assets/film-terms/lut.svg)
+
+- **Plain words** A small file that turns every color into another color, to give the picture a ready-made look.
+- **On the picture** Put on at the end, it changes all colors at once, like a photo filter.
+- **Pick it when** When an editor or color tool has a look file you must match.
+- **Not sure?** Leave it out. Your grade names already set the look.
+- **Sketch** A row of plain swatches, an arrow through a box labeled LUT, and a row of tinted swatches.
+- **Mistakes** Stacking two LUTs, which doubles the look. Treating a LUT as the whole grade and skipping the grade names.
+- **Fills** `shot sheet: grades.*.lut`
+- **Also called** look up table, look-up table, lut file, filter
+- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+
+
+## [J] Words on screen
+
+*Also called:* overlays, captions, timed text. Research task: COA-73.
+
+### Reading speed (words a second)
+<a id="reading-speed"></a>
+
+![A bubble with six word blocks, a stopwatch at 2 s, and the sum: 6 words at 3 a second is 2 s.](assets/film-terms/reading-speed.svg)
+
+- **Plain words** How many words a second a viewer can read. The tool uses it to keep words on screen long enough.
+- **On the picture** Nothing inside a frame. It sets the shortest time a caption or bubble may stay up.
+- **Pick it when** Any film with words on screen. Go slower for young viewers.
+- **Not sure?** 3 for grown-ups. About 2 for young children.
+- **Feels like** At 3 words a second, a 6-word bubble needs 2 seconds.
+- **Sketch** A bubble with six word blocks, a stopwatch at 2 s, and the sum: 6 words at 3 a second is 2 s.
+- **Mistakes** Setting it high so the words fit, which makes them flash by. Forgetting that names and sound words count too.
+- **Fills** `shot sheet: edit.reading_wps`
+- **Also called** reading rate, words per second, wps, caption speed
+- **Source** BBC Subtitle Guidelines (160 to 180 words a minute, 2.67 to 3 a second); DCMP Captioning Key (130 a minute for lower levels, about 2.17 a second). Status: `sourced`; COA-73.
+
+### Overlay (words on screen)
+<a id="overlay"></a>
+
+![A picture frame, and a clear sheet above it holding a speech bubble, with an arrow showing it lies on top.](assets/film-terms/overlay.svg)
+
+- **Plain words** Words shown over the moving picture, like a speech bubble or a caption, kept apart from the picture itself.
+- **On the picture** The words float on top. The picture under them has no text in it.
+- **Pick it when** Any time a viewer must read something: a line someone says, a place name, a title.
+- **Not sure?** One caption or bubble at a time, kept short.
+- **Sketch** A picture frame, and a clear sheet above it holding a speech bubble, with an arrow showing it lies on top.
+- **Mistakes** Asking the picture tool to draw the words into the frame. Two bubbles at once, so nobody knows which to read first.
+- **Fills** `shot sheet: overlays`
+- **Also called** text track, caption track, on-screen text, words on screen, overlays
+- **Source** Netflix Timed Text Style Guide; BBC Subtitle Guidelines; this repo's ADR-009 (no words in the picture). One at a time: UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `sourced-in-part`; COA-73.
+
+### Kind of words (overlay type)
+<a id="overlay-type"></a>
+
+![Five small frames: a speech bubble, a thought cloud, a caption box at the bottom, a name bar low on the left, a big title in the middle.](assets/film-terms/overlay-type.svg)
+
+- **Plain words** What kind of words these are: speech, a thought, a caption, a name label or a title.
+- **On the picture** Each kind has its own shape and its own place on screen.
+- **Pick it when** Every overlay.
+- **Not sure?** caption for words with no speaker; bubble when a character talks.
+- **Choices** `bubble`: a speech bubble, with a tail to the speaker's mouth; `thought`: a cloud-shaped thought bubble from a character's head; `caption`: a line of text in a box, often at the bottom, with no speaker; `lower-third`: a name or place label in the lower third of the screen; `title`: a big title card, such as the film's name.
+- **Sketch** Five small frames: a speech bubble, a thought cloud, a caption box at the bottom, a name bar low on the left, a big title in the middle.
+- **Mistakes** A bubble with no speaker. A caption with a speaker; a speaker's words go in a bubble.
+- **Fills** `shot sheet: overlays[].type`
+- **Also called** type, bubble, caption, lower third, title card, thought bubble
+- **Source** This repo's film rules (scripts/film-shot-list.mjs, rule 7). Status: `repo-rule`; COA-73.
+
+### Speaker
+<a id="speaker"></a>
+
+![A figure with a bubble whose tail points at its mouth, and a tag on the figure that reads {{id}}: the name, written as a token.](assets/film-terms/speaker.svg)
+
+- **Plain words** The character who says the words, written as a name token like {{sam-hayes}}.
+- **On the picture** The bubble points at them, and the tool checks they are in this story.
+- **Pick it when** Every bubble or thought. Leave it out for a caption.
+- **Not sure?** The token of the character whose mouth moves.
+- **Sketch** A figure with a bubble whose tail points at its mouth, and a tag on the figure that reads {{id}}: the name, written as a token.
+- **Mistakes** Typing a name instead of a token. A speaker who is not in the shot.
+- **Fills** `shot sheet: overlays[].speaker`
+- **Also called** who talks, who says it
+- **Source** This repo's rule: names are tokens (AGENTS.md). Status: `repo-rule`; COA-73.
+
+### Where the words sit (anchor)
+<a id="overlay-anchor"></a>
+
+![A frame split into a three by three grid, with labels for top-center, above-left of a figure, and lower-third.](assets/film-terms/overlay-anchor.svg)
+
+- **Plain words** Where a bubble or caption sits on the screen: next to a character, or at a place in the frame.
+- **On the picture** It keeps the words near the one who says them, and off faces.
+- **Pick it when** Every overlay.
+- **Not sure?** above-left of the speaker for a bubble; lower-third for a caption.
+- **Sketch** A frame split into a three by three grid, with labels for top-center, above-left of a figure, and lower-third.
+- **Mistakes** A bubble over the speaker's face. A caption in the middle of the action.
+- **Fills** `shot sheet: overlays[].anchor`, `shot sheet: overlays[].anchor.who`, `shot sheet: overlays[].anchor.offset`
+- **Also called** anchor, offset, placement, position of the bubble
+- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+
+### When the words show (in and out)
+<a id="overlay-time"></a>
+
+![A shot bar from 0 to 5 s, with a caption block on top from 0.5 to 3.5 s.](assets/film-terms/overlay-time.svg)
+
+- **Plain words** When a bubble or caption shows up and when it leaves, in seconds from the start of the shot.
+- **On the picture** Words appear and vanish with the action, and stay long enough to read.
+- **Pick it when** Every overlay.
+- **Not sure?** In at 0.5 s. Out when the words have had time to be read; the guided tool works it out.
+- **Feels like** At 3 words a second, 6 words need 2 seconds up.
+- **Sketch** A shot bar from 0 to 5 s, with a caption block on top from 0.5 to 3.5 s.
+- **Mistakes** Taking the words away before the reader can finish. Leaving them up after the shot has ended.
+- **Fills** `shot sheet: overlays[].in_s`, `shot sheet: overlays[].out_s`
+- **Also called** in time, out time, in and out, on screen time
+- **Source** Netflix Timed Text Style Guide (at least five sixths of a second, at most 7 seconds); DCMP Captioning Key (at least 1 second and 10 frames, at most 6 seconds). Status: `sourced`; COA-73.
+
+### Words pointer (text_ref)
+<a id="text-ref"></a>
+
+![A shot card with an arrow labeled #s01-caption-1 pointing at one line in a copy file.](assets/film-terms/text-ref.svg)
+
+- **Plain words** A pointer to where the words live in the copy file, written file#line-id. The words are never typed here.
+- **On the picture** Fix a typo once in the copy file, and every shot that points at it changes.
+- **Pick it when** Every overlay.
+- **Not sure?** copy/film.json, a # sign, and a short line id, like copy/film.json#s01-caption-1.
+- **Sketch** A shot card with an arrow labeled #s01-caption-1 pointing at one line in a copy file.
+- **Mistakes** Typing the words into the shot sheet. A line id that is not in the copy file.
+- **Fills** `shot sheet: overlays[].text_ref`
+- **Also called** text ref, text, words, copy reference, line id, copy file
+- **Source** This repo's rules: one place per fact (AGENTS.md, Ethos 15) and ADR-009. Status: `repo-rule`; COA-73.
+
+
+## [K] Delivery
+
+*Also called:* resolution, aspect, codec. Research task: COA-73.
+
+### Resolution
+<a id="resolution"></a>
+
+![Two rectangles to scale: 1920 by 1080 lying down, and 1080 by 1920 standing up, each labeled.](assets/film-terms/resolution.svg)
+
+- **Plain words** How many pixels wide and tall the finished film is, written width x height, like 1920x1080.
+- **On the picture** More pixels hold more detail. The tool measures how big a subject is against it.
+- **Pick it when** Once for the film, from where it will be shown.
+- **Not sure?** 1920x1080 (full HD) for a wide film; 1080x1920 for a phone video.
+- **Sketch** Two rectangles to scale: 1920 by 1080 lying down, and 1080 by 1920 standing up, each labeled.
+- **Mistakes** Writing 1080p; write 1920x1080. Width and height swapped for a phone video.
+- **Fills** `shot sheet: edit.resolution`, `registry render surface: resolution`
+- **Also called** size in pixels, 1080p, 4k, hd, pixels
+- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+
+### Aspect ratio
+<a id="aspect-ratio"></a>
+
+![Three outlines to scale: 16:9, 9:16 and 2.39:1, each labeled.](assets/film-terms/aspect-ratio.svg)
+
+- **Plain words** The shape of the frame, written width:height, like 16:9 for a TV screen.
+- **On the picture** Wide shapes suit places and groups. Tall shapes suit phones and one person.
+- **Pick it when** Once for the film, before the first shot.
+- **Not sure?** 16:9 for a screen; 9:16 for a phone.
+- **Sketch** Three outlines to scale: 16:9, 9:16 and 2.39:1, each labeled.
+- **Mistakes** A shape that does not match the resolution, like 16:9 with 1080x1920. Changing the shape halfway through the film.
+- **Fills** `shot sheet: edit.aspect`
+- **Also called** aspect, shape of the frame, widescreen
+- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+
+### Still or video (medium)
+<a id="medium"></a>
+
+![A single frame labeled still, next to a strip of frames with a play arrow labeled video.](assets/film-terms/medium.svg)
+
+- **Plain words** Whether a picture type is one still picture or a moving video shot.
+- **On the picture** A video surface adds its frame rate and shape to the prompt.
+- **Pick it when** Set video on the surface your film shots use.
+- **Not sure?** still, unless the shots move.
+- **Choices** `still`: one picture; `video`: a moving shot sent to an image-to-video tool.
+- **Sketch** A single frame labeled still, next to a strip of frames with a play arrow labeled video.
+- **Mistakes** A film shot on a still surface, so its frame rate is never sent. Words drawn into a video frame; use overlays.
+- **Fills** `registry render surface: medium`
+- **Also called** still, video, moving
+- **Source** This repo's ADR-009 (render surfaces for film). Status: `repo-rule`; COA-73.
+
+### Codec (video file format)
+<a id="codec"></a>
+
+![Two boxes: a small one labeled H.264, web, and a big one labeled ProRes, editing.](assets/film-terms/codec.svg)
+
+- **Plain words** The way the video file is packed, such as H.264 for the web or ProRes for editing.
+- **On the picture** Nothing you can see if it is chosen well. It sets the file size and which tools can open it.
+- **Pick it when** Once, from where the film will play.
+- **Not sure?** H.264 for the web.
+- **Sketch** Two boxes: a small one labeled H.264, web, and a big one labeled ProRes, editing.
+- **Mistakes** Sending a huge editing file to the web. A format the editing tool cannot open.
+- **Fills** `registry render surface: codec`
+- **Also called** file format, video format, h.264, h264, prores
+- **Source** UNVERIFIED: no checked source yet; COA-73 runs the research for this group. Status: `unverified`; COA-73.
+
+## Sources
+
+Each key is an entry in `research/SOURCES.json`, checked by `scripts/research/verify.mjs`.
+
+| Key | What it is |
+|---|---|
+| `amidi-2011-art-of-pixar-colorscripts` | The Art of Pixar \| Chronicle Books |
+| `autodesk-flame-2017-wiretap-edl` | Clip Node Metadata (EDL) |
+| `bbc-subtitle-guidelines` | BBC Subtitle Guidelines |
+| `blender-manual-cameras` | Cameras - Blender 5.2 LTS Manual |
+| `brown-cinematography-theory-practice-2016` | Cinematography Theory and Practice |
+| `canon-ts-e-tilt-and-shift` | Support |
+| `cmx-1988-edl-diskette-907567` | https://xmil.biz/EDL-X/CMX3600.pdf |
+| `dcmp-captioning-key-presentation-rate` | Captioning Key - Presentation Rate |
+| `dcmp-captioning-key-text` | Captioning Key - Text |
+| `ffmpeg-libavutil-timecode-c` | FFmpeg/libavutil/timecode.c at eb5d60786121249f35499c160f9937a1c7fd9c55 · FFmpeg/FFmpeg · GitHub |
+| `idtech-2026-ones-twos-threes` | What Does Animating on Ones, Twos & Threes Mean? \| Definitions & More |
+| `lasseter-1987-principles-traditional-animation` | Principles of traditional animation applied to 3D computer animation |
+| `mercado-filmmakers-eye-2013` | The Filmmaker's Eye |
+| `netflix-timed-text-style-guide-general` | Timed Text Style Guide: General Requirements &ndash; Netflix \| Partner Help Center |
+| `nikon-understanding-focal-length` | Understanding Focal Length |
+| `nikon-understanding-maximum-aperture` | Understanding Maximum Aperture |
+| `sarto-2015-awn-eggleston-inside-out` | Ralph Eggleston Talks ‘Inside Out’ \| Animation World Network |
+| `smpte-st-12-1-2014-time-and-control-code` | Time and Control Code |
+| `wikipedia-smpte-timecode` | SMPTE timecode - Wikipedia |
+| `wikipedia-traditional-animation` | Traditional animation - Wikipedia |
+| `winder-producing-animation-2019` | Producing Animation |
+| `zeiss-distortion-honlinger-nasse` | https://lenspire.zeiss.com/photo/app/uploads/2022/02/technical-article-distortion.pdf |
+
+## How this page was checked
+
+- **Groups A to D** came from the reviewed explainer page, [CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md), which keeps the record of how those 73 entries were researched, read-checked and dry-run.
+- **Groups E to K** are first drafts in the same plain words. Each says UNVERIFIED where no checked source backs it yet, and names the research task that will check it.
+- **[Reading grade](../4-explanation/concepts/READING-GRADE.md).** `node scripts/film-glossary.mjs --check` scores every entry with `scripts/reading-grade.mjs` and fails one over the repo's limit.
+- **Sketches.** Each sketch is drawn by `scripts/film-sketches.mjs` from numbers, not copied from any film. Lens wedges, angles, focus bands and frame shapes are drawn to scale. A second reviewer checked them against their entries; the record is in ADR-010.
+- **Eighth-grade dry run.** A fresh agent playing a 13-year-old planned a 30-second scene with only these tools. What it got stuck on, and each fix, is in [ADR-010](../4-explanation/decisions/ADR-010-film-fields-explain-themselves.md).

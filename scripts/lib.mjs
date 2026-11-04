@@ -15,6 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadNames, TOKEN, atomicLabels, labelRegExp, parseJson } from "./names.mjs";
+import { explainSchemaProblem, lightingClash, shotWarnings, withPresets } from "./film-terms.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const SCHEMA_PATH = path.join(HERE, "character-registry.v1.schema.json");
@@ -61,11 +62,17 @@ export function loadRegistry(file) {
 }
 
 // ---- a small JSON Schema validator: the subset the registry schema uses, so nothing has to be installed ----
-export function validate(schema, value, at = "$") {
+export function validate(schema, value, at = "$", root = schema) {
   const problems = [];
+  if (schema.$ref) {
+    // a local definition ("#/$defs/term"), so a schema can name one shape once and use it in several places
+    const target = String(schema.$ref).replace(/^#\//, "").split("/").reduce((n, k) => n?.[k], root);
+    if (!target) return [`${at}: the schema points at ${schema.$ref}, which it does not define`];
+    return validate(target, value, at, root);
+  }
   if (schema.anyOf) {
     // one of several shapes (a wardrobe is one line of text or an object of layers); the description says which
-    if (!schema.anyOf.some((s) => !validate(s, value, at).length)) problems.push(`${at}: ${schema.description ? schema.description.split(". ")[0] : `fits none of the ${schema.anyOf.length} allowed shapes`}`);
+    if (!schema.anyOf.some((s) => !validate(s, value, at, root).length)) problems.push(`${at}: ${schema.description ? schema.description.split(". ")[0] : `fits none of the ${schema.anyOf.length} allowed shapes`}`);
     return problems;
   }
   const type = schema.type;
@@ -86,9 +93,9 @@ export function validate(schema, value, at = "$") {
     for (const [key, child] of Object.entries(value)) {
       const prop = schema.properties?.[key];
       const patterned = Object.entries(schema.patternProperties || {}).find(([re]) => new RegExp(re).test(key));
-      if (prop) problems.push(...validate(prop, child, `${at}.${key}`));
-      else if (patterned) problems.push(...validate(patterned[1], child, `${at}.${key}`));
-      else if (schema.additionalProperties && typeof schema.additionalProperties === "object") problems.push(...validate(schema.additionalProperties, child, `${at}.${key}`));
+      if (prop) problems.push(...validate(prop, child, `${at}.${key}`, root));
+      else if (patterned) problems.push(...validate(patterned[1], child, `${at}.${key}`, root));
+      else if (schema.additionalProperties && typeof schema.additionalProperties === "object") problems.push(...validate(schema.additionalProperties, child, `${at}.${key}`, root));
       else if (schema.additionalProperties === false) {
         problems.push(`${at}: unknown field ${key}${schema.patternProperties ? " (ids are lower-case, digits and hyphens)" : ""}`);
       }
@@ -96,8 +103,9 @@ export function validate(schema, value, at = "$") {
   }
   if (kind === "array") {
     if (schema.minItems !== undefined && value.length < schema.minItems) problems.push(`${at}: needs ${schema.minItems} item(s)`);
+    if (schema.maxItems !== undefined && value.length > schema.maxItems) problems.push(`${at}: holds ${value.length} items, at most ${schema.maxItems}`);
     if (schema.uniqueItems && new Set(value.map((v) => JSON.stringify(v))).size !== value.length) problems.push(`${at}: repeated item`);
-    if (schema.items) value.forEach((item, i) => problems.push(...validate(schema.items, item, `${at}[${i}]`)));
+    if (schema.items) value.forEach((item, i) => problems.push(...validate(schema.items, item, `${at}[${i}]`, root)));
   }
   return problems;
 }
@@ -692,6 +700,8 @@ export function avoidWords(surface, unit) {
 // only a change with a reason alters it. carryContinuity() is the one implementation the gate and compile-shot.mjs share.
 export const CARDS_SCHEMA_PATH = path.join(HERE, "continuity-cards.v1.schema.json");
 export const SHOT_SHEET_SCHEMA_PATH = path.join(HERE, "shot-sheet.v1.schema.json");
+let shotSheetSchemaCache = null;
+const shotSheetSchema = () => (shotSheetSchemaCache ||= readJson(SHOT_SHEET_SCHEMA_PATH));
 export const CARD_REQUIRED = ["wardrobe"];
 export const SCENE_REQUIRED = ["story_day", "location", "time_of_day"];
 // Clothes are written as layers because an image model asked for "a hooded silk pantsuit" draws bare legs under the coat or
@@ -985,11 +995,16 @@ const wholeFigure = (size) => new RegExp(`^(?:${WHOLE_FIGURE_SIZES.map(escapeRe)
  *   - reading speed is the author's edit.reading_wps; the BBC's 160 to 180 words a minute is 2.67 to 3 a second (ftcs-01);
  *   - gaps: min_subject_px taller than the frame, or a speaker in a whole-figure shot; the runtime summed from the shots
  *     differs from edit.target_runtime_s, or cannot be summed; overlays with no reading speed to check them against.
+ * A shot's preset (ADR-010) is filled in first, under the shot's own values, from scripts/film-presets.v1.json.
  * Each compiled shot carries its camera, timing (with the frame rate and length worked out), scale (edit.scale under the
  * shot's own) and overlays (ids resolved, the line's words when copyOf finds them). result.film has the cut and runtime_s.
  */
 export function carryContinuity({ cards, sheet, characters = {}, index, story, cardsFile = "the cards file", sheetFile = "the shot sheet", cardRequired = CARD_REQUIRED, sceneRequired = SCENE_REQUIRED, renderSurfaces = null, registryFile = "character-registry.json", outfits = {}, copyOf = null }) {
   const failures = [];
+  // a shot that names a preset (ADR-010) gets the preset's values under its own, before any check reads the shot
+  const preset = withPresets(sheet, undefined, sheetFile);
+  sheet = preset.sheet;
+  failures.push(...preset.problems);
   const outfitsOf = (id) => outfits?.[id]?.outfits;
   const gaps = [];
   const surfaceIds = renderSurfaces && typeof renderSurfaces === "object" ? Object.keys(renderSurfaces).filter((k) => !k.startsWith("_")) : [];
@@ -1023,6 +1038,8 @@ export function carryContinuity({ cards, sheet, characters = {}, index, story, c
   /** One shot's film blocks: checks them and returns what the compiled shot carries. */
   const filmOf = (shot, where, inShot) => {
     const out = {};
+    // a value that is allowed but often a mistake (a phone's real lens number) is a gap: someone should look (ADR-010)
+    if (shot?.camera) for (const w of shotWarnings(shot, shotSheetSchema())) gaps.push(`gap: ${where}: ${w}`);
     const timing = shot?.timing && typeof shot.timing === "object" ? shot.timing : null;
     const fps = timing?.frame_rate ?? edit.frame_rate;
     let duration = typeof timing?.duration_s === "number" ? timing.duration_s : undefined;
@@ -1122,6 +1139,8 @@ export function carryContinuity({ cards, sheet, characters = {}, index, story, c
   };
   for (const [slug, scene] of Object.entries(sheet?.scenes || {})) {
     const at = `${sheetFile}: ${slug}`;
+    const clash = lightingClash(scene);
+    if (clash) gaps.push(`gap: ${at}: ${clash}`);
     const shots = Array.isArray(scene?.shots) ? scene.shots : [];
     const surfaceOf = (shot) => (filled(shot?.surface) ? String(shot.surface).trim() : filled(scene?.surface) ? String(scene.surface).trim() : undefined);
     // a scene whose every shot renders for a surface without story continuity (a product card, a cover) needs no story day, place or time
@@ -1283,7 +1302,7 @@ export function checkRegistry(registry) {
       return `character id "${bad[1]}" is not allowed: an id uses only lower-case letters, digits and hyphens. Fix: change it to "${fixed}" in the registry, and write {{${fixed}}} in your scenes`;
     }
     const m = p.match(/^\$\.characters\.([^.\[]+)\.([A-Za-z_]+): (.*)$/);
-    if (!m) return p;
+    if (!m) return p.startsWith("$.render_surfaces.") ? explainSchemaProblem(p, { schema, data: bare }) : p;
     const hint = m[2] === "kind" ? ' Most characters are "person", animals and robots included; "companion" also needs a species list in the registry' : "";
     return `character "${m[1]}", field "${m[2]}": ${m[3]}.${hint}`;
   };
@@ -1445,7 +1464,10 @@ export function checkRegistry(registry) {
     let cards = null, sheet = null;
     try { cards = cardsAbs ? readJson(cardsAbs) : null; sheet = sheetAbs ? readJson(sheetAbs) : null; } catch (e) { failures.push(`${pair.story}: ${e.message}`); continue; }
     if (cards) for (const p of validate(readJson(CARDS_SCHEMA_PATH), withoutNotes(cards))) failures.push(`${pair.cards.file}: ${p}`);
-    if (sheet) for (const p of validate(readJson(SHOT_SHEET_SCHEMA_PATH), withoutNotes(sheet))) failures.push(`${pair.sheet.file}: ${p}`);
+    if (sheet) {
+      const sheetSchema = readJson(SHOT_SHEET_SCHEMA_PATH), bareSheet = withoutNotes(sheet);
+      for (const p of validate(sheetSchema, bareSheet)) failures.push(`${pair.sheet.file}: ${explainSchemaProblem(p, { schema: sheetSchema, data: bareSheet })}`);
+    }
     let outfits = {};
     if (pair.cards && filled(pair.cards.wardrobe)) {
       try {
@@ -1480,7 +1502,7 @@ export function checkRegistry(registry) {
         markerProblems(pair.sheet, resolved, slug, failures, gaps);
         const link = typeof scene?.scene === "string" && scene.scene ? scene.scene : slug;
         const linked = storyScenes.get(link);
-        if (storyScenes.size && !linked && sceneCarriesContinuity(scene, registry.render_surfaces)) gaps.push(`gap: ${pair.sheet.file}: ${slug}: no scene "${link}" in the story's scene file; the sheet plans a scene the story does not have yet`);
+        if (storyScenes.size && !linked && sceneCarriesContinuity(scene, registry.render_surfaces)) gaps.push(`gap: ${pair.sheet.file}: ${slug}: no scene "${link}" in the story's scene file (${[...new Set([...storyScenes.values()].map((v) => v.file))].join(", ")}, where the story's words live); the sheet plans a scene the story does not have yet. That is fine while you plan: add the scene there when you write its words`);
         if (linked) for (const f of ["time_of_day", "story_day", "stage"]) {
           if (scene?.[f] !== undefined && linked.scene?.[f] !== undefined && String(scene[f]) !== String(linked.scene[f])) failures.push(`${pair.sheet.file}: ${slug}: ${f} "${scene[f]}" but ${linked.file} says "${linked.scene[f]}". Fix: one of them is wrong; the picture follows the sheet, the page follows the scene, and they must agree`);
         }

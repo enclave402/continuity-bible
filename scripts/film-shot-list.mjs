@@ -29,6 +29,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readJson, validate, withoutNotes } from "./lib.mjs";
+import { explainSchemaProblem, withPresets } from "./film-terms.mjs";
 import { TOKEN } from "./names.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -41,7 +42,8 @@ const OVERLAY_KINDS = { bubble: ["bubble"], thought: ["thought"], caption: ["cap
 const OFFSET_CLASS = { "above-left": "pos-above-left", "above-right": "pos-above-right", "top-center": "pos-top-center", "top-right": "pos-top-right", "top-left": "pos-top-left", "lower-third": "pos-lower-third", center: "pos-center" };
 
 export function loadFilm(dir, root = ROOT) {
-  const sheet = readJson(path.join(dir, "shot-sheet.json"));
+  // a shot's preset (ADR-010) is filled in under its own values, so the shot list prints what the shot really is
+  const sheet = withPresets(readJson(path.join(dir, "shot-sheet.json"))).sheet;
   const copy = readJson(path.join(dir, "copy", "film.json"));
   // The film keeps its own registry when it has one (a worked example with its own cast); else the repo's.
   const own = path.join(dir, "character-registry.json");
@@ -59,7 +61,14 @@ export function filmProblems({ sheet, copy, registry, sources }, dir = "<film di
   const problems = [];
   const at = (cut, msg, fix) => problems.push(`${dir}/shot-sheet.json cut ${cut}: ${msg}. Fix: ${fix}`);
   const clean = withoutNotes(structuredClone(sheet));
-  for (const p of validate(SHEET_SCHEMA, clean)) problems.push(`${dir}/shot-sheet.json does not fit the shot sheet schema: ${p}. Fix: read docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md, section Film fields.`);
+  for (const p of validate(SHEET_SCHEMA, clean)) {
+    // a film field names its term, what it means and the fix (ADR-010); any other field keeps the schema's words
+    const plain = explainSchemaProblem(p, { schema: SHEET_SCHEMA, data: clean });
+    problems.push(plain !== p ? `${dir}/shot-sheet.json: ${plain}` : `${dir}/shot-sheet.json does not fit the shot sheet schema: ${p}. Fix: read docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md, section Film fields.`);
+  }
+  const presetRun = withPresets(sheet, undefined, `${dir}/shot-sheet.json`);
+  problems.push(...presetRun.problems);
+  sheet = presetRun.sheet;
   const chars = registry.characters || {};
   const lines = copy.lines || {};
   const wps = sheet.edit?.reading_wps || copy.film?.reading_wps || 3;

@@ -47,7 +47,8 @@ One registry file holds every character's name once; every source holds `{{id}}`
 - [Scene and edition fields](3-reference/SCENE-AND-EDITION-FIELDS.md): every field of the scene file, an edition and the parked-art manifest; the built text line by line; the commands; the three gates and what each refuses.
 - [Variant names and the applied record](3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md): the variants file, the four step shapes and every refusal, the commands, what apply does in order, the slot record, the banner, the applied record field by field.
 - [Research layers](3-reference/RESEARCH-LAYERS.md): card front matter, findings schema, sources schema, retrieval pack contract, configuration.
-- [Camera and look explainers, groups A to D](3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md): 73 plain-language entries for look development, lens and optics, camera position and framing, and camera movement: what each term means, what it does to the picture, when to pick it, the safe default, a sketch to draw, two beginner mistakes, the source checked. Read-checked at grade 7.1 or below.
+- [Film terms glossary](3-reference/FILM-TERMS-GLOSSARY.md): every film word the shot sheet uses, 109 of them in eleven groups (look, lens, framing, moves, time, editing, scale, light, color, words on screen, delivery). Each has plain words, what it does to the picture, when to pick it, the safe answer, two beginner mistakes, its source, the field it fills and a small sketch. Also the ready-made looks (presets). Built from `scripts/film-terms.v1.json` by `scripts/film-glossary.mjs`.
+- [Camera and look explainers, groups A to D](3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md): where the first 73 glossary entries came from, and the record of how they were researched, read-checked and dry-run. The entries themselves now live in the film terms glossary.
 - [Wardrobe exclusivity invariant](3-reference/WARDROBE-EXCLUSIVITY-INVARIANT.md): one owner per signature item; every other character carries it in their avoid list; the troubleshooting ladder.
 - [Universal facial DNA](3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md): the five facial fields every person in the registry carries, no two alike, and the troubleshooting ladder.
 - [Concept index](3-reference/CONCEPT-INDEX.md): every process term this repository explains, by its plain word, with the industry words for it. Each term has one page; a doc links to it the first time it uses the term, and `scripts/check-docs.mjs` checks that.
@@ -72,6 +73,7 @@ One registry file holds every character's name once; every source holds `{{id}}`
   - [ADR-007 A change to the words is a named variant of the rendered text, written back by the machine that measured it; a new spread is a slot whose words are the author's](4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md)
   - [ADR-008 Simulated panel checks verify quotes, a no-read control and a paired difference, and do not decide the winner](4-explanation/decisions/ADR-008-simulated-panel-checks.md)
   - [ADR-009 Film fields for camera, timing, scale, grade, lighting and overlays enter the shot sheet as optional blocks](4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md)
+  - [ADR-010 Every film field explains itself: one glossary, plain help where you type, presets, sketches and an eighth-grade dry run](4-explanation/decisions/ADR-010-film-fields-explain-themselves.md)
 
 ## Not here
 

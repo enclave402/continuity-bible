@@ -1,0 +1,3723 @@
+{
+ "$schema": "./film-terms.v1.schema.json",
+ "_about": {
+  "what": "The film terms glossary as data: one entry per camera, timing, light, color and caption word, in plain words.",
+  "why": "Every film field points at one entry here by its id, so help, guided questions and error messages all say the same thing.",
+  "how": "Edit an entry here, then run node scripts/film-glossary.mjs to rebuild the glossary page and the sketches.",
+  "next": "Read docs/3-reference/FILM-TERMS-GLOSSARY.md, the page built from this file.",
+  "terms": {
+   "one home for each fact": "docs/4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md",
+   "self-explaining part": "docs/4-explanation/concepts/SELF-EXPLAINING-PART.md",
+   "reading grade": "docs/4-explanation/concepts/READING-GRADE.md"
+  }
+ },
+ "groups": {
+  "A": {
+   "name": "How the film looks",
+   "also_called": "look development",
+   "task": "COA-71"
+  },
+  "B": {
+   "name": "The lens",
+   "also_called": "optics",
+   "task": "COA-71"
+  },
+  "C": {
+   "name": "Where the camera stands and what the frame holds",
+   "also_called": "camera position and framing",
+   "task": "COA-71"
+  },
+  "D": {
+   "name": "How the camera moves",
+   "also_called": "camera movement",
+   "task": "COA-71"
+  },
+  "E": {
+   "name": "Time and motion",
+   "also_called": "frame rate, cadence, time-lapse",
+   "task": "COA-72"
+  },
+  "F": {
+   "name": "Editing: length, order and joins",
+   "also_called": "editorial, EDL",
+   "task": "COA-72"
+  },
+  "G": {
+   "name": "Scale",
+   "also_called": "model scale, miniature",
+   "task": "COA-72"
+  },
+  "H": {
+   "name": "Light",
+   "also_called": "lighting",
+   "task": "COA-73"
+  },
+  "I": {
+   "name": "Color",
+   "also_called": "grade, color script",
+   "task": "COA-73"
+  },
+  "J": {
+   "name": "Words on screen",
+   "also_called": "overlays, captions, timed text",
+   "task": "COA-73"
+  },
+  "K": {
+   "name": "Delivery",
+   "also_called": "resolution, aspect, codec",
+   "task": "COA-73"
+  }
+ },
+ "status_words": {
+  "sourced": "checked against the sources it names",
+  "sourced-in-part": "some claims checked; the rest say UNVERIFIED and name the task that will check them",
+  "unverified": "a first draft in plain words; no checked source yet, and the source line names the task that will check it",
+  "repo-rule": "a rule of this repo, not a film fact; the source line names the rule"
+ },
+ "ask": {
+  "_about": "The questions the guided mode asks, in order (node scripts/plan-film.mjs --ask). Each names a field and its term. optional means Enter leaves it out. when means ask only if the condition holds.",
+  "film": [
+   {
+    "field": "edit.frame_rate",
+    "term": "frame-rate",
+    "q": "How many frames a second will the film play?"
+   },
+   {
+    "field": "edit.resolution",
+    "term": "resolution",
+    "q": "How many pixels wide and tall is the finished film?"
+   },
+   {
+    "field": "edit.aspect",
+    "term": "aspect-ratio",
+    "q": "What shape is the frame?"
+   },
+   {
+    "field": "edit.target_runtime_s",
+    "term": "runtime",
+    "q": "How many seconds should the whole film last?"
+   },
+   {
+    "field": "edit.reading_wps",
+    "term": "reading-speed",
+    "q": "How many words a second can your viewers read?"
+   }
+  ],
+  "scene": [
+   {
+    "field": "lighting.regime",
+    "term": "lighting-regime",
+    "q": "What kind of light is in this scene?",
+    "default_when": [
+     {
+      "field": "time_of_day",
+      "in": [
+       "evening",
+       "dusk",
+       "sunset"
+      ],
+      "value": "golden-hour"
+     },
+     {
+      "field": "time_of_day",
+      "in": [
+       "night",
+       "midnight",
+       "late night"
+      ],
+      "value": "night-practical"
+     },
+     {
+      "field": "time_of_day",
+      "in": [
+       "morning",
+       "dawn",
+       "sunrise"
+      ],
+      "value": "day-soft"
+     }
+    ]
+   },
+   {
+    "field": "lighting.key_direction",
+    "term": "key-light",
+    "q": "Where does the main light come from, in screen words?",
+    "optional": true
+   }
+  ],
+  "shot": [
+   {
+    "field": "size",
+    "term": "shot-size",
+    "q": "How much of the subject should the frame hold?"
+   },
+   {
+    "field": "camera.lens_equiv_mm",
+    "term": "focal-length",
+    "q": "Which lens? A number in mm, or a word like wide, normal or close."
+   },
+   {
+    "field": "camera.height_m",
+    "term": "camera-height",
+    "q": "How high is the camera, in meters?"
+   },
+   {
+    "field": "camera.elevation_deg",
+    "term": "elevation",
+    "q": "Is the camera tipped up or down, in degrees? Down is minus."
+   },
+   {
+    "field": "camera.azimuth_deg",
+    "term": "azimuth",
+    "q": "Where does the camera stand around the main character, in degrees?"
+   },
+   {
+    "field": "camera.roll_deg",
+    "term": "dutch-angle",
+    "q": "Should the picture lean sideways?",
+    "optional": true
+   },
+   {
+    "field": "camera.camera_move",
+    "term": "camera-move",
+    "q": "How does the camera move?"
+   },
+   {
+    "field": "camera.move_speed",
+    "term": "move-speed",
+    "q": "How fast does it move?",
+    "when": {
+     "field": "camera.camera_move",
+     "not_in": [
+      "static"
+     ]
+    }
+   },
+   {
+    "field": "camera.easing",
+    "term": "easing",
+    "q": "Should the move start and stop gently?",
+    "when": {
+     "field": "camera.camera_move",
+     "not_in": [
+      "static"
+     ]
+    }
+   },
+   {
+    "field": "camera.focus_plane.position",
+    "term": "focus-band-position",
+    "q": "Do you want a sharp stripe across the frame, with blur above and below? If yes, where?",
+    "optional": true
+   },
+   {
+    "field": "camera.focus_plane.height",
+    "term": "focus-band-height",
+    "q": "How tall is the sharp stripe?",
+    "when": {
+     "field": "camera.focus_plane.position",
+     "set": true
+    }
+   },
+   {
+    "field": "camera.dof_falloff.top",
+    "term": "blur-falloff",
+    "q": "How fast does the picture blur above the stripe?",
+    "when": {
+     "field": "camera.focus_plane.position",
+     "set": true
+    }
+   },
+   {
+    "field": "camera.dof_falloff.bottom",
+    "term": "blur-falloff",
+    "q": "How fast does the picture blur below the stripe?",
+    "when": {
+     "field": "camera.focus_plane.position",
+     "set": true
+    }
+   },
+   {
+    "field": "timing.duration_s",
+    "term": "shot-length",
+    "q": "How many seconds does the shot last?",
+    "default_when": [
+     {
+      "field": "size",
+      "in": [
+       "insert"
+      ],
+      "value": 2
+     },
+     {
+      "field": "size",
+      "in": [
+       "establishing"
+      ],
+      "value": 3
+     }
+    ]
+   },
+   {
+    "field": "timing.motion_cadence",
+    "term": "motion-cadence",
+    "q": "Is it animated on ones, twos or threes?"
+   },
+   {
+    "field": "timing.time_scale",
+    "term": "time-scale",
+    "q": "Should the world move at real speed, faster or slower?",
+    "optional": true
+   },
+   {
+    "field": "timing.transition_in",
+    "term": "transition",
+    "q": "How does the shot begin?"
+   },
+   {
+    "field": "timing.transition_out",
+    "term": "transition",
+    "q": "How does the shot end?"
+   },
+   {
+    "field": "timing.transition_s",
+    "term": "transition-length",
+    "q": "How many seconds does the dissolve, fade or wipe take?",
+    "when": {
+     "any": [
+      {
+       "field": "timing.transition_in",
+       "in": [
+        "dissolve",
+        "fade",
+        "wipe"
+       ]
+      },
+      {
+       "field": "timing.transition_out",
+       "in": [
+        "dissolve",
+        "fade",
+        "wipe"
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "overlay": [
+   {
+    "field": "type",
+    "term": "overlay-type",
+    "q": "What kind of words are they?"
+   },
+   {
+    "field": "speaker",
+    "term": "speaker",
+    "q": "Who says them? Type their token, like {{sam-hayes}}.",
+    "when": {
+     "field": "type",
+     "in": [
+      "bubble",
+      "thought"
+     ]
+    }
+   },
+   {
+    "field": "words",
+    "term": "text-ref",
+    "q": "Type the words. They are saved in the copy file, never in the shot sheet."
+   },
+   {
+    "field": "anchor.offset",
+    "term": "overlay-anchor",
+    "q": "Where do the words sit on screen?"
+   },
+   {
+    "field": "in_s",
+    "term": "overlay-time",
+    "q": "How many seconds into the shot do the words appear?"
+   },
+   {
+    "field": "out_s",
+    "term": "overlay-time",
+    "q": "When do they leave, in seconds from the start of the shot?"
+   }
+  ]
+ },
+ "reviewed": "2026-11-04",
+ "covers": {
+  "_about": "The schema blocks whose every field must name a term with x-term. A field whose key is in exempt (an id, a note) needs none.",
+  "scripts/shot-sheet.v1.schema.json": [
+   "edit",
+   "grades",
+   "scenes.*.grade",
+   "scenes.*.lighting",
+   "scenes.*.shots[].size",
+   "scenes.*.shots[].camera",
+   "scenes.*.shots[].timing",
+   "scenes.*.shots[].scale",
+   "scenes.*.shots[].overlays"
+  ],
+  "scripts/character-registry.v1.schema.json": [
+   "render_surfaces.*.medium",
+   "render_surfaces.*.resolution",
+   "render_surfaces.*.fps",
+   "render_surfaces.*.codec",
+   "render_surfaces.*.look_dev",
+   "render_surfaces.*.reference_policy"
+  ],
+  "exempt": [
+   "why",
+   "id"
+  ]
+ },
+ "terms": {
+  "style-frame": {
+   "name": "Style frame",
+   "group": "A",
+   "also_called": [],
+   "plain": "One finished test picture that shows exactly how the film should look before you make the rest.",
+   "does_to_picture": "Nothing yet. It is the target the real frames must match: colors, line, light, mood.",
+   "when_to_pick": "Before you draw scene one, like choosing a paint sample before painting the whole room.",
+   "safe_default": "Make one style frame of your main character in your main place. One is enough to start.",
+   "sketch": "docs/3-reference/assets/film-terms/style-frame.svg",
+   "sketch_shows": "A small framed picture labeled \"target\", next to three blank frames with arrows pointing back to it.",
+   "mistakes": [
+    "Making ten frames in ten looks.",
+    "Skipping it and fixing the look later, one frame at a time."
+   ],
+   "source": "Winder and Dowlatabadi 2019 (pre-production, visual development).",
+   "source_keys": [
+    "winder-producing-animation-2019"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "mood-board": {
+   "name": "Mood board",
+   "group": "A",
+   "also_called": [],
+   "plain": "A page of pictures, colors and textures that together show the feeling you want.",
+   "does_to_picture": "Not a frame itself. It steers the colors and mood of every frame you make later.",
+   "when_to_pick": "At the start, when you can feel the film but cannot describe it yet. Like a collage for a room makeover.",
+   "safe_default": "Collect six to twelve images you love, then write one line on why each one is there.",
+   "sketch": "docs/3-reference/assets/film-terms/mood-board.svg",
+   "sketch_shows": "A board with nine small squares: photos, color swatches, a texture, one word like \"cozy\".",
+   "mistakes": [
+    "Fifty images with no theme.",
+    "Copying one image on the board instead of using the feeling."
+   ],
+   "source": "Winder and Dowlatabadi 2019 (visual development).",
+   "source_keys": [
+    "winder-producing-animation-2019"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "reference-board": {
+   "name": "Reference board",
+   "group": "A",
+   "also_called": [],
+   "plain": "A board of other people's pictures that show one exact thing, such as how rain or a kitchen looks.",
+   "does_to_picture": "It tells the artist or image tool what to get right. It never gets copied.",
+   "when_to_pick": "You need a detail right, like how a bike's gears look, and a quick look saves guessing.",
+   "safe_default": "Make one board per thing, and label each image with what it is there to show.",
+   "sketch": "docs/3-reference/assets/film-terms/reference-board.svg",
+   "sketch_shows": "Four photos of bikes, each with a label: \"gears\", \"handlebars\", \"wheel size\", \"seat\".",
+   "mistakes": [
+    "No labels, so no one knows what to take from each picture.",
+    "Shipping a reference image in the film."
+   ],
+   "source": "Winder and Dowlatabadi 2019 (visual development, rights and clearances).",
+   "source_keys": [
+    "winder-producing-animation-2019"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "look-bible": {
+   "name": "Look bible",
+   "group": "A",
+   "also_called": [],
+   "plain": "The one document that collects every rule about how the film looks: colors, lines, light, characters, places.",
+   "does_to_picture": "Every frame gets checked against it, so frame one and frame two hundred match.",
+   "when_to_pick": "More than one person or one tool makes pictures for the film, like a recipe book for a team.",
+   "safe_default": "Start with one page: style frame, color list, \"always\" list, \"never\" list. Grow it as you go.",
+   "sketch": "docs/3-reference/assets/film-terms/look-bible.svg",
+   "sketch_shows": "A binder cover titled \"Look\", with tabs: Characters, Places, Colors, Light, Never.",
+   "mistakes": [
+    "Writing it once and never updating it.",
+    "Keeping rules in chat messages instead of the bible."
+   ],
+   "source": "Winder and Dowlatabadi 2019 (style guide, pre-production).",
+   "source_keys": [
+    "winder-producing-animation-2019"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "turnaround": {
+   "name": "Turnaround",
+   "group": "A",
+   "also_called": [],
+   "plain": "A set of drawings of one character from the front, side, back and three-quarter view, all the same size.",
+   "does_to_picture": "The character keeps the same shape and height whichever way they face.",
+   "when_to_pick": "A character will be seen from more than one side, which is almost always.",
+   "safe_default": "Four views: front, three-quarter, side, back. Line up the eyes and feet across all four.",
+   "sketch": "docs/3-reference/assets/film-terms/turnaround.svg",
+   "sketch_shows": "Four small figures in a row, same height, with faint lines through head, waist and feet.",
+   "mistakes": [
+    "Different heights in each view.",
+    "Only a front view, so the back is guessed every time."
+   ],
+   "source": "Winder and Dowlatabadi 2019 (model sheets); this repo's prop and wardrobe reference (four-view turnaround).",
+   "source_keys": [
+    "winder-producing-animation-2019"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "color-key": {
+   "name": "Color key",
+   "group": "A",
+   "also_called": [],
+   "plain": "One small painting per scene that fixes the colors and light for that scene.",
+   "does_to_picture": "Every frame in that scene shares the same palette and time of day.",
+   "when_to_pick": "A scene changes mood or time, like a sunny morning that turns into a storm.",
+   "safe_default": "One color key per scene, painted small and loose. Pick five main colors.",
+   "sketch": "docs/3-reference/assets/film-terms/color-key.svg",
+   "sketch_shows": "A strip of five thumbnails, one per scene, each a different blob of colors with the scene number under it.",
+   "mistakes": [
+    "Painting detail instead of color.",
+    "Letting two frames in one scene use different sunsets."
+   ],
+   "source": "Winder and Dowlatabadi 2019 (color keys, color script).",
+   "source_keys": [
+    "winder-producing-animation-2019"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "style-lock": {
+   "name": "Style lock",
+   "group": "A",
+   "also_called": [],
+   "plain": "One sentence that names the look and tells the image tool what to keep every time.",
+   "does_to_picture": "The same line, paint and finish in every frame, because the same sentence goes into every prompt.",
+   "when_to_pick": "Always. It already exists in this tool as a field on each picture type (the tool calls these render surfaces).",
+   "safe_default": "Write one sentence: medium, line, color, light. Example: \"flat ink lines, soft pastel fills, warm daylight\".",
+   "sketch": "docs/3-reference/assets/film-terms/style-lock.svg",
+   "sketch_shows": "A sticky note with one sentence on it, stuck on the corner of three frames.",
+   "mistakes": [
+    "A paragraph instead of a sentence.",
+    "Changing it halfway through the film."
+   ],
+   "source": "This repo's continuity card and shot sheet fields; Winder and Dowlatabadi 2019 (style guide).",
+   "source_keys": [
+    "winder-producing-animation-2019"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "reference-only": {
+   "name": "Reference-only provenance",
+   "group": "A",
+   "also_called": [],
+   "plain": "A tag that says where a picture came from and that it is only for looking at, never for copying or showing.",
+   "does_to_picture": "Nothing should show it. The tool's checker (the gate) flags a prompt, the text sent to the image tool, naming the reference work.",
+   "when_to_pick": "You saved a frame from a show or an artist's page to study. Like a library book you must give back.",
+   "safe_default": "Tag every outside picture \"reference only\". Write the source link next to it.",
+   "sketch": "docs/3-reference/assets/film-terms/reference-only.svg",
+   "sketch_shows": "A photo with a red \"REF ONLY\" stamp and a line underneath: \"from: (link)\".",
+   "mistakes": [
+    "Naming the show in your prompt.",
+    "Letting a reference image slip into the final film."
+   ],
+   "source": "Winder and Dowlatabadi 2019 (rights, clearances and legal review).",
+   "source_keys": [
+    "winder-producing-animation-2019"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "license-note": {
+   "name": "License note",
+   "group": "A",
+   "also_called": [],
+   "plain": "A short line saying who owns a picture or font and what you are allowed to do with it.",
+   "does_to_picture": "Nothing. It decides whether the picture may appear in your film at all.",
+   "when_to_pick": "Every time you bring in something you did not make, like music, a photo, or a font.",
+   "safe_default": "Write \"license unknown: reference only, do not ship\". Find the answer before it ships.",
+   "sketch": "docs/3-reference/assets/film-terms/license-note.svg",
+   "sketch_shows": "A card with four blanks: Owner, License, Allowed, Link.",
+   "mistakes": [
+    "Treating \"found on the internet\" as free.",
+    "Forgetting fonts and sound."
+   ],
+   "source": "Winder and Dowlatabadi 2019 (rights and clearances).",
+   "source_keys": [
+    "winder-producing-animation-2019"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "approval-status": {
+   "name": "Approval status",
+   "group": "A",
+   "also_called": [],
+   "plain": "A word on each picture that says whether it is still a try, is approved, or was turned down.",
+   "does_to_picture": "Only approved pictures get copied into the film. Tries and rejects stay out.",
+   "when_to_pick": "Someone has to say yes before art moves on, like a teacher checking a draft.",
+   "safe_default": "Three words: draft, approved, rejected. Everything starts as draft.",
+   "sketch": "docs/3-reference/assets/film-terms/approval-status.svg",
+   "sketch_shows": "Three frames with a label under each: \"draft\", \"approved\" with a green check, \"rejected\" with a red cross.",
+   "mistakes": [
+    "Using an unapproved frame because it was handy.",
+    "Deleting rejected tries instead of keeping them labeled."
+   ],
+   "source": "Winder and Dowlatabadi 2019 (approval process, pre-production).",
+   "source_keys": [
+    "winder-producing-animation-2019"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "focal-length": {
+   "name": "Focal length (mm)",
+   "group": "B",
+   "also_called": [],
+   "plain": "A number in millimeters that says how zoomed in your camera is. Small number sees wide; big number sees far and close.",
+   "does_to_picture": "Low numbers fit more in and stretch space. High numbers fit less in and flatten space.",
+   "when_to_pick": "A wide room scene wants 24 to 35. A face wants 85. Everyday life looks like 50.",
+   "safe_default": "Use 50. It is closest to how your own eyes see, so nothing looks strange.",
+   "sketch": "docs/3-reference/assets/film-terms/focal-length.svg",
+   "sketch_shows": "Three frames of the same person: 24 (whole room, big nose), 50 (normal), 85 (face fills frame, flat).",
+   "mistakes": [
+    "Using a wide lens up close, which bloats faces.",
+    "Changing the number between two shots of the same moment."
+   ],
+   "source": "Nikon, Understanding Focal Length; Brown 2016 (lens chapter).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "nikon-understanding-focal-length"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "safe_value": 50,
+   "unit": "mm",
+   "answers": {
+    "wide": 24,
+    "very wide": 18,
+    "normal": 50,
+    "like my eyes": 50,
+    "like your eyes": 50,
+    "eyes": 50,
+    "everyday": 50,
+    "close": 85,
+    "face": 85,
+    "portrait": 85,
+    "long": 85,
+    "telephoto": 135,
+    "far away": 135
+   },
+   "warn": [
+    {
+     "below": 12,
+     "confirm": true,
+     "note": "looks like a real lens number from a phone or a small camera, not the number this field takes. Here, 24 is wide, 50 is normal and 85 is close"
+    }
+   ]
+  },
+  "lens-equivalent": {
+   "name": "35 mm-equivalent focal length",
+   "group": "B",
+   "also_called": [],
+   "plain": "The lens number translated so every camera uses the same scale, the one old film cameras used.",
+   "does_to_picture": "Nothing by itself. It makes \"50\" mean the same view on a phone, a camera, or a software camera.",
+   "when_to_pick": "You are writing lens numbers that another tool or person must read the same way.",
+   "safe_default": "Always write the equivalent number. In this tool the lens field is already the equivalent.",
+   "sketch": "docs/3-reference/assets/film-terms/lens-equivalent.svg",
+   "sketch_shows": "Two cameras, one big and one small, both pointing at one frame labeled \"same view = 50 mm eq.\"",
+   "mistakes": [
+    "Copying a phone's real lens number (like 6 mm) into the field.",
+    "Mixing real and equivalent numbers."
+   ],
+   "source": "Nikon, Understanding Focal Length (separate FX and DX ranges); Brown 2016 (sensor size and lens).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "nikon-understanding-focal-length"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "angle-of-view": {
+   "name": "Angle of view / field of view",
+   "group": "B",
+   "also_called": [
+    "angle of view",
+    "field of view",
+    "fov"
+   ],
+   "plain": "How wide a slice of the world the camera sees, measured in degrees like a slice of pie.",
+   "does_to_picture": "A big angle shows a lot but small. A small angle shows little but big.",
+   "when_to_pick": "Some tools ask for degrees instead of millimeters. 50 mm is about 40 degrees across.",
+   "safe_default": "Leave it to the lens number. If a tool wants degrees, use about 40.",
+   "sketch": "docs/3-reference/assets/film-terms/angle-of-view.svg",
+   "sketch_shows": "A camera seen from above with two lines making a pie wedge; wide wedge labeled 24 mm, narrow wedge 85 mm.",
+   "mistakes": [
+    "Setting both a lens number and an angle that disagree.",
+    "Using 90 degrees or more, which warps edges."
+   ],
+   "source": "Nikon, Understanding Focal Length; Blender manual (lens in mm or as field of view).",
+   "source_keys": [
+    "nikon-understanding-focal-length",
+    "blender-manual-cameras"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "crop-factor": {
+   "name": "Crop factor",
+   "group": "B",
+   "also_called": [],
+   "plain": "A multiplier that fixes the lens number when a camera's sensor, the chip that catches the picture, is smaller than old film.",
+   "does_to_picture": "A smaller sensor sees a tighter view from the same lens, as if zoomed in.",
+   "when_to_pick": "You copy a lens number from a real small camera and need the equivalent. Phones and small cameras have one.",
+   "safe_default": "Use 1.0, which means full frame (the old film size) and no fixing needed. Write equivalent numbers and forget it.",
+   "sketch": "docs/3-reference/assets/film-terms/crop-factor.svg",
+   "sketch_shows": "A big rectangle (full frame) with a smaller rectangle inside it (cropped), both around the same picture.",
+   "mistakes": [
+    "Applying it twice.",
+    "Applying it to a number that was already equivalent."
+   ],
+   "source": "Nikon, Understanding Focal Length (separate FX and DX ranges); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "nikon-understanding-focal-length"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "aperture": {
+   "name": "Aperture (f-stop)",
+   "group": "B",
+   "also_called": [
+    "f-stop"
+   ],
+   "plain": "How big the hole in the lens is, written as f and a number. Small number, big hole; big number, small hole.",
+   "does_to_picture": "A small number (f/2) blurs the background a lot. A big number (f/11) keeps everything sharp.",
+   "when_to_pick": "One face must pop from a busy street: f/2. A whole landscape must stay sharp: f/11.",
+   "safe_default": "Use f/5.6. It gives a little softness behind the subject without hiding the place.",
+   "sketch": "docs/3-reference/assets/film-terms/aperture.svg",
+   "sketch_shows": "Two circles, one wide open labeled f/2, one a small dot labeled f/16, each above a frame with blurry or sharp trees.",
+   "mistakes": [
+    "Thinking a bigger number means more blur.",
+    "Blurring so hard the room disappears."
+   ],
+   "source": "Nikon, Understanding Maximum Aperture; Blender manual (F-Stop: lower values give more blur).",
+   "source_keys": [
+    "nikon-understanding-maximum-aperture",
+    "blender-manual-cameras"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "t-stop": {
+   "name": "T-stop",
+   "group": "B",
+   "also_called": [],
+   "plain": "Like the f-stop, but measured by how much light really gets through the glass. Used on movie lenses.",
+   "does_to_picture": "Brightness matches from lens to lens. The blur is about the same as at the same f-stop.",
+   "when_to_pick": "You are matching real movie footage shot with real lenses. Software cameras do not need it.",
+   "safe_default": "Ignore it and use the f-stop. In this tool, only the f-stop matters.",
+   "sketch": "docs/3-reference/assets/film-terms/t-stop.svg",
+   "sketch_shows": "A lens ring marked \"T2.8\" next to one marked \"f/2.8\", with an about-equals sign and \"about the same blur\".",
+   "mistakes": [
+    "Treating T and f numbers as two different settings.",
+    "Filling both with different values."
+   ],
+   "source": "Brown 2016 (lens chapter, f-stops and T-stops).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "focus-distance": {
+   "name": "Focus distance",
+   "group": "B",
+   "also_called": [],
+   "plain": "How far from the camera the sharpest point is, in the scene's own units like meters or feet.",
+   "does_to_picture": "Whatever sits at that distance is crisp. Things nearer or farther go soft.",
+   "when_to_pick": "Always. Put it on the thing that matters, usually the eyes of the character who is talking.",
+   "safe_default": "Set it to the main character's eyes. Many tools let you pick an object instead of a number.",
+   "sketch": "docs/3-reference/assets/film-terms/focus-distance.svg",
+   "sketch_shows": "Camera on the left, a dotted line to a face on the right, a label \"focus: 3 m\" on the line.",
+   "mistakes": [
+    "Focus on the wall behind the character.",
+    "Forgetting to move it when the character walks closer."
+   ],
+   "source": "Blender manual (focus object, focus distance); Brown 2016 (lens chapter).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "blender-manual-cameras"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "focal-plane": {
+   "name": "Focal plane / plane of focus",
+   "group": "B",
+   "also_called": [
+    "focal plane",
+    "plane of focus"
+   ],
+   "plain": "An invisible flat wall at the focus distance. Everything touching that wall is sharpest.",
+   "does_to_picture": "A thin sharp slice of the scene, square to the camera, with softness in front and behind.",
+   "when_to_pick": "Two characters must both be sharp: put them the same distance from the camera, on the same wall.",
+   "safe_default": "Let it sit on the main character's face. You rarely set it apart from focus distance.",
+   "sketch": "docs/3-reference/assets/film-terms/focal-plane.svg",
+   "sketch_shows": "Camera seen from above, a straight line in front of it, two figures standing exactly on the line.",
+   "mistakes": [
+    "One character a step closer, so one face is soft.",
+    "Expecting a tilted or curved wall; it is flat unless the lens tilts."
+   ],
+   "source": "Brown 2016 (lens chapter); Canon, tilt and shift on TS-E lenses (the plane tilts only with tilt).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "canon-ts-e-tilt-and-shift"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "depth-of-field": {
+   "name": "Depth of field",
+   "group": "B",
+   "also_called": [],
+   "plain": "How much of the scene, from near to far, looks sharp at once.",
+   "does_to_picture": "Shallow: one sharp face, soft everything else. Deep: sharp from the flowers to the mountains.",
+   "when_to_pick": "Shallow for feelings and faces. Deep for places, crowds and action you must follow.",
+   "safe_default": "Medium. Use f/5.6 and a 50 lens; the character is sharp and the room still reads.",
+   "sketch": "docs/3-reference/assets/film-terms/depth-of-field.svg",
+   "sketch_shows": "A row of fence posts; in one frame only the middle post is sharp, in another all posts are sharp.",
+   "mistakes": [
+    "Shallow focus on a group, so half the faces are soft.",
+    "Blur that hides where the scene happens."
+   ],
+   "source": "Nikon, Understanding Maximum Aperture; Brown 2016 (depth of field).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "nikon-understanding-maximum-aperture"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "circle-of-confusion": {
+   "name": "Circle of confusion",
+   "group": "B",
+   "also_called": [],
+   "plain": "How big a point of light can smear before your eye calls it blurry. It sets where \"sharp\" ends.",
+   "does_to_picture": "A bigger allowed smear counts more of the scene as sharp; a smaller one counts less.",
+   "when_to_pick": "Almost never by hand. Tools use it inside their depth of field math.",
+   "safe_default": "Leave the tool's default. For full frame it is about 0.03 mm.",
+   "sketch": "docs/3-reference/assets/film-terms/circle-of-confusion.svg",
+   "sketch_shows": "A dot that grows into a soft disc in three steps, with a line marking \"still looks sharp\" after step two.",
+   "mistakes": [
+    "Changing it to get more blur; use the f-stop instead.",
+    "Thinking it is a visible circle in the shot."
+   ],
+   "source": "Brown 2016 (depth of field, circle of confusion).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "hyperfocal-distance": {
+   "name": "Hyperfocal distance",
+   "group": "B",
+   "also_called": [],
+   "plain": "The focus distance where everything from about half that distance to the far horizon stays sharp.",
+   "does_to_picture": "Nothing soft from the middle ground to the far distance. Good for big places.",
+   "when_to_pick": "A landscape or city shot with no single character, like a view from a hill.",
+   "safe_default": "Do not use it. Focus on the character; let the tool handle the rest.",
+   "sketch": "docs/3-reference/assets/film-terms/hyperfocal-distance.svg",
+   "sketch_shows": "Camera at left, a bracket from a midpoint to a far mountain labeled \"all sharp\".",
+   "mistakes": [
+    "Using it for a face scene, so the face is as sharp as the trash can behind it.",
+    "Mixing it up with \"far focus\"."
+   ],
+   "source": "Brown 2016 (depth of field, hyperfocal distance).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "bokeh": {
+   "name": "Bokeh",
+   "group": "B",
+   "also_called": [],
+   "plain": "The look of the blurry parts of the picture, especially how out-of-focus lights turn into soft discs.",
+   "does_to_picture": "Street lights behind a face become round glowing circles. Blur looks creamy or busy.",
+   "when_to_pick": "Night scenes with lights behind the character, like a city street or fairy lights.",
+   "safe_default": "Round and soft. Most tools do this by default when you add blur.",
+   "sketch": "docs/3-reference/assets/film-terms/bokeh.svg",
+   "sketch_shows": "A dark frame with a sharp face outline and a cluster of soft glowing circles behind it.",
+   "mistakes": [
+    "Asking for bokeh in a bright, sharp scene; there is nothing to blur.",
+    "Hexagon shapes when the look is soft."
+   ],
+   "source": "Blender manual (aperture blades shape the bokeh); Brown 2016 (lens chapter).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "blender-manual-cameras"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "safe_value": "round and soft"
+  },
+  "tilt-shift": {
+   "name": "Tilt-shift",
+   "group": "B",
+   "also_called": [],
+   "plain": "A lens that can tip or slide sideways instead of staying square to the camera.",
+   "does_to_picture": "Tilt moves the sharp slice so it leans, or shrinks to a thin band. Shift straightens tall buildings.",
+   "when_to_pick": "Tall buildings whose sides must stay straight, or a \"toy town\" look with a thin sharp band.",
+   "safe_default": "Off. Keep the lens square. Use the miniature controls below if you want the toy look.",
+   "sketch": "docs/3-reference/assets/film-terms/tilt-shift.svg",
+   "sketch_shows": "A camera with its lens pushed up (shift) in one drawing and tipped forward (tilt) in another.",
+   "mistakes": [
+    "Using tilt and expecting straight buildings; that is shift.",
+    "Overdoing it so the picture looks broken."
+   ],
+   "source": "Canon, The Principles of Tilt and Shift on TS-E lenses.",
+   "source_keys": [
+    "canon-ts-e-tilt-and-shift"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "scheimpflug": {
+   "name": "Scheimpflug principle",
+   "group": "B",
+   "also_called": [],
+   "plain": "The geometry rule behind tilt: when the lens tips, the sharp slice tips too, and the three planes meet in one line.",
+   "does_to_picture": "You can make a table top sharp from near edge to far edge, or make only a thin stripe sharp.",
+   "when_to_pick": "You need a tilted sharp slice on purpose, like a long table seen from one end.",
+   "safe_default": "Skip it. It is the \"why\" behind tilt, not a setting you type in.",
+   "sketch": "docs/3-reference/assets/film-terms/scheimpflug.svg",
+   "sketch_shows": "Three lines (lens, sensor, sharp slice) drawn so they all cross at one point.",
+   "mistakes": [
+    "Trying to set it as a number.",
+    "Using it when a deeper depth of field would do the same job."
+   ],
+   "source": "Canon, tilt and shift on TS-E lenses (tilting the plane of focus); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "canon-ts-e-tilt-and-shift"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "miniature-faking": {
+   "name": "Miniature faking (synthetic tilt-shift)",
+   "group": "B",
+   "also_called": [
+    "synthetic tilt-shift"
+   ],
+   "plain": "A fake tilt-shift blur that makes a real-size scene look like a tiny model, with a sharp band and soft top and bottom.",
+   "does_to_picture": "Streets look like toys. Only a flat stripe is sharp; above and below melts away.",
+   "when_to_pick": "You want a \"toy town\" or model-railway feeling, like a city seen from a tall roof.",
+   "safe_default": "Off. If you try it, use it from a high angle; it barely works at eye level.",
+   "sketch": "docs/3-reference/assets/film-terms/miniature-faking.svg",
+   "sketch_shows": "A city from above: a crisp middle stripe, blurry roofs at top, blurry street at bottom.",
+   "mistakes": [
+    "Using it at eye level, which just looks like bad focus.",
+    "Making the sharp band too thin to read faces."
+   ],
+   "source": "Canon, tilt and shift on TS-E lenses (tilt to restrict sharpness); Blender manual (depth of field).",
+   "source_keys": [
+    "canon-ts-e-tilt-and-shift",
+    "blender-manual-cameras"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "focus-band-position": {
+   "name": "Focus band position",
+   "group": "B",
+   "also_called": [],
+   "plain": "Where the sharp stripe sits in the frame, from 0 at the bottom to 1 at the top.",
+   "does_to_picture": "Whatever lies on that stripe is sharp; the picture softens away from it.",
+   "when_to_pick": "Your subject is not in the middle, like a character low in the frame at 0.3.",
+   "safe_default": "0.5, the middle. Then move it until it lands on your character.",
+   "sketch": "docs/3-reference/assets/film-terms/focus-band-position.svg",
+   "sketch_shows": "A frame with a flat bar; a ruler at the side marked 0 at the bottom, 1 at the top, bar at 0.5.",
+   "mistakes": [
+    "Leaving it in the middle while the character stands at the bottom.",
+    "Typing pixels instead of a 0 to 1 number."
+   ],
+   "source": "Canon, tilt and shift (the sharp zone follows the tilted plane); this repo's shot sheet fields.",
+   "source_keys": [
+    "canon-ts-e-tilt-and-shift"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "safe_value": 0.5,
+   "unit": "share",
+   "answers": {
+    "middle": 0.5,
+    "center": 0.5,
+    "centre": 0.5,
+    "bottom": 0.2,
+    "low": 0.3,
+    "lower third": 0.33,
+    "top": 0.8,
+    "high": 0.7,
+    "upper third": 0.67
+   }
+  },
+  "focus-band-height": {
+   "name": "Focus band height",
+   "group": "B",
+   "also_called": [],
+   "plain": "How tall the sharp stripe is, as a share of the frame, from 0 to 1.",
+   "does_to_picture": "A thin band (0.15) is a strong toy look. A tall band (0.6) is gentle and mostly sharp.",
+   "when_to_pick": "A thin band for a model-town feel; a tall band when a face must stay fully sharp.",
+   "safe_default": "About 0.33, one third of the frame. Faces stay readable and the effect still shows.",
+   "sketch": "docs/3-reference/assets/film-terms/focus-band-height.svg",
+   "sketch_shows": "Two frames: one with a thin sharp bar, one with a bar a third of the frame tall.",
+   "mistakes": [
+    "A band thinner than the character's head.",
+    "Setting height but forgetting position."
+   ],
+   "source": "Canon, tilt and shift (tilt restricts sharpness to a narrow part); Blender manual (depth of field).",
+   "source_keys": [
+    "canon-ts-e-tilt-and-shift",
+    "blender-manual-cameras"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "safe_value": 0.33,
+   "unit": "share",
+   "answers": {
+    "thin": 0.15,
+    "very thin": 0.1,
+    "a third": 0.33,
+    "third": 0.33,
+    "medium": 0.33,
+    "normal": 0.33,
+    "half": 0.5,
+    "tall": 0.6,
+    "wide": 0.6
+   }
+  },
+  "blur-falloff": {
+   "name": "Blur falloff",
+   "group": "B",
+   "also_called": [],
+   "plain": "How fast the picture goes from sharp to blurry as you leave the sharp stripe.",
+   "does_to_picture": "Soft falloff fades gently. Hard falloff snaps from crisp to mush in a few lines.",
+   "when_to_pick": "Gentle for a dreamy look. Hard for a strong toy look or a comic-style focus stripe.",
+   "safe_default": "Medium, and the same on top and bottom. It reads as a real lens.",
+   "sketch": "docs/3-reference/assets/film-terms/blur-falloff.svg",
+   "sketch_shows": "A gray bar that fades to white slowly on one side and in a sharp step on the other, labeled soft and hard, with the sharp part marked.",
+   "mistakes": [
+    "Different top and bottom falloff by accident.",
+    "Hard falloff across a face."
+   ],
+   "source": "Blender manual (depth of field); Brown 2016 (depth of field is a gradual zone, not an edge).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "blender-manual-cameras"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "safe_value": "medium",
+   "choices": {
+    "none": "no blur at all",
+    "soft": "fades gently",
+    "medium": "like a real lens",
+    "hard": "snaps from sharp to blurry, a strong toy look"
+   },
+   "answers": {
+    "gentle": "soft",
+    "dreamy": "soft",
+    "real": "medium",
+    "normal": "medium",
+    "strong": "hard",
+    "sharp": "hard",
+    "snap": "hard",
+    "off": "none"
+   }
+  },
+  "barrel-distortion": {
+   "name": "Lens distortion: barrel",
+   "group": "B",
+   "also_called": [
+    "lens distortion",
+    "barrel"
+   ],
+   "plain": "Straight lines bow outward, as if the picture were wrapped around a barrel. Common on wide lenses.",
+   "does_to_picture": "Door frames and horizons bulge. Faces near the edge look stretched.",
+   "when_to_pick": "You want a cheap action-camera or fisheye feel, like a skateboard video.",
+   "safe_default": "None. Keep lines straight, which is also what most image tools do.",
+   "sketch": "docs/3-reference/assets/film-terms/barrel-distortion.svg",
+   "sketch_shows": "A square grid whose outer lines bulge outward like a barrel.",
+   "mistakes": [
+    "Adding it to a tidy indoor scene by accident.",
+    "Combining it with a wide lens on a face."
+   ],
+   "source": "Zeiss, Distortion (Hönlinger and Nasse); Brown 2016 (lens chapter).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "zeiss-distortion-honlinger-nasse"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "pincushion-distortion": {
+   "name": "Lens distortion: pincushion",
+   "group": "B",
+   "also_called": [
+    "lens distortion",
+    "pincushion"
+   ],
+   "plain": "Straight lines bend inward toward the center, like a cushion pulled tight in the middle. Common on long lenses.",
+   "does_to_picture": "Edges of walls curve in. Usually small, but it ruins straight buildings.",
+   "when_to_pick": "Almost never on purpose. Only when matching real footage from a long zoom lens.",
+   "safe_default": "None. Leave distortion at zero.",
+   "sketch": "docs/3-reference/assets/film-terms/pincushion-distortion.svg",
+   "sketch_shows": "A square grid whose outer lines pinch inward like a pincushion.",
+   "mistakes": [
+    "Confusing it with barrel; the bend goes the other way.",
+    "Trying to fix it with the lens number."
+   ],
+   "source": "Zeiss, Distortion (Hönlinger and Nasse).",
+   "source_keys": [
+    "zeiss-distortion-honlinger-nasse"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "projection": {
+   "name": "Projection: perspective vs orthographic / isometric",
+   "group": "B",
+   "also_called": [
+    "projection",
+    "perspective vs orthographic",
+    "isometric"
+   ],
+   "plain": "Perspective means far things look smaller, as they do to your eyes. Orthographic means things keep the same size however far away they are. Isometric is one tipped orthographic view.",
+   "does_to_picture": "Perspective: roads narrow to a point. Orthographic: parallel lines stay parallel, like a map or a game board.",
+   "when_to_pick": "Perspective for stories. Orthographic or isometric for maps, diagrams, or a game-like look.",
+   "safe_default": "Perspective. It is how people see, and every other term here assumes it.",
+   "sketch": "docs/3-reference/assets/film-terms/projection.svg",
+   "sketch_shows": "Two cubes: one with edges converging (perspective), one with edges parallel (orthographic), tipped so three faces show.",
+   "mistakes": [
+    "Mixing orthographic frames into a perspective film; the jump is jarring.",
+    "Setting a lens number on an orthographic camera, which does nothing."
+   ],
+   "source": "Blender manual, camera types (perspective, orthographic).",
+   "source_keys": [
+    "blender-manual-cameras"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "safe_value": "perspective",
+   "choices": {
+    "perspective": "far things look smaller, like real eyes",
+    "orthographic": "size never changes with distance, like a map or a game board"
+   },
+   "answers": {
+    "normal": "perspective",
+    "real": "perspective",
+    "map": "orthographic",
+    "flat": "orthographic",
+    "isometric": "orthographic",
+    "game board": "orthographic"
+   }
+  },
+  "camera-height": {
+   "name": "Camera height",
+   "group": "C",
+   "also_called": [],
+   "plain": "How high off the ground the camera sits, in the scene's units, such as meters.",
+   "does_to_picture": "At eye height, people look like equals. Lower makes them tall; higher makes them small.",
+   "when_to_pick": "Always. A child's story at a child's eye height feels like being that child.",
+   "safe_default": "The main character's eye height, even if they are small or sitting. A standing adult's is about 1.6 meters.",
+   "sketch": "docs/3-reference/assets/film-terms/camera-height.svg",
+   "sketch_shows": "A side view: a figure, a camera on a stand at the figure's eye line, a label with the height.",
+   "mistakes": [
+    "Adult eye height for a scene about a dog or a child.",
+    "Changing height between two shots of one talk."
+   ],
+   "source": "Brown 2016 (camera angles and height); Mercado 2013.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "safe_value": 1.6,
+   "unit": "m",
+   "answers": {
+    "eye height": 1.6,
+    "eye level": 1.6,
+    "adult": 1.6,
+    "standing adult": 1.6,
+    "grown": 1.6,
+    "sitting adult": 1.2,
+    "sitting": 1.2,
+    "seated": 1.2,
+    "child": 1,
+    "kid": 1,
+    "small child": 0.9,
+    "dog": 0.5,
+    "cat": 0.25,
+    "floor": 0.1,
+    "ground": 0.1
+   },
+   "answers_note": "The child, sitting and pet heights are rough guesses. Measure your own character's eyes when you can."
+  },
+  "elevation": {
+   "name": "Elevation / tilt angle",
+   "group": "C",
+   "also_called": [
+    "elevation",
+    "tilt angle"
+   ],
+   "plain": "How far the camera is tipped up or down, in degrees. Zero is level. Down is a minus number, so 15 down is -15.",
+   "does_to_picture": "Tip down and you see floor and the tops of heads. Tip up and you see ceiling and chins.",
+   "when_to_pick": "A tall tower needs tipping up. A tabletop needs tipping down.",
+   "safe_default": "0 degrees, level, unless you chose a high or low angle on purpose. Otherwise raise or lower the camera, do not tip it.",
+   "sketch": "docs/3-reference/assets/film-terms/elevation.svg",
+   "sketch_shows": "A camera seen from the side with a curved arrow; \"+20\" above, \"-20\" below, \"0\" in line with the ground.",
+   "mistakes": [
+    "Tipping up at a building so its walls lean inward.",
+    "Tipping instead of moving the camera up."
+   ],
+   "source": "Brown 2016 (camera angles); Mercado 2013 (high and low angle shots).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "safe_value": 0,
+   "unit": "deg",
+   "down_is_minus": true,
+   "answers": {
+    "level": 0,
+    "straight": 0,
+    "eye level": 0,
+    "flat": 0,
+    "high angle": -15,
+    "looking down": -15,
+    "a bit down": -15,
+    "a little down": -10,
+    "low angle": 15,
+    "looking up": 15,
+    "a bit up": 15,
+    "a little up": 10,
+    "bird's eye": -75,
+    "birds eye": -75,
+    "birds-eye": -75,
+    "straight down": -90,
+    "top down": -90,
+    "top-down": -90,
+    "overhead": -90,
+    "straight up": 90
+   }
+  },
+  "high-angle": {
+   "name": "High angle",
+   "group": "C",
+   "also_called": [],
+   "plain": "The camera looks down on the subject from above their eye height.",
+   "does_to_picture": "The subject looks smaller, weaker, or alone. You see more floor.",
+   "when_to_pick": "A character feels lost or small, like a kid alone in a big hallway.",
+   "safe_default": "Use a gentle one, about 15 degrees down. Big angles shout.",
+   "sketch": "docs/3-reference/assets/film-terms/high-angle.svg",
+   "sketch_shows": "Camera high at left looking down a slanted line onto a small figure.",
+   "mistakes": [
+    "Using it on the hero in their strong moment.",
+    "Using it on everyone, so nobody looks strong."
+   ],
+   "source": "Mercado 2013 (high angle); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "low-angle": {
+   "name": "Low angle",
+   "group": "C",
+   "also_called": [],
+   "plain": "The camera looks up at the subject from below their eye height.",
+   "does_to_picture": "The subject looks bigger, stronger, or scary. You see more ceiling or sky.",
+   "when_to_pick": "A character takes charge or a monster appears, like a giant stepping over you.",
+   "safe_default": "Gentle, about 15 degrees up. Save steep angles for the biggest moments.",
+   "sketch": "docs/3-reference/assets/film-terms/low-angle.svg",
+   "sketch_shows": "Camera low at left looking up a slanted line at a tall figure against the sky.",
+   "mistakes": [
+    "Low angle on a sad, small moment.",
+    "Shooting up so close that the nose and chin bloat."
+   ],
+   "source": "Mercado 2013 (low angle); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "birds-eye-view": {
+   "name": "Bird's-eye view",
+   "group": "C",
+   "also_called": [],
+   "plain": "The camera is very high and looks almost straight down, like a bird flying over.",
+   "does_to_picture": "People turn into dots and patterns. You see the layout of the whole place.",
+   "when_to_pick": "Showing a maze, a crowd, or how far apart two people are.",
+   "safe_default": "Do not use it for talking scenes. Use a wide shot at eye height instead.",
+   "sketch": "docs/3-reference/assets/film-terms/birds-eye-view.svg",
+   "sketch_shows": "A town square from far above, tiny figures as dots, long shadows.",
+   "mistakes": [
+    "Using it so often it stops feeling special.",
+    "Faces cannot be read, so no dialogue here."
+   ],
+   "source": "Mercado 2013 (high angle, extreme long shot); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "top-down": {
+   "name": "Top-down / overhead",
+   "group": "C",
+   "also_called": [
+    "top-down",
+    "overhead"
+   ],
+   "plain": "The camera points straight down, 90 degrees, at a flat surface or a person below.",
+   "does_to_picture": "A table or a bed becomes a flat map. Bodies look squashed.",
+   "when_to_pick": "Hands working on a desk, a recipe, a map, or someone lying on a bed.",
+   "safe_default": "Only for flat things like desks and maps. Faces look odd from straight above.",
+   "sketch": "docs/3-reference/assets/film-terms/top-down.svg",
+   "sketch_shows": "A camera drawn above a table, arrow straight down, the table shown as a flat rectangle with objects.",
+   "mistakes": [
+    "Trying to show a face this way.",
+    "Forgetting the camera's shadow would fall into the shot."
+   ],
+   "source": "Brown 2016 (camera angles, overhead); Mercado 2013.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "azimuth": {
+   "name": "Azimuth",
+   "group": "C",
+   "also_called": [],
+   "plain": "Which way around the character the camera stands, in degrees like a compass: 0 is straight in front.",
+   "does_to_picture": "0 is a face-on view. 45 shows the face and one cheek. 90 is a profile. 180 is the back.",
+   "when_to_pick": "Two people talking: one at 45 to the left, the other at 45 to the right.",
+   "safe_default": "45 degrees, the three-quarter view. It shows the face and gives it shape.",
+   "sketch": "docs/3-reference/assets/film-terms/azimuth.svg",
+   "sketch_shows": "A top-down circle around a figure, marks at 0 (front), 45, 90 (side), 180 (back), camera at 45.",
+   "mistakes": [
+    "Face-on at 0 for every shot, which looks like a passport photo.",
+    "Jumping past 90 and flipping which way people face."
+   ],
+   "source": "Brown 2016 (frontal, three-quarter and profile angles).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "safe_value": 45,
+   "unit": "deg",
+   "answers": {
+    "front": 0,
+    "face on": 0,
+    "head on": 0,
+    "straight on": 0,
+    "in front": 0,
+    "three quarter": 45,
+    "three-quarter": 45,
+    "3/4": 45,
+    "profile": 90,
+    "side": 90,
+    "left side": 90,
+    "their left": 90,
+    "right side": 270,
+    "their right": 270,
+    "behind": 180,
+    "back": 180,
+    "from behind": 180
+   }
+  },
+  "dutch-angle": {
+   "name": "Dutch angle (roll)",
+   "group": "C",
+   "also_called": [
+    "roll"
+   ],
+   "plain": "The camera is rolled sideways so the horizon slants.",
+   "does_to_picture": "Walls and floors tilt. The world feels off balance or dangerous.",
+   "when_to_pick": "Something is wrong: a lie, a dream, a villain, a sudden shock.",
+   "safe_default": "0 degrees, level. Tilting by mistake is the most common framing error.",
+   "sketch": "docs/3-reference/assets/film-terms/dutch-angle.svg",
+   "sketch_shows": "A frame with the horizon drawn at a 15 degree slant and a leaning lamppost.",
+   "mistakes": [
+    "A small accidental tilt that just looks sloppy.",
+    "Using it in a calm scene."
+   ],
+   "source": "Mercado 2013 (canted shot); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "safe_value": 0,
+   "unit": "deg",
+   "answers": {
+    "level": 0,
+    "none": 0,
+    "no tilt": 0,
+    "straight": 0,
+    "slight": 10,
+    "a bit": 10,
+    "tilted": 15,
+    "dutch": 15,
+    "crooked": 15
+   }
+  },
+  "extreme-close-up": {
+   "name": "Extreme close-up (ECU)",
+   "group": "C",
+   "also_called": [
+    "ecu"
+   ],
+   "plain": "The frame shows one small part, like just the eyes or a hand on a key.",
+   "does_to_picture": "That detail fills the screen. Nothing else is visible.",
+   "when_to_pick": "One tiny thing matters: a tear, a trembling finger, a phone screen.",
+   "safe_default": "Hold it short and use it once. Follow it with a wider shot so viewers know where they are.",
+   "sketch": "docs/3-reference/assets/film-terms/extreme-close-up.svg",
+   "sketch_shows": "A frame holding only a pair of eyes, eyebrows cut off at the top.",
+   "mistakes": [
+    "Living in it, so the audience loses the room.",
+    "Cutting through the face at the mouth or chin."
+   ],
+   "source": "Mercado 2013 (extreme close up); Brown 2016 (shot sizes).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "extreme close-up",
+   "says": [
+    "extreme close up",
+    "extreme closeup",
+    "ecu",
+    "xcu",
+    "just the eyes",
+    "eyes only",
+    "super close",
+    "really close",
+    "very close"
+   ]
+  },
+  "close-up": {
+   "name": "Close-up (CU)",
+   "group": "C",
+   "also_called": [
+    "cu"
+   ],
+   "plain": "The frame holds the face from about the shoulders up.",
+   "does_to_picture": "Every feeling on the face is readable. The background is just a hint.",
+   "when_to_pick": "A character hears bad news or decides something. Feelings time.",
+   "safe_default": "Use it for reactions, not for action. Cut the frame at mid chest, not at the neck.",
+   "sketch": "docs/3-reference/assets/film-terms/close-up.svg",
+   "sketch_shows": "A frame with a head and the top of the shoulders, a little space above the hair.",
+   "mistakes": [
+    "Cutting at the neck, which looks like a floating head.",
+    "Too much empty space above the head."
+   ],
+   "source": "Mercado 2013 (close up); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "close-up",
+   "says": [
+    "close up",
+    "closeup",
+    "cu",
+    "face",
+    "just the face",
+    "face shot",
+    "head and shoulders",
+    "close",
+    "closer",
+    "close shot"
+   ]
+  },
+  "medium-close-up": {
+   "name": "Medium close-up (MCU)",
+   "group": "C",
+   "also_called": [
+    "mcu"
+   ],
+   "plain": "The frame holds the head and chest, cut around mid chest.",
+   "does_to_picture": "The face still reads clearly and you see a bit of posture and clothes.",
+   "when_to_pick": "Ordinary talking scenes, like two friends across a table.",
+   "safe_default": "This or the medium shot are the safest for dialogue. Pick this when the face matters more.",
+   "sketch": "docs/3-reference/assets/film-terms/medium-close-up.svg",
+   "sketch_shows": "A frame cut just below the armpits, head near the top third.",
+   "mistakes": [
+    "Cutting exactly at the elbows or the chin.",
+    "Mixing it with a medium shot of the same person mid-sentence."
+   ],
+   "source": "Mercado 2013 (medium close up); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "medium close-up",
+   "says": [
+    "medium close up",
+    "medium closeup",
+    "mcu",
+    "chest up",
+    "head and chest"
+   ]
+  },
+  "medium-shot": {
+   "name": "Medium shot (MS)",
+   "group": "C",
+   "also_called": [
+    "ms"
+   ],
+   "plain": "The frame holds a person from about the waist up.",
+   "does_to_picture": "You see the face and the hands. Gestures and props read.",
+   "when_to_pick": "Someone talks while doing something, like cooking or holding a map.",
+   "safe_default": "This is the default shot size for most scenes. Start here and move in or out.",
+   "sketch": "docs/3-reference/assets/film-terms/medium-shot.svg",
+   "sketch_shows": "A frame cut at the waist, hands visible, head below the top edge.",
+   "mistakes": [
+    "Cutting at the knees or exactly at the waist joint.",
+    "Using only medium shots, which feels flat."
+   ],
+   "source": "Mercado 2013 (medium shot); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "medium",
+   "says": [
+    "medium",
+    "medium shot",
+    "ms",
+    "waist up",
+    "from the waist",
+    "mid shot"
+   ]
+  },
+  "medium-wide-shot": {
+   "name": "Medium wide / cowboy shot (MWS)",
+   "group": "C",
+   "also_called": [
+    "medium wide",
+    "cowboy shot",
+    "mws"
+   ],
+   "plain": "The frame holds a person from mid thigh up, named for westerns that needed the gun belt in view.",
+   "does_to_picture": "Body language shows, and anything on the hips or in the hands is visible.",
+   "when_to_pick": "Stance matters: a standoff, a dance step, a tool on a belt.",
+   "safe_default": "Use a medium shot unless the hips or a belt item must be seen.",
+   "sketch": "docs/3-reference/assets/film-terms/medium-wide-shot.svg",
+   "sketch_shows": "A frame cut at mid thigh, with a belt and holster clearly inside the frame.",
+   "mistakes": [
+    "Cutting right at the knees.",
+    "Using it for a close emotional beat."
+   ],
+   "source": "Brown 2016 (shot sizes, cowboy shot); Mercado 2013 (medium long shot).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "medium wide",
+   "says": [
+    "medium wide",
+    "cowboy",
+    "cowboy shot",
+    "mws",
+    "thigh up",
+    "knees up"
+   ]
+  },
+  "wide-shot": {
+   "name": "Wide shot / long shot (WS / LS)",
+   "group": "C",
+   "also_called": [
+    "wide shot",
+    "long shot",
+    "ws",
+    "ls"
+   ],
+   "plain": "The whole person is in the frame, head to feet, with some of the place around them.",
+   "does_to_picture": "You see where they are and how they move. Faces are small.",
+   "when_to_pick": "Showing the place, a walk, a dance, or how two people stand apart.",
+   "safe_default": "Open each scene with one so people know where they are. Then move in.",
+   "sketch": "docs/3-reference/assets/film-terms/wide-shot.svg",
+   "sketch_shows": "A frame with a full standing figure, floor under the feet, a doorway and furniture around.",
+   "mistakes": [
+    "Cutting off the feet.",
+    "Expecting the audience to read a small face's expression."
+   ],
+   "source": "Mercado 2013 (long shot); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "wide",
+   "says": [
+    "wide",
+    "wide shot",
+    "long shot",
+    "ws",
+    "ls",
+    "full body",
+    "head to toe",
+    "whole body",
+    "full shot"
+   ]
+  },
+  "extreme-wide-shot": {
+   "name": "Extreme wide shot (EWS / ELS)",
+   "group": "C",
+   "also_called": [
+    "ews",
+    "els"
+   ],
+   "plain": "The place is the subject; people are tiny or not even there.",
+   "does_to_picture": "Sky, land or city fill the frame. A figure is a speck that shows scale.",
+   "when_to_pick": "The story moves to a new place, or someone is alone in a big world.",
+   "safe_default": "One per new location, held a few seconds. Skip it inside small rooms.",
+   "sketch": "docs/3-reference/assets/film-terms/extreme-wide-shot.svg",
+   "sketch_shows": "A frame of hills and sky with a tiny figure on a road, smaller than a fingernail.",
+   "mistakes": [
+    "Trying to tell a feeling with it; faces are gone.",
+    "Using it in a tiny room where it cannot exist."
+   ],
+   "source": "Mercado 2013 (extreme long shot); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "extreme wide",
+   "says": [
+    "extreme wide",
+    "extreme long",
+    "ews",
+    "els",
+    "whole place",
+    "landscape",
+    "tiny person"
+   ]
+  },
+  "establishing-shot": {
+   "name": "Establishing shot",
+   "group": "C",
+   "also_called": [],
+   "plain": "The first shot of a scene that shows where and when we are.",
+   "does_to_picture": "The whole place, often wide, with clues to time of day and weather.",
+   "when_to_pick": "The scene jumps to a new place or a new time, like \"next morning, at school\".",
+   "safe_default": "Start every new location with one wide shot. Two or three seconds is enough.",
+   "sketch": "docs/3-reference/assets/film-terms/establishing-shot.svg",
+   "sketch_shows": "A school front at morning, bus pulling up, sun low, frame labeled \"Scene 3 start\".",
+   "mistakes": [
+    "Skipping it, so viewers do not know they moved.",
+    "Making it so long the scene stalls."
+   ],
+   "source": "Mercado 2013 (establishing shot); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "establishing",
+   "says": [
+    "establishing",
+    "establishing shot",
+    "where we are",
+    "opening shot",
+    "show the place"
+   ]
+  },
+  "insert": {
+   "name": "Insert",
+   "group": "C",
+   "also_called": [],
+   "plain": "A short close shot of an object or detail cut into the scene, like a note or a clock.",
+   "does_to_picture": "The object fills the frame for a moment so everyone sees it clearly.",
+   "when_to_pick": "The audience must read or notice a thing, like a text message or a key turning.",
+   "safe_default": "Keep it under two seconds and match the light of the scene around it.",
+   "sketch": "docs/3-reference/assets/film-terms/insert.svg",
+   "sketch_shows": "A frame of a hand holding a note with big readable words, nothing else.",
+   "mistakes": [
+    "An insert lit differently from the scene.",
+    "Showing a detail nobody needs."
+   ],
+   "source": "Brown 2016 (shot types, inserts); Mercado 2013.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "insert",
+   "says": [
+    "insert",
+    "detail",
+    "close on the thing",
+    "the object",
+    "the note",
+    "a note",
+    "note",
+    "the phone",
+    "the letter",
+    "one object",
+    "an object",
+    "a close look at",
+    "close look",
+    "just the thing",
+    "the key"
+   ]
+  },
+  "two-shot": {
+   "name": "Two-shot",
+   "group": "C",
+   "also_called": [],
+   "plain": "A frame that holds two people at once.",
+   "does_to_picture": "You see both faces and the space between them. Their distance tells the relationship.",
+   "when_to_pick": "Two characters talk or react together, like sharing a secret or an argument.",
+   "safe_default": "Medium two-shot, both from the waist up, a little room between them.",
+   "sketch": "docs/3-reference/assets/film-terms/two-shot.svg",
+   "sketch_shows": "Two figures side by side from the waist up, slightly angled toward each other.",
+   "mistakes": [
+    "One person cut in half at the edge.",
+    "Both facing the camera like a photo instead of each other."
+   ],
+   "source": "Mercado 2013 (two shot); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "two-shot",
+   "says": [
+    "two shot",
+    "both of them",
+    "two people",
+    "both faces",
+    "the pair"
+   ]
+  },
+  "over-the-shoulder": {
+   "name": "Over-the-shoulder (OTS)",
+   "group": "C",
+   "also_called": [
+    "ots"
+   ],
+   "plain": "The camera looks past one person's shoulder at the other person's face.",
+   "does_to_picture": "A blurry shoulder and ear at the edge; the other face clear in the middle.",
+   "when_to_pick": "Conversations. Pair it with the mirror shot from the other side.",
+   "safe_default": "Put the shoulder in the left third for one person and the right third for the other.",
+   "sketch": "docs/3-reference/assets/film-terms/over-the-shoulder.svg",
+   "sketch_shows": "A dark shoulder and head edge at lower left, a lit face at right center.",
+   "mistakes": [
+    "Shoulder covering half the frame.",
+    "Jumping to the other side of the pair, so they swap places (see the 180-degree rule)."
+   ],
+   "source": "Mercado 2013 (over the shoulder); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "over-the-shoulder",
+   "says": [
+    "over the shoulder",
+    "ots",
+    "past the shoulder"
+   ]
+  },
+  "point-of-view": {
+   "name": "Point of view (POV)",
+   "group": "C",
+   "also_called": [
+    "pov"
+   ],
+   "plain": "The camera shows exactly what a character sees, as if we were inside their head.",
+   "does_to_picture": "No sign of the character. Their hands may appear. The view moves as they would.",
+   "when_to_pick": "We should feel what they feel: peeking through a door, reading a letter, falling.",
+   "safe_default": "Show the character looking first, then the POV, then their reaction. That tells us whose eyes these are.",
+   "sketch": "docs/3-reference/assets/film-terms/point-of-view.svg",
+   "sketch_shows": "Three small frames: a face looking left; what they see; the face reacting.",
+   "mistakes": [
+    "A POV with no shot of who is looking.",
+    "Camera height that does not match the character's eyes."
+   ],
+   "source": "Mercado 2013 (subjective shot); Brown 2016 (POV).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "point of view",
+   "says": [
+    "point of view",
+    "pov",
+    "what they see",
+    "through their eyes"
+   ]
+  },
+  "headroom": {
+   "name": "Headroom",
+   "group": "C",
+   "also_called": [],
+   "plain": "The empty space between the top of the head and the top of the frame.",
+   "does_to_picture": "A little space looks natural. Too much makes the person sink; none makes them cramped.",
+   "when_to_pick": "Every shot with a person in it. Tighter shots need less; wider shots need more.",
+   "safe_default": "Eyes about one third down from the top. That gives the right headroom in most sizes.",
+   "sketch": "docs/3-reference/assets/film-terms/headroom.svg",
+   "sketch_shows": "Three frames: too much space above the head, none at all, and a correct small gap with a check mark and the eyes on the top third line.",
+   "mistakes": [
+    "Centering the head, which leaves a huge gap above it.",
+    "Chopping off the top of the hair in a medium shot."
+   ],
+   "source": "Mercado 2013 (headroom, composition basics); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "lead-room": {
+   "name": "Lead room / nose room",
+   "group": "C",
+   "also_called": [
+    "lead room",
+    "nose room"
+   ],
+   "plain": "Extra space in front of a face or a moving thing, on the side it looks or travels toward.",
+   "does_to_picture": "A person looking right sits a bit left, so they have room to look into.",
+   "when_to_pick": "Someone looks or walks sideways, like a cyclist or a character in profile.",
+   "safe_default": "Put the character on the third away from where they face. Leave the open side for their gaze.",
+   "sketch": "docs/3-reference/assets/film-terms/lead-room.svg",
+   "sketch_shows": "A profile face on the left third, empty space on the right, arrow from nose into the space.",
+   "mistakes": [
+    "Face jammed against the edge it looks at.",
+    "Lead room on the wrong side, so they look out of frame."
+   ],
+   "source": "Mercado 2013 (lead room, look room); Brown 2016.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "rule-of-thirds": {
+   "name": "Rule of thirds",
+   "group": "C",
+   "also_called": [],
+   "plain": "Split the frame into three columns and three rows, and put important things on the lines or crossings.",
+   "does_to_picture": "Eyes sit on the top line, horizons on the top or bottom line. Nothing is dead center.",
+   "when_to_pick": "Any shot you are unsure how to arrange. It is the starter grid.",
+   "safe_default": "Eyes on the top third line, horizon on a third line. Center only on purpose.",
+   "sketch": "docs/3-reference/assets/film-terms/rule-of-thirds.svg",
+   "sketch_shows": "A frame with two vertical and two horizontal lines, a face at the top-left crossing.",
+   "mistakes": [
+    "Horizon across the exact middle.",
+    "Treating it as a law and never breaking it for effect."
+   ],
+   "source": "Mercado 2013 (rule of thirds); Brown 2016 (composition).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "eyeline": {
+   "name": "Eyeline",
+   "group": "C",
+   "also_called": [],
+   "plain": "The direction a character's eyes point, which tells us what they are looking at.",
+   "does_to_picture": "If two people talk, one looks slightly right and the other slightly left, so they seem to see each other.",
+   "when_to_pick": "Every cut between two people, or between a person and a thing.",
+   "safe_default": "Make each person look toward the other's side of the frame, a little off the lens, never into it.",
+   "sketch": "docs/3-reference/assets/film-terms/eyeline.svg",
+   "sketch_shows": "Two frames side by side: left face looks right, right face looks left, a dotted line joining their eyes.",
+   "mistakes": [
+    "Both looking the same way, so they seem to look at a third thing.",
+    "Looking straight into the lens by accident."
+   ],
+   "source": "Brown 2016 (eyelines, cinematic continuity); Mercado 2013.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "rule-180": {
+   "name": "180-degree rule / screen direction",
+   "group": "C",
+   "also_called": [
+    "180-degree rule",
+    "screen direction"
+   ],
+   "plain": "Draw a line between two characters and keep the camera on one side of it. Left stays left and right stays right.",
+   "does_to_picture": "The two people never swap sides between cuts. Anyone walking keeps going the same way.",
+   "when_to_pick": "Any scene with two people, or a journey across the frame.",
+   "safe_default": "Pick a side at the start of the scene and stay there. Cross only with a visible camera move.",
+   "sketch": "docs/3-reference/assets/film-terms/rule-180.svg",
+   "sketch_shows": "Top view: two figures, a dashed line through them, a shaded half circle on one side holding all camera positions.",
+   "mistakes": [
+    "One shot from the far side, so the characters flip.",
+    "A car driving right, then left, in the same trip."
+   ],
+   "source": "Brown 2016 (the 180 degree line, screen direction); Mercado 2013; this repo's laterality reference.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "shot-size": {
+   "name": "Shot size",
+   "group": "C",
+   "also_called": [
+    "size",
+    "framing",
+    "how close"
+   ],
+   "plain": "How much of the subject the frame holds, from just the eyes to a whole town.",
+   "does_to_picture": "Close sizes show feelings. Wide sizes show the place and how people move.",
+   "when_to_pick": "Every shot. Open a scene wide, then move in.",
+   "safe_default": "medium (waist up). Start there and move in or out.",
+   "sketch": "docs/3-reference/assets/film-terms/shot-size.svg",
+   "sketch_shows": "One standing figure with lines across it at the eyes, chest, waist, thighs and feet, each labeled with a shot size.",
+   "mistakes": [
+    "Every shot the same size, which feels flat.",
+    "A size too wide to read the face of the person talking."
+   ],
+   "source": "Mercado 2013; Brown 2016 (shot sizes).",
+   "source_keys": [
+    "mercado-filmmakers-eye-2013",
+    "brown-cinematography-theory-practice-2016"
+   ],
+   "status": "sourced",
+   "task": "COA-74",
+   "safe_value": "medium"
+  },
+  "pan": {
+   "name": "Pan",
+   "group": "D",
+   "also_called": [],
+   "plain": "The camera stays in one spot and turns left or right, like turning your head.",
+   "does_to_picture": "The view slides sideways. Near things move faster than far things.",
+   "when_to_pick": "Following someone walking past, or showing a room from one place.",
+   "safe_default": "Slow, and finish on something that matters. Start still, end still.",
+   "sketch": "docs/3-reference/assets/film-terms/pan.svg",
+   "sketch_shows": "A camera on a dot with a curved arrow left to right, two frames showing the start and end views.",
+   "mistakes": [
+    "Panning fast, which smears the picture.",
+    "Panning across nothing with no reason to stop."
+   ],
+   "source": "Brown 2016 (camera movement); Mercado 2013 (pan shot).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "pan",
+   "says": [
+    "pan",
+    "turn left",
+    "turn right",
+    "look left",
+    "look right",
+    "swing sideways",
+    "turn sideways"
+   ]
+  },
+  "tilt": {
+   "name": "Tilt",
+   "group": "D",
+   "also_called": [],
+   "plain": "The camera stays in one spot and tips up or down, like nodding.",
+   "does_to_picture": "The view climbs a tower or slides from a face down to hands.",
+   "when_to_pick": "Revealing something tall, or moving from feet to face as a character enters.",
+   "safe_default": "Slow, and end level if people will talk next.",
+   "sketch": "docs/3-reference/assets/film-terms/tilt.svg",
+   "sketch_shows": "A camera on a dot with a curved arrow up and down, frames showing floor then ceiling.",
+   "mistakes": [
+    "Confusing it with crane up; tilt turns, crane lifts.",
+    "Ending on a slanted, empty frame."
+   ],
+   "source": "Brown 2016 (camera movement); Mercado 2013 (tilt shot).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "tilt",
+   "says": [
+    "tilt",
+    "tilt up",
+    "tilt down",
+    "nod"
+   ]
+  },
+  "push-in": {
+   "name": "Dolly push-in",
+   "group": "D",
+   "also_called": [],
+   "plain": "The whole camera rolls forward toward the subject.",
+   "does_to_picture": "The subject grows and the background slides past them. It feels like leaning in.",
+   "when_to_pick": "A realization, a secret, a moment that tightens, like reading a hidden message.",
+   "safe_default": "Slow and short: from a medium shot to a close-up over three to five seconds.",
+   "sketch": "docs/3-reference/assets/film-terms/push-in.svg",
+   "sketch_shows": "Camera on wheels with an arrow toward a figure, two frames: smaller figure, then larger.",
+   "mistakes": [
+    "Pushing in on nothing happening.",
+    "Using zoom instead; zoom does not move the background the same way."
+   ],
+   "source": "Brown 2016 (move in, dolly); Mercado 2013 (dolly shot).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "push-in",
+   "says": [
+    "push in",
+    "dolly in",
+    "move in",
+    "move closer",
+    "get closer",
+    "lean in",
+    "creep in",
+    "closer"
+   ]
+  },
+  "pull-out": {
+   "name": "Dolly pull-out",
+   "group": "D",
+   "also_called": [],
+   "plain": "The whole camera rolls backward, away from the subject.",
+   "does_to_picture": "The subject shrinks and the place grows around them. It feels like letting go or being left alone.",
+   "when_to_pick": "An ending, a loss, or revealing where someone really is.",
+   "safe_default": "Slow. End on a wide shot that could be the last shot of the scene.",
+   "sketch": "docs/3-reference/assets/film-terms/pull-out.svg",
+   "sketch_shows": "Camera on wheels with an arrow away from a figure, two frames: large figure, then small in a big room.",
+   "mistakes": [
+    "Pulling out in the middle of a conversation.",
+    "Backing into a wall in the scene's layout."
+   ],
+   "source": "Brown 2016 (move out, dolly); Mercado 2013 (dolly shot).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "pull-out",
+   "says": [
+    "pull out",
+    "pull back",
+    "dolly out",
+    "move back",
+    "move away",
+    "back away",
+    "back up",
+    "further away"
+   ]
+  },
+  "truck": {
+   "name": "Truck",
+   "group": "D",
+   "also_called": [],
+   "plain": "The whole camera slides sideways, left or right, keeping its facing.",
+   "does_to_picture": "Like looking out a train window: near things rush, far things crawl.",
+   "when_to_pick": "Walking beside a character, or passing along a row of things.",
+   "safe_default": "Match the character's walking speed and keep them in the same spot in frame.",
+   "sketch": "docs/3-reference/assets/film-terms/truck.svg",
+   "sketch_shows": "Camera on a rail with an arrow sideways, a figure walking in the same direction beside it.",
+   "mistakes": [
+    "Mixing it up with pan; truck moves, pan turns.",
+    "Letting the character drift out of frame."
+   ],
+   "source": "Brown 2016 (tracking and crab moves); Mercado 2013 (tracking shot).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "truck",
+   "says": [
+    "truck",
+    "slide sideways",
+    "slide left",
+    "slide right",
+    "crab",
+    "track",
+    "tracking",
+    "walk beside",
+    "alongside"
+   ]
+  },
+  "pedestal": {
+   "name": "Pedestal",
+   "group": "D",
+   "also_called": [],
+   "plain": "The whole camera rises or lowers straight up or down, staying level, like an elevator.",
+   "does_to_picture": "The view rises along a body or a shelf without tipping. Horizons stay level.",
+   "when_to_pick": "Moving from a child's eye height to an adult's, or climbing a bookshelf.",
+   "safe_default": "Use tilt instead unless lines must stay straight. Keep it slow.",
+   "sketch": "docs/3-reference/assets/film-terms/pedestal.svg",
+   "sketch_shows": "A camera on a pole with an up-down arrow, frames showing shoes then face, both level.",
+   "mistakes": [
+    "Confusing it with tilt.",
+    "Rising so high the character's head leaves the frame."
+   ],
+   "source": "Brown 2016 (boom up and down, camera movement).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "pedestal",
+   "says": [
+    "pedestal",
+    "boom",
+    "rise",
+    "go up",
+    "go down",
+    "elevator",
+    "lift up"
+   ]
+  },
+  "crane": {
+   "name": "Crane / jib",
+   "group": "D",
+   "also_called": [
+    "crane",
+    "jib"
+   ],
+   "plain": "The camera swings on a long arm, so it can fly up, over, and down in one move.",
+   "does_to_picture": "A sweeping lift from a face to a whole street, or a drop from the sky to a door.",
+   "when_to_pick": "Big openings and endings, or revealing how big a place is.",
+   "safe_default": "Use one at the start or end of the film only. Keep the move smooth and slow.",
+   "sketch": "docs/3-reference/assets/film-terms/crane.svg",
+   "sketch_shows": "A camera on a long arm with a pivot, a curved arrow from low to high, two frames: a face, a rooftop view.",
+   "mistakes": [
+    "Craning in a small talking scene.",
+    "Fast swings that make the picture swim."
+   ],
+   "source": "Brown 2016 (crane moves); Mercado 2013 (crane shot).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "crane",
+   "says": [
+    "crane",
+    "jib",
+    "swoop",
+    "fly up",
+    "sweep up",
+    "big swing"
+   ]
+  },
+  "orbit": {
+   "name": "Arc / orbit",
+   "group": "D",
+   "also_called": [
+    "arc",
+    "orbit"
+   ],
+   "plain": "The camera circles around the subject while keeping it in the middle of the frame.",
+   "does_to_picture": "The background spins behind a steady subject. It feels like a big moment or a trap.",
+   "when_to_pick": "A character stands in the eye of a storm: a decision, a dance, a surrounded hero.",
+   "safe_default": "A quarter circle, slow. Full circles get dizzy fast.",
+   "sketch": "docs/3-reference/assets/film-terms/orbit.svg",
+   "sketch_shows": "Top view: a figure in the center, a camera on a circle around them with an arrow along the circle.",
+   "mistakes": [
+    "Crossing the 180 line without meaning to; it flips left and right.",
+    "Spinning twice."
+   ],
+   "source": "Brown 2016 (circle track, arc); Mercado 2013.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "orbit",
+   "says": [
+    "orbit",
+    "arc",
+    "circle",
+    "go around",
+    "circle around",
+    "spin around"
+   ]
+  },
+  "zoom": {
+   "name": "Zoom (optical)",
+   "group": "D",
+   "also_called": [
+    "optical"
+   ],
+   "plain": "The camera stays still and the lens changes its number, so the view magnifies without the camera moving.",
+   "does_to_picture": "Everything gets bigger together and space flattens. The background does not slide like a dolly.",
+   "when_to_pick": "A quick jab of attention, like a news camera finding a face in a crowd.",
+   "safe_default": "Use a dolly instead for most shots. If you zoom, keep it short.",
+   "sketch": "docs/3-reference/assets/film-terms/zoom.svg",
+   "sketch_shows": "A still camera, a frame with a small face, then the same frame with the face big and the background big too.",
+   "mistakes": [
+    "Zooming in a dreamy scene where a dolly would feel real.",
+    "Slow zooms that nobody notices but that flatten the picture."
+   ],
+   "source": "Brown 2016 (zoom versus dolly); Mercado 2013 (zoom shot).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "zoom",
+   "says": [
+    "zoom",
+    "zoom in",
+    "zoom out"
+   ]
+  },
+  "digital-zoom": {
+   "name": "Digital zoom",
+   "group": "D",
+   "also_called": [],
+   "plain": "Cropping the picture and stretching it bigger, with no lens change.",
+   "does_to_picture": "The same picture gets grainy and soft. Nothing about the view actually changes.",
+   "when_to_pick": "Only when fixing a frame later and you have more pixels than you need.",
+   "safe_default": "Never in the plan. Change the lens number or move the camera instead.",
+   "sketch": "docs/3-reference/assets/film-terms/digital-zoom.svg",
+   "sketch_shows": "A frame, then a small rectangle inside it blown up to full size with jagged edges.",
+   "mistakes": [
+    "Treating it like a real zoom.",
+    "Zooming past the size your delivery needs."
+   ],
+   "source": "Brown 2016 (punch-in versus optical zoom; image resolution).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "rack-focus": {
+   "name": "Rack focus / focus pull",
+   "group": "D",
+   "also_called": [
+    "rack focus",
+    "focus pull"
+   ],
+   "plain": "The sharp point moves from one thing to another during the shot, like your eyes refocusing.",
+   "does_to_picture": "A face goes soft as the phone behind it turns sharp, or the other way around.",
+   "when_to_pick": "Two things in one frame matter one after the other, like a face and then what it sees.",
+   "safe_default": "One rack per shot, slow enough to see. Start sharp on what matters first.",
+   "sketch": "docs/3-reference/assets/film-terms/rack-focus.svg",
+   "sketch_shows": "Two frames: sharp face and blurry phone, then blurry face and sharp phone, with an arrow between.",
+   "mistakes": [
+    "Racking in a deep-focus shot, where nothing changes.",
+    "Racking so fast it reads as a mistake."
+   ],
+   "source": "Brown 2016 (focus pulls); Blender manual (focus object, focus distance).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "blender-manual-cameras"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "rack-focus",
+   "says": [
+    "rack focus",
+    "focus pull",
+    "pull focus",
+    "change focus",
+    "refocus",
+    "shift focus"
+   ]
+  },
+  "handheld": {
+   "name": "Handheld",
+   "group": "D",
+   "also_called": [],
+   "plain": "The camera is carried by a person, so it shakes and drifts a little.",
+   "does_to_picture": "A nervous, real, \"I was there\" feeling. Lines wobble slightly.",
+   "when_to_pick": "Panic, chases, news, or a scene that should feel raw.",
+   "safe_default": "Off. Use a steady camera. If you want a little life, add a tiny slow drift.",
+   "sketch": "docs/3-reference/assets/film-terms/handheld.svg",
+   "sketch_shows": "A frame with slightly wavy edges and a small arrow cluster showing jitter.",
+   "mistakes": [
+    "So much shake that viewers feel sick.",
+    "Handheld in a calm scene for no reason."
+   ],
+   "source": "Brown 2016 (handheld and steady-rig shots); Mercado 2013.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "handheld",
+   "says": [
+    "handheld",
+    "hand held",
+    "shaky",
+    "shake",
+    "wobbly",
+    "jittery",
+    "carried",
+    "found footage"
+   ]
+  },
+  "locked-off": {
+   "name": "Locked-off",
+   "group": "D",
+   "also_called": [],
+   "plain": "The camera sits on a stand and does not move at all during the shot.",
+   "does_to_picture": "A perfectly still frame. Only the characters move. It feels calm and clear.",
+   "when_to_pick": "Most dialogue scenes, jokes that need a still frame, and any time in doubt.",
+   "safe_default": "This is the safe default for every shot. Add a move only when a move entry's feeling matches your scene.",
+   "sketch": "docs/3-reference/assets/film-terms/locked-off.svg",
+   "sketch_shows": "A camera on a three-legged stand with a small padlock icon, a frame with a still room.",
+   "mistakes": [
+    "Thinking a still camera is boring; still frames make movement inside them stronger.",
+    "Adding a drift on the next shot without meaning to."
+   ],
+   "source": "Brown 2016 (static shots, motivated movement).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "static",
+   "says": [
+    "static",
+    "still",
+    "no move",
+    "not moving",
+    "locked",
+    "locked off",
+    "tripod",
+    "stay still",
+    "dont move",
+    "don't move"
+   ]
+  },
+  "aerial": {
+   "name": "Drone / aerial",
+   "group": "D",
+   "also_called": [
+    "drone",
+    "aerial"
+   ],
+   "plain": "The camera flies high above the ground, moving freely over the scene.",
+   "does_to_picture": "Rooftops, roads and fields sweep by. People are tiny.",
+   "when_to_pick": "Opening a film over a town, or a journey across land.",
+   "safe_default": "One at the start, slow and straight. Do not fly during conversations.",
+   "sketch": "docs/3-reference/assets/film-terms/aerial.svg",
+   "sketch_shows": "A camera with small propellers above a town, an arrow forward, a frame of rooftops.",
+   "mistakes": [
+    "Flying in a scene with faces that must be read.",
+    "A spinning camera that loses the direction of the journey."
+   ],
+   "source": "Brown 2016 (aerial shots, camera movement).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "value": "aerial",
+   "says": [
+    "aerial",
+    "drone",
+    "fly over",
+    "flying",
+    "helicopter",
+    "from the sky"
+   ]
+  },
+  "parallax": {
+   "name": "Parallax",
+   "group": "D",
+   "also_called": [],
+   "plain": "When the camera moves, near things slide across the picture faster than far things.",
+   "does_to_picture": "Depth you can feel: a fence whips past, hills barely move. This is what makes a dolly feel real.",
+   "when_to_pick": "You want a flat scene to feel deep: place something near, something mid, something far, then move.",
+   "safe_default": "Let it happen. Put at least one object close to the camera before any dolly or truck.",
+   "sketch": "docs/3-reference/assets/film-terms/parallax.svg",
+   "sketch_shows": "Two frames of a sideways move: the near post jumps a long way, the far tree barely moves, arrows of different length.",
+   "mistakes": [
+    "Moving the camera in a scene with nothing near, so it feels like a zoom.",
+    "Painting layers that all slide at one speed."
+   ],
+   "source": "Brown 2016 (dolly versus zoom; depth cues in camera movement).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016"
+   ],
+   "status": "sourced",
+   "task": "COA-71"
+  },
+  "move-speed": {
+   "name": "Move speed",
+   "group": "D",
+   "also_called": [],
+   "plain": "How fast the camera moves, written as a word like slow, or as units per second.",
+   "does_to_picture": "Slow feels calm or tense. Fast feels urgent or playful. Too fast smears the picture.",
+   "when_to_pick": "Every moving shot. Match the speed to the mood and to the character's own speed.",
+   "safe_default": "Slow. For a push-in, cover the distance in three to five seconds.",
+   "feels_like": "Slow covers a push-in in 3 to 5 seconds, about one calm breath.",
+   "sketch": "docs/3-reference/assets/film-terms/move-speed.svg",
+   "sketch_shows": "A frame with three arrows labeled slow, medium, fast, the fast one with a blur trail.",
+   "mistakes": [
+    "Fast moves on a soft lens, which smears.",
+    "Different speeds for the same kind of move in one scene."
+   ],
+   "source": "Brown 2016 (camera movement, motivated moves); Lasseter 1987 (timing).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "lasseter-1987-principles-traditional-animation"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "safe_value": "slow",
+   "choices": {
+    "slow": "calm; a push-in takes 3 to 5 seconds",
+    "medium": "an everyday pace",
+    "fast": "urgent or playful; too fast smears the picture"
+   },
+   "answers": {
+    "calm": "slow",
+    "gentle": "slow",
+    "normal": "medium",
+    "quick": "fast",
+    "urgent": "fast"
+   }
+  },
+  "easing": {
+   "name": "Easing (ease-in / ease-out)",
+   "group": "D",
+   "also_called": [
+    "ease-in",
+    "ease-out"
+   ],
+   "plain": "The move starts slowly, speeds up, then slows to a stop, instead of jerking on and off.",
+   "does_to_picture": "Smooth, natural motion, like a real hand pushing a cart. No sudden jolts.",
+   "when_to_pick": "Every camera move that starts or stops inside the shot.",
+   "safe_default": "On, at both ends. Most tools call it \"ease in and out\" or \"slow in, slow out\".",
+   "feels_like": "Like a cart a person pushes: it gets going gently and stops gently.",
+   "sketch": "docs/3-reference/assets/film-terms/easing.svg",
+   "sketch_shows": "A speed curve shaped like a gentle hill next to a boxy curve with sharp corners labeled \"no easing\".",
+   "mistakes": [
+    "Turning it off, so moves snap.",
+    "Easing so long the camera never reaches speed."
+   ],
+   "source": "Lasseter 1987 (slow in and slow out); Brown 2016 (camera movement).",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "lasseter-1987-principles-traditional-animation"
+   ],
+   "status": "sourced",
+   "task": "COA-71",
+   "safe_value": "in-out",
+   "choices": {
+    "none": "starts and stops at full speed, with a jolt",
+    "in": "starts slowly",
+    "out": "slows to a stop",
+    "in-out": "starts slowly and slows to a stop"
+   },
+   "answers": {
+    "on": "in-out",
+    "yes": "in-out",
+    "smooth": "in-out",
+    "both": "in-out",
+    "slow in slow out": "in-out",
+    "ease in and out": "in-out",
+    "off": "none",
+    "snap": "none"
+   }
+  },
+  "drift": {
+   "name": "Drift",
+   "group": "D",
+   "also_called": [
+    "slow drift",
+    "float"
+   ],
+   "plain": "The camera floats very slowly, a little at a time, as if it were breathing.",
+   "does_to_picture": "The frame is almost still but feels alive. Nobody sees the move, only the life.",
+   "when_to_pick": "A calm shot that feels too frozen when locked off, like a quiet room at night.",
+   "safe_default": "Slow, and less than one step of travel over the whole shot.",
+   "sketch": "docs/3-reference/assets/film-terms/drift.svg",
+   "sketch_shows": "A camera with a tiny wavy arrow, and two frames that are almost the same, nudged a hair.",
+   "mistakes": [
+    "Drifting so far it becomes a real move with no reason.",
+    "Drift on every shot, so the film feels seasick."
+   ],
+   "source": "UNVERIFIED: no checked source names drift; the Handheld entry suggests it. COA-72 runs the research.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-74",
+   "value": "drift",
+   "says": [
+    "drift",
+    "slow drift",
+    "float",
+    "floating",
+    "a little life",
+    "barely moving"
+   ]
+  },
+  "camera-move": {
+   "name": "Camera move",
+   "group": "D",
+   "also_called": [
+    "move",
+    "movement",
+    "camera movement"
+   ],
+   "plain": "How the camera moves during the shot: it stays still, turns, moves along, rises or flies.",
+   "does_to_picture": "A still camera feels calm. A move pulls the viewer in, shows more, or adds energy.",
+   "when_to_pick": "Every shot. Stay still unless the move matches the feeling of the scene.",
+   "safe_default": "static (locked off). Add a move only on purpose.",
+   "sketch": "docs/3-reference/assets/film-terms/camera-move.svg",
+   "sketch_shows": "A camera in the middle with small arrows around it: turn, move forward, slide, rise, circle.",
+   "mistakes": [
+    "A different move in every shot, which feels busy.",
+    "Moving the camera when nothing in the scene gives it a reason."
+   ],
+   "source": "Brown 2016 (camera movement, motivated moves); Mercado 2013.",
+   "source_keys": [
+    "brown-cinematography-theory-practice-2016",
+    "mercado-filmmakers-eye-2013"
+   ],
+   "status": "sourced",
+   "task": "COA-74",
+   "safe_value": "static"
+  },
+  "frame-rate": {
+   "name": "Frame rate (fps)",
+   "group": "E",
+   "also_called": [
+    "fps",
+    "frames per second",
+    "frame rate"
+   ],
+   "plain": "How many still pictures the film shows each second, written as fps (frames per second).",
+   "does_to_picture": "24 looks like a movie. 30 looks like TV or a phone video. More frames make motion smoother.",
+   "when_to_pick": "Once for the whole film, at the start. Change it for one shot only if that shot must move differently.",
+   "safe_default": "24. It is the usual movie rate, and drawn animation is planned around it.",
+   "feels_like": "24 frames go by in one second, about the time it takes to say \"one hippo\".",
+   "sketch": "docs/3-reference/assets/film-terms/frame-rate.svg",
+   "sketch_shows": "A one-second strip of film cut into 24 small frames, with a bracket over it labeled 1 s.",
+   "mistakes": [
+    "Mixing 24 and 30 in one cut, so motion stutters.",
+    "Planning timecode at 30 when the film runs at 24."
+   ],
+   "source": "iD Tech 2026 (24 fps is the usual rate for drawn animation); Wikipedia, SMPTE timecode.",
+   "source_keys": [
+    "idtech-2026-ones-twos-threes",
+    "wikipedia-smpte-timecode"
+   ],
+   "status": "sourced",
+   "task": "COA-72",
+   "safe_value": 24,
+   "unit": "fps",
+   "answers": {
+    "movie": 24,
+    "film": 24,
+    "cinema": 24,
+    "cartoon": 24,
+    "tv": 30,
+    "phone": 30,
+    "video": 30,
+    "europe": 25,
+    "pal": 25,
+    "smooth": 60
+   }
+  },
+  "motion-cadence": {
+   "name": "Ones, twos and threes (motion cadence)",
+   "group": "E",
+   "also_called": [
+    "on ones",
+    "on twos",
+    "on threes",
+    "cadence",
+    "animating on twos"
+   ],
+   "plain": "How many frames each drawing stays on screen. On ones is a new drawing every frame; on twos, every two frames.",
+   "does_to_picture": "Ones look smooth and fast. Twos look like classic hand-drawn cartoons. Threes look slower and choppier.",
+   "when_to_pick": "Twos for most animation. Ones for fast action. Threes or held poses for slow, calm moments.",
+   "safe_default": "Twos. At 24 fps that is 12 drawings a second, the most common choice.",
+   "feels_like": "On twos, each drawing stays up for one twelfth of a second, quicker than a blink.",
+   "sketch": "docs/3-reference/assets/film-terms/motion-cadence.svg",
+   "sketch_shows": "Two rows of eight frame boxes. Top row, on ones: A B C D E F G H. Bottom row, on twos: A A B B C C D D.",
+   "mistakes": [
+    "Thinking twos halves the frame rate; the film still plays at 24.",
+    "Fast action on threes, so it looks jerky."
+   ],
+   "source": "Wikipedia, Traditional animation (shooting on twos); iD Tech 2026 (ones, twos and threes).",
+   "source_keys": [
+    "wikipedia-traditional-animation",
+    "idtech-2026-ones-twos-threes"
+   ],
+   "status": "sourced",
+   "task": "COA-72",
+   "safe_value": "twos",
+   "choices": {
+    "ones": "a new drawing every frame",
+    "twos": "each drawing held for two frames",
+    "threes": "each drawing held for three frames",
+    "stepped": "held poses that jump from one to the next",
+    "mixed": "some parts on ones, some on twos"
+   },
+   "answers": {
+    "1s": "ones",
+    "on 1s": "ones",
+    "every frame": "ones",
+    "2s": "twos",
+    "on 2s": "twos",
+    "cartoon": "twos",
+    "classic": "twos",
+    "3s": "threes",
+    "on 3s": "threes",
+    "choppy": "threes",
+    "held poses": "stepped",
+    "poses": "stepped"
+   }
+  },
+  "time-scale": {
+   "name": "Time scale (time-lapse and slow motion)",
+   "group": "E",
+   "also_called": [
+    "time-lapse",
+    "time lapse",
+    "slow motion",
+    "fast forward",
+    "speed of the world"
+   ],
+   "plain": "How fast the world inside the shot moves, apart from the camera. 1 is real time.",
+   "does_to_picture": "Above 1, clouds race and people zip by (time-lapse). Below 1, a splash hangs in the air (slow motion).",
+   "when_to_pick": "Time-lapse to show time passing or a busy town. Slow motion for one big moment, like a dropped glass.",
+   "safe_default": "1, real time. Change it only on purpose.",
+   "feels_like": "At 10, one real minute flies by in 6 seconds. At 0.5, a one-second jump takes two seconds.",
+   "sketch": "docs/3-reference/assets/film-terms/time-scale.svg",
+   "sketch_shows": "Three clocks: 0.5 with one short arrow, 1 with a normal arrow, 10 with a fan of arrows.",
+   "mistakes": [
+    "Speeding up the world when you meant the camera; the camera has its own move speed.",
+    "Slow motion on a talking shot, so lips do not match the words."
+   ],
+   "source": "UNVERIFIED: no checked source yet; COA-72 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-72",
+   "safe_value": 1,
+   "unit": "x",
+   "answers": {
+    "real time": 1,
+    "normal": 1,
+    "real": 1,
+    "time lapse": 10,
+    "time-lapse": 10,
+    "fast forward": 4,
+    "twice as fast": 2,
+    "double": 2,
+    "half speed": 0.5,
+    "slow motion": 0.5,
+    "slow mo": 0.5,
+    "slo mo": 0.5,
+    "super slow": 0.25
+   }
+  },
+  "shot-length": {
+   "name": "Shot length (duration)",
+   "group": "F",
+   "also_called": [
+    "duration",
+    "how long",
+    "length of the shot",
+    "seconds"
+   ],
+   "plain": "How long the shot stays on screen, in seconds.",
+   "does_to_picture": "Short shots feel quick and urgent. Long shots feel calm, or let a feeling sink in.",
+   "when_to_pick": "Every shot in a film. Give a shot with words enough time to read them.",
+   "safe_default": "4 seconds for a normal shot. 2 to 3 for an establishing shot or an insert.",
+   "feels_like": "4 seconds is about one slow breath in and out.",
+   "sketch": "docs/3-reference/assets/film-terms/shot-length.svg",
+   "sketch_shows": "A ruler in seconds from 0 to 6, with one bar from 0 to 4 labeled 4 s.",
+   "mistakes": [
+    "Shots so short the eye cannot find the subject.",
+    "Typing the whole film's length here instead of in the target runtime."
+   ],
+   "source": "The 2 to 3 seconds come from the Insert and Establishing shot entries. The 4 seconds: UNVERIFIED: no checked source yet; COA-72 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-72",
+   "safe_value": 4,
+   "unit": "s",
+   "answers": {
+    "short": 2,
+    "quick": 2,
+    "normal": 4,
+    "medium": 4,
+    "long": 8,
+    "a breath": 4
+   }
+  },
+  "timecode": {
+   "name": "Timecode",
+   "group": "F",
+   "also_called": [
+    "tc",
+    "tc in",
+    "tc out",
+    "in point",
+    "out point",
+    "smpte timecode"
+   ],
+   "plain": "A clock written on every frame, as hours:minutes:seconds:frames, like 00:00:05:12.",
+   "does_to_picture": "Nothing you can see. It tells every tool where a shot starts and ends in the cut, to the frame.",
+   "when_to_pick": "When an editor or another tool must line shots up to the frame. Otherwise use shot length.",
+   "safe_default": "Leave it out and use shot length. The tool adds up the time for you.",
+   "feels_like": "00:00:01:00 is one second in. The last two digits count frames, 00 to 23 at 24 fps.",
+   "sketch": "docs/3-reference/assets/film-terms/timecode.svg",
+   "sketch_shows": "A clock split into four boxes, 00, 00, 05 and 12, labeled hours, minutes, seconds and frames.",
+   "mistakes": [
+    "Counting frames from 01 instead of 00.",
+    "Starting a shot one frame after the last one ends; the next shot starts on the same label, or the cut has a gap."
+   ],
+   "source": "SMPTE ST 12-1:2014, read through Wikipedia, SMPTE timecode; FFmpeg's timecode code; the CMX EDL spec.",
+   "source_keys": [
+    "smpte-st-12-1-2014-time-and-control-code",
+    "wikipedia-smpte-timecode",
+    "ffmpeg-libavutil-timecode-c",
+    "cmx-1988-edl-diskette-907567"
+   ],
+   "status": "sourced",
+   "task": "COA-72",
+   "form": "00:00:05:00"
+  },
+  "transition": {
+   "name": "Transition (cut, dissolve, fade)",
+   "group": "F",
+   "also_called": [
+    "cut",
+    "dissolve",
+    "fade",
+    "whip",
+    "wipe",
+    "match cut",
+    "smash cut",
+    "crossfade"
+   ],
+   "plain": "How one shot turns into the next: a cut jumps at once, and a dissolve melts one into the other.",
+   "does_to_picture": "A cut keeps things moving. A dissolve or fade says time has passed. A whip or smash cut jolts.",
+   "when_to_pick": "Cut almost always. Dissolve or fade for a jump in time or place. Fade from black to open, and to black to end.",
+   "safe_default": "cut. Most shots in every film are joined by cuts.",
+   "feels_like": "A cut takes no time at all. A one-second dissolve is one slow blink.",
+   "sketch": "docs/3-reference/assets/film-terms/transition.svg",
+   "sketch_shows": "Two shot bars, A and B. Cut: they meet at one line. Dissolve: they overlap, A fading out as B fades in.",
+   "mistakes": [
+    "A dissolve between two shots of the same moment, which looks like time jumped.",
+    "Many kinds in one short film, so it feels like a slideshow."
+   ],
+   "source": "The CMX EDL spec and Autodesk's Flame EDL help (C is a cut, D a dissolve, W a wipe). Fade, whip, match cut and smash cut: UNVERIFIED: no checked source yet; COA-72 runs the research for this group.",
+   "source_keys": [
+    "cmx-1988-edl-diskette-907567",
+    "autodesk-flame-2017-wiretap-edl"
+   ],
+   "status": "sourced-in-part",
+   "task": "COA-72",
+   "safe_value": "cut",
+   "choices": {
+    "cut": "jumps to the next shot at once",
+    "dissolve": "melts one shot into the next",
+    "fade": "goes to black, or comes up from black",
+    "whip": "a fast blurred turn into the next shot",
+    "wipe": "a line or shape pushes the old shot off the screen",
+    "match-cut": "cuts between two shots whose shapes or moves line up",
+    "smash-cut": "a sudden cut to something very different"
+   },
+   "answers": {
+    "jump": "cut",
+    "straight cut": "cut",
+    "normal": "cut",
+    "melt": "dissolve",
+    "cross fade": "dissolve",
+    "crossfade": "dissolve",
+    "mix": "dissolve",
+    "fade to black": "fade",
+    "fade in": "fade",
+    "fade out": "fade",
+    "from black": "fade",
+    "to black": "fade",
+    "black": "fade",
+    "swish": "whip",
+    "whip pan": "whip",
+    "slide": "wipe",
+    "match": "match-cut",
+    "matching": "match-cut",
+    "smash": "smash-cut",
+    "sudden": "smash-cut",
+    "shock": "smash-cut"
+   }
+  },
+  "transition-length": {
+   "name": "Transition length",
+   "group": "F",
+   "also_called": [
+    "dissolve length",
+    "fade length",
+    "how long the dissolve"
+   ],
+   "plain": "How many seconds a dissolve, fade or wipe takes.",
+   "does_to_picture": "Short ones feel quick and light. Long ones feel slow, sleepy or sad.",
+   "when_to_pick": "Only with a dissolve, fade or wipe. A cut has no length.",
+   "safe_default": "1 second.",
+   "feels_like": "Half a second is a quick blink. Two seconds is a slow sigh.",
+   "sketch": "docs/3-reference/assets/film-terms/transition-length.svg",
+   "sketch_shows": "Two overlapping shot bars with a bracket over the overlap, labeled 1 s.",
+   "mistakes": [
+    "A length on a cut, which does nothing.",
+    "A dissolve longer than one of the two shots."
+   ],
+   "source": "The CMX EDL spec (a dissolve's length is counted in frames). The 1 second: UNVERIFIED: no checked source yet; COA-72 runs the research for this group.",
+   "source_keys": [
+    "cmx-1988-edl-diskette-907567"
+   ],
+   "status": "sourced-in-part",
+   "task": "COA-72",
+   "safe_value": 1,
+   "unit": "s",
+   "answers": {
+    "quick": 0.5,
+    "short": 0.5,
+    "normal": 1,
+    "slow": 2,
+    "long": 2
+   }
+  },
+  "edit-order": {
+   "name": "Cut order (edit decision list, EDL)",
+   "group": "F",
+   "also_called": [
+    "edl",
+    "edit decision list",
+    "cut list",
+    "running order",
+    "order"
+   ],
+   "plain": "The list of shots in the order the finished film plays them.",
+   "does_to_picture": "Nothing inside a frame. It sets which shot comes after which.",
+   "when_to_pick": "Only when the film plays shots in a different order from the sheet, like a flashback moved earlier.",
+   "safe_default": "Leave it out. The film then plays the shots in the order the sheet lists them.",
+   "sketch": "docs/3-reference/assets/film-terms/edit-order.svg",
+   "sketch_shows": "Five numbered cards, rearranged into a row with arrows: 1, 3, 2, 4, 5.",
+   "mistakes": [
+    "Listing a shot twice.",
+    "Naming a shot that is not in the sheet."
+   ],
+   "source": "The CMX EDL spec; Autodesk's Flame EDL help.",
+   "source_keys": [
+    "cmx-1988-edl-diskette-907567",
+    "autodesk-flame-2017-wiretap-edl"
+   ],
+   "status": "sourced",
+   "task": "COA-72",
+   "form": "scene-slug/shot-id"
+  },
+  "runtime": {
+   "name": "Target runtime",
+   "group": "F",
+   "also_called": [
+    "running time",
+    "runtime",
+    "length of the film",
+    "total length"
+   ],
+   "plain": "How long you want the whole film to last, in seconds.",
+   "does_to_picture": "Nothing inside a frame. The tool adds up your shots and tells you if they run long or short.",
+   "when_to_pick": "Once, at the start, as your aim.",
+   "safe_default": "Whatever your brief asks. A short scene is often about 30 seconds.",
+   "feels_like": "30 seconds is counting slowly from 1 to 30.",
+   "sketch": "docs/3-reference/assets/film-terms/runtime.svg",
+   "sketch_shows": "A bar from 0 to 30 s, filled by shot blocks of different widths, with a flag at 30.",
+   "mistakes": [
+    "Typing the real total by hand; the tool adds it up for you.",
+    "Planning shots with no target, so the film keeps growing."
+   ],
+   "source": "This repo's shot sheet fields (ADR-009). \"Often about 30 seconds\": UNVERIFIED: no checked source yet; COA-72 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-72",
+   "safe_value": 30,
+   "unit": "s",
+   "answers": {}
+  },
+  "scene-scale": {
+   "name": "Model scale (scene scale)",
+   "group": "G",
+   "also_called": [
+    "model scale",
+    "scale",
+    "ho scale",
+    "n gauge",
+    "miniature scale"
+   ],
+   "plain": "How big the world should look, written 1:N. 1:87 means everything looks 87 times smaller than real life.",
+   "does_to_picture": "1:1 looks life-size. 1:87 looks like a model railway on a table. Smaller worlds need more blur to sell it.",
+   "when_to_pick": "A toy-town or model film. Leave it out for a life-size story.",
+   "safe_default": "Leave it out, which means life size. For a model look, 1:87, model-railway size.",
+   "sketch": "docs/3-reference/assets/film-terms/scene-scale.svg",
+   "sketch_shows": "A house next to a tiny model house beside a ruler, labeled 1:1 and 1:87.",
+   "mistakes": [
+    "Writing 87:1, which means 87 times bigger.",
+    "A model scale with no blur, so it just looks like a real place."
+   ],
+   "source": "The miniature look: Canon, tilt and shift on TS-E lenses. That HO is 1:87 and N gauge 1:160: UNVERIFIED: no checked source yet; COA-72 runs the research for this group.",
+   "source_keys": [
+    "canon-ts-e-tilt-and-shift"
+   ],
+   "status": "unverified",
+   "task": "COA-72",
+   "form": "1:87",
+   "answers": {
+    "life size": "1:1",
+    "life-size": "1:1",
+    "real": "1:1",
+    "real size": "1:1",
+    "ho": "1:87",
+    "model railway": "1:87",
+    "train set": "1:87",
+    "n gauge": "1:160",
+    "n scale": "1:160"
+   }
+  },
+  "min-subject-size": {
+   "name": "Smallest subject size (pixels)",
+   "group": "G",
+   "also_called": [
+    "min subject px",
+    "minimum subject size",
+    "smallest face"
+   ],
+   "plain": "The smallest height, in pixels, that a talking character may have on screen, so the face can still be read.",
+   "does_to_picture": "Nothing by itself. The tool warns when a speaker may be too small to know.",
+   "when_to_pick": "A film with wide shots where people talk, or a model look where people are tiny.",
+   "safe_default": "About one sixth of the frame height: 180 on a frame 1080 pixels tall.",
+   "sketch": "docs/3-reference/assets/film-terms/min-subject-size.svg",
+   "sketch_shows": "A frame 1080 pixels tall with a small figure and a bracket beside it labeled 180 px.",
+   "mistakes": [
+    "A number taller than the frame itself.",
+    "Setting it, then making a speaker a speck in an extreme wide shot."
+   ],
+   "source": "This repo's shot sheet fields (ADR-009). The one-sixth guide: UNVERIFIED: no checked source yet; COA-72 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-72",
+   "safe_value": 180,
+   "unit": "px",
+   "answers": {}
+  },
+  "lighting-regime": {
+   "name": "Kind of light (lighting regime)",
+   "group": "H",
+   "also_called": [
+    "light",
+    "lighting",
+    "kind of light",
+    "golden hour",
+    "blue hour"
+   ],
+   "plain": "The main kind of light in a scene, in one word, like hard daylight or lamps at night.",
+   "does_to_picture": "It sets the shadows, the brightness and the mood of every shot in the scene.",
+   "when_to_pick": "Every scene in a film. Pick it before the colors.",
+   "safe_default": "day-soft outdoors by day; interior-practical for a room lit by its own lamps.",
+   "sketch": "docs/3-reference/assets/film-terms/lighting-regime.svg",
+   "sketch_shows": "Four small frames: a sun with a sharp shadow, a cloud with a soft shadow, a low sun with a long shadow, a lamp in a dark room.",
+   "mistakes": [
+    "Two shots of one scene in different light.",
+    "Night light with daytime shadows."
+   ],
+   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-73",
+   "safe_value": "day-soft",
+   "choices": {
+    "day-hard": "bright sun with sharp, dark shadows",
+    "day-soft": "daylight with soft shadows, like through a thin cloud",
+    "overcast": "a gray sky and almost no shadows",
+    "golden-hour": "low warm sun near sunrise or sunset, with long shadows",
+    "blue-hour": "the cool blue light just after sunset or before sunrise",
+    "night-moonlight": "dim, cool moonlight",
+    "night-practical": "night, lit by lamps and screens in the shot",
+    "interior-practical": "a room lit by its own lamps and windows",
+    "mixed": "two kinds at once, like a lamp by a window at dusk"
+   },
+   "answers": {
+    "sunny": "day-hard",
+    "bright": "day-hard",
+    "cloudy": "overcast",
+    "gray": "overcast",
+    "grey": "overcast",
+    "soft day": "day-soft",
+    "day": "day-soft",
+    "daytime": "day-soft",
+    "sunset": "golden-hour",
+    "sunrise": "golden-hour",
+    "golden": "golden-hour",
+    "dusk": "blue-hour",
+    "twilight": "blue-hour",
+    "moon": "night-moonlight",
+    "moonlight": "night-moonlight",
+    "night": "night-practical",
+    "lamps": "interior-practical",
+    "lamp": "interior-practical",
+    "indoors": "interior-practical",
+    "inside": "interior-practical",
+    "sun going down": "golden-hour",
+    "sun goes down": "golden-hour",
+    "sun is going down": "golden-hour",
+    "going down": "golden-hour",
+    "setting sun": "golden-hour",
+    "sundown": "golden-hour",
+    "evening sun": "golden-hour",
+    "low sun": "golden-hour",
+    "after sunset": "blue-hour",
+    "getting dark": "blue-hour",
+    "dark": "night-practical",
+    "noon": "day-hard",
+    "midday": "day-hard",
+    "dark outside": "night-practical",
+    "dark out": "night-practical",
+    "lamp is on": "night-practical",
+    "lamp on": "night-practical",
+    "lights on at night": "night-practical"
+   },
+   "clashes": [
+    {
+     "regimes": [
+      "day-hard",
+      "day-soft",
+      "overcast"
+     ],
+     "times": [
+      "evening",
+      "dusk",
+      "night",
+      "midnight",
+      "late night",
+      "late"
+     ],
+     "note": "is daylight, but the scene happens in the evening or at night. If the evening sun lights it, golden-hour or blue-hour fits; after dark, night-practical or night-moonlight"
+    },
+    {
+     "regimes": [
+      "night-moonlight",
+      "night-practical",
+      "blue-hour"
+     ],
+     "times": [
+      "morning",
+      "dawn",
+      "noon",
+      "midday",
+      "afternoon",
+      "day"
+     ],
+     "note": "is night or dusk light, but the scene happens in the day. day-soft, day-hard or golden-hour fits"
+    }
+   ]
+  },
+  "key-light": {
+   "name": "Key light",
+   "group": "H",
+   "also_called": [
+    "main light",
+    "key"
+   ],
+   "plain": "The main light on the scene, the one that makes the strongest shadows.",
+   "does_to_picture": "Its side and its color shape the faces and set the mood.",
+   "when_to_pick": "Every scene. Say where it comes from, and give its color in the grade.",
+   "safe_default": "From one side and a little above, like a window beside the character.",
+   "sketch": "docs/3-reference/assets/film-terms/key-light.svg",
+   "sketch_shows": "Top view: a figure, a lamp on the left of the frame (frame left) with an arrow to the face, and a shadow falling to the right.",
+   "mistakes": [
+    "Light from the left in one shot and from the right in the next.",
+    "A key light from below by accident, which looks spooky."
+   ],
+   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-73",
+   "answers": {
+    "left": "frame left",
+    "right": "frame right",
+    "above": "top center",
+    "top": "top center",
+    "behind": "from behind",
+    "window": "frame left, from a window"
+   }
+  },
+  "practical-light": {
+   "name": "Practical (a light you can see)",
+   "group": "H",
+   "also_called": [
+    "practical",
+    "practicals",
+    "lamp in shot"
+   ],
+   "plain": "A lamp, screen or candle you can see in the picture that also lights the scene.",
+   "does_to_picture": "It makes the light feel real, because the viewer can see where it comes from.",
+   "when_to_pick": "Night and room scenes: a desk lamp, a phone glow, a fridge light.",
+   "safe_default": "One practical per scene, near the main character.",
+   "sketch": "docs/3-reference/assets/film-terms/practical-light.svg",
+   "sketch_shows": "A dark room, a glowing lamp, and lines of light from the lamp onto a face.",
+   "mistakes": [
+    "A lamp that is switched on but lights nothing.",
+    "Listing a person as a practical; it must be a prop."
+   ],
+   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-73"
+  },
+  "grade": {
+   "name": "Grade (one look of the color script)",
+   "group": "I",
+   "also_called": [
+    "color grade",
+    "colour grade",
+    "color script",
+    "colour script",
+    "grading",
+    "look"
+   ],
+   "plain": "One named color look, like late-night-kitchen, that a scene uses for its light and colors.",
+   "does_to_picture": "Every shot in the scene shares the same colors, light and mood.",
+   "when_to_pick": "Each part of the film that feels different: a happy morning, a sad night.",
+   "safe_default": "One grade per scene. Name it after the place and time, like school-morning.",
+   "sketch": "docs/3-reference/assets/film-terms/grade.svg",
+   "sketch_shows": "A strip of five small frames, each a different color mood, with a name tag under each.",
+   "mistakes": [
+    "A new grade for every shot.",
+    "Typing color codes like #ffaa00; write palette names instead."
+   ],
+   "source": "Ralph Eggleston on the color script (AWN 2015); The Art of Pixar (color scripts); Winder and Dowlatabadi 2019 (color keys). The grade fields themselves: UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source_keys": [
+    "sarto-2015-awn-eggleston-inside-out",
+    "amidi-2011-art-of-pixar-colorscripts",
+    "winder-producing-animation-2019"
+   ],
+   "status": "sourced-in-part",
+   "task": "COA-73"
+  },
+  "design-token": {
+   "name": "Design-token name",
+   "group": "I",
+   "also_called": [
+    "token",
+    "palette name",
+    "color name",
+    "swatch name"
+   ],
+   "plain": "A short name for a color in your palette, like warm-amber, used instead of a color code.",
+   "does_to_picture": "Change the color once in the palette, and every shot that uses the name follows.",
+   "when_to_pick": "Every color value in a grade.",
+   "safe_default": "Lower-case words joined by dashes: warm-amber, sat-low, contrast-soft.",
+   "sketch": "docs/3-reference/assets/film-terms/design-token.svg",
+   "sketch_shows": "A paint chip labeled warm-amber, with arrows from it to three frames.",
+   "mistakes": [
+    "A hex code like #ffaa00.",
+    "Spaces or capitals in the name, like Warm Amber."
+   ],
+   "source": "This repo's rule, ADR-009 (no hex in the bible).",
+   "source_keys": [],
+   "status": "repo-rule",
+   "task": "COA-73",
+   "form": "warm-amber"
+  },
+  "saturation": {
+   "name": "Saturation",
+   "group": "I",
+   "also_called": [
+    "color strength",
+    "vividness"
+   ],
+   "plain": "How strong and pure the colors are, from gray to bright.",
+   "does_to_picture": "Low feels tired, sad or old. High feels happy, loud or like a cartoon.",
+   "when_to_pick": "Drop it for sad or quiet scenes. Raise it for joyful ones.",
+   "safe_default": "Your palette's normal name, such as sat-normal.",
+   "sketch": "docs/3-reference/assets/film-terms/saturation.svg",
+   "sketch_shows": "Three swatches of the same color: grayish, normal and very bright.",
+   "mistakes": [
+    "Very high saturation everywhere, so nothing stands out.",
+    "A sad scene in loud, bright colors by accident."
+   ],
+   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-73",
+   "form": "sat-normal"
+  },
+  "contrast": {
+   "name": "Contrast",
+   "group": "I",
+   "also_called": [],
+   "plain": "How big the gap is between the darkest and the brightest parts of the picture.",
+   "does_to_picture": "Hard contrast feels tense and dramatic. Soft contrast feels gentle and calm.",
+   "when_to_pick": "Hard for danger or a mystery. Soft for dreams and quiet moments.",
+   "safe_default": "Your palette's normal name, such as contrast-normal.",
+   "sketch": "docs/3-reference/assets/film-terms/contrast.svg",
+   "sketch_shows": "Two frames of one face: one in soft grays, one in stark black and white.",
+   "mistakes": [
+    "Hard contrast that hides faces in black.",
+    "Contrast so soft the picture looks foggy."
+   ],
+   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-73",
+   "form": "contrast-normal"
+  },
+  "lift": {
+   "name": "Lift (shadows)",
+   "group": "I",
+   "also_called": [
+    "shadows",
+    "blacks"
+   ],
+   "plain": "The color and brightness of the darkest parts of the picture, the shadows.",
+   "does_to_picture": "Raised shadows look soft and faded. Deep shadows look hard. A tint makes shadows cool or warm.",
+   "when_to_pick": "When the shadows should carry a mood, like cool blue night shadows.",
+   "safe_default": "Leave it out, or use your palette's neutral name, such as shadow-neutral.",
+   "sketch": "docs/3-reference/assets/film-terms/lift.svg",
+   "sketch_shows": "A gray strip from black to white, with the dark end circled and labeled lift.",
+   "mistakes": [
+    "Raising the shadows so far that night looks like fog.",
+    "Tinting shadows and highlights the same way, which looks like a filter."
+   ],
+   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-73",
+   "form": "shadow-neutral"
+  },
+  "gamma": {
+   "name": "Gamma (mid-tones)",
+   "group": "I",
+   "also_called": [
+    "mid-tones",
+    "midtones",
+    "mids"
+   ],
+   "plain": "The color and brightness of the middle tones, like skin and walls.",
+   "does_to_picture": "Raise it and the picture looks lighter; lower it and it looks heavier. A tint changes skin tone.",
+   "when_to_pick": "When the whole scene should feel brighter or darker without changing the blacks and whites.",
+   "safe_default": "Leave it out, or use your palette's neutral name, such as mid-neutral.",
+   "sketch": "docs/3-reference/assets/film-terms/gamma.svg",
+   "sketch_shows": "A gray strip from black to white, with the middle circled and labeled gamma.",
+   "mistakes": [
+    "Tinting the mid-tones so skin turns green.",
+    "Using gamma to fix one dark corner."
+   ],
+   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-73",
+   "form": "mid-neutral"
+  },
+  "gain": {
+   "name": "Gain (highlights)",
+   "group": "I",
+   "also_called": [
+    "highlights",
+    "whites"
+   ],
+   "plain": "The color and brightness of the brightest parts of the picture, the highlights.",
+   "does_to_picture": "Warm highlights glow like sunlight. Cool highlights feel like moonlight or a screen.",
+   "when_to_pick": "When the light itself should carry the mood.",
+   "safe_default": "Leave it out, or use your palette's neutral name, such as highlight-neutral.",
+   "sketch": "docs/3-reference/assets/film-terms/gain.svg",
+   "sketch_shows": "A gray strip from black to white, with the bright end circled and labeled gain.",
+   "mistakes": [
+    "Pushing highlights until they turn flat white.",
+    "Warm highlights at night with no warm lamp to explain them."
+   ],
+   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-73",
+   "form": "highlight-neutral"
+  },
+  "lut": {
+   "name": "LUT (look-up table)",
+   "group": "I",
+   "also_called": [
+    "look up table",
+    "look-up table",
+    "lut file",
+    "filter"
+   ],
+   "plain": "A small file that turns every color into another color, to give the picture a ready-made look.",
+   "does_to_picture": "Put on at the end, it changes all colors at once, like a photo filter.",
+   "when_to_pick": "When an editor or color tool has a look file you must match.",
+   "safe_default": "Leave it out. Your grade names already set the look.",
+   "sketch": "docs/3-reference/assets/film-terms/lut.svg",
+   "sketch_shows": "A row of plain swatches, an arrow through a box labeled LUT, and a row of tinted swatches.",
+   "mistakes": [
+    "Stacking two LUTs, which doubles the look.",
+    "Treating a LUT as the whole grade and skipping the grade names."
+   ],
+   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-73"
+  },
+  "reading-speed": {
+   "name": "Reading speed (words a second)",
+   "group": "J",
+   "also_called": [
+    "reading rate",
+    "words per second",
+    "wps",
+    "caption speed"
+   ],
+   "plain": "How many words a second a viewer can read. The tool uses it to keep words on screen long enough.",
+   "does_to_picture": "Nothing inside a frame. It sets the shortest time a caption or bubble may stay up.",
+   "when_to_pick": "Any film with words on screen. Go slower for young viewers.",
+   "safe_default": "3 for grown-ups. About 2 for young children.",
+   "feels_like": "At 3 words a second, a 6-word bubble needs 2 seconds.",
+   "sketch": "docs/3-reference/assets/film-terms/reading-speed.svg",
+   "sketch_shows": "A bubble with six word blocks, a stopwatch at 2 s, and the sum: 6 words at 3 a second is 2 s.",
+   "mistakes": [
+    "Setting it high so the words fit, which makes them flash by.",
+    "Forgetting that names and sound words count too."
+   ],
+   "source": "BBC Subtitle Guidelines (160 to 180 words a minute, 2.67 to 3 a second); DCMP Captioning Key (130 a minute for lower levels, about 2.17 a second).",
+   "source_keys": [
+    "bbc-subtitle-guidelines",
+    "dcmp-captioning-key-presentation-rate"
+   ],
+   "status": "sourced",
+   "task": "COA-73",
+   "safe_value": 3,
+   "unit": "wps",
+   "answers": {
+    "adult": 3,
+    "adults": 3,
+    "grown up": 3,
+    "grown-up": 3,
+    "grown-ups": 3,
+    "kids": 2,
+    "children": 2,
+    "child": 2,
+    "young": 2
+   }
+  },
+  "overlay": {
+   "name": "Overlay (words on screen)",
+   "group": "J",
+   "also_called": [
+    "text track",
+    "caption track",
+    "on-screen text",
+    "words on screen",
+    "overlays"
+   ],
+   "plain": "Words shown over the moving picture, like a speech bubble or a caption, kept apart from the picture itself.",
+   "does_to_picture": "The words float on top. The picture under them has no text in it.",
+   "when_to_pick": "Any time a viewer must read something: a line someone says, a place name, a title.",
+   "safe_default": "One caption or bubble at a time, kept short.",
+   "sketch": "docs/3-reference/assets/film-terms/overlay.svg",
+   "sketch_shows": "A picture frame, and a clear sheet above it holding a speech bubble, with an arrow showing it lies on top.",
+   "mistakes": [
+    "Asking the picture tool to draw the words into the frame.",
+    "Two bubbles at once, so nobody knows which to read first."
+   ],
+   "source": "Netflix Timed Text Style Guide; BBC Subtitle Guidelines; this repo's ADR-009 (no words in the picture). One at a time: UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source_keys": [
+    "netflix-timed-text-style-guide-general",
+    "bbc-subtitle-guidelines"
+   ],
+   "status": "sourced-in-part",
+   "task": "COA-73"
+  },
+  "overlay-type": {
+   "name": "Kind of words (overlay type)",
+   "group": "J",
+   "also_called": [
+    "type",
+    "bubble",
+    "caption",
+    "lower third",
+    "title card",
+    "thought bubble"
+   ],
+   "plain": "What kind of words these are: speech, a thought, a caption, a name label or a title.",
+   "does_to_picture": "Each kind has its own shape and its own place on screen.",
+   "when_to_pick": "Every overlay.",
+   "safe_default": "caption for words with no speaker; bubble when a character talks.",
+   "sketch": "docs/3-reference/assets/film-terms/overlay-type.svg",
+   "sketch_shows": "Five small frames: a speech bubble, a thought cloud, a caption box at the bottom, a name bar low on the left, a big title in the middle.",
+   "mistakes": [
+    "A bubble with no speaker.",
+    "A caption with a speaker; a speaker's words go in a bubble."
+   ],
+   "source": "This repo's film rules (scripts/film-shot-list.mjs, rule 7).",
+   "source_keys": [],
+   "status": "repo-rule",
+   "task": "COA-73",
+   "safe_value": "caption",
+   "choices": {
+    "bubble": "a speech bubble, with a tail to the speaker's mouth",
+    "thought": "a cloud-shaped thought bubble from a character's head",
+    "caption": "a line of text in a box, often at the bottom, with no speaker",
+    "lower-third": "a name or place label in the lower third of the screen",
+    "title": "a big title card, such as the film's name"
+   },
+   "answers": {
+    "speech": "bubble",
+    "talk": "bubble",
+    "talks": "bubble",
+    "says": "bubble",
+    "speech bubble": "bubble",
+    "think": "thought",
+    "thinks": "thought",
+    "thinking": "thought",
+    "subtitle": "caption",
+    "narration": "caption",
+    "narrator": "caption",
+    "name tag": "lower-third",
+    "name label": "lower-third",
+    "label": "lower-third",
+    "title card": "title",
+    "big title": "title"
+   }
+  },
+  "speaker": {
+   "name": "Speaker",
+   "group": "J",
+   "also_called": [
+    "who talks",
+    "who says it"
+   ],
+   "plain": "The character who says the words, written as a name token like {{sam-hayes}}.",
+   "does_to_picture": "The bubble points at them, and the tool checks they are in this story.",
+   "when_to_pick": "Every bubble or thought. Leave it out for a caption.",
+   "safe_default": "The token of the character whose mouth moves.",
+   "sketch": "docs/3-reference/assets/film-terms/speaker.svg",
+   "sketch_shows": "A figure with a bubble whose tail points at its mouth, and a tag on the figure that reads {{id}}: the name, written as a token.",
+   "mistakes": [
+    "Typing a name instead of a token.",
+    "A speaker who is not in the shot."
+   ],
+   "source": "This repo's rule: names are tokens (AGENTS.md).",
+   "source_keys": [],
+   "status": "repo-rule",
+   "task": "COA-73"
+  },
+  "overlay-anchor": {
+   "name": "Where the words sit (anchor)",
+   "group": "J",
+   "also_called": [
+    "anchor",
+    "offset",
+    "placement",
+    "position of the bubble"
+   ],
+   "plain": "Where a bubble or caption sits on the screen: next to a character, or at a place in the frame.",
+   "does_to_picture": "It keeps the words near the one who says them, and off faces.",
+   "when_to_pick": "Every overlay.",
+   "safe_default": "above-left of the speaker for a bubble; lower-third for a caption.",
+   "sketch": "docs/3-reference/assets/film-terms/overlay-anchor.svg",
+   "sketch_shows": "A frame split into a three by three grid, with labels for top-center, above-left of a figure, and lower-third.",
+   "mistakes": [
+    "A bubble over the speaker's face.",
+    "A caption in the middle of the action."
+   ],
+   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-73",
+   "answers": {
+    "top": "top-center",
+    "top middle": "top-center",
+    "bottom": "lower-third",
+    "low": "lower-third",
+    "lower third": "lower-third",
+    "middle": "center",
+    "centre": "center",
+    "left": "above-left",
+    "right": "above-right",
+    "upper left": "above-left",
+    "upper right": "above-right"
+   }
+  },
+  "overlay-time": {
+   "name": "When the words show (in and out)",
+   "group": "J",
+   "also_called": [
+    "in time",
+    "out time",
+    "in and out",
+    "on screen time"
+   ],
+   "plain": "When a bubble or caption shows up and when it leaves, in seconds from the start of the shot.",
+   "does_to_picture": "Words appear and vanish with the action, and stay long enough to read.",
+   "when_to_pick": "Every overlay.",
+   "safe_default": "In at 0.5 s. Out when the words have had time to be read; the guided tool works it out.",
+   "feels_like": "At 3 words a second, 6 words need 2 seconds up.",
+   "sketch": "docs/3-reference/assets/film-terms/overlay-time.svg",
+   "sketch_shows": "A shot bar from 0 to 5 s, with a caption block on top from 0.5 to 3.5 s.",
+   "mistakes": [
+    "Taking the words away before the reader can finish.",
+    "Leaving them up after the shot has ended."
+   ],
+   "source": "Netflix Timed Text Style Guide (at least five sixths of a second, at most 7 seconds); DCMP Captioning Key (at least 1 second and 10 frames, at most 6 seconds).",
+   "source_keys": [
+    "netflix-timed-text-style-guide-general",
+    "dcmp-captioning-key-text"
+   ],
+   "status": "sourced",
+   "task": "COA-73",
+   "safe_value": 0.5,
+   "unit": "s",
+   "answers": {
+    "start": 0,
+    "at once": 0,
+    "right away": 0
+   }
+  },
+  "text-ref": {
+   "name": "Words pointer (text_ref)",
+   "group": "J",
+   "also_called": [
+    "text ref",
+    "text",
+    "words",
+    "copy reference",
+    "line id",
+    "copy file"
+   ],
+   "plain": "A pointer to where the words live in the copy file, written file#line-id. The words are never typed here.",
+   "does_to_picture": "Fix a typo once in the copy file, and every shot that points at it changes.",
+   "when_to_pick": "Every overlay.",
+   "safe_default": "copy/film.json, a # sign, and a short line id, like copy/film.json#s01-caption-1.",
+   "sketch": "docs/3-reference/assets/film-terms/text-ref.svg",
+   "sketch_shows": "A shot card with an arrow labeled #s01-caption-1 pointing at one line in a copy file.",
+   "mistakes": [
+    "Typing the words into the shot sheet.",
+    "A line id that is not in the copy file."
+   ],
+   "source": "This repo's rules: one place per fact (AGENTS.md, Ethos 15) and ADR-009.",
+   "source_keys": [],
+   "status": "repo-rule",
+   "task": "COA-73",
+   "form": "copy/film.json#s01-caption-1"
+  },
+  "resolution": {
+   "name": "Resolution",
+   "group": "K",
+   "also_called": [
+    "size in pixels",
+    "1080p",
+    "4k",
+    "hd",
+    "pixels"
+   ],
+   "plain": "How many pixels wide and tall the finished film is, written width x height, like 1920x1080.",
+   "does_to_picture": "More pixels hold more detail. The tool measures how big a subject is against it.",
+   "when_to_pick": "Once for the film, from where it will be shown.",
+   "safe_default": "1920x1080 (full HD) for a wide film; 1080x1920 for a phone video.",
+   "sketch": "docs/3-reference/assets/film-terms/resolution.svg",
+   "sketch_shows": "Two rectangles to scale: 1920 by 1080 lying down, and 1080 by 1920 standing up, each labeled.",
+   "mistakes": [
+    "Writing 1080p; write 1920x1080.",
+    "Width and height swapped for a phone video."
+   ],
+   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-73",
+   "safe_value": "1920x1080",
+   "form": "1920x1080",
+   "answers": {
+    "hd": "1920x1080",
+    "full hd": "1920x1080",
+    "1080p": "1920x1080",
+    "720p": "1280x720",
+    "4k": "3840x2160",
+    "uhd": "3840x2160",
+    "phone": "1080x1920",
+    "vertical": "1080x1920",
+    "portrait": "1080x1920",
+    "square": "1080x1080"
+   }
+  },
+  "aspect-ratio": {
+   "name": "Aspect ratio",
+   "group": "K",
+   "also_called": [
+    "aspect",
+    "shape of the frame",
+    "widescreen"
+   ],
+   "plain": "The shape of the frame, written width:height, like 16:9 for a TV screen.",
+   "does_to_picture": "Wide shapes suit places and groups. Tall shapes suit phones and one person.",
+   "when_to_pick": "Once for the film, before the first shot.",
+   "safe_default": "16:9 for a screen; 9:16 for a phone.",
+   "sketch": "docs/3-reference/assets/film-terms/aspect-ratio.svg",
+   "sketch_shows": "Three outlines to scale: 16:9, 9:16 and 2.39:1, each labeled.",
+   "mistakes": [
+    "A shape that does not match the resolution, like 16:9 with 1080x1920.",
+    "Changing the shape halfway through the film."
+   ],
+   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-73",
+   "safe_value": "16:9",
+   "form": "16:9",
+   "answers": {
+    "widescreen": "16:9",
+    "wide": "16:9",
+    "tv": "16:9",
+    "screen": "16:9",
+    "phone": "9:16",
+    "vertical": "9:16",
+    "tall": "9:16",
+    "portrait": "9:16",
+    "cinema": "2.39:1",
+    "scope": "2.39:1",
+    "square": "1:1"
+   }
+  },
+  "medium": {
+   "name": "Still or video (medium)",
+   "group": "K",
+   "also_called": [
+    "still",
+    "video",
+    "moving"
+   ],
+   "plain": "Whether a picture type is one still picture or a moving video shot.",
+   "does_to_picture": "A video surface adds its frame rate and shape to the prompt.",
+   "when_to_pick": "Set video on the surface your film shots use.",
+   "safe_default": "still, unless the shots move.",
+   "sketch": "docs/3-reference/assets/film-terms/medium.svg",
+   "sketch_shows": "A single frame labeled still, next to a strip of frames with a play arrow labeled video.",
+   "mistakes": [
+    "A film shot on a still surface, so its frame rate is never sent.",
+    "Words drawn into a video frame; use overlays."
+   ],
+   "source": "This repo's ADR-009 (render surfaces for film).",
+   "source_keys": [],
+   "status": "repo-rule",
+   "task": "COA-73",
+   "safe_value": "still",
+   "choices": {
+    "still": "one picture",
+    "video": "a moving shot sent to an image-to-video tool"
+   },
+   "answers": {
+    "picture": "still",
+    "image": "still",
+    "photo": "still",
+    "moving": "video",
+    "film": "video",
+    "movie": "video",
+    "animation": "video"
+   }
+  },
+  "codec": {
+   "name": "Codec (video file format)",
+   "group": "K",
+   "also_called": [
+    "file format",
+    "video format",
+    "h.264",
+    "h264",
+    "prores"
+   ],
+   "plain": "The way the video file is packed, such as H.264 for the web or ProRes for editing.",
+   "does_to_picture": "Nothing you can see if it is chosen well. It sets the file size and which tools can open it.",
+   "when_to_pick": "Once, from where the film will play.",
+   "safe_default": "H.264 for the web.",
+   "sketch": "docs/3-reference/assets/film-terms/codec.svg",
+   "sketch_shows": "Two boxes: a small one labeled H.264, web, and a big one labeled ProRes, editing.",
+   "mistakes": [
+    "Sending a huge editing file to the web.",
+    "A format the editing tool cannot open."
+   ],
+   "source": "UNVERIFIED: no checked source yet; COA-73 runs the research for this group.",
+   "source_keys": [],
+   "status": "unverified",
+   "task": "COA-73",
+   "safe_value": "H.264"
+  }
+ }
+}
