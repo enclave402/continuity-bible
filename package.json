@@ -28,6 +28,7 @@
     "check:invariants": "node scripts/check-story-invariants.mjs",
     "check:affordance": "node scripts/check-affordance.mjs",
     "check:props": "node scripts/check-prop-continuity.mjs",
+    "check:pixels": "node scripts/check-pixel-readings.mjs",
     "plan-film": "node scripts/plan-film.mjs",
     "film-glossary": "node scripts/film-glossary.mjs",
     "check:film-glossary": "node scripts/film-glossary.mjs --check",

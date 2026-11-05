@@ -90,4 +90,17 @@ Most providers fit one adapter for the OpenAI-compatible chat API (local servers
 
 At render time, before a picture is wired into a slot: a fail sends the maker back to make a [fresh render, not a patch](../4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md), with the failed questions added to the [brief](../4-explanation/concepts/BRIEF.md). The full result goes into the picture's made-by record. The project's [gate](../4-explanation/concepts/GATE.md) checks that a passing result exists for the exact file in every slot; the gate itself never calls a model.
 
+## The Inspector port and the pixel check for worn props
+
+Any model can look at a picture through one small contract, the **Inspector port** (`scripts/inspector-port.mjs`). A question goes in with its id and version. An inspection comes out: `question_id`, `question_version`, `image_sha256`, `model_id` and an `answer`. The code hashes the file itself and refuses an inspection made on any other file, so a stored reading can never stand in for a new picture. An adapter is the small piece that talks to one vendor. Two ship here: saved answers next to the picture (`sidecarAdapter`) and your own program (`commandAdapter`).
+
+The first check built on the port is `scripts/check-pixel-readings.mjs`. It checks a worn prop, such as a watch that must sit on one wrist, against the character's prop record. This is the "Pixel Vision Reading Verification" of the [laterality standard](INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md). The rules:
+
+- **Frame.** Every reading says whose left and right it means: `anatomical` (the character's own side) or `screen` (the frame). A screen reading carries `facing` and `screen_side`, and code, not the reader, works out the wrist. A reading with no frame fails.
+- **Coverage floor.** A run over zero panels fails. Every panel in the story's order list needs readings for its exact file.
+- **Two readers.** At least two different models must read each panel. If they disagree, the panel is disputed and fails.
+- **Exemptions.** One panel, a reason and an end date. An expired or reason-less exemption does nothing.
+
+Run `node scripts/check-pixel-readings.mjs --registry <props.json> --panels <panels.json> --readings <inspections.json>`. Tests: `node --test test/pixel-readings.test.mjs`. The check is not yet in `npm run verify`, because the bible ships no story pictures; an adopter calls it from its own CI with its own panels.
+
 *Also called:* automated visual QA, acceptance testing for images, LLM-as-a-judge, VLM judge, TIFA, Davidsonian Scene Graph (DSG), model calibration.
