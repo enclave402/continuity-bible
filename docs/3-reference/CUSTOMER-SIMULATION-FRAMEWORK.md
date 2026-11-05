@@ -5,7 +5,7 @@ triadic_leg: diataxis
 diataxis_mode: reference
 canonical_path: docs/3-reference/CUSTOMER-SIMULATION-FRAMEWORK.md
 status: active
-last_reviewed: 2026-11-04
+last_reviewed: 2026-11-05
 canonical: true
 what: The one standard for a simulated reader run. It joins the full dry-run method with this repo's checks and the Jev System One gates.
 why: The method grew in a product repo and only its checks reached this one. This page puts the whole method in one place, so a run is the same every time and costs less.
@@ -111,6 +111,8 @@ Rules for all three:
 - **The questions live in one question file.** The run file holds only the key, the type, the threshold and the direction. This is the [one home for each fact](../4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md) rule.
 - **One atomic statement per question.** Combine answers in code.
 - **The three keys above are new.** They are not in `scripts/jev-narrative-linter.mjs` yet. The 0.91 cut and the 0.50 pass or fail come from ticket COA-386, and nobody has tuned them on real rows. The linter's current jargon rule is a different test (the score must stay at or under 0.30). COA-373 must settle which one wins and record it in the question file. Until a gate has 20 real rows behind it, `calibrated_on_rows` stays under 20 and the gate is a draft.
+- **Calibrate a 0–9 score gate on real rows, and cap it at 8.2.** A `score` answer is an expected value: each level of the 0–9 legend times its probability, added up. The top of the scale is 9.0, and reaching it needs all of the probability on Level 9. So a hard gate at 9.0 can never pass. An automated hard gate on a `score` is set from real rows (for example, the 90th percentile of the rows that cleared review) and is never set above 8.2, which is 82% of the scale. In the rows behind this cap (COA-389, jev-1.14.0), every line that scored 8.2 or more had more than 70% of its mass on Levels 8 and 9.
+- **A yes-or-no gate is a `noul` that passes at P(true) ≥ 0.70.** When the gate only needs a pass or a fail, ask one atomic `noul` question rather than cutting a `score`, and pass it at P(true) of 0.70 or more. A `score` is for ranking, not for a pass or a fail.
 - **No fallback in production.** If Jev is down or the key is missing, the pre-screen fails loudly. A local stand-in is for development only.
 - **Pin the model.** Use a versioned model id once thresholds are tuned, and log the model the answer reports.
 - **Do not send arithmetic to Jev.** Reading grade, counts and prices are computed in code first.
