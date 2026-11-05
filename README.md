@@ -11,20 +11,20 @@
 >
 > *SSOT* stands for single source of truth: one place where each fact about your story lives.
 
-This is the problem, in one real pair from the published story *Dating Red Flags*: the same scene, asked for twice, a day apart.
+This is the problem, in one real pair from a published illustrated story: the same scene, asked for twice, a day apart.
 
 <p align="center">
-  <a href="https://rel8r.me/reader.html?utm_source=github&utm_medium=readme-hero&utm_campaign=narrative-token-ssot"><img src="docs/4-explanation/assets/before-after/the-prosecutors-finger-before.jpg" width="300" alt="First version: the story's lead, dark curls and light olive skin, in a dark coat at a marble café table, while her friend points at the phone between them."></a>
-  <a href="https://rel8r.me/reader.html?utm_source=github&utm_medium=readme-hero&utm_campaign=narrative-token-ssot"><img src="docs/4-explanation/assets/before-after/the-prosecutors-finger-after.jpg" width="300" alt="Redone the next day: the same moment, but the room is now a sunny kitchen table with croissants, the lead wears a cream knit sweater, and her skin reads warmer."></a>
+  <a href="docs/4-explanation/BEFORE-AND-AFTER-A-DRIFTED-LEAD.md"><img src="docs/4-explanation/assets/before-after/the-prosecutors-finger-before.jpg" width="300" alt="First version: the story's lead, dark curls and light olive skin, in a dark coat at a marble café table, while her friend points at the phone between them."></a>
+  <a href="docs/4-explanation/BEFORE-AND-AFTER-A-DRIFTED-LEAD.md"><img src="docs/4-explanation/assets/before-after/the-prosecutors-finger-after.jpg" width="300" alt="Redone the next day: the same moment, but the room is now a sunny kitchen table with croissants, the lead wears a cream knit sweater, and her skin reads warmer."></a>
 </p>
 
 <p align="center"><em>Left: 2026-10-15. Right: the author's redo on 2026-10-16. The redo changed her skin, her clothes and the room. Both are real pictures from the book. Checked afterwards at face size against the one picture this tool helped pick as her reference, the redo matches it, so it stays. A redo with no declared reference is a coin toss; this tool is how the next one stops being one. The whole case, with every number: <a href="docs/4-explanation/BEFORE-AND-AFTER-A-DRIFTED-LEAD.md">Before and after: a drifted lead</a>.</em></p>
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-pink.svg)](LICENSE)
 
-**[Start here (about an hour)](docs/1-tutorials/START-HERE.md)** · **[Work from a browser chatbot](docs/2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md)** · **[See it live at rel8r.me](https://rel8r.me/reader.html?utm_source=github&utm_medium=readme-nav&utm_campaign=narrative-token-ssot)** · **[Made by Coach Hype](https://coachhype.com/?utm_source=github&utm_medium=readme-nav&utm_campaign=narrative-token-ssot)** · **[For developers](#for-developers)** · **[Using an AI coding agent? Read AGENTS.md](AGENTS.md)**
+**[Start here (about an hour)](docs/1-tutorials/START-HERE.md)** · **[Work from a browser chatbot](docs/2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md)** · **[For developers](#for-developers)** · **[Using an AI coding agent? Read AGENTS.md](AGENTS.md)**
 
-The tool is free and complete under the MIT license: no account, no email, nothing held back. It is made by Coach Hype, who also makes [rel8r.me](https://rel8r.me/?utm_source=github&utm_medium=readme-disclosure&utm_campaign=narrative-token-ssot), where *Dating Red Flags* is published and where every picture on this page comes from. Coach Hype sells rel8r.me and the [Antidote Kit](https://sloppyxbaby.com/?utm_source=github&utm_medium=readme-disclosure&utm_campaign=narrative-token-ssot), guardrails for coding agents. You never need either to use this.
+The tool is free and complete under the MIT license: no account, no email, nothing held back.
 
 ---
 
@@ -411,23 +411,13 @@ node scripts/research/ask.mjs "how do I keep a prop consistent across panels"
 
 ## Where it's used
 
-It came out of, and still runs, the build for a story by the same maker:
+It came out of, and still runs, the build for an illustrated graphic novel by the same maker:
 
-- **[Dating Red Flags](https://rel8r.me/reader.html?utm_source=github&utm_medium=readme&utm_campaign=narrative-token-ssot)**: an illustrated graphic novel on [rel8r.me](https://rel8r.me/?utm_source=github&utm_medium=readme&utm_campaign=narrative-token-ssot), Coach Hype's on-device relationship self-regulation tool.
 - **82 illustrated scenes** across two dual-narrative editions (Sam-first and Theo-first), with every character name resolved from one registry file.
-
----
-
-## What Coach Hype sells
-
-This repository is free and stays complete. Nothing in it needs a purchase.
-
-- **[rel8r.me](https://rel8r.me/?utm_source=github&utm_medium=readme-paid&utm_campaign=narrative-token-ssot)**: the on-device relationship self-regulation tool where *Dating Red Flags* is published, the story every picture on this page comes from.
-- **[The Antidote Kit](https://sloppyxbaby.com/?utm_source=github&utm_medium=readme-paid&utm_campaign=narrative-token-ssot)**: the rest of the guardrails Coach Hype uses with coding agents, as a paid kit: git worktree isolation, and repo rules that hold up across sessions.
 
 ---
 
 ## License & Credits
 
-- Architecture and implementation by **[Coach Hype](https://coachhype.com/?utm_source=github&utm_medium=readme&utm_campaign=narrative-token-ssot)**.
+- Architecture and implementation by **Coach Hype**.
 - Released under the [MIT License](LICENSE). Free for personal and commercial projects.
