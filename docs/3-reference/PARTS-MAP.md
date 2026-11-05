@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-196 parts. 98 explain themselves. The rest are in the baseline and get their header when next changed.
+202 parts. 104 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -77,6 +77,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/LAUNCH-READINESS-2026-10-20.md](LAUNCH-READINESS-2026-10-20.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md](LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md) | The record of how the 38 film words for light, color, words on screen and delivery were researched, read-checked and dry-run, with a link to each entry. |
 | [docs/3-reference/NAMING.md](NAMING.md) | the record of what this project is called, why, what was rejected, what is still free, and what to do about a domain if that day ever comes. It exists so nobody re-runs the research. *(header not finished; in the baseline)* |
+| [docs/3-reference/ON-MODEL-CHECK-LAYERS.md](ON-MODEL-CHECK-LAYERS.md) | the steps of the [on-model check](../4-explanation/concepts/ON-MODEL-CHECK.md) for a new picture: its layers, the judge role, and how the check is tested. |
 | [docs/3-reference/operator/CONTINUITY-ISSUE-CLASSES.md](operator/CONTINUITY-ISSUE-CLASSES.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/PARTS-MAP.md](PARTS-MAP.md) | A list of every part of this repo, each with one line on what it is. |
 | [docs/3-reference/PROP-DISPOSITION-AND-VISUAL-CONTINUITY-STANDARDS.md](PROP-DISPOSITION-AND-VISUAL-CONTINUITY-STANDARDS.md) | *no header yet (in the baseline)* |
@@ -96,8 +97,10 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/concepts/DONE-WHEN-LIST.md](../4-explanation/concepts/DONE-WHEN-LIST.md) | A short list, written before the work starts, of what must be true for the work to count as done. |
 | [docs/4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md](../4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md) | When a picture is wrong, you make a new one from the character's card. You do not paint over part of the old one. |
 | [docs/4-explanation/concepts/GATE.md](../4-explanation/concepts/GATE.md) | A check that must pass before work can move on. If it fails, the work stops until it is fixed. |
+| [docs/4-explanation/concepts/GOLDEN-SET.md](../4-explanation/concepts/GOLDEN-SET.md) | A set of pictures whose right answer is already known: some are good, some are known mistakes. A checker is tested on it before anyone trusts it. |
 | [docs/4-explanation/concepts/MADE-BY-RECORD.md](../4-explanation/concepts/MADE-BY-RECORD.md) | A short record kept with a picture that says how it was made: which tool, which inputs, when, and whether it was a new render or an edit. |
 | [docs/4-explanation/concepts/MISTAKE-PROOFING.md](../4-explanation/concepts/MISTAKE-PROOFING.md) | Designing a step so the wrong thing is hard or impossible to do, instead of asking people to be careful. |
+| [docs/4-explanation/concepts/ON-MODEL-CHECK.md](../4-explanation/concepts/ON-MODEL-CHECK.md) | A check that a new picture shows each character the way their card says, fact by fact, before the picture is used. |
 | [docs/4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md](../4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md) | Each fact is written down in exactly one place. Everything else reads it from there. |
 | [docs/4-explanation/concepts/READING-GRADE.md](../4-explanation/concepts/READING-GRADE.md) | A school grade that says how hard a piece of text is to read. Grade 8 means a typical 13-year-old can read it. |
 | [docs/4-explanation/concepts/REQUIRED-REVIEWERS.md](../4-explanation/concepts/REQUIRED-REVIEWERS.md) | A rule in the code host that says who must approve a change to certain files before it can merge. |
@@ -140,6 +143,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | the shape of the character registry, the one file that holds every name. |
 | [scripts/check-affordance.mjs](../../scripts/check-affordance.mjs) | an affordance checker (an "affordance" is what a tool lets a person do, such as reading a screen) that stops phones, screens and writing from facing the camera instead of the character. |
 | [scripts/check-docs.mjs](../../scripts/check-docs.mjs) | *no header yet (in the baseline)* |
+| [scripts/check-pixel-readings.mjs](../../scripts/check-pixel-readings.mjs) | the pixel check for worn props, such as a watch that must sit on one wrist. It compares what models saw in the finished pictures with the character's prop record. |
 | [scripts/check-private.config.json](../../scripts/check-private.config.json) | the config for check-private.mjs, listing regex patterns for private data. |
 | [scripts/check-private.mjs](../../scripts/check-private.mjs) | check-private.mjs, the publication gate. |
 | [scripts/check-prop-continuity.mjs](../../scripts/check-prop-continuity.mjs) | *no header yet (in the baseline)* |
@@ -170,6 +174,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/git-hooks/pre-commit](../../scripts/git-hooks/pre-commit) | the checks git runs on your machine before each commit. |
 | [scripts/git-hooks/pre-push](../../scripts/git-hooks/pre-push) | the checks git runs on your machine before each push. |
 | [scripts/guard-publish-target.mjs](../../scripts/guard-publish-target.mjs) | the check git runs before a push to GitHub. It reads the remote name and the refs being pushed. |
+| [scripts/inspector-port.mjs](../../scripts/inspector-port.mjs) | the Inspector port. One small contract for "look at a picture and answer a question". |
 | [scripts/install-git-hooks.sh](../../scripts/install-git-hooks.sh) | *no header yet (in the baseline)* |
 | [scripts/jev-narrative-linter.mjs](../../scripts/jev-narrative-linter.mjs) | the Jev narrative linter, a fast tool that checks story text and lines against customer mindsets and reading grade. |
 | [scripts/jev-system-one.v1.schema.json](../../scripts/jev-system-one.v1.schema.json) | *no header yet (in the baseline)* |
@@ -237,6 +242,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/new-character.test.mjs](../../test/new-character.test.mjs) | *no header yet (in the baseline)* |
 | [test/origin-film.test.mjs](../../test/origin-film.test.mjs) | the proof that the film is sound (runtime, cited history, readable balloons, facing props, tokens) and that a broken sheet fails by name. It runs the renderer's checks on the example film and on edited copies of it. |
 | [test/panel.test.mjs](../../test/panel.test.mjs) | *no header yet (in the baseline)* |
+| [test/pixel-readings.test.mjs](../../test/pixel-readings.test.mjs) | tests for the Inspector port and the pixel check of worn props. |
 | [test/prop-continuity.test.mjs](../../test/prop-continuity.test.mjs) | *no header yet (in the baseline)* |
 | [test/prop-index.test.mjs](../../test/prop-index.test.mjs) | *no header yet (in the baseline)* |
 | [test/publish-guard.test.mjs](../../test/publish-guard.test.mjs) | tests for the publish guard. Each case makes a tiny git repo with a fake github remote and pushes to it. |
