@@ -24,8 +24,9 @@ const CFG = loadRemotes();
 
 // Every git call runs with its own identity and no global config, so no case can touch the real repository.
 // A hook (pre-commit runs these tests) hands down GIT_DIR and GIT_INDEX_FILE; those are dropped so the sandbox is its own repo.
+// The caller may also have set BIBLE_PUBLISH or ALLOW_MAIN_PUSH (publish-to-github.sh does); drop those so the sandbox starts clean.
 function cleanEnv(extra = {}) {
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_") && k !== "BIBLE_PUBLISH" && k !== "ALLOW_MAIN_PUSH"));
   return {
     ...env,
     ...extra,
