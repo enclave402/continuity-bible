@@ -169,6 +169,13 @@
       "page": "docs/4-explanation/concepts/GOLDEN-SET.md",
       "also_called": ["golden dataset", "labelled evaluation set", "ground truth", "calibration set", "Cohen's kappa"],
       "match": ["golden set"]
+    },
+    {
+      "id": "model-agnostic-art-style",
+      "term": "Model-agnostic art style",
+      "page": "docs/4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md",
+      "also_called": ["style transfer invariant", "universal prompt architecture", "generator independence", "model portability", "cross-model visual fidelity"],
+      "match": ["model-agnostic art style", "style transfer invariant", "universal prompt architecture", "generator independence"]
     }
   ]
 }
