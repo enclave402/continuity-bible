@@ -17,35 +17,50 @@ export const JEV_ART_QUALITY_QUESTIONS = [
     type: "choice",
     prompt: "Does the image display soft painterly lost-and-found edges rather than harsh cartoon or anime ink outlines?",
     passing_value: "soft_painterly_edges",
-    criteria: ["soft_painterly_edges", "harsh_vector_outlines"]
+    criteria: {
+      "soft_painterly_edges": "Soft lost-and-found edges with visible brushwork and no cartoon line art",
+      "harsh_vector_outlines": "Sharp vector borders, black ink line art, or cartoon outlining"
+    }
   },
   {
     id: "q2_spatial_proximity",
     type: "choice",
     prompt: "Do the subjects lean intimately toward each other rather than maintaining a stiff wide standoff?",
     passing_value: "intimate_lean",
-    criteria: ["intimate_lean", "stiff_standoff"]
+    criteria: {
+      "intimate_lean": "Subjects lean intimately toward each other in shared emotional space",
+      "stiff_standoff": "Subjects maintain wide physical separation or stiff formal standoff"
+    }
   },
   {
     id: "q3_fabric_materiality",
     type: "choice",
     prompt: "Do garments exhibit tactile physical weave textures rather than flat digital color fills?",
     passing_value: "tactile_weave",
-    criteria: ["tactile_weave", "flat_fill"]
+    criteria: {
+      "tactile_weave": "Fabrics and materials show physical weave, tactile knit, or surface tooth",
+      "flat_fill": "Garments have smooth flat color fills or zero surface texture"
+    }
   },
   {
     id: "q4_laterality_integrity",
     type: "choice",
     prompt: "Are asymmetrical props and watches placed strictly on the intrinsic anatomical limbs declared in the tokens?",
     passing_value: "correct_laterality",
-    criteria: ["correct_laterality", "inverted_laterality"]
+    criteria: {
+      "correct_laterality": "Props and accessories are anchored to the correct intrinsic anatomical limb",
+      "inverted_laterality": "Props are mirrored or swapped onto the incorrect arm or wrist"
+    }
   },
   {
     id: "q5_biometric_fidelity",
     type: "choice",
     prompt: "Do facial bones, hair texture, and skin undertones match the registered biometric anchors?",
     passing_value: "on_model",
-    criteria: ["on_model", "off_model"]
+    criteria: {
+      "on_model": "Facial bone structure and hair texture remain faithful to the registered character anchor",
+      "off_model": "Facial features drift into a generic AI face or incorrect hair texture"
+    }
   }
 ];
 
@@ -75,10 +90,11 @@ export function evaluateQualityGate(answers = {}) {
   };
 }
 
-export function buildJevAskPayload(imagePath) {
+export function buildJevAskPayload(imagePath, observation = "") {
   return {
     state: {
       image_path: imagePath,
+      observation: observation || `Visual assessment of panel ${imagePath}. Evaluate edges, posture, materiality, laterality, and biometrics.`,
       evaluated_at: new Date().toISOString()
     },
     questions: JEV_ART_QUALITY_QUESTIONS.map(q => ({
@@ -95,7 +111,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   const args = process.argv.slice(2);
 
   if (args.includes("--help") || args.includes("-h")) {
-    console.log("Usage: node scripts/jev-art-eval.mjs [--dry-run] [--panel <path>] [--json]");
+    console.log("Usage: node scripts/jev-art-eval.mjs [--dry-run] [--panel <path>] [--observation <text>] [--live] [--json]");
     process.exit(0);
   }
 
@@ -112,7 +128,36 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
     process.exit(1);
   }
 
-  const payload = buildJevAskPayload(panelPath);
+  const obsIdx = args.indexOf("--observation");
+  const observation = obsIdx !== -1 ? args[obsIdx + 1] : "";
+
+  const payload = buildJevAskPayload(panelPath, observation);
+
+  if (args.includes("--live")) {
+    try {
+      const out = execFileSync("jev", ["ask"], { input: JSON.stringify(payload), encoding: "utf8" });
+      const resp = JSON.parse(out);
+      const answers = {};
+      for (const [qid, ans] of Object.entries(resp.answers || {})) {
+        answers[qid] = ans.choice;
+      }
+      const evalRes = evaluateQualityGate(answers);
+      if (args.includes("--json")) {
+        console.log(JSON.stringify({ ...evalRes, usage: resp.usage, latency_ms: resp.latency_ms, model: resp.jev_model }, null, 2));
+      } else {
+        console.log(`Jev Art Quality Evaluation for ${panelPath}: ${evalRes.pass ? "PASS" : "FAIL"}`);
+        console.log(`Latency: ${resp.latency_ms}ms | Model: ${resp.jev_model}`);
+        for (const r of evalRes.results) {
+          console.log(`  [${r.passed ? "PASS" : "FAIL"}] ${r.id}: ${r.actual} (expected: ${r.expected})`);
+        }
+      }
+      process.exit(evalRes.pass ? 0 : 1);
+    } catch (err) {
+      console.error(`Jev execution failed: ${err.message}`);
+      process.exit(1);
+    }
+  }
+
   if (args.includes("--json")) {
     console.log(JSON.stringify(payload, null, 2));
   } else {
