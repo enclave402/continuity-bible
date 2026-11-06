@@ -1,0 +1,112 @@
+{
+  "$schema": "./skills-manifest.v1.schema.json",
+  "version": "1.0.0",
+  "name": "continuity-bible-skills",
+  "description": "SSOT registry for all Continuity Bible agent skills and customer-facing interfaces.",
+  "skills": {
+    "continuity-bible": {
+      "path": "skills/continuity-bible/SKILL.md",
+      "plain_title": "Continuity Bible: AI Story Consistency Toolkit",
+      "seo_primary": "continuity bible",
+      "seo_cluster": [
+        "story bible",
+        "narrative continuity",
+        "ai book creator",
+        "series bible"
+      ],
+      "cli_command": "node scripts/check.mjs",
+      "interactive_prompt": "Would you like to (1) create a new story, (2) add a character, (3) match an art style, or (4) check an existing scene?",
+      "engine_scripts": [
+        "scripts/check.mjs",
+        "scripts/parts-map.mjs"
+      ]
+    },
+    "character-lock": {
+      "path": "skills/character-lock/SKILL.md",
+      "plain_title": "Same Character: Lock Cast Identity, Faces, and Wardrobe",
+      "seo_primary": "ai character consistency",
+      "seo_cluster": [
+        "character turnaround sheet",
+        "ai character sheet",
+        "character model sheet",
+        "stop ai face morphing"
+      ],
+      "cli_command": "node scripts/new-character.mjs",
+      "interactive_prompt": "What is your character's name, their signature face trait, and what outfit do they wear?",
+      "engine_scripts": [
+        "scripts/new-character.mjs",
+        "scripts/names.mjs",
+        "scripts/check-signature-lock.mjs"
+      ]
+    },
+    "same-art-style": {
+      "path": "skills/same-art-style/SKILL.md",
+      "plain_title": "Same Art Style: Match and Lock Visual Style Across Models",
+      "seo_primary": "match art style ai",
+      "seo_cluster": [
+        "consistent art style midjourney",
+        "flux style consistency",
+        "ai art style transfer",
+        "stop cartoon ai lines"
+      ],
+      "cli_command": "node scripts/jev-art-eval.mjs",
+      "interactive_prompt": "Provide your 3 reference images: (1) Scene Lighting Anchor, (2) Character A Face, (3) Character B Face.",
+      "engine_scripts": [
+        "scripts/jev-art-eval.mjs"
+      ]
+    },
+    "scene-continuity": {
+      "path": "skills/scene-continuity/SKILL.md",
+      "plain_title": "Scene Continuity: Outfits, Props, and Camera Blocking",
+      "seo_primary": "ai comic continuity",
+      "seo_cluster": [
+        "prop continuity",
+        "ai comic storyboard",
+        "stop flipped watch ai",
+        "shot to shot continuity"
+      ],
+      "cli_command": "node scripts/compile-shot.mjs",
+      "interactive_prompt": "Which characters are in this scene, what day is it, and what props are they holding?",
+      "engine_scripts": [
+        "scripts/compile-shot.mjs",
+        "scripts/check-prop-continuity.mjs",
+        "scripts/check-affordance.mjs"
+      ]
+    },
+    "fix-drift": {
+      "path": "skills/fix-drift/SKILL.md",
+      "plain_title": "Fix Drift: Rescue Characters After AI Slips",
+      "seo_primary": "fix ai character drift",
+      "seo_cluster": [
+        "restore ai character face",
+        "ai character likeness recovery",
+        "fewest redraws anchor",
+        "ai comic repair"
+      ],
+      "cli_command": "node scripts/anchor.mjs --ask",
+      "interactive_prompt": "Which character drifted? Do you prefer fewest redraws, the first look, or the latest look?",
+      "engine_scripts": [
+        "scripts/anchor.mjs",
+        "scripts/tag.mjs"
+      ]
+    },
+    "reader-panel": {
+      "path": "skills/reader-panel/SKILL.md",
+      "plain_title": "Reader Panel: Test Stories with Simulated Readers",
+      "seo_primary": "test ai story with readers",
+      "seo_cluster": [
+        "simulated reader feedback",
+        "reorder comic scenes",
+        "storyboard testing",
+        "reading edition diff"
+      ],
+      "cli_command": "node scripts/panel.mjs",
+      "interactive_prompt": "Which story edition do you want to test, and what question should we ask simulated readers?",
+      "engine_scripts": [
+        "scripts/panel.mjs",
+        "scripts/story-variants.mjs",
+        "scripts/story.mjs"
+      ]
+    }
+  }
+}

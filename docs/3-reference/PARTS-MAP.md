@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-177 parts. 61 explain themselves. The rest are in the baseline and get their header when next changed.
+178 parts. 62 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -219,6 +219,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/self-explaining.test.mjs](../../test/self-explaining.test.mjs) | tests for the self-explaining parts check. Each case builds a tiny repo in a temp folder and runs it. |
 | [test/showcase.test.mjs](../../test/showcase.test.mjs) | *no header yet (in the baseline)* |
 | [test/signature-lock.test.mjs](../../test/signature-lock.test.mjs) | *no header yet (in the baseline)* |
+| [test/skills-manifest.test.mjs](../../test/skills-manifest.test.mjs) | Tests for the continuity-bible essential skills and manifest. |
 | [test/story-variants.test.mjs](../../test/story-variants.test.mjs) | *no header yet (in the baseline)* |
 | [test/story.test.mjs](../../test/story.test.mjs) | *no header yet (in the baseline)* |
 | [test/sync-continuity-ssot.test.mjs](../../test/sync-continuity-ssot.test.mjs) | tests for scripts/sync-continuity-ssot.mjs, the pinned-manifest sync between the bible and a product repo. |
