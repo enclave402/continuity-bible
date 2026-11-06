@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-178 parts. 62 explain themselves. The rest are in the baseline and get their header when next changed.
+178 parts. 71 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -76,7 +76,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/operator/CONTINUITY-ISSUE-CLASSES.md](operator/CONTINUITY-ISSUE-CLASSES.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/PARTS-MAP.md](PARTS-MAP.md) | A list of every part of this repo, each with one line on what it is. |
 | [docs/3-reference/PROP-DISPOSITION-AND-VISUAL-CONTINUITY-STANDARDS.md](PROP-DISPOSITION-AND-VISUAL-CONTINUITY-STANDARDS.md) | *no header yet (in the baseline)* |
-| [docs/3-reference/REGISTRY-FIELDS.md](REGISTRY-FIELDS.md) | *no header yet (in the baseline)* |
+| [docs/3-reference/REGISTRY-FIELDS.md](REGISTRY-FIELDS.md) | A guide to every field in the character registry file. |
 | [docs/3-reference/RESEARCH-LAYERS.md](RESEARCH-LAYERS.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/SCENE-AND-EDITION-FIELDS.md](SCENE-AND-EDITION-FIELDS.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/SINGLE-MUTATION-GATE-ARCHITECTURE.md](SINGLE-MUTATION-GATE-ARCHITECTURE.md) | *no header yet (in the baseline)* |
@@ -114,7 +114,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-006-story-as-records-and-editions.md](../4-explanation/decisions/ADR-006-story-as-records-and-editions.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md](../4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/decisions/ADR-008-simulated-panel-checks.md](../4-explanation/decisions/ADR-008-simulated-panel-checks.md) | *no header yet (in the baseline)* |
-| [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | *no header yet (in the baseline)* |
+| [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | The principles and rules that govern this public repository. |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | the search goal for this repository, stated as a single term with the surfaces it must appear on. Not a marketing plan — a register, so the phrase is planted once, in the right places, and never open to negotiation again. *(header not finished; in the baseline)* |
 | [docs/CONTRIBUTING.md](../CONTRIBUTING.md) | a pointer for contributing docs, so the docs folder still leads to its placement rules. |
 | [docs/README.md](../README.md) | the front door to this repo's docs, sorted by what you want to do. |
@@ -127,11 +127,11 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/art-manifest-slot.v1.schema.json](../../scripts/art-manifest-slot.v1.schema.json) | the shape of one slot in an art manifest. A slot is one place a picture goes, and the manifest lists every slot under 'slots'. |
 | [scripts/art-manifest.mjs](../../scripts/art-manifest.mjs) | the art list builder. It reads an art manifest (one slot per picture) and writes the list people read. |
 | [scripts/build.mjs](../../scripts/build.mjs) | *no header yet (in the baseline)* |
-| [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | A schema that checks the character registry file. |
 | [scripts/check-affordance.mjs](../../scripts/check-affordance.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-docs.mjs](../../scripts/check-docs.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-private.config.json](../../scripts/check-private.config.json) | *no header yet (in the baseline)* |
-| [scripts/check-private.mjs](../../scripts/check-private.mjs) | *no header yet (in the baseline)* |
+| [scripts/check-private.mjs](../../scripts/check-private.mjs) | A check that makes sure no private words or names appear in public files. |
 | [scripts/check-prop-continuity.mjs](../../scripts/check-prop-continuity.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-self-explaining.mjs](../../scripts/check-self-explaining.mjs) | a check that every part of the repo explains itself. A part is a script, schema, data file or doc. |
 | [scripts/check-signature-lock.mjs](../../scripts/check-signature-lock.mjs) | *no header yet (in the baseline)* |
@@ -154,15 +154,15 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/jev-art-eval.mjs](../../scripts/jev-art-eval.mjs) | A tool to run the five visual quality questions through Jev System One. |
 | [scripts/jev-narrative-linter.mjs](../../scripts/jev-narrative-linter.mjs) | *no header yet (in the baseline)* |
 | [scripts/jev-system-one.v1.schema.json](../../scripts/jev-system-one.v1.schema.json) | *no header yet (in the baseline)* |
-| [scripts/lessons-feed.mjs](../../scripts/lessons-feed.mjs) | *no header yet (in the baseline)* |
-| [scripts/lib.mjs](../../scripts/lib.mjs) | *no header yet (in the baseline)* |
-| [scripts/model-sheet.config.json](../../scripts/model-sheet.config.json) | *no header yet (in the baseline)* |
+| [scripts/lessons-feed.mjs](../../scripts/lessons-feed.mjs) | A script that collects lessons from git commit messages and writes docs/LESSONS.md. |
+| [scripts/lib.mjs](../../scripts/lib.mjs) | Shared helper functions for file paths, reading files, and git status. |
+| [scripts/model-sheet.config.json](../../scripts/model-sheet.config.json) | Configuration for the model sheet check including forbidden mood words. |
 | [scripts/mutate.mjs](../../scripts/mutate.mjs) | *no header yet (in the baseline)* |
 | [scripts/names.mjs](../../scripts/names.mjs) | *no header yet (in the baseline)* |
 | [scripts/new-character.mjs](../../scripts/new-character.mjs) | *no header yet (in the baseline)* |
 | [scripts/panel.mjs](../../scripts/panel.mjs) | *no header yet (in the baseline)* |
 | [scripts/parts-map.mjs](../../scripts/parts-map.mjs) | the tool that writes the parts map. The map lists every script, schema, data file and doc, each with its own "What this is" line. |
-| [scripts/private-terms.mjs](../../scripts/private-terms.mjs) | *no header yet (in the baseline)* |
+| [scripts/private-terms.mjs](../../scripts/private-terms.mjs) | A loader that finds the list of private terms from git or a local file. |
 | [scripts/prop-index.v1.schema.json](../../scripts/prop-index.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/reading-grade.mjs](../../scripts/reading-grade.mjs) | the shared reading grade tool. It gives a school grade for a piece of text. |
 | [scripts/render.mjs](../../scripts/render.mjs) | *no header yet (in the baseline)* |
@@ -199,7 +199,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/affordance.test.mjs](../../test/affordance.test.mjs) | *no header yet (in the baseline)* |
 | [test/anchor.test.mjs](../../test/anchor.test.mjs) | *no header yet (in the baseline)* |
 | [test/art-manifest.test.mjs](../../test/art-manifest.test.mjs) | tests for scripts/art-manifest.mjs, the builder that writes an art list from an art manifest. |
-| [test/check-private.test.mjs](../../test/check-private.test.mjs) | *no header yet (in the baseline)* |
+| [test/check-private.test.mjs](../../test/check-private.test.mjs) | Tests for the private terms check and its linked worktree loader. |
 | [test/coherence.test.mjs](../../test/coherence.test.mjs) | *no header yet (in the baseline)* |
 | [test/compile-prop-index.test.mjs](../../test/compile-prop-index.test.mjs) | *no header yet (in the baseline)* |
 | [test/concept-links.test.mjs](../../test/concept-links.test.mjs) | *no header yet (in the baseline)* |

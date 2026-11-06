@@ -11,6 +11,14 @@ canonical: true
 
 # Registry fields
 
+**What this is:** A guide to every field in the character registry file.
+
+**Why it exists:** The schema sets the shape, and this page says what the gate checks.
+
+**How to use it:** Look up a field name in the tables below when you edit the registry.
+
+**Next step:** Run check to see if your registry changes pass the gate.
+
 `character-registry.json`, validated by `scripts/character-registry.v1.schema.json` and checked by `scripts/check.mjs`. The schema is the contract; this page says what the gate does with each field.
 
 ## Top level

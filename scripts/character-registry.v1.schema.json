@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/enclave402/narrative-token-ssot/blob/main/scripts/character-registry.v1.schema.json",
   "title": "Character registry (authority file), version 1",
-  "description": "One entry per character, companion, voice, group or prop. The only place a canonical name is written. Every other file holds {{id}} tokens or is checked against it. Field reference: docs/3-reference/REGISTRY-FIELDS.md",
+  "description": "What this is: A schema that checks the character registry file. Why it exists: The registry is the one true source for all cast names and tokens. How to use it: Use a script or editor to check character-registry.json with this schema. Next step: Add new character facts to the registry using these schema rules. Field reference: docs/3-reference/REGISTRY-FIELDS.md",
   "type": "object",
   "required": [
     "registry_version",
@@ -11,14 +11,17 @@
   "additionalProperties": false,
   "properties": {
     "$schema": {
-      "type": "string"
+      "type": "string",
+      "description": "The JSON Schema meta-schema URI."
     },
     "_about": {
-      "type": "object"
+      "type": "object",
+      "description": "Explanation metadata for this schema file."
     },
     "registry_version": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "description": "The integer schema version number for the registry format."
     },
     "visual_continuity": {
       "type": "string",
@@ -69,6 +72,7 @@
     },
     "surfaces": {
       "type": "array",
+      "description": "Render surfaces where token replacement and name scanning take place.",
       "items": {
         "type": "object",
         "required": [
@@ -79,7 +83,8 @@
         "additionalProperties": false,
         "properties": {
           "file": {
-            "type": "string"
+            "type": "string",
+            "description": "The path to the surface file, relative to repository root."
           },
           "type": {
             "type": "string",
@@ -94,7 +99,8 @@
             "description": "scenes, names, headings, prose: files whose labels must resolve. continuity-cards: how each character starts each story day (scripts/continuity-cards.v1.schema.json). shot-sheet: a story's scenes and shots in reading order, carrying the cards' state shot by shot (scripts/shot-sheet.v1.schema.json); one of each per story."
           },
           "story": {
-            "type": "string"
+            "type": "string",
+            "description": "The story identifier associated with this render surface."
           },
           "root": {
             "type": "string",
@@ -106,15 +112,19 @@
           },
           "filter": {
             "type": "object",
+            "description": "Filter condition that entries on this surface must match.",
             "required": [
               "field",
               "equals"
             ],
             "properties": {
               "field": {
-                "type": "string"
+                "type": "string",
+                "description": "The field name on the entry to evaluate."
               },
-              "equals": {}
+              "equals": {
+                "description": "The expected value that the filter field must equal."
+              }
             }
           },
           "fields": {
@@ -209,7 +219,8 @@
                   "description": "The file (or builder) that owns the field; the builder reads it from there."
                 },
                 "why": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Explanation of why this key is forbidden on this surface."
                 }
               }
             },
@@ -254,7 +265,8 @@
                   "description": "True when a scene without the field fails instead of being skipped."
                 },
                 "why": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Explanation of why these markers may not mix."
                 }
               }
             },
@@ -265,6 +277,7 @@
     },
     "characters": {
       "type": "object",
+      "description": "Cast member entries keyed by their unique identifier.",
       "patternProperties": {
         "^[a-z0-9][a-z0-9-]*$": {
           "type": "object",
@@ -783,23 +796,29 @@
         "additionalProperties": false,
         "properties": {
           "file": {
-            "type": "string"
+            "type": "string",
+            "description": "The file containing the grandfathered gap or known issue."
           },
           "text": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "A substring of the line containing the known issue."
           },
           "owner": {
-            "type": "string"
+            "type": "string",
+            "description": "The lane, team, or person responsible for resolving this gap."
           },
           "task": {
-            "type": "string"
+            "type": "string",
+            "description": "The tracking task or ticket identifier for this gap."
           },
           "date": {
-            "type": "string"
+            "type": "string",
+            "description": "The date when this gap was recorded (YYYY-MM-DD)."
           },
           "why": {
-            "type": "string"
+            "type": "string",
+            "description": "The reason why this issue is temporarily accepted as a known gap."
           }
         }
       },
@@ -817,7 +836,8 @@
         "properties": {
           "file": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Path or glob of files containing tokens to check."
           },
           "other_placeholders": {
             "type": "boolean",
@@ -831,7 +851,8 @@
             "description": "Keys whose strings are not checked: a label the file defines, printed text of a physical object, a dated note."
           },
           "why": {
-            "type": "string"
+            "type": "string",
+            "description": "Explanation of why this file is included as a token source."
           }
         }
       }

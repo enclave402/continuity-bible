@@ -1,4 +1,9 @@
 /**
+ * What this is: Shared helper functions for file paths, reading files, and git status.
+ * Why it exists: Common helper code lives here so scripts do not repeat the same logic.
+ * How to use it: Import needed functions like readText or rootDir from this file.
+ * Next step: Use these helpers in new scripts across the repository.
+ *
  * lib.mjs: the library behind check.mjs.
  *
  * A registry is an authority file: one entry per character, one canonical name, explicit aliases, retired forms.
