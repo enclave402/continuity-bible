@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 /**
- * What this is: check-private.mjs, the publication gate.
- * Why it exists: this repository is public, so nothing personal, local or secret may be committed.
- * How to use it: see the commands below.
- * Next step: run it before you push; fix each hit it prints.
+ * What this is: A check that makes sure no private words or names appear in public files.
+ * Why it exists: Private character names, emails, and paths must stay out of the public repository.
+ * How to use it: Run node scripts/check-private.mjs to test all files.
+ * Next step: If it finds a private word, remove the word or replace it with a token.
  *
- * check-private.mjs: This repository is public; nothing personal, local or secret may be committed.
+ * check-private.mjs: the publication gate. This repository is public; nothing personal, local or secret may be committed.
  *
  *   node scripts/check-private.mjs            # every tracked text file
  *   node scripts/check-private.mjs --staged   # only what is about to be committed (the pre-commit hook)
  *   node scripts/check-private.mjs <file> ... # named files (a document about to be added)
  *
  * What it looks for comes from scripts/check-private.config.json (regex patterns with names, an allow list, files to skip)
- * plus an optional, gitignored list of your own private words: PRIVATE_TERMS_FILE, ./.private-terms, or the main checkout's .private-terms (so worktrees work), one term per line.
+ * plus an optional, gitignored list of your own private words, one term per line, found by scripts/private-terms.mjs:
+ * PRIVATE_TERMS_FILE, else ./.private-terms, else the main worktree's .private-terms when you run it from a linked worktree.
+ * The last line says how many words loaded and from where.
  * A private term is reported by its line number in that file, never by its text, so the gate's own output stays safe to
  * paste into an issue. Exit 1 on any hit, one line per hit with the file, line and pattern name.
  */
@@ -20,6 +22,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { privateTermsSource, readPrivateTerms } from "./private-terms.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -50,31 +53,11 @@ function contentOf(rel) {
   return buf.toString("utf8");
 }
 
-/**
- * Where your private words live. The file is gitignored, so a git worktree has no copy of its own.
- * Order: PRIVATE_TERMS_FILE, then ./.private-terms here, then the one in the main checkout (the parent of the shared .git folder).
- */
-function privateTermsFile() {
-  if (process.env.PRIVATE_TERMS_FILE) return process.env.PRIVATE_TERMS_FILE;
-  const here = path.join(ROOT, ".private-terms");
-  if (fs.existsSync(here)) return here;
-  try {
-    const common = execFileSync("git", ["-C", ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" }).trim();
-    return path.join(path.dirname(common), ".private-terms");
-  } catch { return here; }
-}
-
-/** Your own private words, if you keep a list; the file itself is gitignored. */
-function privateTerms() {
-  const file = privateTermsFile();
-  if (!fs.existsSync(file)) return [];
-  return fs.readFileSync(file, "utf8").split("\n").map((l, i) => [l.trim(), i + 1]).filter(([t]) => t && !t.startsWith("#"));
-}
-
 const patterns = Object.entries(config.patterns).map(([name, src]) => [name, new RegExp(src, "g")]);
 const allow = config.allow || {};
 const skip = (config.skip || []).map((g) => new RegExp(`^${g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, ".*").replace(/\*/g, "[^/]*")}$`));
-const terms = privateTerms();
+const termsSource = privateTermsSource(ROOT);
+const terms = readPrivateTerms(termsSource.file);
 const hits = [];
 let scanned = 0;
 
@@ -102,4 +85,4 @@ if (hits.length) {
   process.stderr.write(`publication gate: fail (${hits.length} hit(s) in ${scanned} file(s)). Fix: remove the value, move it to the environment or a gitignored file, or add a narrow allow entry in scripts/check-private.config.json with a reason.\n`);
   process.exit(1);
 }
-process.stdout.write(`publication gate: pass (${scanned} file(s), ${patterns.length} patterns, ${terms.length} private term(s))\n`);
+process.stdout.write(`publication gate: pass (${scanned} file(s), ${patterns.length} patterns, ${terms.length} private term(s) ${termsSource.label ? `from ${termsSource.label}` : "(no private terms file found)"})\n`);
