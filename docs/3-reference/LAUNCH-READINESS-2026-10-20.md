@@ -5,8 +5,12 @@ triadic_leg: diataxis
 diataxis_mode: lookup
 canonical_path: docs/3-reference/LAUNCH-READINESS-2026-10-20.md
 status: active
-last_reviewed: 2026-10-20
+last_reviewed: 2026-11-05
 canonical: true
+what: The list of what this repository still needs before it launches as a free tool.
+why: A visitor from a launch post should find a finished page, so the steps come before any outside post.
+how: Work through the launch steps in part 2 in order, and mark each one done with its date.
+next: Do the first launch step in part 2 that is not marked done.
 ---
 
 # Launch readiness, 2026-10-20
@@ -52,7 +56,7 @@ Each step says who does it and how you know it is done.
 2. **Merge.** A human merges. Nobody pushes to `main`.
 3. **Set the About description and topics.** Run `gh repo edit enclave402/narrative-token-ssot --description "<the sentence above>"`, then `gh repo edit enclave402/narrative-token-ssot --add-topic <topic>` for each topic. Done when the repository page shows both, logged out.
 4. **Check the security reporting path.** Run `gh api /repos/enclave402/narrative-token-ssot/private-vulnerability-reporting`. Done when it returns `enabled: true`. If it does not, turn the setting on, or change `SECURITY.md` to a path that works.
-5. **Point the hero picture at its scene.** The two hero pictures link to the rel8r.me reader's front page today, because this repository does not record the scene's own address. Replace the link with the scene's address, keeping `utm_medium=readme-hero`. Done when a click on either picture opens that scene.
+5. **Point the hero picture at its scene.** Done 2026-11-05: both hero pictures link to [Before and after: a drifted lead](../4-explanation/BEFORE-AND-AFTER-A-DRIFTED-LEAD.md) in this repository. Owner, 2026-11-05: pictures in this repository only demonstrate or advertise Continuity Bible, so they link to nothing outside it.
 6. **Look at the README as a stranger would.** Open the repository page logged out, in light mode and in dark mode. Done when the pair shows on the first screen in both, nothing glares or vanishes, and every link opens.
 7. **Check the language bar.** Done when it does not misdescribe the project. If it does, mark generated files in `.gitattributes`.
 8. **Settle the owner decisions in part 3.** Then do the plan steps they unlock: the license table (step 5), the two number and wording fixes (step 6), the gallery of rel8r.me pages (step 7), badges (step 11) and a dated release (step 12).
