@@ -113,7 +113,7 @@ A schema alone does not prevent [regressions](../4-explanation/concepts/BACKSLID
 1. **Schema Validation:** Rejects any prop marked with `worn_on: "LEFT_WRIST_ONLY"` or `"RIGHT_WRIST_ONLY"` that lacks `intrinsic_laterality` and `screen_projection_rules`.
 2. **Prompt Coordinate Disambiguation:** Fails any prompt that mixes screen coordinates (`"Left: ... Right: ..."`) with anatomical words (`"left wrist"`) without explicit projection.
 3. **Dual-Limb Action Binding:** Requires prompts depicting manual actions to explicitly state which hand acts and which hand bears the prop.
-4. **Pixel Vision Reading Verification:** Compares post-render vision readings (e.g. `found.side: "left", frame: "anatomical"`) against the canonical registry, failing the build on mismatch.
+4. **Pixel Vision Reading Verification:** Compares post-render vision readings (e.g. `found.side: "left", frame: "anatomical"`) against the canonical registry, failing the build on mismatch. Implemented in `scripts/check-pixel-readings.mjs` through the [Inspector port](ON-MODEL-CHECK-LAYERS.md#the-inspector-port-and-the-pixel-check-for-worn-props); a screen-frame reading is turned into a wrist by code, from `facing` and `screen_side`.
 
 ---
 

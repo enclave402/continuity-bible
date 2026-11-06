@@ -155,6 +155,27 @@
       "page": "docs/4-explanation/concepts/SHRINK-ONLY-LIST.md",
       "also_called": ["ratchet", "baseline", "grandfather list", "known-issues baseline"],
       "match": ["shrink-only list", "ratchet"]
+    },
+    {
+      "id": "on-model-check",
+      "term": "On-model check",
+      "page": "docs/4-explanation/concepts/ON-MODEL-CHECK.md",
+      "also_called": ["on-model", "off-model", "automated visual QA", "acceptance testing for images", "reference-based identity verification", "question-based faithfulness (TIFA, DSG)"],
+      "match": ["on-model check", "off-model"]
+    },
+    {
+      "id": "golden-set",
+      "term": "Golden set",
+      "page": "docs/4-explanation/concepts/GOLDEN-SET.md",
+      "also_called": ["golden dataset", "labelled evaluation set", "ground truth", "calibration set", "Cohen's kappa"],
+      "match": ["golden set"]
+    },
+    {
+      "id": "model-agnostic-art-style",
+      "term": "Model-agnostic art style",
+      "page": "docs/4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md",
+      "also_called": ["style transfer invariant", "universal prompt architecture", "generator independence", "model portability", "cross-model visual fidelity"],
+      "match": ["model-agnostic art style", "style transfer invariant", "universal prompt architecture", "generator independence"]
     }
   ]
 }

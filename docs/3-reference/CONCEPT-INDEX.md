@@ -41,6 +41,9 @@ canonical: true
 | [Two masters](../4-explanation/concepts/TWO-MASTERS.md) | product and framework, reference implementation, instance and template | Two things kept in step: the product, which is a real story, and the framework, which is the method written down so others can use it. |
 | [Reading grade](../4-explanation/concepts/READING-GRADE.md) | Flesch-Kincaid grade level, readability score, reading level, plain language | A school grade that says how hard a piece of text is to read. |
 | [Shrink-only list](../4-explanation/concepts/SHRINK-ONLY-LIST.md) | ratchet, baseline, grandfather list, known-issues baseline | A list of old problems a check lets through for now; items can leave it, but none can join. |
+| [On-model check](../4-explanation/concepts/ON-MODEL-CHECK.md) | on-model, off-model, automated visual QA, acceptance testing for images, reference-based identity verification, question-based faithfulness (TIFA, DSG) | A check that a new picture shows each character the way their card says, fact by fact, before the picture is used. |
+| [Golden set](../4-explanation/concepts/GOLDEN-SET.md) | golden dataset, labelled evaluation set, ground truth, calibration set, Cohen's kappa | A set of pictures whose right answer is already known: some are good, some are known mistakes. A checker is tested on it before anyone trusts it. |
+| [Model-agnostic art style](../4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md) | style transfer invariant, universal prompt architecture, generator independence, model portability, cross-model visual fidelity | A way to describe an art style so any image generator can make the exact same look. |
 
 ## How the list is kept
 

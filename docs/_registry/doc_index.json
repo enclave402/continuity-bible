@@ -7,7 +7,7 @@
   },
   "schema_version": 1,
   "repository": "narrative-token-ssot",
-  "updated_at": "2026-10-23T14:17:08.621359-04:00",
+  "updated_at": "2026-11-06",
   "docs": [
     {
       "doc_id": "tutorial-start-here",
@@ -585,6 +585,54 @@
       "triadic_leg": "diataxis",
       "diataxis_mode": "solve",
       "canonical_path": "docs/2-how-to/HOW-TO-PLAN-A-DIORAMA-FILM.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "concept-on-model-check",
+      "title": "On-model check",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/concepts/ON-MODEL-CHECK.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "concept-golden-set",
+      "title": "Golden set",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/concepts/GOLDEN-SET.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "ref-on-model-check-layers",
+      "title": "On-model check layers",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "lookup",
+      "canonical_path": "docs/3-reference/ON-MODEL-CHECK-LAYERS.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "concept-model-agnostic-art-style",
+      "title": "Model-agnostic art style",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "ref-model-agnostic-art-style-transfer-ssot",
+      "title": "Model-Agnostic Art Style Transfer SSOT: 3-Slot Reference Architecture, Materiality Vocabulary Lock, and Spatial Calibration",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "reference",
+      "canonical_path": "docs/3-reference/MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "how-to-emulate-art-styles-across-models",
+      "title": "How to emulate art styles across models",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "solve",
+      "canonical_path": "docs/2-how-to/HOW-TO-EMULATE-ART-STYLES-ACROSS-MODELS.md",
       "status": "active"
     }
   ]
