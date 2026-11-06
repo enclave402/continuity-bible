@@ -7,6 +7,10 @@ canonical_path: docs/3-reference/CONTINUITY-ISSUE-CLASSES.md
 status: active
 last_reviewed: 2026-10-17
 canonical: true
+what: The classes of continuity issues found in production, and how each one is stopped.
+why: Gates go silent when a mistake has no declared class to check it.
+how: Read the issue class that fits your bug and use its mechanism.
+next: Add any new failure class to this list with its test.
 ---
 
 # Continuity issue classes
@@ -27,6 +31,7 @@ Eight ways a character-and-continuity system goes silent, found in production us
 | 10 | Backstage-to-Public Leakage | Decouple internal steering prompts from public DOM/alt (`SURFACING-ETHOS`) |
 | 11 | Cross-Lane VBL Contamination | Lane-based keyword linter & AST invariant gate (bar Lane 2/3 tokens in Lane 1) |
 | 12 | False Delete/Replace on Additions | Strict Additive Expansion Law; schema expansion over deletion |
+| 13 | Text-Visual Semantic Divergence | Cross-modal semantic concordance gate & 100-word density ceiling (`CROSS-MODAL-SEMANTIC-CONCORDANCE.md`) |
 
 ## 1. Prose data the gate never reads
 
@@ -155,3 +160,20 @@ Eight ways a character-and-continuity system goes silent, found in production us
 1. **Strict Additive Expansion Invariant:** Assertions of "missing art" or "add segments" must NEVER be treated as delete-and-replace. The schema and edition manifest must expand additively to accommodate the new visual beat while preserving existing registered artwork.
 2. **Single Exception for Automated Pruning:** The ONLY authorized automated deletions to content across the entire system are those directly produced by simulated market testing where the author explicitly authorized choosing the most lucrative lane or action plan.
 3. **Additive Expansion Logic:** When prose spans multiple distinct environments (e.g. an intimate candlelit dinner followed by an exterior umbrella walk), the system allocates two sequential spreads or a multi-panel layout rather than collapsing them into a single conflicting prompt.
+
+## 13. Text-Visual Semantic Divergence (Cross-Modal Conflict)
+
+> **Origin:** Narrative graphic novel production in `coachhype/relator-app` (2026-11-06, Linear `COA-484`).
+
+**Symptom.** A spread's reader-facing prose describes specific physical actions, postures, settings, props, or emotional states that conflict with the paired illustration, or the prose exceeds 100 words under a single art plate, creating reading fatigue and pushing artwork out of the mobile viewport.
+
+**Why.** Narrative prose and visual generation prompts were authored separately or edited asynchronously without an automated cross-modal verification gate.
+
+**Mechanism.**
+1. **100-Word Density Ceiling:** Every story spread enforces a hard ceiling of 100 words per art piece (target: 60–90 words). Any spread exceeding 100 words or containing dual emotional beats must split into two sequential spreads by adding a new macro sensory art plate (Rule 12 Additive Expansion; zero text deletion).
+2. **Cross-Modal Semantic Concordance Gate:** An automated verification check (via Jev System One or Vision Judge Adapter) evaluating three closed-choice assertions:
+   - `subject_posture_match`: Do character poses, physical proximity, and eye contact in the artwork match the prose?
+   - `prop_environmental_concordance`: Are declared items, lighting, and venue details faithfully represented without contradiction?
+   - `affective_facial_alignment`: Does the emotional expression in the art match the emotional valence of the scene?
+3. **Model-Agnostic Contract:** The verification schema and adapter interface (`docs/3-reference/CROSS-MODAL-SEMANTIC-CONCORDANCE.md`) operate agnostically across any vision model provider or local runtime.
+

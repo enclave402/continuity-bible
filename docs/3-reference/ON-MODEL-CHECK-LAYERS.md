@@ -34,6 +34,7 @@ Each layer uses the most reliable tool for its question. A model's eyes are used
 | 9 Style | The project's visual language, not a stray style | the judge, one question per item of the style's forbidden list; a style-embedding model when one is installed | warns until calibration shows it is reliable, then fails |
 | 10 Text | No text unless the brief asks; spelled right when it does | OCR | any wrong text |
 | 11 Slot fit | Survives the slot's crops | crop to each layout, then re-run layers 2 and 4 | the face or key subject leaves the frame |
+| 12 Semantic concordance | Faithful representation of prose actions; density <= 100 words? | the judge (or Jev System One) comparing prose claims to the picture, plus word count | a physical action or prop contradicts the art, or prose exceeds 100 words |
 
 **Order matters.** Questions form a dependency graph: "Is this character in the picture?" comes first, and their face, body and outfit questions run only if it passes. Each answer keeps its evidence: the crop, the score and the cut-off.
 

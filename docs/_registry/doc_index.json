@@ -612,6 +612,14 @@
       "status": "active"
     },
     {
+      "doc_id": "ref-cross-modal-semantic-concordance",
+      "title": "Cross-modal semantic concordance",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "lookup",
+      "canonical_path": "docs/3-reference/CROSS-MODAL-SEMANTIC-CONCORDANCE.md",
+      "status": "active"
+    },
+    {
       "doc_id": "concept-model-agnostic-art-style",
       "title": "Model-agnostic art style",
       "triadic_leg": "diataxis",
