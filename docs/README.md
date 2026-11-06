@@ -43,6 +43,7 @@ The record is GitLab `coachhype/continuity-bible` (the remote named `origin`): e
 - [Model transfer standard](3-reference/MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md): the 3-slot reference architecture, materiality vocabulary lock, spatial magnet law, and [model-agnostic art style](4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md) [quality gate](4-explanation/concepts/GATE.md).
 - [Registry fields](3-reference/REGISTRY-FIELDS.md): every key of `character-registry.json` and what the gate does with it.
 - [Picture check layers](3-reference/ON-MODEL-CHECK-LAYERS.md): the generic [on-model check](4-explanation/concepts/ON-MODEL-CHECK.md) for a new picture, layer by layer, the judge role and its adapter interface, and the calibration method.
+- [Cross-modal semantic concordance](3-reference/CROSS-MODAL-SEMANTIC-CONCORDANCE.md): the verification standard ensuring story prose matches illustration artwork without conflict, enforcing the 100-word density ceiling.
 - [Continuity issue classes](3-reference/CONTINUITY-ISSUE-CLASSES.md): the eight ways a continuity system goes silent, and the mechanism that answers each.
 - [Continuity issue classes (operator)](3-reference/operator/CONTINUITY-ISSUE-CLASSES.md): the four canonical visual coherence issue classes — polarity, precipitation, wardrobe, screen affordance.
 - [Intrinsic anatomical laterality](3-reference/INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md): self-announcing architecture and camera-space projection matrix to eliminate diffusion laterality inversion.

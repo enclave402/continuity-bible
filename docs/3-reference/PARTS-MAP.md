@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-212 parts. 117 explain themselves. The rest are in the baseline and get their header when next changed.
+213 parts. 119 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -69,7 +69,8 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md) | Where the first 73 film word entries came from, and the record of how they were researched, read-checked and dry-run. |
 | [docs/3-reference/CONCEPT-INDEX.md](CONCEPT-INDEX.md) | the list of every process term this repository explains, each with its own page. |
 | [docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md) | Every field of the continuity cards and the shot sheet, and the film fields for camera, timing and text. |
-| [docs/3-reference/CONTINUITY-ISSUE-CLASSES.md](CONTINUITY-ISSUE-CLASSES.md) | *no header yet (in the baseline)* |
+| [docs/3-reference/CONTINUITY-ISSUE-CLASSES.md](CONTINUITY-ISSUE-CLASSES.md) | The classes of continuity issues found in production, and how each one is stopped. |
+| [docs/3-reference/CROSS-MODAL-SEMANTIC-CONCORDANCE.md](CROSS-MODAL-SEMANTIC-CONCORDANCE.md) | A concordance rule that makes sure story words match the picture. |
 | [docs/3-reference/CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md](CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md) | A fast tool that checks story text and lines against customer mindsets. It runs in half a second. |
 | [docs/3-reference/CUSTOMER-SIMULATION-FRAMEWORK.md](CUSTOMER-SIMULATION-FRAMEWORK.md) | The one standard for a simulated reader run. It joins the full dry-run method with this repo's checks and the Jev System One gates. |
 | [docs/3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md](FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md) | The facial DNA rule. Every person in the registry has five written face facts, and no two people share them. |
