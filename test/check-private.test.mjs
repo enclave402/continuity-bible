@@ -1,3 +1,9 @@
+/**
+ * What this is: Tests for the private terms check and its linked worktree loader.
+ * Why it exists: Makes sure private words are caught even when running inside a worktree.
+ * How to use it: Run node --test test/check-private.test.mjs to execute the suite.
+ * Next step: If tests fail, verify that scripts/private-terms.mjs correctly resolves paths.
+ */
 // Run from the repo root: npm test. Proves the publication gate loads your private words when it runs from a linked
 // worktree (.worktrees/<agent>-<task>), where the gitignored .private-terms file does not exist. It builds a throwaway
 // git repo with the gate, a private terms file in the main checkout only, and one linked worktree. lessons-feed.mjs

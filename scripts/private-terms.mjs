@@ -1,4 +1,9 @@
 /**
+ * What this is: A loader that finds the list of private terms from git or a local file.
+ * Why it exists: Private terms live in a local file so secrets never get committed to git.
+ * How to use it: Import findPrivateTerms to get the list of private words to guard.
+ * Next step: Keep one term per line in .private-terms at the main checkout root.
+ *
  * private-terms.mjs: finds and reads your own private words, the gitignored list the publication gate refuses.
  *
  * Why it exists: the list is gitignored, so it lives only in the checkout where you made it, usually the main one.

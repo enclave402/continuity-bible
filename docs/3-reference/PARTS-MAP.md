@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-156 parts. 42 explain themselves. The rest are in the baseline and get their header when next changed.
+178 parts. 71 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -52,12 +52,14 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/1-tutorials/START-HERE.md](../1-tutorials/START-HERE.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-ADOPT-THE-REGISTRY.md](../2-how-to/HOW-TO-ADOPT-THE-REGISTRY.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-CHECK-A-SIMULATED-PANEL.md](../2-how-to/HOW-TO-CHECK-A-SIMULATED-PANEL.md) | *no header yet (in the baseline)* |
+| [docs/2-how-to/HOW-TO-EMULATE-ART-STYLES-ACROSS-MODELS.md](../2-how-to/HOW-TO-EMULATE-ART-STYLES-ACROSS-MODELS.md) | A five-step guide to match an art style on any new picture tool. |
 | [docs/2-how-to/HOW-TO-ENFORCE-STORY-INVARIANTS-AND-AFFORDANCES.md](../2-how-to/HOW-TO-ENFORCE-STORY-INVARIANTS-AND-AFFORDANCES.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-INGEST-RESEARCH.md](../2-how-to/HOW-TO-INGEST-RESEARCH.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md](../2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md](../2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md](../2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-RESOLVE-CHARACTER-DRIFT.md](../2-how-to/HOW-TO-RESOLVE-CHARACTER-DRIFT.md) | *no header yet (in the baseline)* |
+| [docs/2-how-to/HOW-TO-SYNC-A-PRODUCT-REPO.md](../2-how-to/HOW-TO-SYNC-A-PRODUCT-REPO.md) | A way to copy files from this bible into a product repo and keep the copies in sync. |
 | [docs/2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md](../2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-TRACK-PROPS-AND-WARDROBE.md](../2-how-to/HOW-TO-TRACK-PROPS-AND-WARDROBE.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md](../2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md) | *no header yet (in the baseline)* |
@@ -65,17 +67,21 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/CONCEPT-INDEX.md](CONCEPT-INDEX.md) | the list of every process term this repository explains, each with its own page. |
 | [docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/CONTINUITY-ISSUE-CLASSES.md](CONTINUITY-ISSUE-CLASSES.md) | *no header yet (in the baseline)* |
+| [docs/3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md](FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md) | The facial DNA rule. Every person in the registry has five written face facts, and no two people share them. |
 | [docs/3-reference/INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md](INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/LAUNCH-READINESS-2026-10-20.md](LAUNCH-READINESS-2026-10-20.md) | *no header yet (in the baseline)* |
+| [docs/3-reference/MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md](MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md) | The rule book for keeping an art look the same across different picture tools. |
 | [docs/3-reference/NAMING.md](NAMING.md) | the record of what this project is called, why, what was rejected, what is still free, and what to do about a domain if that day ever comes. It exists so nobody re-runs the research. *(header not finished; in the baseline)* |
+| [docs/3-reference/ON-MODEL-CHECK-LAYERS.md](ON-MODEL-CHECK-LAYERS.md) | the [on-model check](../4-explanation/concepts/ON-MODEL-CHECK.md) for a new picture, its judge role, and its tests. |
 | [docs/3-reference/operator/CONTINUITY-ISSUE-CLASSES.md](operator/CONTINUITY-ISSUE-CLASSES.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/PARTS-MAP.md](PARTS-MAP.md) | A list of every part of this repo, each with one line on what it is. |
 | [docs/3-reference/PROP-DISPOSITION-AND-VISUAL-CONTINUITY-STANDARDS.md](PROP-DISPOSITION-AND-VISUAL-CONTINUITY-STANDARDS.md) | *no header yet (in the baseline)* |
-| [docs/3-reference/REGISTRY-FIELDS.md](REGISTRY-FIELDS.md) | *no header yet (in the baseline)* |
+| [docs/3-reference/REGISTRY-FIELDS.md](REGISTRY-FIELDS.md) | A guide to every field in the character registry file. |
 | [docs/3-reference/RESEARCH-LAYERS.md](RESEARCH-LAYERS.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/SCENE-AND-EDITION-FIELDS.md](SCENE-AND-EDITION-FIELDS.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/SINGLE-MUTATION-GATE-ARCHITECTURE.md](SINGLE-MUTATION-GATE-ARCHITECTURE.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md](VARIANTS-AND-THE-APPLIED-RECORD.md) | *no header yet (in the baseline)* |
+| [docs/3-reference/WARDROBE-EXCLUSIVITY-INVARIANT.md](WARDROBE-EXCLUSIVITY-INVARIANT.md) | The wardrobe exclusivity rule. Each signature item has one owner, and no one else may wear it. |
 | [docs/4-explanation/BEFORE-AND-AFTER-A-DRIFTED-LEAD.md](../4-explanation/BEFORE-AND-AFTER-A-DRIFTED-LEAD.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/concepts/APPROVAL-STEPS.md](../4-explanation/concepts/APPROVAL-STEPS.md) | The stages a picture moves through, such as draft, approved and rejected, and what has to be true to move to the next one. |
 | [docs/4-explanation/concepts/ASSET-LIBRARY.md](../4-explanation/concepts/ASSET-LIBRARY.md) | The one place where finished pictures and other files are kept, each with a name, a version and details you can search. |
@@ -85,8 +91,11 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/concepts/DONE-WHEN-LIST.md](../4-explanation/concepts/DONE-WHEN-LIST.md) | A short list, written before the work starts, of what must be true for the work to count as done. |
 | [docs/4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md](../4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md) | When a picture is wrong, you make a new one from the character's card. You do not paint over part of the old one. |
 | [docs/4-explanation/concepts/GATE.md](../4-explanation/concepts/GATE.md) | A check that must pass before work can move on. If it fails, the work stops until it is fixed. |
+| [docs/4-explanation/concepts/GOLDEN-SET.md](../4-explanation/concepts/GOLDEN-SET.md) | A set of pictures whose right answer is already known: some are good, some are known mistakes. A checker is tested on it before anyone trusts it. |
 | [docs/4-explanation/concepts/MADE-BY-RECORD.md](../4-explanation/concepts/MADE-BY-RECORD.md) | A short record kept with a picture that says how it was made: which tool, which inputs, when, and whether it was a new render or an edit. |
 | [docs/4-explanation/concepts/MISTAKE-PROOFING.md](../4-explanation/concepts/MISTAKE-PROOFING.md) | Designing a step so the wrong thing is hard or impossible to do, instead of asking people to be careful. |
+| [docs/4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md](../4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md) | A way to describe an art style so any image generator can make the exact same look. |
+| [docs/4-explanation/concepts/ON-MODEL-CHECK.md](../4-explanation/concepts/ON-MODEL-CHECK.md) | A check that a new picture shows each character the way their card says, fact by fact, before the picture is used. |
 | [docs/4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md](../4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md) | Each fact is written down in exactly one place. Everything else reads it from there. |
 | [docs/4-explanation/concepts/READING-GRADE.md](../4-explanation/concepts/READING-GRADE.md) | A school grade that says how hard a piece of text is to read. Grade 8 means a typical 13-year-old can read it. |
 | [docs/4-explanation/concepts/REQUIRED-REVIEWERS.md](../4-explanation/concepts/REQUIRED-REVIEWERS.md) | A rule in the code host that says who must approve a change to certain files before it can merge. |
@@ -105,7 +114,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-006-story-as-records-and-editions.md](../4-explanation/decisions/ADR-006-story-as-records-and-editions.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md](../4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/decisions/ADR-008-simulated-panel-checks.md](../4-explanation/decisions/ADR-008-simulated-panel-checks.md) | *no header yet (in the baseline)* |
-| [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | *no header yet (in the baseline)* |
+| [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | The principles and rules that govern this public repository. |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | the search goal for this repository, stated as a single term with the surfaces it must appear on. Not a marketing plan — a register, so the phrase is planted once, in the right places, and never open to negotiation again. *(header not finished; in the baseline)* |
 | [docs/CONTRIBUTING.md](../CONTRIBUTING.md) | a pointer for contributing docs, so the docs folder still leads to its placement rules. |
 | [docs/README.md](../README.md) | the front door to this repo's docs, sorted by what you want to do. |
@@ -115,12 +124,14 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | Part | What this is |
 |---|---|
 | [scripts/anchor.mjs](../../scripts/anchor.mjs) | *no header yet (in the baseline)* |
+| [scripts/art-manifest-slot.v1.schema.json](../../scripts/art-manifest-slot.v1.schema.json) | the shape of one slot in an art manifest. A slot is one place a picture goes, and the manifest lists every slot under 'slots'. |
+| [scripts/art-manifest.mjs](../../scripts/art-manifest.mjs) | the art list builder. It reads an art manifest (one slot per picture) and writes the list people read. |
 | [scripts/build.mjs](../../scripts/build.mjs) | *no header yet (in the baseline)* |
-| [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | A schema that checks the character registry file. |
 | [scripts/check-affordance.mjs](../../scripts/check-affordance.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-docs.mjs](../../scripts/check-docs.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-private.config.json](../../scripts/check-private.config.json) | *no header yet (in the baseline)* |
-| [scripts/check-private.mjs](../../scripts/check-private.mjs) | *no header yet (in the baseline)* |
+| [scripts/check-private.mjs](../../scripts/check-private.mjs) | A check that makes sure no private words or names appear in public files. |
 | [scripts/check-prop-continuity.mjs](../../scripts/check-prop-continuity.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-self-explaining.mjs](../../scripts/check-self-explaining.mjs) | a check that every part of the repo explains itself. A part is a script, schema, data file or doc. |
 | [scripts/check-signature-lock.mjs](../../scripts/check-signature-lock.mjs) | *no header yet (in the baseline)* |
@@ -140,15 +151,18 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/git-hooks/pre-commit](../../scripts/git-hooks/pre-commit) | the checks git runs on your machine before each commit. |
 | [scripts/git-hooks/pre-push](../../scripts/git-hooks/pre-push) | *no header yet (in the baseline)* |
 | [scripts/install-git-hooks.sh](../../scripts/install-git-hooks.sh) | *no header yet (in the baseline)* |
+| [scripts/jev-art-eval.mjs](../../scripts/jev-art-eval.mjs) | A tool to run the five visual quality questions through Jev System One. |
 | [scripts/jev-narrative-linter.mjs](../../scripts/jev-narrative-linter.mjs) | *no header yet (in the baseline)* |
 | [scripts/jev-system-one.v1.schema.json](../../scripts/jev-system-one.v1.schema.json) | *no header yet (in the baseline)* |
-| [scripts/lessons-feed.mjs](../../scripts/lessons-feed.mjs) | *no header yet (in the baseline)* |
-| [scripts/lib.mjs](../../scripts/lib.mjs) | *no header yet (in the baseline)* |
+| [scripts/lessons-feed.mjs](../../scripts/lessons-feed.mjs) | A script that collects lessons from git commit messages and writes docs/LESSONS.md. |
+| [scripts/lib.mjs](../../scripts/lib.mjs) | Shared helper functions for file paths, reading files, and git status. |
+| [scripts/model-sheet.config.json](../../scripts/model-sheet.config.json) | Configuration for the model sheet check including forbidden mood words. |
 | [scripts/mutate.mjs](../../scripts/mutate.mjs) | *no header yet (in the baseline)* |
 | [scripts/names.mjs](../../scripts/names.mjs) | *no header yet (in the baseline)* |
 | [scripts/new-character.mjs](../../scripts/new-character.mjs) | *no header yet (in the baseline)* |
 | [scripts/panel.mjs](../../scripts/panel.mjs) | *no header yet (in the baseline)* |
 | [scripts/parts-map.mjs](../../scripts/parts-map.mjs) | the tool that writes the parts map. The map lists every script, schema, data file and doc, each with its own "What this is" line. |
+| [scripts/private-terms.mjs](../../scripts/private-terms.mjs) | A loader that finds the list of private terms from git or a local file. |
 | [scripts/prop-index.v1.schema.json](../../scripts/prop-index.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/reading-grade.mjs](../../scripts/reading-grade.mjs) | the shared reading grade tool. It gives a school grade for a piece of text. |
 | [scripts/render.mjs](../../scripts/render.mjs) | *no header yet (in the baseline)* |
@@ -171,11 +185,12 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/signature-lock.v1.schema.json](../../scripts/signature-lock.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/story-variants.mjs](../../scripts/story-variants.mjs) | *no header yet (in the baseline)* |
 | [scripts/story.mjs](../../scripts/story.mjs) | *no header yet (in the baseline)* |
+| [scripts/sync-continuity-ssot.mjs](../../scripts/sync-continuity-ssot.mjs) | the sync check. It keeps a product repo's copies of bible files the same as one pinned bible version. |
 | [scripts/tag.mjs](../../scripts/tag.mjs) | *no header yet (in the baseline)* |
 | [scripts/tokenize.mjs](../../scripts/tokenize.mjs) | *no header yet (in the baseline)* |
 | [scripts/variants.v1.schema.json](../../scripts/variants.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/visual-continuity.v1.schema.json](../../scripts/visual-continuity.v1.schema.json) | *no header yet (in the baseline)* |
-| [scripts/wardrobe-and-props.v1.schema.json](../../scripts/wardrobe-and-props.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/wardrobe-and-props.v1.schema.json](../../scripts/wardrobe-and-props.v1.schema.json) | the shape of the wardrobe and props file. It holds each character's clothes in layers, how cloth falls, and where each prop sits. |
 
 ## test/
 
@@ -183,14 +198,19 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 |---|---|
 | [test/affordance.test.mjs](../../test/affordance.test.mjs) | *no header yet (in the baseline)* |
 | [test/anchor.test.mjs](../../test/anchor.test.mjs) | *no header yet (in the baseline)* |
+| [test/art-manifest.test.mjs](../../test/art-manifest.test.mjs) | tests for scripts/art-manifest.mjs, the builder that writes an art list from an art manifest. |
+| [test/check-private.test.mjs](../../test/check-private.test.mjs) | Tests for the private terms check and its linked worktree loader. |
 | [test/coherence.test.mjs](../../test/coherence.test.mjs) | *no header yet (in the baseline)* |
 | [test/compile-prop-index.test.mjs](../../test/compile-prop-index.test.mjs) | *no header yet (in the baseline)* |
 | [test/concept-links.test.mjs](../../test/concept-links.test.mjs) | *no header yet (in the baseline)* |
 | [test/continuity.test.mjs](../../test/continuity.test.mjs) | *no header yet (in the baseline)* |
+| [test/facial-dna-invariants.test.mjs](../../test/facial-dna-invariants.test.mjs) | a test that every person in the registry has facial DNA, and no two people share the same face facts. |
 | [test/gate.test.mjs](../../test/gate.test.mjs) | *no header yet (in the baseline)* |
 | [test/invariants.test.mjs](../../test/invariants.test.mjs) | *no header yet (in the baseline)* |
 | [test/jev-narrative-linter.test.mjs](../../test/jev-narrative-linter.test.mjs) | *no header yet (in the baseline)* |
 | [test/lessons-feed.test.mjs](../../test/lessons-feed.test.mjs) | *no header yet (in the baseline)* |
+| [test/model-agnostic-art-style.test.mjs](../../test/model-agnostic-art-style.test.mjs) | Tests for the model-agnostic art style documents, rules and Jev gate. |
+| [test/model-sheet.test.mjs](../../test/model-sheet.test.mjs) | the tests for the model sheet and pronoun slots of a registry entry (scripts/lib.mjs checkModelSheet). |
 | [test/mutate.test.mjs](../../test/mutate.test.mjs) | *no header yet (in the baseline)* |
 | [test/new-character.test.mjs](../../test/new-character.test.mjs) | *no header yet (in the baseline)* |
 | [test/panel.test.mjs](../../test/panel.test.mjs) | *no header yet (in the baseline)* |
@@ -199,6 +219,8 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/self-explaining.test.mjs](../../test/self-explaining.test.mjs) | tests for the self-explaining parts check. Each case builds a tiny repo in a temp folder and runs it. |
 | [test/showcase.test.mjs](../../test/showcase.test.mjs) | *no header yet (in the baseline)* |
 | [test/signature-lock.test.mjs](../../test/signature-lock.test.mjs) | *no header yet (in the baseline)* |
+| [test/skills-manifest.test.mjs](../../test/skills-manifest.test.mjs) | Tests for the continuity-bible essential skills and manifest. |
 | [test/story-variants.test.mjs](../../test/story-variants.test.mjs) | *no header yet (in the baseline)* |
 | [test/story.test.mjs](../../test/story.test.mjs) | *no header yet (in the baseline)* |
+| [test/sync-continuity-ssot.test.mjs](../../test/sync-continuity-ssot.test.mjs) | tests for scripts/sync-continuity-ssot.mjs, the pinned-manifest sync between the bible and a product repo. |
 | [test/tokens.test.mjs](../../test/tokens.test.mjs) | *no header yet (in the baseline)* |

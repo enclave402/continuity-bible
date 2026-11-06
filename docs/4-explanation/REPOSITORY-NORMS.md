@@ -11,6 +11,14 @@ canonical: true
 
 # Repository norms
 
+**What this is:** The principles and rules that govern this public repository.
+
+**Why it exists:** So any developer or agent understands how decisions are made here.
+
+**How to use it:** Read this page to learn the reasons behind our public gates.
+
+**Next step:** Read AGENTS.md for the day-to-day rules you must follow.
+
 How this public [single-source-of-truth](concepts/ONE-HOME-FOR-EACH-FACT.md) repository is run, and why. The short, binding version for agents is `AGENTS.md`; this page is the reasoning. Decision record: [ADR-001](decisions/ADR-001-public-repository-norms.md).
 
 ## 1. Public by default, private by construction

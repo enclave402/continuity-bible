@@ -1,9 +1,9 @@
 {
   "_about": {
-    "what_this_is": "The rules that make a registry model_sheet line checkable by a vision model: words that describe a mood instead of something visible, the longest line allowed, and the picture file types an anchor may be.",
-    "why_it_exists": "A judge model can answer 'is the hair short red coils?' from a picture. It cannot answer 'is the face confident?'. A line it cannot answer is a line nobody checks, so the gate refuses it.",
-    "how_to_use_it": "scripts/lib.mjs (checkModelSheet) reads this file when it checks a registry. A line that holds one of non_visual_words fails with the word named; rewrite the line as what the eye sees (the mouth corner lifted, the brows drawn together) or drop the word.",
-    "next_step": "Found a mood word the gate let through? Add it to non_visual_words and run npm run verify."
+    "what": "Configuration for the model sheet check including forbidden mood words.",
+    "why": "Model sheet rules live in data so teams can tune checkable words without code edits.",
+    "how": "Edit the mood words or line limits in this file when guidelines change.",
+    "next": "Run node --test test/model-sheet.test.mjs to verify the model sheet rules."
   },
   "max_chars": 220,
   "image_extensions": [".png", ".jpg", ".jpeg", ".webp"],

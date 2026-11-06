@@ -1,5 +1,10 @@
 #!/usr/bin/env node
 /**
+ * What this is: A script that collects lessons from git commit messages and writes docs/LESSONS.md.
+ * Why it exists: Lessons learned during work should feed back into team knowledge.
+ * How to use it: Run node scripts/lessons-feed.mjs to refresh the lessons log.
+ * Next step: Commit the updated docs/LESSONS.md after running the script.
+ *
  * lessons-feed.mjs: one public lesson per research-log entry.
  *
  *   node scripts/lessons-feed.mjs <RESEARCH-LOG.md> [--framework <REUSABLE-CONTINUITY-FRAMEWORK.md>]

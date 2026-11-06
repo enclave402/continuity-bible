@@ -1,5 +1,10 @@
 #!/usr/bin/env node
 /**
+ * What this is: A check that makes sure no private words or names appear in public files.
+ * Why it exists: Private character names, emails, and paths must stay out of the public repository.
+ * How to use it: Run node scripts/check-private.mjs to test all files.
+ * Next step: If it finds a private word, remove the word or replace it with a token.
+ *
  * check-private.mjs: the publication gate. This repository is public; nothing personal, local or secret may be committed.
  *
  *   node scripts/check-private.mjs            # every tracked text file
