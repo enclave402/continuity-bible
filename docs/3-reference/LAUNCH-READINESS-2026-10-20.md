@@ -15,6 +15,11 @@ next: Do the first launch step in part 2 that is not marked done.
 
 # Launch readiness, 2026-10-20
 
+**What this is:** the list of what must be done before this repository is launched as a free tool.
+**Why it exists:** so the launch steps and the open decisions are in one place.
+**How to use it:** read the steps in order and check each one off.
+**Next step:** do the first step that is not done yet.
+
 This page lists what is still needed before this repository is launched as a free tool. It has three parts: the words people see first on the repository page, the launch steps in order, and the decisions only the owner can make.
 
 The plan behind it is the public-repository plan of 2026-10-18, which is kept outside this repository. Its steps 2, 3, 4, 8 and 10 are done in the README and in `CONTRIBUTING.md`. The description and topics of step 9 are proposed below.
@@ -56,7 +61,7 @@ Each step says who does it and how you know it is done.
 7. **Check the language bar.** Done when it does not misdescribe the project. If it does, mark generated files in `.gitattributes`.
 8. **Settle the owner decisions in part 3.** Then do the plan steps they unlock: the license table (step 5), the two number and wording fixes (step 6), the gallery of rel8r.me pages (step 7), badges (step 11) and a dated release (step 12).
 9. **Upload the social preview** once the owner has picked the pair. Done when a shared link shows the card.
-10. **Launch through outside posts** (step 13), only after steps 1 to 9. The owner writes the posts and the first comment in their own words. Show HN links straight to the repository with nothing in the way. Each post opens with the hero pair. Done when the launch is logged with its links and the first week's clone and click counts.
+10. **Launch through outside posts** (step 13), only after steps 1 to 9. The outreach engine drafts the posts and the first comment from the fact bank, Jev System One scores them, and they go out through the Rel8r channels (COA-435). No person writes or approves them first (Owner: "I need live posting going"). Show HN links straight to the repository with nothing in the way. Each post opens with the hero pair. Done when the launch is logged with its links and the first week's clone and click counts.
 
 ### What to measure
 
