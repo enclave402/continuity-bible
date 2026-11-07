@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-213 parts. 119 explain themselves. The rest are in the baseline and get their header when next changed.
+213 parts. 132 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -155,7 +155,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/check-signature-lock.mjs](../../scripts/check-signature-lock.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-story-art.mjs](../../scripts/check-story-art.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-story-built.mjs](../../scripts/check-story-built.mjs) | *no header yet (in the baseline)* |
-| [scripts/check-story-coherence.mjs](../../scripts/check-story-coherence.mjs) | *no header yet (in the baseline)* |
+| [scripts/check-story-coherence.mjs](../../scripts/check-story-coherence.mjs) | check scene coherence and wardrobe ownership across story panels. |
 | [scripts/check-story-invariants.mjs](../../scripts/check-story-invariants.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-story-retired.mjs](../../scripts/check-story-retired.mjs) | *no header yet (in the baseline)* |
 | [scripts/check.mjs](../../scripts/check.mjs) | *no header yet (in the baseline)* |
@@ -232,35 +232,35 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/anchor.test.mjs](../../test/anchor.test.mjs) | *no header yet (in the baseline)* |
 | [test/art-manifest.test.mjs](../../test/art-manifest.test.mjs) | tests for scripts/art-manifest.mjs, the builder that writes an art list from an art manifest. |
 | [test/check-private.test.mjs](../../test/check-private.test.mjs) | Tests for the private terms check and its linked worktree loader. |
-| [test/coherence.test.mjs](../../test/coherence.test.mjs) | *no header yet (in the baseline)* |
-| [test/compile-prop-index.test.mjs](../../test/compile-prop-index.test.mjs) | *no header yet (in the baseline)* |
+| [test/coherence.test.mjs](../../test/coherence.test.mjs) | tests for check-story-coherence.mjs to check scene coherence and wardrobe. |
+| [test/compile-prop-index.test.mjs](../../test/compile-prop-index.test.mjs) | tests for compile-prop-index.mjs, checking prop index compilation. |
 | [test/concept-links.test.mjs](../../test/concept-links.test.mjs) | *no header yet (in the baseline)* |
-| [test/continuity.test.mjs](../../test/continuity.test.mjs) | *no header yet (in the baseline)* |
+| [test/continuity.test.mjs](../../test/continuity.test.mjs) | tests for visual continuity between shots and scene cards. |
 | [test/customer-simulation-schema.test.mjs](../../test/customer-simulation-schema.test.mjs) | tests for schemas/customer-simulation.v1.schema.json, the shape of one simulated reader run. |
 | [test/facial-dna-invariants.test.mjs](../../test/facial-dna-invariants.test.mjs) | a test that every person in the registry has facial DNA, and no two people share the same face facts. |
 | [test/film-sketches.test.mjs](../../test/film-sketches.test.mjs) | the proof that every film word in the glossary has one sketch, that each sketch is safe, plain SVG, and that the lens, easing and distortion math behind the drawings is right. |
 | [test/film-terms.test.mjs](../../test/film-terms.test.mjs) | tests that every film field explains itself: in the schema, in the guided questions and in each error. |
 | [test/film-timing-match.test.mjs](../../test/film-timing-match.test.mjs) | the proof that the reference timing for the time, editing and scale dry run is sound, that the scorer catches each kind of miss, and that the saved runs score the way the record page says. |
-| [test/gate.test.mjs](../../test/gate.test.mjs) | *no header yet (in the baseline)* |
-| [test/invariants.test.mjs](../../test/invariants.test.mjs) | *no header yet (in the baseline)* |
+| [test/gate.test.mjs](../../test/gate.test.mjs) | tests for the gate script that guards narrative tokens and schemas. |
+| [test/invariants.test.mjs](../../test/invariants.test.mjs) | tests to check story invariants. |
 | [test/jev-narrative-linter.test.mjs](../../test/jev-narrative-linter.test.mjs) | *no header yet (in the baseline)* |
 | [test/lessons-feed.test.mjs](../../test/lessons-feed.test.mjs) | *no header yet (in the baseline)* |
 | [test/model-agnostic-art-style.test.mjs](../../test/model-agnostic-art-style.test.mjs) | Tests for the model-agnostic art style documents, rules and Jev gate. |
 | [test/model-sheet.test.mjs](../../test/model-sheet.test.mjs) | the tests for the model sheet and pronoun slots of a registry entry (scripts/lib.mjs checkModelSheet). |
 | [test/motion.test.mjs](../../test/motion.test.mjs) | tests for the motion and film blocks. They must fit the schemas, pass each gate that reads them, and fail by name. |
-| [test/mutate.test.mjs](../../test/mutate.test.mjs) | *no header yet (in the baseline)* |
+| [test/mutate.test.mjs](../../test/mutate.test.mjs) | tests for mutate.mjs, the single mutation gate for story files. |
 | [test/new-character.test.mjs](../../test/new-character.test.mjs) | *no header yet (in the baseline)* |
 | [test/origin-film.test.mjs](../../test/origin-film.test.mjs) | the proof that the film is sound (runtime, cited history, readable balloons, facing props, tokens) and that a broken sheet fails by name. It runs the renderer's checks on the example film and on edited copies of it. |
-| [test/panel.test.mjs](../../test/panel.test.mjs) | *no header yet (in the baseline)* |
+| [test/panel.test.mjs](../../test/panel.test.mjs) | tests for panel.mjs, checking simulated reader panels and quotes. |
 | [test/pixel-readings.test.mjs](../../test/pixel-readings.test.mjs) | tests for the Inspector port and the pixel check of worn props. |
-| [test/prop-continuity.test.mjs](../../test/prop-continuity.test.mjs) | *no header yet (in the baseline)* |
-| [test/prop-index.test.mjs](../../test/prop-index.test.mjs) | *no header yet (in the baseline)* |
+| [test/prop-continuity.test.mjs](../../test/prop-continuity.test.mjs) | tests for prop side checks and prompt continuity. |
+| [test/prop-index.test.mjs](../../test/prop-index.test.mjs) | tests for the prop index schema and chirality checks. |
 | [test/publish-guard.test.mjs](../../test/publish-guard.test.mjs) | tests for the publish guard. Each case makes a tiny git repo with a fake github remote and pushes to it. |
 | [test/self-explaining.test.mjs](../../test/self-explaining.test.mjs) | tests for the self-explaining parts check. Each case builds a tiny repo in a temp folder and runs it. |
 | [test/showcase.test.mjs](../../test/showcase.test.mjs) | *no header yet (in the baseline)* |
 | [test/signature-lock.test.mjs](../../test/signature-lock.test.mjs) | *no header yet (in the baseline)* |
 | [test/skills-manifest.test.mjs](../../test/skills-manifest.test.mjs) | Tests for the continuity-bible essential skills and manifest. |
-| [test/story-variants.test.mjs](../../test/story-variants.test.mjs) | *no header yet (in the baseline)* |
-| [test/story.test.mjs](../../test/story.test.mjs) | *no header yet (in the baseline)* |
+| [test/story-variants.test.mjs](../../test/story-variants.test.mjs) | tests to show and apply story variants. |
+| [test/story.test.mjs](../../test/story.test.mjs) | tests for story editions and scene files. |
 | [test/sync-continuity-ssot.test.mjs](../../test/sync-continuity-ssot.test.mjs) | tests for scripts/sync-continuity-ssot.mjs, the pinned-manifest sync between the bible and a product repo. |
-| [test/tokens.test.mjs](../../test/tokens.test.mjs) | *no header yet (in the baseline)* |
+| [test/tokens.test.mjs](../../test/tokens.test.mjs) | tests for tokenizing names into registry tokens. |

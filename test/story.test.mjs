@@ -1,5 +1,7 @@
-// Run from the repo root: npm test. The story as records and editions: the example loads, renders and passes its three
-// gates; every planted problem is named with its fix; a retirement never deletes; a deleted picture needs the owner's note.
+// What this is: tests for story editions and scene files.
+// Why it exists: each story edition must build cleanly from scene lines.
+// How to use it: run node --test test/story.test.mjs.
+// Next step: add tests when you add new story fields.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -11,8 +13,8 @@ import { loadStory, renderEdition, spreadsOf, positionsOf } from "../scripts/sto
 const SKIP = new Set([".git", "node_modules", ".worktrees", ".context", "research"]);
 const STORY = "examples/story";
 const SCENES = `${STORY}/scenes.json`;
-const SAM = `${STORY}/editions/sam-first.json`;
-const THEO = `${STORY}/editions/theo-first.json`;
+const SAM = `${STORY}/editions/alex-first.json`;
+const THEO = `${STORY}/editions/morgan-first.json`;
 const PARKED = `${STORY}/parked-art.json`;
 function copyRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ntssot-story-"));
@@ -48,40 +50,40 @@ function gitRepo() {
 
 test("the example story loads, both editions render with no token left, and spread numbers come from position", () => {
   const s = loadStory(STORY);
-  assert.deepEqual(Object.keys(s.editions).sort(), ["sam-first", "theo-first"]);
-  const sam = spreadsOf(s, "sam-first"), theo = spreadsOf(s, "theo-first");
+  assert.deepEqual(Object.keys(s.editions).sort(), ["alex-first", "morgan-first"]);
+  const sam = spreadsOf(s, "alex-first"), theo = spreadsOf(s, "morgan-first");
   assert.equal(sam[0].slug, "the-porch"); assert.equal(sam[0].number, 1); assert.equal(sam[0].of, 5);
   assert.equal(theo.find((x) => x.slug === "the-porch").number, 3, "the same record is spread 3 when the workshop comes first");
   assert.ok(!sam.some((x) => x.slug === "the-napkin-timeline") && !theo.some((x) => x.slug === "the-napkin-timeline"), "the retired spread is read in neither edition");
   assert.ok(s.scenes["the-napkin-timeline"], "but its record is still there");
-  assert.deepEqual(positionsOf(s).get("the-napkin-timeline"), { "sam-first": "retired", "theo-first": "retired" });
-  for (const id of ["sam-first", "theo-first"]) {
+  assert.deepEqual(positionsOf(s).get("the-napkin-timeline"), { "alex-first": "retired", "morgan-first": "retired" });
+  for (const id of ["alex-first", "morgan-first"]) {
     const text = renderEdition(s, id);
     assert.doesNotMatch(text, /\{\{/);
-    assert.match(text, /^SIX HOURS \(Six Hours, (Sam|Theo) first\): 5 spreads, read in order\./);
+    assert.match(text, /^SIX HOURS \(Six Hours, (Alex|Morgan) first\): 5 spreads, read in order\./);
     assert.equal((text.match(/^=== SPREAD \d OF 5 ===$/gm) || []).length, 5);
   }
-  const text = renderEdition(s, "sam-first");
-  assert.match(text, /=== SPREAD 1 OF 5 ===\nPART: Part one: six hours\nTITLE: The porch\nPICTURE: Two women on a narrow front porch[^\n]*\nTIME: Thursday, 11:50 PM\n\nChloe dug through her bag/);
-  assert.match(text, /DIALOGUE:\n  Sam: Chlo, is this a red flag\?\n  Chloe: It is a text\./, "forms resolve: the nickname, the one-letter signature");
-  assert.match(text, /  Theo: Running late\. Talk tmrw\. –T\n/);
-  assert.match(text, /MARGIN NOTE: I counted the hours[^\n]* — Sam \(looking back\)\n/);
+  const text = renderEdition(s, "alex-first");
+  assert.match(text, /=== SPREAD 1 OF 5 ===\nPART: Part one: six hours\nTITLE: The porch\nPICTURE: Two women on a narrow front porch[^\n]*\nTIME: Thursday, 11:50 PM\n\nJordan dug through her bag/);
+  assert.match(text, /DIALOGUE:\n  Alex: Jordy, is this a red flag\?\n  Jordan: It is a text\./, "forms resolve: the nickname, the one-letter signature");
+  assert.match(text, /  Morgan: Running late\. Talk tmrw\. –M\n/);
+  assert.match(text, /MARGIN NOTE: I counted the hours[^\n]* — Alex \(looking back\)\n/);
   assert.match(text, /FOOTNOTE: A read receipt says a screen was open\./);
-  assert.match(text, /PICTURE: Samantha Hayes at a kitchen table under lamplight, the cracked phone glowing/, "a prop token in the picture line renders its name");
+  assert.match(text, /PICTURE: Alex Rivera at a kitchen table under lamplight, the cracked phone glowing/, "a prop token in the picture line renders its name");
 });
 
 test("list and render run from the command line; an unknown edition names the ones that exist", () => {
   const l = story(process.cwd(), "list", STORY);
   assert.equal(l.status, 0, l.stderr);
-  assert.match(l.stdout, /^Six Hours: 6 scene\(s\), 2 edition\(s\) \(sam-first, theo-first\), 1 retired in every edition\./);
+  assert.match(l.stdout, /^Six Hours: 6 scene\(s\), 2 edition\(s\) \(alex-first, morgan-first\), 1 retired in every edition\./);
   assert.match(l.stdout, /^the-porch\s+1\s+3\s+The porch$/m);
   assert.match(l.stdout, /^the-napkin-timeline\s+retired\s+retired\s+The napkin timeline$/m);
-  const r = story(process.cwd(), "render", STORY, "theo-first");
+  const r = story(process.cwd(), "render", STORY, "morgan-first");
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(r.stdout, fs.readFileSync(`${STORY}/built/theo-first.txt`, "utf8"), "render prints exactly the committed built output");
-  const u = story(process.cwd(), "render", STORY, "chloe-first");
+  assert.equal(r.stdout, fs.readFileSync(`${STORY}/built/morgan-first.txt`, "utf8"), "render prints exactly the committed built output");
+  const u = story(process.cwd(), "render", STORY, "jordan-first");
   assert.equal(u.status, 1);
-  assert.match(u.stderr, /has no edition "chloe-first"\. Its editions are sam-first, theo-first\. Fix: name one of them, or write editions\/chloe-first\.json/);
+  assert.match(u.stderr, /has no edition "jordan-first"\. Its editions are alex-first, morgan-first\. Fix: name one of them, or write editions\/jordan-first\.json/);
 });
 
 test("the three gates pass on the example, alone and together", () => {
@@ -96,32 +98,32 @@ test("the three gates pass on the example, alone and together", () => {
 });
 
 test("the names gate covers the story: a typed name in a scene fails with the token, a prop's name too", () => {
-  let r = planted((dir) => editJson(dir, SCENES, (j) => { j.scenes["the-porch"].paragraphs[0] = "Sam read the message again."; }), (dir) => node(dir, "check.mjs"));
+  let r = planted((dir) => editJson(dir, SCENES, (j) => { j.scenes["the-porch"].paragraphs[0] = "Alex read the message again."; }), (dir) => node(dir, "check.mjs"));
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /examples\/story\/scenes\.json: scenes\.the-porch\.paragraphs\[0\]: names "Sam" in a token source\. Fix: write \{\{sam-hayes\}\}/);
+  assert.match(r.stderr, /examples\/story\/scenes\.json: scenes\.the-porch\.paragraphs\[0\]: names "Alex" in a token source\. Fix: write \{\{alex-rivera\}\}/);
   r = planted((dir) => editJson(dir, SCENES, (j) => { j.scenes["the-porch"].picture = "the cracked phone on a porch rail"; }), (dir) => node(dir, "check.mjs"));
   assert.equal(r.status, 1);
   assert.match(r.stderr, /scenes\.the-porch\.picture: names "the cracked phone" in a token source\. Fix: write \{\{cracked-phone\}\}/);
-  r = planted((dir) => editJson(dir, PARKED, (j) => { j.parked[0].reason = "Theo's first try"; }), (dir) => node(dir, "check.mjs"));
+  r = planted((dir) => editJson(dir, PARKED, (j) => { j.parked[0].reason = "Morgan's first try"; }), (dir) => node(dir, "check.mjs"));
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /examples\/story\/parked-art\.json: parked\[0\]\.reason: names "Theo" in a token source/);
+  assert.match(r.stderr, /examples\/story\/parked-art\.json: parked\[0\]\.reason: names "Morgan" in a token source/);
 });
 
 test("an edition that names an unknown slug, lists one twice, or places and retires the same scene fails, every problem at once", () => {
   const r = planted((dir) => editJson(dir, SAM, (j) => { j.order[1] = "read-at-1125"; j.order.push("the-porch"); j.retired.push("across-town"); }));
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /editions\/sam-first\.json: order names "read-at-1125", which is not a scene in scenes\.json \(did you mean "read-at-1152"\?\)\. Fix: correct the slug, or add the scene first/);
-  assert.match(r.stderr, /editions\/sam-first\.json: "the-porch" is listed twice in order\. Fix: a scene is read once in an edition; remove one/);
-  assert.match(r.stderr, /editions\/sam-first\.json: "across-town" is both in order and retired\. Fix: a scene is read, or retired, not both/);
-  assert.match(r.stderr, /editions\/sam-first\.json: a scene is neither placed nor retired: read-at-1152\. Fix: add it to order where it is read, or to retired/);
+  assert.match(r.stderr, /editions\/alex-first\.json: order names "read-at-1125", which is not a scene in scenes\.json \(did you mean "read-at-1152"\?\)\. Fix: correct the slug, or add the scene first/);
+  assert.match(r.stderr, /editions\/alex-first\.json: "the-porch" is listed twice in order\. Fix: a scene is read once in an edition; remove one/);
+  assert.match(r.stderr, /editions\/alex-first\.json: "across-town" is both in order and retired\. Fix: a scene is read, or retired, not both/);
+  assert.match(r.stderr, /editions\/alex-first\.json: a scene is neither placed nor retired: read-at-1152\. Fix: add it to order where it is read, or to retired/);
   assert.match(r.stderr, /story: fail: examples\/story could not be loaded/);
 });
 
 test("a scene neither placed nor retired fails in the edition that forgot it; a retired slug the story lacks fails", () => {
   let r = planted((dir) => editJson(dir, THEO, (j) => { j.order = j.order.filter((s) => s !== "the-porch"); }));
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /editions\/theo-first\.json: a scene is neither placed nor retired: the-porch\./);
-  assert.doesNotMatch(r.stderr, /sam-first/);
+  assert.match(r.stderr, /editions\/morgan-first\.json: a scene is neither placed nor retired: the-porch\./);
+  assert.doesNotMatch(r.stderr, /alex-first/);
   r = planted((dir) => editJson(dir, THEO, (j) => { j.retired = ["the-napkin-timelin"]; }));
   assert.equal(r.status, 1);
   assert.match(r.stderr, /retired names "the-napkin-timelin", which is not a scene in scenes\.json \(did you mean "the-napkin-timeline"\?\)\. Fix: correct the slug \(a retired scene keeps its record; nothing is deleted\)/);
@@ -151,23 +153,23 @@ test("built output equals source: retiring a spread without rebuilding fails wit
     editJson(dir, SAM, (j) => retire(j, "across-town"));
     let r = gate(dir, "check-story-built");
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /examples\/story\/built\/sam-first\.txt differs from the source \(first difference at line 1: built says "SIX HOURS \(Six Hours, Sam first\): 5 spreads, read in order\.", the source renders "SIX HOURS \(Six Hours, Sam first\): 4 spreads, read in order\."\)\. Fix: node scripts\/story\.mjs build examples\/story, then commit built\/; built output is never edited by hand/);
-    assert.doesNotMatch(r.stderr, /theo-first/, "the other edition did not change");
+    assert.match(r.stderr, /examples\/story\/built\/alex-first\.txt differs from the source \(first difference at line 1: built says "SIX HOURS \(Six Hours, Alex first\): 5 spreads, read in order\.", the source renders "SIX HOURS \(Six Hours, Alex first\): 4 spreads, read in order\."\)\. Fix: node scripts\/story\.mjs build examples\/story, then commit built\/; built output is never edited by hand/);
+    assert.doesNotMatch(r.stderr, /morgan-first/, "the other edition did not change");
     const b = story(dir, "build", STORY);
     assert.equal(b.status, 0, b.stderr);
-    assert.match(b.stdout, /story: wrote examples\/story\/built\/sam-first\.txt \(built output, do not edit\)/);
+    assert.match(b.stdout, /story: wrote examples\/story\/built\/alex-first\.txt \(built output, do not edit\)/);
     r = gate(dir, "check-story-built");
     assert.equal(r.status, 0, r.stderr);
-    assert.equal((fs.readFileSync(path.join(dir, STORY, "built/sam-first.txt"), "utf8").match(/^=== SPREAD/gm) || []).length, 4);
+    assert.equal((fs.readFileSync(path.join(dir, STORY, "built/alex-first.txt"), "utf8").match(/^=== SPREAD/gm) || []).length, 4);
     // a hand edit of built output fails; a built file for an edition that no longer exists fails
-    fs.appendFileSync(path.join(dir, STORY, "built/theo-first.txt"), "The end.\n");
-    fs.writeFileSync(path.join(dir, STORY, "built/chloe-first.txt"), "stale\n");
+    fs.appendFileSync(path.join(dir, STORY, "built/morgan-first.txt"), "The end.\n");
+    fs.writeFileSync(path.join(dir, STORY, "built/jordan-first.txt"), "stale\n");
     r = gate(dir, "check-story-built");
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /built\/theo-first\.txt differs from the source \(first difference at line \d+: built says "The end\."/);
-    assert.match(r.stderr, /built\/chloe-first\.txt has no edition: editions\/chloe-first\.json does not exist\. Fix: node scripts\/story\.mjs build examples\/story, then commit built\/ \(the build removes it\), or restore the edition/);
+    assert.match(r.stderr, /built\/morgan-first\.txt differs from the source \(first difference at line \d+: built says "The end\."/);
+    assert.match(r.stderr, /built\/jordan-first\.txt has no edition: editions\/jordan-first\.json does not exist\. Fix: node scripts\/story\.mjs build examples\/story, then commit built\/ \(the build removes it\), or restore the edition/);
     const b2 = story(dir, "build", STORY);
-    assert.match(b2.stdout, /story: removed examples\/story\/built\/chloe-first\.txt: no edition of that name/);
+    assert.match(b2.stdout, /story: removed examples\/story\/built\/jordan-first\.txt: no edition of that name/);
     assert.equal(gate(dir, "check-story-built").status, 0);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
@@ -281,16 +283,16 @@ test("telling the same story in a third order is one new file: the records do no
   const dir = copyRepo();
   try {
     const before = fs.readFileSync(path.join(dir, SCENES), "utf8");
-    fs.writeFileSync(path.join(dir, STORY, "editions/chloe-first.json"), JSON.stringify({ title: "Six Hours, the kitchen first", order: ["read-at-1152", "the-porch", "across-town", "morning-at-the-workbench", "the-text-sent"], retired: ["the-napkin-timeline"] }, null, 2) + "\n");
+    fs.writeFileSync(path.join(dir, STORY, "editions/jordan-first.json"), JSON.stringify({ title: "Six Hours, the kitchen first", order: ["read-at-1152", "the-porch", "across-town", "morning-at-the-workbench", "the-text-sent"], retired: ["the-napkin-timeline"] }, null, 2) + "\n");
     const l = story(dir, "list", STORY);
     assert.equal(l.status, 0, l.stderr);
-    assert.match(l.stdout, /3 edition\(s\) \(chloe-first, sam-first, theo-first\)/);
-    assert.match(l.stdout, /^read-at-1152\s+1\s+2\s+4\s+Read at 11:52$/m);
+    assert.match(l.stdout, /3 edition\(s\) \(alex-first, jordan-first, morgan-first\)/);
+    assert.match(l.stdout, /^read-at-1152\s+2\s+1\s+4\s+Read at 11:52$/m);
     assert.equal(gate(dir, "check-story-built").status, 1, "no built output yet for the new edition");
-    assert.match(gate(dir, "check-story-built").stderr, /built\/chloe-first\.txt is missing: edition chloe-first has no built output\. Fix: node scripts\/story\.mjs build examples\/story/);
+    assert.match(gate(dir, "check-story-built").stderr, /built\/jordan-first\.txt is missing: edition jordan-first has no built output\. Fix: node scripts\/story\.mjs build examples\/story/);
     assert.equal(story(dir, "build", STORY).status, 0);
     assert.equal(story(dir, "check", STORY).status, 0);
-    assert.match(fs.readFileSync(path.join(dir, STORY, "built/chloe-first.txt"), "utf8"), /=== SPREAD 1 OF 5 ===\nPART: Part one: six hours\nTITLE: Read at 11:52\n/);
+    assert.match(fs.readFileSync(path.join(dir, STORY, "built/jordan-first.txt"), "utf8"), /=== SPREAD 1 OF 5 ===\nPART: Part one: six hours\nTITLE: Read at 11:52\n/);
     assert.equal(fs.readFileSync(path.join(dir, SCENES), "utf8"), before, "no record changed");
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

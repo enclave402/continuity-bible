@@ -210,7 +210,7 @@ test("the gate prints the plain message, and a registry film field explains itse
 });
 
 test("a non-film field keeps the schema's own words", () => {
-  const p = "$.scenes.a.shots[0].characters[0]: Expected a token such as {{sam-hayes}} or an object { who, action, eyeline, position, holding }";
+  const p = "$.scenes.a.shots[0].characters[0]: Expected a token such as {{alex-rivera}} or an object { who, action, eyeline, position, holding }";
   assert.equal(explainSchemaProblem(p, { schema: SHEET_SCHEMA, data: {} }), p);
 });
 
@@ -313,9 +313,9 @@ test("guided mode: a wrong answer is explained and asked again; three misses tak
 });
 
 test("guided mode: a speaker typed by name becomes a token", () => {
-  const registry = { _file: "character-registry.json", characters: { "sam-hayes": { name: "Sam", kind: "person" } } };
-  assert.equal(resolveSpeaker("Sam", registry).value, "{{sam-hayes}}");
-  assert.equal(resolveSpeaker("{{sam-hayes}}", registry).value, "{{sam-hayes}}");
+  const registry = { _file: "character-registry.json", characters: { "alex-rivera": { name: "Sam", kind: "person" } } };
+  assert.equal(resolveSpeaker("Sam", registry).value, "{{alex-rivera}}");
+  assert.equal(resolveSpeaker("{{alex-rivera}}", registry).value, "{{alex-rivera}}");
   assert.match(resolveSpeaker("Nobody", registry).problem, /not a character/);
 });
 
@@ -336,15 +336,15 @@ test("plan-film: --explain answers in plain words, --looks lists the presets, an
 test("plan-film --ask --write saves the shot and the words, and the result passes the gate", () => {
   const dir = copyRepo();
   try {
-    // the still example, which the gate checks: the film (5) and the light (2) are asked, no look, Sam is in it, what happens, 13 safe answers, one caption
-    const answers = [...Array(8).fill(""), "Sam", "{{sam-hayes}} checks the phone again", ...Array(13).fill(""), "caption", "Late again", "", "", "", "no"].join("\n") + "\n";
+    // the still example, which the gate checks: the film (5) and the light (2) are asked, no look, Alex is in it, what happens, 13 safe answers, one caption
+    const answers = [...Array(8).fill(""), "Alex", "{{alex-rivera}} checks the phone again", ...Array(13).fill(""), "caption", "Late again", "", "", "", "no"].join("\n") + "\n";
     const r = run(dir, "plan-film.mjs", ["--ask", "--sheet", "examples/continuity/shot-sheet.json", "--scene", "14-read-at-1152", "--copy", "examples/continuity/copy/film.json", "--write"], answers);
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /Saved shot 14d in examples\/continuity\/shot-sheet\.json and the words in examples\/continuity\/copy\/film\.json/);
     const sheet = readJson(path.join(dir, "examples/continuity/shot-sheet.json"));
     const shot = sheet.scenes["14-read-at-1152"].shots.find((s) => s.id === "14d");
     assert.match(shot.overlays[0].text_ref, /^examples\/continuity\/copy\/film\.json#/);
-    assert.deepEqual(shot.characters, ["{{sam-hayes}}"], "a name typed by a beginner is saved as a token");
+    assert.deepEqual(shot.characters, ["{{alex-rivera}}"], "a name typed by a beginner is saved as a token");
     assert.equal(readJson(path.join(dir, "examples/continuity/copy/film.json")).lines[shot.overlays[0].text_ref.split("#")[1]].text, "Late again");
     const gate = run(dir, "check.mjs");
     assert.equal(gate.status, 0, gate.stderr + gate.stdout);
@@ -404,18 +404,18 @@ test("dry run: rest takes the safe answers for the rest of the shot", async () =
 });
 
 test("dry run: names typed in plain words become tokens; words typed for the speaker are kept", async () => {
-  const registry = { _file: "character-registry.json", characters: { "sam-hayes": { name: "Sam", kind: "person" }, "chloe-jenkins": { name: "Chloe", kind: "person" } } };
-  const answers = [...Array(10).fill(""), "", "Sam, Chloe", "Sam comes home late", "rest",
-    "bubble", "I'm sorry I'm late.", "Sam", "", "", "", "",
-    "bubble", "Chloe", "I was worried about Sam", "", "2.5", "", "", "no"];
+  const registry = { _file: "character-registry.json", characters: { "alex-rivera": { name: "Alex", kind: "person" }, "jordan-lee": { name: "Jordan", kind: "person" } } };
+  const answers = [...Array(10).fill(""), "", "Alex, Jordan", "Alex comes home late", "rest",
+    "bubble", "I'm sorry I'm late.", "Alex", "", "", "", "",
+    "bubble", "Jordan", "I was worried about Alex", "", "2.5", "", "", "no"];
   const r = await session(answers, { sheet: {}, scene: "06-v", registry });
   const shot = r.sheet.scenes["06-v"].shots[0];
-  assert.deepEqual(shot.characters, ["{{sam-hayes}}", "{{chloe-jenkins}}"]);
-  assert.equal(shot.action, "{{sam-hayes}} comes home late");
+  assert.deepEqual(shot.characters, ["{{alex-rivera}}", "{{jordan-lee}}"]);
+  assert.equal(shot.action, "{{alex-rivera}} comes home late");
   const [a, b] = shot.overlays;
-  assert.equal(a.speaker, "{{sam-hayes}}");
+  assert.equal(a.speaker, "{{alex-rivera}}");
   assert.equal(r.copy.lines[a.text_ref.split("#")[1]].text, "I'm sorry I'm late.", "words typed at the speaker question are kept");
-  assert.equal(r.copy.lines[b.text_ref.split("#")[1]].text, "I was worried about {{sam-hayes}}");
+  assert.equal(r.copy.lines[b.text_ref.split("#")[1]].text, "I was worried about {{alex-rivera}}");
   assert.equal(a.anchor.offset, "above-left");
   assert.equal(b.anchor.offset, "above-right", "a second bubble goes on the other side");
 });
@@ -453,7 +453,7 @@ test("dry run 2: a new scene offers the story's surface, its story days and a ? 
       "?", "", "", "kitchen", "",                         // surface: help, then the story surface; day; place; time
       "the lamp is on and it's dark outside", "",         // the light
       "something is about to happen", "", "",             // the look, yes, keep it
-      "", "Theo reads the note", "",                      // nobody listed; the action names Theo; add him
+      "", "Morgan reads the note", "",                      // nobody listed; the action names Morgan; add him
       "rest", "", "done"].join("\n") + "\n";
     const r = run(dir, "plan-film.mjs", ["--ask", "--sheet", "examples/continuity/shot-sheet.json", "--scene", "17-kitchen-note", "--write"], answers);
     assert.equal(r.status, 0, r.stderr);
@@ -466,8 +466,8 @@ test("dry run 2: a new scene offers the story's surface, its story days and a ? 
     assert.equal(scene.time_of_day, "evening");
     assert.equal(scene.lighting.regime, "night-practical");
     assert.equal(scene.shots[0].preset, "realization");
-    assert.deepEqual(scene.shots[0].characters, ["{{theo-vance}}"]);
-    assert.equal(scene.shots[0].action, "{{theo-vance}} reads the note");
+    assert.deepEqual(scene.shots[0].characters, ["{{morgan-chen}}"]);
+    assert.equal(scene.shots[0].action, "{{morgan-chen}} reads the note");
     const gate = run(dir, "check.mjs");
     assert.equal(gate.status, 0, gate.stderr + gate.stdout);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }

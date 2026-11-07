@@ -151,6 +151,17 @@ test("a pin that does not match the bible at the pinned commit fails", () => {
   assert.match(r.stdout, /PIN_WRONG/);
 });
 
+test("check fails when a product registry shares an id with the bible example registry", () => {
+  const bible = makeBible();
+  const product = makeProduct();
+  assert.equal(run(product, ["--pull", "sync.json"], bible.dir).status, 0);
+  fs.writeFileSync(path.join(bible.dir, "character-registry.json"), JSON.stringify({ characters: { "alex-rivera": { name: "Alex" } } }));
+  fs.writeFileSync(path.join(product, "character-registry.json"), JSON.stringify({ characters: { "alex-rivera": { name: "Alex" } } }));
+  const r = run(product, ["--check", "sync.json"], bible.dir);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /EXAMPLE_ID_CONFLICT/);
+});
+
 test("usage errors exit 2 and name the fix", () => {
   const r = spawnSync(process.execPath, [SCRIPT], { encoding: "utf8", env: CLEAN_ENV });
   assert.equal(r.status, 2);

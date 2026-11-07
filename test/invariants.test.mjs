@@ -1,3 +1,7 @@
+// What this is: tests to check story invariants.
+// Why it exists: invariants keep bad facts out of scenes.
+// How to use it: run node --test test/invariants.test.mjs.
+// Next step: add tests when you add invariants.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { checkStoryInvariants } from "../scripts/check-story-invariants.mjs";
@@ -7,14 +11,14 @@ test("checkStoryInvariants passes when no invariants are violated", () => {
     _root: process.cwd(),
     invariants: [
       {
-        pattern: "approved of (Theo|\\{\\{theo-vance\\}\\})",
-        name: "Bob Barker approved of Theo",
-        why: "Bob Barker never met Theo."
+        pattern: "approved of (Morgan|\\{\\{morgan-chen\\}\\})",
+        name: "Bob Barker approved of Morgan",
+        why: "Bob Barker never met Morgan."
       }
     ]
   };
 
-  const cleanText = "Sam called Chloe from the porch.";
+  const cleanText = "Alex called Jordan from the porch.";
   const result = checkStoryInvariants({
     registry: fakeRegistry,
     files: ["examples/scenes.json"]
@@ -37,7 +41,7 @@ test("checkStoryInvariants detects banned assertion and reports exact file and l
           _root: tmpDir,
           invariants: [
             {
-              pattern: "approved of (Theo|\\{\\{theo-vance\\}\\})",
+              pattern: "approved of (Theo|\\{\\{morgan-chen\\}\\})",
               name: "Bob Barker approved of Theo",
               why: "Bob Barker was not alive when Sam met Theo."
             }

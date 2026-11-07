@@ -94,6 +94,21 @@ export function check({ manifestPath, root, bible }) {
     lines.push(`[INFO] no bible on this machine (CONTINUITY_BIBLE_DIR unset): checked copies against pinned hashes only.`);
     return { ok, lines };
   }
+  const bibleRegistryPath = path.join(bible, "character-registry.json");
+  const consumerRegistryPath = path.join(root, "character-registry.json");
+  if (fs.existsSync(bibleRegistryPath) && fs.existsSync(consumerRegistryPath)) {
+    try {
+      const bibleReg = JSON.parse(fs.readFileSync(bibleRegistryPath, "utf8"));
+      const consumerReg = JSON.parse(fs.readFileSync(consumerRegistryPath, "utf8"));
+      const bibleIds = new Set(Object.keys(bibleReg.characters || {}));
+      const conflicts = Object.keys(consumerReg.characters || {}).filter((id) => bibleIds.has(id));
+      if (conflicts.length > 0) {
+        fail(`[EXAMPLE_ID_CONFLICT] product registry shares id(s) with bible example registry: ${conflicts.join(", ")}. Fix: give the product or example characters unique ids.`);
+      }
+    } catch {
+      // ignore parse errors
+    }
+  }
   if (m.bible.commit && !resolveCommit(bible, m.bible.commit)) {
     fail(`[UNKNOWN_COMMIT] bible commit ${m.bible.commit} is not in ${bible}. Fix: git fetch in the bible, or pin a commit that exists.`);
     return { ok, lines };

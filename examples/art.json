@@ -5,7 +5,7 @@
       "scene": "14-read-at-1152",
       "storyKey": "main",
       "src": "img/14-kitchen-table.png",
-      "prompt": "{{sam-hayes:full}} at a kitchen table, phone glowing; PROP {{brass-key}}: a small tarnished brass key on a frayed red thread; AVOID: shiny gold key, keyring"
+      "prompt": "{{alex-rivera:full}} at a kitchen table, phone glowing; PROP {{brass-key}}: a small tarnished brass key on a frayed red thread; AVOID: shiny gold key, keyring"
     }
   }
 }

@@ -4,7 +4,7 @@
     "day-1": { "label": "The night of the text", "weather": "clear and cold" }
   },
   "cards": {
-    "sam-hayes": {
+    "alex-rivera": {
       "day-1": {
         "wardrobe": { "outer": "camel wool coat", "top": "wine silk blouse", "bottom": "black wide-leg trousers", "shoes": "black ankle boots" },
         "hair": "pinned up, loose strands at the temples",
@@ -13,7 +13,7 @@
         "carries": ["cracked-phone"]
       }
     },
-    "chloe-jenkins": {
+    "jordan-lee": {
       "day-1": {
         "wardrobe": { "outer": "none", "top": "grey ribbed turtleneck", "bottom": "dark jeans", "shoes": "white sneakers" },
         "hair": "close-cropped natural cut",
@@ -22,7 +22,7 @@
         "carries": []
       }
     },
-    "theo-vance": {
+    "morgan-chen": {
       "day-1": {
         "wardrobe": { "outer": "none", "top": "faded black t-shirt", "bottom": "work jeans", "shoes": "steel-toe boots" },
         "hair": "sandy, flattened where a cap sat all day",

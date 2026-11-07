@@ -1,6 +1,7 @@
-/**
- * test/coherence.test.mjs — Unit tests for check-story-coherence.mjs.
- */
+// What this is: tests for check-story-coherence.mjs to check scene coherence and wardrobe.
+// Why it exists: drift in story scenes must be caught fast.
+// How to use it: run node --test test/coherence.test.mjs.
+// Next step: add tests here when new coherence checks are added.
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { checkScene, checkWardrobe, checkStoryCoherence } from '../scripts/check-story-coherence.mjs';
@@ -121,12 +122,12 @@ describe('checkWardrobe — coat transfer', () => {
   it('warns when coat appears on Sam without a transfer verb', () => {
     const scenes = {
       'before': {
-        visualDescription: '{{theo-vance}} wearing his charcoal wool coat.',
-        visualGroundTruth: '{{theo-vance}} in a coat.'
+        visualDescription: '{{morgan-chen}} wearing his charcoal wool coat.',
+        visualGroundTruth: '{{morgan-chen}} in a coat.'
       },
       'after': {
-        visualDescription: '{{sam-hayes}} wearing the charcoal wool coat.',
-        visualGroundTruth: '{{sam-hayes}} in the coat.'
+        visualDescription: '{{alex-rivera}} wearing the charcoal wool coat.',
+        visualGroundTruth: '{{alex-rivera}} in the coat.'
       }
     };
     const edition = {

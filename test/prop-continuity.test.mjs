@@ -1,3 +1,7 @@
+// What this is: tests for prop side checks and prompt continuity.
+// Why it exists: a prop must stay on the same side on screen.
+// How to use it: run node --test test/prop-continuity.test.mjs.
+// Next step: add tests when you add prop rules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -23,10 +27,10 @@ test('projectLaterality computes correct 2D screen projections across all camera
 test('validatePropLateralityRegistry validates compliant Karpathian prop schemas', () => {
   const validRegistry = {
     characters: {
-      "sam-hayes": {
+      "alex-rivera": {
         props: [
           {
-            item_id: "sam-watch",
+            item_id: "alex-watch",
             name: "Tonneau watch",
             worn_on: "LEFT_WRIST_ONLY",
             intrinsic_laterality: "ANATOMICAL_LEFT_WRIST",
@@ -50,10 +54,10 @@ test('validatePropLateralityRegistry validates compliant Karpathian prop schemas
 test('validatePropLateralityRegistry rejects missing intrinsic_laterality or inverted projection rules', () => {
   const invalidRegistry = {
     characters: {
-      "theo-vance": {
+      "morgan-chen": {
         props: [
           {
-            item_id: "theo-watch",
+            item_id: "morgan-watch",
             name: "Tank watch",
             worn_on: "LEFT_WRIST_ONLY"
             // Missing intrinsic_laterality and screen_projection_rules

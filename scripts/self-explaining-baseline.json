@@ -46,7 +46,6 @@
   "scripts/check-signature-lock.mjs": "313d46be6101a3bc",
   "scripts/check-story-art.mjs": "db07b9aa7dfdf9ef",
   "scripts/check-story-built.mjs": "f62e892870d2b77f",
-  "scripts/check-story-coherence.mjs": "8181577873536295",
   "scripts/check-story-invariants.mjs": "6d37d8b57046e1c6",
   "scripts/check-story-retired.mjs": "03278352d7e79c4d",
   "scripts/check.mjs": "0495ccce200b07a9",
@@ -85,23 +84,11 @@
   "scripts/visual-continuity.v1.schema.json": "465b635295dbb820",
   "SECURITY.md": "5d9ec91b79ce6e6a",
   "test/anchor.test.mjs": "ce1b1d05cd068c67",
-  "test/coherence.test.mjs": "82f32c83006c13b8",
-  "test/compile-prop-index.test.mjs": "905cd5528a7d2bd4",
   "test/concept-links.test.mjs": "b9c3dceb2d87b5dc",
-  "test/continuity.test.mjs": "ec6fa6bc5900f283",
-  "test/gate.test.mjs": "49f2524a89dcc699",
-  "test/invariants.test.mjs": "faac83f7c78dad84",
   "test/jev-narrative-linter.test.mjs": "03ccf15fac3727b6",
   "test/lessons-feed.test.mjs": "5b6b246133acb286",
-  "test/mutate.test.mjs": "7026692decec567a",
   "test/new-character.test.mjs": "7c6fc6f0959466e8",
-  "test/panel.test.mjs": "2f6be7e74791ce52",
-  "test/prop-continuity.test.mjs": "5896eca87c0c3ea0",
-  "test/prop-index.test.mjs": "d977ff59af8e780f",
   "test/showcase.test.mjs": "0c5f30666ac69693",
-  "test/signature-lock.test.mjs": "b2a85bfb1dc454ae",
-  "test/story-variants.test.mjs": "0ddb48cc1b0396b2",
-  "test/story.test.mjs": "249471f9497ed24c",
-  "test/tokens.test.mjs": "36cbebb10629f882"
+  "test/signature-lock.test.mjs": "b2a85bfb1dc454ae"
  }
 }

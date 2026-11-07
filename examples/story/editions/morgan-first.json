@@ -1,7 +1,7 @@
 {
   "$schema": "../../../scripts/edition.v1.schema.json",
   "_about": "The same six records read from the workshop first. The porch, spread 1 in the other edition, is spread 3 here; no record changed.",
-  "title": "Six Hours, {{theo-vance}} first",
+  "title": "Six Hours, {{morgan-chen}} first",
   "order": [
     "across-town",
     "morning-at-the-workbench",
