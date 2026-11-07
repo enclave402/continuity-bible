@@ -370,11 +370,12 @@ These print as gaps (lines that start `gap:`), which pass but ask someone to loo
 
 ### What the compiled block adds for a film shot
 
-`node scripts/compile-shot.mjs <scene>` adds two lines after the SHOT line of a shot with film blocks. Together they are the motion prompt for an image-to-video tool:
+`node scripts/compile-shot.mjs <scene>` adds CAMERA, TIMING, and LIGHT lines after the SHOT line of a shot with film blocks. Together they are the motion and look prompt for an image or video tool:
 
 ```text
 CAMERA: 50 mm lens, perspective; height 1.6 m; elevation -15 deg (looking down); azimuth 45 deg (at the subject's own front-left); move push-in, slow, easing in-out; focus band centred 40% up the frame, 33% of the frame tall, blur medium above and medium below; scale 1:87.
 TIMING: 5 s at 24 fps; on twos; time scale 1 (real time); in by fade, out by cut, transition 0.5 s.
+LIGHT: night, lit by lamps and screens in the shot; key top center, from the lamp over the table; practicals in frame: phone.
 ```
 
 A surface with `medium: video` adds its aspect and frame rate to the KEEP label: `KEEP (Diorama film, 16:9 landscape, 24 fps)`. The overlays are not printed in the block, because the picture carries no words. `--json` carries them, each with its speaker id, times and the line's words, for whoever letters the film. A shot with no film blocks prints exactly as it did before.

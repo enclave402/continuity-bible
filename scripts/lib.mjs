@@ -1168,7 +1168,7 @@ export function carryContinuity({ cards, sheet, characters = {}, index, story, c
       return s;
     };
     if (!shots.length) gaps.push(`gap: ${at}: has no shots yet`);
-    const compiled = { slug, ...scalarsOf(scene), day: dayOk ? days[day] : {}, place: locations?.[scene?.location] || {}, shots: [] };
+    const compiled = { slug, ...scalarsOf(scene), ...(scene?.lighting ? { lighting: scene.lighting } : {}), ...(scene?.grade ? { grade: scene.grade } : {}), day: dayOk ? days[day] : {}, place: locations?.[scene?.location] || {}, shots: [] };
     shots.forEach((shot, i) => {
       const shotId = filled(shot?.id) ? String(shot.id) : String(i + 1);
       const where = `${at}: shot ${shotId}`;
