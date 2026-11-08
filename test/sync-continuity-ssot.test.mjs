@@ -8,6 +8,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { PROP_SIDE_QUESTION } from "../scripts/check-pixel-readings.mjs";
 
 const SCRIPT = path.resolve("scripts/sync-continuity-ssot.mjs");
 // Git hooks export GIT_DIR, GIT_INDEX_FILE and friends. A throwaway repo must never inherit them, or its
@@ -350,6 +352,63 @@ test("following the adoption guide in an empty folder gives a repo whose sync ch
   assert.equal(story.status, 0, story.stderr + story.stdout);
   const props = node([`${folder}/check-prop-continuity.mjs`, "continuity/wardrobe-and-props.json"]);
   assert.equal(props.status, 0, props.stderr + props.stdout);
+});
+
+test("after the adoption guide's step 1, the guide's own gate and the picture check run from the pulled copy and catch a wrong wrist (COA-428)", () => {
+  const t = JSON.parse(fs.readFileSync(TEMPLATE, "utf8"));
+  const bible = mkTemp("sync-adopt-gate-bible-");
+  git(bible, "init", "-q");
+  for (const rel of [...t.files.map((f) => f.source), TEMPLATE]) write(bible, rel, fs.readFileSync(rel));
+  git(bible, "add", "-A");
+  git(bible, "commit", "-q", "--no-verify", "-m", "engine");
+  git(bible, "update-ref", "refs/remotes/origin/main", "HEAD");
+
+  // A real story repo is a git checkout: step 1 in an empty one, then commit the copies, the manifest and the story data.
+  const repo = mkTemp("sync-adopt-gate-story-");
+  git(repo, "init", "-q");
+  const sync = t.files.find((f) => f.source === "scripts/sync-continuity-ssot.mjs").target;
+  const folder = path.posix.dirname(sync);
+  write(repo, sync, fs.readFileSync(path.join(bible, "scripts/sync-continuity-ssot.mjs")));
+  write(repo, "scripts/continuity-sync.json", fs.readFileSync(path.join(bible, TEMPLATE)));
+  const env = { ...CLEAN_ENV };
+  for (const k of ["CONTINUITY_BIBLE_DIR", "CONTINUITY_CONSUMER_ROOT", "CHARACTER_REGISTRY"]) delete env[k];
+  const node = (args, extra = {}) => spawnSync(process.execPath, args, { encoding: "utf8", cwd: repo, env: { ...env, ...extra } });
+  const pulled = node([sync, "--pull", "scripts/continuity-sync.json"], { CONTINUITY_BIBLE_DIR: bible });
+  assert.equal(pulled.status, 0, pulled.stderr + pulled.stdout);
+  fs.cpSync("examples", path.join(repo, "examples"), { recursive: true });
+  fs.copyFileSync("character-registry.json", path.join(repo, "character-registry.json"));
+  git(repo, "add", "scripts", "examples", "character-registry.json");
+  git(repo, "commit", "-q", "--no-verify", "-m", "adopt the engine");
+  const online = node([sync, "--check", "scripts/continuity-sync.json"], { CONTINUITY_BIBLE_DIR: bible });
+  assert.equal(online.status, 0, online.stderr + online.stdout);
+
+  // Step 10 of the guide: the names gate, run from the pulled copy.
+  const gate = node([`${folder}/check.mjs`]);
+  assert.equal(gate.status, 0, gate.stderr + gate.stdout);
+  assert.match(gate.stdout, /character registry: pass/);
+
+  // The picture check from Engine 1, run from the pulled copy on the story's own prop record.
+  const record = "examples/continuity/wardrobe-and-props.json";
+  const [characterId, entry] = Object.entries(JSON.parse(fs.readFileSync(path.join(repo, record), "utf8")).characters)
+    .find(([, c]) => (c.props || []).some((p) => p.intrinsic_laterality === "ANATOMICAL_LEFT_WRIST"));
+  const propId = entry.props.find((p) => p.intrinsic_laterality === "ANATOMICAL_LEFT_WRIST").item_id;
+  const picture = path.join(repo, "panel-1.png");
+  fs.writeFileSync(picture, "panel bytes");
+  write(repo, "panels.json", JSON.stringify([{ slug: "spread-1", file: picture, character_id: characterId, prop_id: propId }]));
+  const hash = createHash("sha256").update(fs.readFileSync(picture)).digest("hex");
+  const readAs = (screenSide) => JSON.stringify(["reader-a", "reader-b"].map((model) => ({
+    question_id: PROP_SIDE_QUESTION.id, question_version: PROP_SIDE_QUESTION.version, image_sha256: hash, model_id: model,
+    answer: { presence: "worn", frame: "screen", facing: "facing_camera", screen_side: screenSide },
+  })));
+  const pixels = () => node([`${folder}/check-pixel-readings.mjs`, "--registry", record, "--panels", "panels.json", "--readings", "readings.json"]);
+  write(repo, "readings.json", readAs("SCREEN_RIGHT")); // a camera-facing figure's left wrist is on the right of the frame
+  const right = pixels();
+  assert.equal(right.status, 0, right.stderr + right.stdout);
+  assert.match(right.stdout, /pixel check: pass \(1 panels, 1 pass/);
+  write(repo, "readings.json", readAs("SCREEN_LEFT")); // the same figure's right wrist
+  const wrong = pixels();
+  assert.equal(wrong.status, 1, wrong.stderr + wrong.stdout);
+  assert.match(wrong.stdout + wrong.stderr, /read the RIGHT wrist; the registry says LEFT/);
 });
 
 test("no case changed the real repository's shared git config", { skip: REAL_BEFORE === null && "not run inside a git checkout" }, () => {
