@@ -16,7 +16,8 @@ const CLEAN_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) =>
 // Every git call is pinned to its throwaway folder (GIT_DIR, GIT_WORK_TREE) and may not look above the temp folder
 // (GIT_CEILING_DIRECTORIES), so it has no way to reach a real repository. Identity is passed per call, not written.
 const TMP = fs.realpathSync(os.tmpdir());
-const git = (dir, ...args) => execFileSync("git", ["-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args], {
+// maintenance.auto=false: a commit would otherwise start a background "git maintenance" that adds load to the test run.
+const git = (dir, ...args) => execFileSync("git", ["-c", "maintenance.auto=false", "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args], {
   encoding: "utf8",
   cwd: dir,
   env: { ...CLEAN_ENV, GIT_DIR: path.join(dir, ".git"), GIT_WORK_TREE: dir, GIT_CEILING_DIRECTORIES: TMP },
@@ -155,6 +156,200 @@ test("usage errors exit 2 and name the fix", () => {
   const r = spawnSync(process.execPath, [SCRIPT], { encoding: "utf8", env: CLEAN_ENV });
   assert.equal(r.status, 2);
   assert.match(r.stderr, /usage/);
+});
+
+// ---- one pinned copy per repo: forks, stale pins and the engine list (COA-421) ----------------------------------------
+
+const lines = (prefix, n) => Array.from({ length: n }, (_, i) => `export const ${prefix}${i} = "a rule the bible keeps, line ${i}";`).join("\n") + "\n";
+const CHECK_THING = lines("checkRule", 12);
+const NAMES_THING = lines("nameRule", 10);
+const TEMPLATE = "examples/continuity-sync.template.json";
+
+/** A throwaway bible with two engine files and an engine list (template) naming both. */
+function makeEngineBible() {
+  const dir = mkTemp("sync-engine-bible-");
+  git(dir, "init", "-q");
+  fs.mkdirSync(path.join(dir, "scripts"));
+  fs.mkdirSync(path.join(dir, "examples"));
+  fs.writeFileSync(path.join(dir, "scripts/check-thing.mjs"), CHECK_THING);
+  fs.writeFileSync(path.join(dir, "scripts/names-thing.mjs"), NAMES_THING);
+  fs.writeFileSync(path.join(dir, TEMPLATE), JSON.stringify({
+    bible: { commit: "", track: "track" },
+    files: [
+      { source: "scripts/check-thing.mjs", target: "scripts/check-thing.mjs", kind: "check" },
+      { source: "scripts/names-thing.mjs", target: "scripts/names-thing.mjs", kind: "check" },
+    ],
+  }, null, 2));
+  git(dir, "add", "scripts/check-thing.mjs", "scripts/names-thing.mjs", TEMPLATE);
+  git(dir, "commit", "-q", "--no-verify", "-m", "init");
+  git(dir, "branch", "-f", "track");
+  return { dir, commit: git(dir, "rev-parse", "HEAD") };
+}
+
+/** A throwaway product repo whose manifest pins only check-thing. */
+function makeEngineProduct(file = "sync.json", files = [{ source: "scripts/check-thing.mjs", target: "scripts/check-thing.mjs", kind: "check" }]) {
+  const dir = mkTemp("sync-engine-product-");
+  fs.writeFileSync(path.join(dir, file), JSON.stringify({ _about: "test manifest", bible: { commit: "", track: "track" }, files }, null, 2));
+  return dir;
+}
+
+const write = (dir, rel, text) => { fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true }); fs.writeFileSync(path.join(dir, rel), text); };
+
+test("a copy of an engine file outside the pinned copies fails as a fork, even with no bible on the machine", () => {
+  const bible = makeEngineBible();
+  const product = makeEngineProduct();
+  assert.equal(run(product, ["--pull", "sync.json"], bible.dir).status, 0);
+  write(product, "tools/check-thing.mjs", CHECK_THING.replace("line 3", "line 3, edited here") + "export const onlyHere = \"a local rule the bible never saw\";\n");
+  const r = run(product, ["--check", "sync.json"]);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /\[FORK\] tools\/check-thing\.mjs: shares \d+% of its lines/);
+  assert.match(r.stdout, /Pull it, do not copy it/);
+  assert.match(r.stdout, /use the pinned copy at scripts\/check-thing\.mjs/);
+  fs.rmSync(path.join(product, "tools/check-thing.mjs"));
+  const clean = run(product, ["--check", "sync.json"]);
+  assert.equal(clean.status, 0, clean.stdout + clean.stderr);
+});
+
+test("a file that only shares an engine file's name is not a fork, and the check says why", () => {
+  const bible = makeEngineBible();
+  const product = makeEngineProduct();
+  assert.equal(run(product, ["--pull", "sync.json"], bible.dir).status, 0);
+  write(product, "tools/check-thing.mjs", Array.from({ length: 12 }, (_, i) => `const storyHelper${i} = "this story's own helper, step ${i}";`).join("\n"));
+  const r = run(product, ["--check", "sync.json"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /tools\/check-thing\.mjs has the name of the bible's scripts\/check-thing\.mjs but shares only 0% of its lines: not a fork/);
+  assert.match(r.stdout, /fork scan: 1 file\(s\) share a name/);
+});
+
+test("with the bible present, its engine list catches a fork of a file the manifest never listed, even untracked in a git checkout", () => {
+  const bible = makeEngineBible();
+  const product = makeEngineProduct();
+  git(product, "init", "-q");
+  assert.equal(run(product, ["--pull", "sync.json"], bible.dir).status, 0);
+  write(product, "lib/names-thing.mjs", NAMES_THING);
+  const offline = run(product, ["--check", "sync.json"]);
+  assert.equal(offline.status, 0, offline.stdout + offline.stderr);
+  const online = run(product, ["--check", "sync.json"], bible.dir);
+  assert.equal(online.status, 1, online.stdout);
+  assert.match(online.stdout, /\[FORK\] lib\/names-thing\.mjs: shares 100% of its lines \(10\) with the bible's scripts\/names-thing\.mjs/);
+  assert.match(online.stdout, /list scripts\/names-thing\.mjs in your manifest, run --pull/);
+});
+
+test("a file another manifest pins is a fork of nothing when every manifest is checked in one run", () => {
+  const bible = makeEngineBible();
+  const product = makeEngineProduct();
+  fs.writeFileSync(path.join(product, "sync-b.json"), JSON.stringify({ bible: { commit: "", track: "track" }, files: [{ source: "scripts/names-thing.mjs", target: "vendor/names-thing.mjs", kind: "check" }] }, null, 2));
+  assert.equal(run(product, ["--pull", "sync.json"], bible.dir).status, 0);
+  assert.equal(run(product, ["--pull", "sync-b.json"], bible.dir).status, 0);
+  const alone = run(product, ["--check", "sync.json"], bible.dir);
+  assert.equal(alone.status, 1, alone.stdout);
+  assert.match(alone.stdout, /\[FORK\] vendor\/names-thing\.mjs/);
+  const both = run(product, ["--check", "sync.json", "sync-b.json"], bible.dir);
+  assert.equal(both.status, 0, both.stdout + both.stderr);
+  assert.match(both.stdout, /\[INFO\] manifest sync-b\.json/);
+});
+
+test("with the bible present, a pinned check the bible changed since the pin fails as stale; a bible commit that touches no pinned file does not", () => {
+  const bible = makeEngineBible();
+  const product = makeEngineProduct();
+  assert.equal(run(product, ["--pull", "sync.json"], bible.dir).status, 0);
+
+  fs.writeFileSync(path.join(bible.dir, "README.md"), "unrelated\n");
+  git(bible.dir, "add", "README.md");
+  git(bible.dir, "commit", "-q", "--no-verify", "-m", "touch no pinned file");
+  git(bible.dir, "branch", "-f", "track");
+  const unrelated = run(product, ["--check", "sync.json"], bible.dir);
+  assert.equal(unrelated.status, 0, unrelated.stdout + unrelated.stderr);
+  assert.match(unrelated.stdout, /the pin is 1 bible commit\(s\) behind track/);
+
+  fs.appendFileSync(path.join(bible.dir, "scripts/check-thing.mjs"), "export const newRule = \"a rule the bible added later\";\n");
+  git(bible.dir, "commit", "-q", "--no-verify", "-am", "change a pinned check");
+  git(bible.dir, "branch", "-f", "track");
+  const stale = run(product, ["--check", "sync.json"], bible.dir);
+  assert.equal(stale.status, 1, stale.stdout);
+  assert.match(stale.stdout, /\[STALE\] scripts\/check-thing\.mjs changed in the bible at track \(1 bible commit\(s\) touched it since the pin\)\. Fix: run --pull/);
+  assert.equal(run(product, ["--check", "sync.json"]).status, 0, "with no bible on the machine, only the copies are checked");
+
+  assert.equal(run(product, ["--pull", "sync.json"], bible.dir).status, 0);
+  const fresh = run(product, ["--check", "sync.json"], bible.dir);
+  assert.equal(fresh.status, 0, fresh.stdout + fresh.stderr);
+});
+
+test("--pull takes one manifest at a time", () => {
+  const r = spawnSync(process.execPath, [SCRIPT, "--pull", "a.json", "b.json"], { encoding: "utf8", env: CLEAN_ENV });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /--pull takes one manifest at a time/);
+});
+
+/** Files a script imports, or reads from its own folder, by a plain literal name. */
+function siblingsOf(text) {
+  const out = new Set();
+  for (const re of [/\bfrom\s+["']\.\/([^"'/]+)["']/g, /\bimport\(\s*["']\.\/([^"'/]+)["']\s*\)/g, /path\.join\(\s*(?:HERE|__dirname)\s*,\s*["']([^"'/]+)["']\s*\)/g]) {
+    for (const m of text.matchAll(re)) if (m[1] !== "." && m[1] !== "..") out.add(m[1]);
+  }
+  return out;
+}
+
+test("the engine list names files that exist, and every file a listed script imports or reads beside itself is listed too", () => {
+  const t = JSON.parse(fs.readFileSync(TEMPLATE, "utf8"));
+  assert.equal(t.bible.commit, "", "the template ships unpinned; --pull pins it in the story repo");
+  const sources = new Set(t.files.map((f) => f.source));
+  const targets = t.files.map((f) => f.target);
+  assert.equal(new Set(targets).size, targets.length, "two entries share a target");
+  const folder = path.posix.dirname(targets[0]);
+  for (const f of t.files) {
+    assert.ok(fs.existsSync(f.source), `${f.source} is listed but not in the bible`);
+    assert.ok(["check", "schema", "doc"].includes(f.kind), `${f.source}: kind ${f.kind}`);
+    assert.equal(path.posix.dirname(f.target), folder, `${f.target}: every engine file lands in one folder, so they find each other`);
+  }
+  const config = JSON.parse(fs.readFileSync("scripts/sync-continuity-ssot.config.json", "utf8"));
+  assert.equal(config.engine_template, TEMPLATE);
+  assert.ok(sources.has("scripts/sync-continuity-ssot.config.json"), "the sync check's settings travel with it");
+  const missing = [];
+  for (const f of t.files.filter((x) => x.source.endsWith(".mjs"))) {
+    for (const name of siblingsOf(fs.readFileSync(f.source, "utf8"))) if (!sources.has(`scripts/${name}`)) missing.push(`${f.source} needs scripts/${name}`);
+  }
+  assert.deepEqual(missing, [], "add each missing file to the engine list");
+});
+
+test("following the adoption guide in an empty folder gives a repo whose sync check passes and whose story checks run", () => {
+  const t = JSON.parse(fs.readFileSync(TEMPLATE, "utf8"));
+  const bible = mkTemp("sync-adopt-bible-");
+  git(bible, "init", "-q");
+  for (const rel of [...t.files.map((f) => f.source), TEMPLATE]) write(bible, rel, fs.readFileSync(rel));
+  git(bible, "add", "-A");
+  git(bible, "commit", "-q", "--no-verify", "-m", "engine");
+  git(bible, "update-ref", "refs/remotes/origin/main", "HEAD");
+
+  // Step 1 of the guide: copy the sync script and the engine list, then pull.
+  const repo = mkTemp("sync-adopt-story-");
+  const sync = t.files.find((f) => f.source === "scripts/sync-continuity-ssot.mjs").target;
+  write(repo, sync, fs.readFileSync(path.join(bible, "scripts/sync-continuity-ssot.mjs")));
+  write(repo, "scripts/continuity-sync.json", fs.readFileSync(path.join(bible, TEMPLATE)));
+  const env = { ...CLEAN_ENV };
+  delete env.CONTINUITY_BIBLE_DIR;
+  delete env.CONTINUITY_CONSUMER_ROOT;
+  const node = (args, extra = {}) => spawnSync(process.execPath, args, { encoding: "utf8", cwd: repo, env: { ...env, ...extra } });
+  const pulled = node([sync, "--pull", "scripts/continuity-sync.json"], { CONTINUITY_BIBLE_DIR: bible });
+  assert.equal(pulled.status, 0, pulled.stderr + pulled.stdout);
+  const m = JSON.parse(fs.readFileSync(path.join(repo, "scripts/continuity-sync.json"), "utf8"));
+  assert.equal(m.bible.commit, git(bible, "rev-parse", "HEAD"));
+  for (const f of m.files) assert.ok(fs.existsSync(path.join(repo, f.target)), `${f.target} arrived`);
+
+  const offline = node([sync, "--check", "scripts/continuity-sync.json"]);
+  assert.equal(offline.status, 0, offline.stderr + offline.stdout);
+  const online = node([sync, "--check", "scripts/continuity-sync.json"], { CONTINUITY_BIBLE_DIR: bible });
+  assert.equal(online.status, 0, online.stderr + online.stdout);
+
+  // The story's own data, then the story checks from the pulled engine.
+  const folder = path.posix.dirname(sync);
+  fs.cpSync("examples/story", path.join(repo, "story"), { recursive: true });
+  fs.copyFileSync("character-registry.json", path.join(repo, "character-registry.json"));
+  write(repo, "continuity/wardrobe-and-props.json", fs.readFileSync("examples/continuity/wardrobe-and-props.json"));
+  const story = node([`${folder}/story.mjs`, "check", "story"]);
+  assert.equal(story.status, 0, story.stderr + story.stdout);
+  const props = node([`${folder}/check-prop-continuity.mjs`, "continuity/wardrobe-and-props.json"]);
+  assert.equal(props.status, 0, props.stderr + props.stdout);
 });
 
 test("no case changed the real repository's shared git config", { skip: REAL_BEFORE === null && "not run inside a git checkout" }, () => {
