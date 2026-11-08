@@ -23,6 +23,7 @@ The record is GitLab `coachhype/continuity-bible` (the remote named `origin`): e
 
 - [Work from a browser chatbot](2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md): the copy-paste loop in detail: names out of pasted prompts, file naming by scene and order, hand-tag conventions, the two drift questions (what must never change; fewest redraws, first look or last look), what the engine cannot do without embeddings.
 - [Emulate art styles across models](2-how-to/HOW-TO-EMULATE-ART-STYLES-ACROSS-MODELS.md): match an art style on any new picture tool with three anchor pictures, a vocabulary lock, spatial proximity and the Jev 5-point [quality gate](4-explanation/concepts/GATE.md).
+- [Run an art ledger](2-how-to/HOW-TO-RUN-AN-ART-LEDGER.md): start a ledger, log each picture try, and check the file before a picture is used.
 - [Adopt the registry in your repo](2-how-to/HOW-TO-ADOPT-THE-REGISTRY.md): surfaces, token sources, records, coverage, props by id, contextual forms, exclusive markers, forbidden duplicate fields, rendering built output.
 - [Ingest research](2-how-to/HOW-TO-INGEST-RESEARCH.md): card a document, index it, pack it, extract candidates with a local model, verify sources, merge findings, ask.
 - [Keep continuity from shot to shot](2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md): two continuity cards and one shot sheet; what carries forward by itself and what you decide with a reason; one block to paste per shot; the gate catching a missing reason, a prop in the wrong hand, a contradicted time.
@@ -41,6 +42,7 @@ The record is GitLab `coachhype/continuity-bible` (the remote named `origin`): e
 
 - [Naming, availability and the parked domain decision](3-reference/NAMING.md): what this project is called and why, the rejected names with their trademark numbers, the RDAP availability sweep, and the parked domain decision.
 - [Model transfer standard](3-reference/MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md): the 3-slot reference architecture, materiality vocabulary lock, spatial magnet law, and [model-agnostic art style](4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md) [quality gate](4-explanation/concepts/GATE.md).
+- [Art run ledger and prompt audit](3-reference/ART-RUN-LEDGER-AND-PROMPT-AUDIT-SSOT.md): the field list, the status steps from pending to wired, and the rules the check enforces.
 - [Registry fields](3-reference/REGISTRY-FIELDS.md): every key of `character-registry.json` and what the gate does with it.
 - [Picture check layers](3-reference/ON-MODEL-CHECK-LAYERS.md): the generic [on-model check](4-explanation/concepts/ON-MODEL-CHECK.md) for a new picture, layer by layer, the judge role and its adapter interface, and the calibration method.
 - [Cross-modal semantic concordance](3-reference/CROSS-MODAL-SEMANTIC-CONCORDANCE.md): the verification standard ensuring story prose matches illustration artwork without conflict, enforcing the 100-word density ceiling.

@@ -7,7 +7,7 @@
   },
   "schema_version": 1,
   "repository": "narrative-token-ssot",
-  "updated_at": "2026-11-06",
+  "updated_at": "2026-11-08",
   "docs": [
     {
       "doc_id": "tutorial-start-here",
@@ -649,6 +649,22 @@
       "triadic_leg": "diataxis",
       "diataxis_mode": "solve",
       "canonical_path": "docs/2-how-to/HOW-TO-EMULATE-ART-STYLES-ACROSS-MODELS.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "how-to-run-an-art-ledger",
+      "title": "How to run an art ledger",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "solve",
+      "canonical_path": "docs/2-how-to/HOW-TO-RUN-AN-ART-LEDGER.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "ref-art-run-ledger-and-prompt-audit",
+      "title": "Art run ledger and prompt audit",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "reference",
+      "canonical_path": "docs/3-reference/ART-RUN-LEDGER-AND-PROMPT-AUDIT-SSOT.md",
       "status": "active"
     }
   ]
