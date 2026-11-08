@@ -1,3 +1,8 @@
+// What this is: tests for scripts/story-variants.mjs, the way to try a change to the words before you make it.
+// Why it exists: a tested text must write back to the records exactly, or the story drifts from what was tested.
+// How to use it: node --test test/story-variants.test.mjs (also part of npm run verify).
+// Next step: when story-variants gains a rule, add a case here that shows it failing first.
+//
 // Run from the repo root: npm test. The edit round trip and the owner's-words boundary: a variant is a named edit to the
 // rendered text; every step does what it says or the render fails naming the step; apply writes the winner back as tokens
 // and the written records render as the tested text spread for spread; a new spread is a slot whose words stay the author's.
@@ -40,8 +45,10 @@ function treeHash(dir) {
 async function withCopy(fn) { const dir = copyRepo(); try { return await fn(dir); } finally { fs.rmSync(dir, { recursive: true, force: true }); } }
 const NO_HOOKS = fs.mkdtempSync(path.join(os.tmpdir(), "ntssot-no-hooks-"));
 const GIT_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_(DIR|INDEX_FILE|WORK_TREE|COMMON_DIR|PREFIX|CEILING_DIRECTORIES)$/.test(k)));
-// the fixture's git dir and work tree are named outright, so no command here can touch the repository the tests run in
-const git = (dir, ...args) => spawnSync("git", ["-c", `core.hooksPath=${NO_HOOKS}`, "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args], { cwd: dir, env: { ...GIT_ENV, GIT_DIR: path.join(dir, ".git"), GIT_WORK_TREE: dir }, encoding: "utf8" });
+// the fixture's git dir and work tree are named outright, so no command here can touch the repository the tests run in.
+// maintenance.auto=false: git 2.54's commit starts "git maintenance run --auto --detach" in the background; under a
+// loaded test run it was still writing into the fixture's .git when the cleanup removed it (ENOTEMPTY, seen 2026-11-08).
+const git = (dir, ...args) => spawnSync("git", ["-c", `core.hooksPath=${NO_HOOKS}`, "-c", "maintenance.auto=false", "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args], { cwd: dir, env: { ...GIT_ENV, GIT_DIR: path.join(dir, ".git"), GIT_WORK_TREE: dir }, encoding: "utf8" });
 function gitRepo() {
   const dir = copyRepo();
   assert.equal(git(dir, "init", "-q", "-b", "fixture").status, 0);

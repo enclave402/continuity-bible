@@ -1,0 +1,27 @@
+{
+  "_about": {
+    "what": "The settings for the sync check: where the bible lists its whole engine, and how the check tells a forked copy from a file that only shares a name.",
+    "why": "The script keeps no lists or limits of its own. A story repo pins this file with the script, so a story cannot loosen the fork rule without the check failing.",
+    "how": "Change a value here in the bible, with a test that shows the change, then pull it into each story repo. Each value has a reason next to it.",
+    "next": "Read docs/2-how-to/HOW-TO-SYNC-A-PRODUCT-REPO.md to see what each line of the check means.",
+    "terms": {
+      "one home for each fact (no hard coding)": "docs/4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md",
+      "rules the computer checks": "docs/4-explanation/concepts/RULES-THE-COMPUTER-CHECKS.md"
+    }
+  },
+  "engine_template": "examples/continuity-sync.template.json",
+  "engine_template_why": "The bible's own list of its engine. A new story repo copies it as its manifest. The check reads it from the bible, so it knows every engine file, even ones a story never listed.",
+  "fork": {
+    "kinds": ["check"],
+    "kinds_why": "A check is code a story runs. Two copies of it can disagree about a rule, which is how a rule ends up checked one way here and another way there.",
+    "min_shared_ratio": 0.3,
+    "min_shared_ratio_why": "A same-name file is a fork when at least this share of its lines are also in the engine file. The share is counted against the smaller of the two files, so a fork that grew or shrank still counts. Measured on 2026-11-08 with this check on the first story repo: see the ratio_evidence note.",
+    "ratio_evidence": "Measured on 2026-11-08 by this script's findForks, with the full engine list, on the first story repo: 19 files had an engine file's name. The 8 forks among them shared 42% to 100% of their lines. The 11 that only shared a name shared 0% to 13%. The limit of 30% sits in that gap.",
+    "min_shared_lines": 5,
+    "min_shared_lines_why": "Two tiny files can share one or two stock lines by chance. A fork shares a real block of code.",
+    "min_line_chars": 12,
+    "min_line_chars_why": "Short lines such as a closing brace or 'return out;' show up in every file, so they prove nothing.",
+    "skip_dirs": ["node_modules", ".git", ".worktrees"],
+    "skip_dirs_why": "Installed packages, git's own data and other checkouts of the same repo are not the story's files."
+  }
+}

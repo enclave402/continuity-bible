@@ -5,17 +5,42 @@ triadic_leg: diataxis
 diataxis_mode: solve
 canonical_path: docs/2-how-to/HOW-TO-ADOPT-THE-REGISTRY.md
 status: active
-last_reviewed: 2026-10-18
+last_reviewed: 2026-11-08
 canonical: true
+what: The steps to set up the bible's engine and character list in your own story repo.
+why: A story repo that copies the engine by hand drifts from it, and then a rule is checked one way here and another way there.
+how: Pull the engine in step 1, then write your character list and declare your files in the steps after it.
+next: Run the five commands in step 1 from your repo's root folder.
 ---
 
 # How to adopt the registry in your repo
 
+**What this is.** The steps to set up the bible's engine and character list in your own story repo.
+**Why it exists.** A story repo that copies the engine by hand drifts from it, and then a rule is checked one way here and another way there.
+**How to use it.** Pull the engine in step 1, then write your character list and declare your files in the steps after it.
+**Next step.** Run the five commands in step 1 from your repo's root folder.
+
 Outcome: every name in your project is written once, every source holds tokens, and the gate can never be silent about a file. Field meanings: [REGISTRY-FIELDS.md](../3-reference/REGISTRY-FIELDS.md). The failure classes this guards against: [CONTINUITY-ISSUE-CLASSES.md](../3-reference/CONTINUITY-ISSUE-CLASSES.md).
 
-## 1. Copy the engine
+## 1. Pull the engine
 
-Copy `scripts/names.mjs`, `scripts/lib.mjs`, `scripts/check.mjs`, `scripts/tokenize.mjs`, `scripts/render.mjs`, `scripts/anchor.mjs`, `scripts/tag.mjs`, `scripts/new-character.mjs` and `scripts/character-registry.v1.schema.json` into your repo (one folder, any name; the scripts find each other relatively). Node 18+, no packages.
+Do not copy engine files by hand. A hand copy drifts, and then a rule is checked one way in your repo and another way in the bible. Pull the whole engine at one bible commit instead, so every file arrives pinned (its hash recorded). Node 18+, no packages.
+
+From your repo's root folder, with a bible checkout on your machine at `<bible>`:
+
+```bash
+mkdir -p scripts/continuity-bible
+cp <bible>/scripts/sync-continuity-ssot.mjs scripts/continuity-bible/
+cp <bible>/examples/continuity-sync.template.json scripts/continuity-sync.json
+CONTINUITY_BIBLE_DIR=<bible> node scripts/continuity-bible/sync-continuity-ssot.mjs --pull scripts/continuity-sync.json
+node scripts/continuity-bible/sync-continuity-ssot.mjs --check scripts/continuity-sync.json
+```
+
+The two copied files are the only hand step: the sync script and the engine list. The pull fetches every engine file into `scripts/continuity-bible/`, pins the sync script you copied, and writes the commit and each hash into `scripts/continuity-sync.json`. The engine files sit in one folder, so they find each other. Commit the folder and the manifest together. Put the `--check` line in your CI. The commands below use the path `scripts/`; in your repo, run them from `scripts/continuity-bible/`.
+
+The check fails on a copy edited in place, on a fork (a second copy of an engine file anywhere else in your repo), and, when the bible is on your machine, on a pin the bible has changed since. To change an engine file, change it in the bible first, then pull again. What each line of the check means: [HOW-TO-SYNC-A-PRODUCT-REPO.md](HOW-TO-SYNC-A-PRODUCT-REPO.md).
+
+*Also called:* vendoring with a lockfile, pinned dependency.
 
 ## 2. Write the registry
 

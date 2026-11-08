@@ -85,6 +85,7 @@ The record is GitLab `coachhype/continuity-bible` (the remote named `origin`): e
   - [ADR-008 Simulated panel checks verify quotes, a no-read control and a paired difference, and do not decide the winner](4-explanation/decisions/ADR-008-simulated-panel-checks.md)
   - [ADR-009 Film fields for camera, timing, scale, grade, lighting and overlays enter the shot sheet as optional blocks](4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md)
   - [ADR-010 Every film field explains itself: one glossary, plain help where you type, presets, sketches and an eighth-grade dry run](4-explanation/decisions/ADR-010-film-fields-explain-themselves.md)
+  - [ADR-011 No story can turn a rule off; an old gap is dated, counted and can only shrink](4-explanation/decisions/ADR-011-no-off-switch-for-rules.md)
 
 ## Not here
 
