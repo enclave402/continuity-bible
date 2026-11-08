@@ -21,7 +21,7 @@ Never type a character's name in a scene, prompt or manifest. Write a token:
 
 Ids live in `character-registry.json`. An unknown token fails the build on purpose. Never guess an id: add the entry first.
 
-Pronouns follow the same rule. They come from the character's entry, never from memory. Pronoun tokens such as `{{sam-hayes:subject}}` are planned. The build does not read them yet.
+Pronouns follow the same rule. They come from the character's entry, never from memory. Write a pronoun token: `{{sam-hayes:subject}}`, `:object`, `:possessive`, `:independent` (hers, his) or `:reflexive`. The build reads the word from the entry's `pronouns`. If the entry says `unknown`, has no `pronouns`, or holds two words in one slot, the build stops.
 
 ### When something fails
 

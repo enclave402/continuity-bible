@@ -19,7 +19,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadNames, TOKEN, atomicLabels, labelRegExp, parseJson } from "./names.mjs";
+import { loadNames, TOKEN, atomicLabels, labelRegExp, parseJson, PRONOUN_SLOTS } from "./names.mjs";
 import { explainSchemaProblem, lightingClash, shotWarnings, withPresets } from "./film-terms.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -561,7 +561,8 @@ function tokenProblemsIn(text, where, ctx, { explicit = false, other = false } =
       continue;
     }
     if (form) {
-      const forms = [...new Set([...Object.keys(entry?.forms || {}), ...BUILT_IN_FORMS])];
+      // a pronoun slot ({{id:subject}}) is a form of every entry: names.mjs reads its word from the entry, or stops the build
+      const forms = [...new Set([...Object.keys(entry?.forms || {}), ...BUILT_IN_FORMS, ...Object.keys(PRONOUN_SLOTS)])];
       if (!forms.includes(form)) out.push(`${where}: ${whole}: ${id} has no form "${form}". Fix: use one of ${forms.map((x) => `{{${id}:${x}}}`).join(", ")}`);
     }
   }
