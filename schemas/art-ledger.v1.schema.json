@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/continuity-bible/blob/main/schemas/art-ledger.v1.schema.json",
+  "title": "Art run ledger, version 1",
+  "description": "What this is: The shape of an art run ledger, one row per plate. Why it exists: Picture tries get lost in chat, and the next try then repeats the same miss. How to use it: Write a ledger file in this shape and run the art ledger check on it. Next step: Open the how-to for an art ledger and log the first plate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_about", "schema_version"],
+  "x-banned-prompt-tokens": [
+    "comic book",
+    "comic strip",
+    "graphic novel",
+    "manga illustration",
+    "ink linework",
+    "ink contours",
+    "black line art",
+    "calligraphic ink lines",
+    "cel-shaded",
+    "flat colors",
+    "halftone screen tone",
+    "vector art",
+    "ink line art"
+  ],
+  "properties": {
+    "_about": {
+      "$ref": "#/$defs/about",
+      "description": "Four plain lines so a new reader knows what this ledger file is."
+    },
+    "schema_version": {
+      "description": "The shape version. A breaking change gets a new version.",
+      "enum": ["art-ledger.v1"]
+    }
+  },
+  "patternProperties": {
+    "^[a-z0-9]+(?:-[a-z0-9]+)*$": {
+      "$ref": "#/$defs/row"
+    }
+  },
+  "$defs": {
+    "about": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The four lines at the top of a ledger file.",
+      "required": ["what", "why", "how", "next"],
+      "properties": {
+        "what": {
+          "type": "string",
+          "minLength": 8,
+          "description": "What this ledger file is, in one plain sentence."
+        },
+        "why": {
+          "type": "string",
+          "minLength": 8,
+          "description": "Why this ledger file exists, in one plain sentence."
+        },
+        "how": {
+          "type": "string",
+          "minLength": 8,
+          "description": "How to use this ledger file, in one plain sentence."
+        },
+        "next": {
+          "type": "string",
+          "minLength": 8,
+          "description": "The one next step for this ledger file."
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One plate: the anchors, the maker, the status, and each try.",
+      "required": [
+        "plate_id",
+        "scene_slug",
+        "aspect_ratio",
+        "refs",
+        "model",
+        "attempts_count",
+        "status",
+        "history"
+      ],
+      "properties": {
+        "plate_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "The plate id. It must match the row key. Use lower case and hyphens."
+        },
+        "scene_slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "The scene this plate belongs to, as a slug."
+        },
+        "aspect_ratio": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*:[1-9][0-9]*$",
+          "description": "The frame shape as width:height, such as 2:3."
+        },
+        "refs": {
+          "$ref": "#/$defs/refs"
+        },
+        "model": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,48}$",
+          "description": "A short maker role name. Never a web address."
+        },
+        "attempts_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many tries are in history. It must equal the history length."
+        },
+        "status": {
+          "enum": ["pending", "prompt_ready", "candidate", "verified", "wired"],
+          "description": "Where the plate is: pending, prompt_ready, candidate, verified, or wired."
+        },
+        "history": {
+          "type": "array",
+          "description": "Each try, in order, from the first prompt to the latest file.",
+          "items": {
+            "$ref": "#/$defs/attempt"
+          }
+        }
+      }
+    },
+    "refs": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The three anchor pictures. One slot each: light, first face, second face.",
+      "required": ["atmosphere", "subject_a", "subject_b"],
+      "properties": {
+        "atmosphere": {
+          "type": "string",
+          "pattern": "^$|^(?!https?://)\\S+$",
+          "description": "Slot 1. The scene light and color. A file path, or empty while pending."
+        },
+        "subject_a": {
+          "type": "string",
+          "pattern": "^$|^(?!https?://)\\S+$",
+          "description": "Slot 2. The first face anchor. A file path, or empty while pending."
+        },
+        "subject_b": {
+          "type": "string",
+          "pattern": "^$|^(?!https?://)\\S+$",
+          "description": "Slot 3. The second face anchor. A file path, or empty while pending."
+        }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One try: the prompt, the file, the hash, the grade, and the fail reason.",
+      "required": ["attempt", "prompt", "candidate_path", "sha256", "grade", "failure_reason"],
+      "properties": {
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The try number. The first try is 1, then 2, and so on."
+        },
+        "prompt": {
+          "type": "string",
+          "description": "The words sent to the maker for this try."
+        },
+        "candidate_path": {
+          "type": "string",
+          "pattern": "^$|^(?!https?://)\\S+$",
+          "description": "The picture file for this try, or empty when no file is saved yet."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^$|^[a-f0-9]{64}$",
+          "description": "The sha256 hash of the picture file, or empty when no file is saved yet."
+        },
+        "grade": {
+          "enum": ["pending", "pass", "fail"],
+          "description": "The judge grade: pending, pass, or fail. The maker does not fill this in."
+        },
+        "failure_reason": {
+          "type": "string",
+          "description": "The physical miss when the grade is fail. Empty when the grade is pending or pass."
+        }
+      }
+    }
+  }
+}

@@ -107,6 +107,22 @@
         "scripts/story-variants.mjs",
         "scripts/story.mjs"
       ]
+    },
+    "art-ledger": {
+      "path": "skills/art-ledger/SKILL.md",
+      "plain_title": "Art Run Ledger: Track Picture Tries Without Amnesia",
+      "seo_primary": "ai art prompt log",
+      "seo_cluster": [
+        "ai image prompt history",
+        "art generation audit",
+        "track ai image attempts",
+        "prompt fail log"
+      ],
+      "cli_command": "node scripts/check-art-ledger.mjs",
+      "interactive_prompt": "Which plate are you logging, and did the last try pass or fail?",
+      "engine_scripts": [
+        "scripts/check-art-ledger.mjs"
+      ]
     }
   }
 }
