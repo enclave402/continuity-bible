@@ -1,10 +1,19 @@
 #!/usr/bin/env node
+// What this is: the tool that turns typed names in a file into {{id}} tokens, once, so the file holds no names.
+// Why it exists: names live in the registry only. A file that types a name drifts when the name changes.
+// How to use it: node scripts/tokenize.mjs <file> [--text] [--story <id>] [--dry-run], from the folder with the registry.
+// Next step: run node scripts/check.mjs to see that the file now passes.
+//
 // tokenize.mjs: the one-time migration of a source file from written-out names to {{id}} tokens. After it, names.mjs renders
 // the names at build.
 //
 //   node scripts/tokenize.mjs <json file> [--story <id>] [--story-key-field storyKey [--holder scenes]]
-//                                [--skip k,k,...] [--label-fields k,k,...] [--dry-run]
-//   node scripts/tokenize.mjs <text file> --text [--story <id>] [--dry-run]     a page, a partial, a template
+//                                [--skip k,k,...] [--label-fields k,k,...] [--registry <path>] [--dry-run]
+//   node scripts/tokenize.mjs <text file> --text [--story <id>] [--registry <path>] [--dry-run]     a page, a partial, a template
+//
+// The registry it reads, first match wins: --registry <path>; the CHARACTER_REGISTRY variable; character-registry.json in
+// the current folder; the nearest character-registry.json in a folder above this script (a story repo's pinned copy, so a
+// builder that imports tokenizeText finds the repo's registry from any folder). Files are read relative to that folder.
 //
 // Every string value is rewritten except the keys listed in --skip, keys starting with _, and --label-fields (the fields that
 // define a unit's display label: a card's scene_name, a character sheet's name field). A label is replaced only as a whole word and
@@ -16,17 +25,35 @@
 // "Chloe, LMHC") are not replaced as a whole: the name inside them is. Prints the counts; --dry-run writes nothing. The caller proves the build is byte-identical.
 import fs from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { loadNames, TOKEN, atomicLabels as atomicLabelsOf, labelRegExp } from "./names.mjs";
 
-const ROOT = process.cwd(); // the project root, where character-registry.json lives (as build.mjs and check.mjs read it)
 const argv = process.argv.slice(2);
+
+/**
+ * The project root, where character-registry.json lives: --registry <path>, else CHARACTER_REGISTRY, else the current folder
+ * when it holds a registry (as build.mjs and check.mjs read it), else the nearest folder above this file that holds one,
+ * else the current folder (ensure() then says the registry is missing).
+ */
+export function findRoot({ args = argv, env = process.env, cwd = process.cwd(), from = path.dirname(fileURLToPath(import.meta.url)) } = {}) {
+  const i = args.indexOf("--registry");
+  const given = (i !== -1 && args[i + 1]) || env.CHARACTER_REGISTRY;
+  if (given) return path.dirname(path.resolve(cwd, given));
+  if (fs.existsSync(path.join(cwd, "character-registry.json"))) return cwd;
+  for (let dir = from; ; ) {
+    if (fs.existsSync(path.join(dir, "character-registry.json"))) return dir;
+    const up = path.dirname(dir);
+    if (up === dir) return cwd;
+    dir = up;
+  }
+}
+const ROOT = findRoot();
 // run as a command (also through a symlinked folder): compare real paths, not the spelling of argv[1]
 const isMain = (() => { try { return fs.realpathSync(process.argv[1]) === fs.realpathSync(new URL(import.meta.url)); } catch { return false; } })();
 const flag = (n) => { const i = argv.indexOf(n); return i === -1 ? "" : argv[i + 1] || ""; };
-const VALUE_FLAGS = new Set(["--story", "--story-key-field", "--skip", "--label-fields", "--holder"]);
+const VALUE_FLAGS = new Set(["--story", "--story-key-field", "--skip", "--label-fields", "--holder", "--registry"]);
 const file = argv.find((a, i) => !a.startsWith("--") && !VALUE_FLAGS.has(argv[i - 1]));
-if (isMain && (!file || file.startsWith("--"))) { console.error("usage: node tokenize.mjs <json file> [--story <id>] [--story-key-field <key>] [--skip k,k] [--label-fields k,k] [--dry-run]"); process.exit(2); }
+if (isMain && (!file || file.startsWith("--"))) { console.error("usage: node tokenize.mjs <json file> [--story <id>] [--story-key-field <key>] [--skip k,k] [--label-fields k,k] [--registry <path>] [--dry-run]"); process.exit(2); }
 const story = flag("--story") || "";
 const storyKeyField = flag("--story-key-field") || "";
 const skip = new Set((flag("--skip") || "").split(",").filter(Boolean));
@@ -40,7 +67,7 @@ let characters = null;
 const ensure = () => {
   if (names) return;
   if (!fs.existsSync(path.join(ROOT, "character-registry.json"))) {
-    console.error(`tokenize: no character-registry.json in ${ROOT}; run it from your project root`);
+    console.error(`tokenize: no character-registry.json in ${ROOT}; run it from your project root, or pass --registry <path>`);
     process.exit(1);
   }
   names = loadNames(ROOT);

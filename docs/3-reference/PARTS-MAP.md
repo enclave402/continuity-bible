@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-213 parts. 119 explain themselves. The rest are in the baseline and get their header when next changed.
+216 parts. 126 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -87,7 +87,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/REGISTRY-FIELDS.md](REGISTRY-FIELDS.md) | A guide to every field in the character registry file. |
 | [docs/3-reference/RESEARCH-LAYERS.md](RESEARCH-LAYERS.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/SCENE-AND-EDITION-FIELDS.md](SCENE-AND-EDITION-FIELDS.md) | *no header yet (in the baseline)* |
-| [docs/3-reference/SINGLE-MUTATION-GATE-ARCHITECTURE.md](SINGLE-MUTATION-GATE-ARCHITECTURE.md) | *no header yet (in the baseline)* |
+| [docs/3-reference/SINGLE-MUTATION-GATE-ARCHITECTURE.md](SINGLE-MUTATION-GATE-ARCHITECTURE.md) | The page for the one script every story change goes through, and the rules it checks. |
 | [docs/3-reference/TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md](TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md) | The record of how the 19 film words for time, editing, scale and staging were researched, read-checked and dry-run, with a link to each entry. |
 | [docs/3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md](VARIANTS-AND-THE-APPLIED-RECORD.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/WARDROBE-EXCLUSIVITY-INVARIANT.md](WARDROBE-EXCLUSIVITY-INVARIANT.md) | The wardrobe exclusivity rule. Each signature item has one owner, and no one else may wear it. |
@@ -186,8 +186,8 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/lessons-feed.mjs](../../scripts/lessons-feed.mjs) | A script that collects lessons from git commit messages and writes docs/LESSONS.md. |
 | [scripts/lib.mjs](../../scripts/lib.mjs) | Shared helper functions for file paths, reading files, and git status. |
 | [scripts/model-sheet.config.json](../../scripts/model-sheet.config.json) | Configuration for the model sheet check including forbidden mood words. |
-| [scripts/mutate.mjs](../../scripts/mutate.mjs) | *no header yet (in the baseline)* |
-| [scripts/names.mjs](../../scripts/names.mjs) | *no header yet (in the baseline)* |
+| [scripts/mutate.mjs](../../scripts/mutate.mjs) | the gate that makes every change (a mutate) to a story: its scenes, its reading orders and its parked art. |
+| [scripts/names.mjs](../../scripts/names.mjs) | the code that turns name tokens like {{sam-hayes}} into the names in the registry. |
 | [scripts/new-character.mjs](../../scripts/new-character.mjs) | *no header yet (in the baseline)* |
 | [scripts/panel.mjs](../../scripts/panel.mjs) | *no header yet (in the baseline)* |
 | [scripts/parts-map.mjs](../../scripts/parts-map.mjs) | the tool that writes the parts map. The map lists every script, schema, data file and doc, each with its own "What this is" line. |
@@ -219,7 +219,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/story.mjs](../../scripts/story.mjs) | *no header yet (in the baseline)* |
 | [scripts/sync-continuity-ssot.mjs](../../scripts/sync-continuity-ssot.mjs) | the sync check. It keeps a product repo's copies of bible files the same as one pinned bible version. |
 | [scripts/tag.mjs](../../scripts/tag.mjs) | *no header yet (in the baseline)* |
-| [scripts/tokenize.mjs](../../scripts/tokenize.mjs) | *no header yet (in the baseline)* |
+| [scripts/tokenize.mjs](../../scripts/tokenize.mjs) | the tool that turns typed names in a file into {{id}} tokens, once, so the file holds no names. |
 | [scripts/variants.v1.schema.json](../../scripts/variants.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/visual-continuity.v1.schema.json](../../scripts/visual-continuity.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/wardrobe-and-props.v1.schema.json](../../scripts/wardrobe-and-props.v1.schema.json) | the shape of the wardrobe and props file. It holds each character's clothes in layers, how cloth falls, and where each prop sits. |
@@ -248,11 +248,13 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/model-agnostic-art-style.test.mjs](../../test/model-agnostic-art-style.test.mjs) | Tests for the model-agnostic art style documents, rules and Jev gate. |
 | [test/model-sheet.test.mjs](../../test/model-sheet.test.mjs) | the tests for the model sheet and pronoun slots of a registry entry (scripts/lib.mjs checkModelSheet). |
 | [test/motion.test.mjs](../../test/motion.test.mjs) | tests for the motion and film blocks. They must fit the schemas, pass each gate that reads them, and fail by name. |
+| [test/mutate-layout.test.mjs](../../test/mutate-layout.test.mjs) | tests for the mutation gate on a story kept in a repo's own files, named by a layout file (--layout). |
 | [test/mutate.test.mjs](../../test/mutate.test.mjs) | *no header yet (in the baseline)* |
 | [test/new-character.test.mjs](../../test/new-character.test.mjs) | *no header yet (in the baseline)* |
 | [test/origin-film.test.mjs](../../test/origin-film.test.mjs) | the proof that the film is sound (runtime, cited history, readable balloons, facing props, tokens) and that a broken sheet fails by name. It runs the renderer's checks on the example film and on edited copies of it. |
 | [test/panel.test.mjs](../../test/panel.test.mjs) | *no header yet (in the baseline)* |
 | [test/pixel-readings.test.mjs](../../test/pixel-readings.test.mjs) | tests for the Inspector port and the pixel check of worn props. |
+| [test/pronoun-tokens.test.mjs](../../test/pronoun-tokens.test.mjs) | tests for pronoun tokens such as {{sam-hayes:subject}}, which names.mjs fills from the registry. |
 | [test/prop-continuity.test.mjs](../../test/prop-continuity.test.mjs) | *no header yet (in the baseline)* |
 | [test/prop-index.test.mjs](../../test/prop-index.test.mjs) | *no header yet (in the baseline)* |
 | [test/publish-guard.test.mjs](../../test/publish-guard.test.mjs) | tests for the publish guard. Each case makes a tiny git repo with a fake github remote and pushes to it. |
@@ -263,4 +265,5 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/story-variants.test.mjs](../../test/story-variants.test.mjs) | *no header yet (in the baseline)* |
 | [test/story.test.mjs](../../test/story.test.mjs) | *no header yet (in the baseline)* |
 | [test/sync-continuity-ssot.test.mjs](../../test/sync-continuity-ssot.test.mjs) | tests for scripts/sync-continuity-ssot.mjs, the pinned-manifest sync between the bible and a product repo. |
+| [test/tokenize-root.test.mjs](../../test/tokenize-root.test.mjs) | tests for how tokenize.mjs finds the registry: --registry, CHARACTER_REGISTRY, this folder, a folder above. |
 | [test/tokens.test.mjs](../../test/tokens.test.mjs) | *no header yet (in the baseline)* |

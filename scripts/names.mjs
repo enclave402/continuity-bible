@@ -1,3 +1,8 @@
+// What this is: the code that turns name tokens like {{sam-hayes}} into the names in the registry.
+// Why it exists: a file holds tokens, never names, so a name lives in one place and every page prints it the same way.
+// How to use it: import loadNames, call it with the folder that holds the registry, then call resolveTokens on a string.
+// Next step: if a token stops the build, add that id (or its pronouns) to the registry.
+//
 // names.mjs: the one resolver between the registry, the continuity cards and every built output. Source files hold tokens;
 // builders resolve them.
 //
@@ -11,6 +16,9 @@
 //   {{id:<form>}}  any key of the entry's `forms` map (sam-hayes:formal -> "Samantha"); a form in the map overrides a built-in.
 //                  A contextual form ({ "by": "stage", "values": { "childhood": "...", "default": "..." } }) renders the variant
 //                  the resolved unit's field picks (a scene with stage: "childhood"); no match and no default throws.
+//   {{id:subject}} {{id:object}} {{id:possessive}} {{id:independent}} {{id:reflexive}}   a pronoun slot: the word the
+//                  entry's `pronouns` field holds (she / her / her / hers / herself). `independent` reads `possessive_pronoun`.
+//                  An entry whose pronouns are "unknown", missing, or hold two words ("he/they") throws: a build never guesses a pronoun.
 // A card key resolves without a story when exactly one card holds it. An unknown id throws: a build never prints a token,
 // and never guesses a name.
 //
@@ -25,6 +33,9 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const TOKEN = /\{\{([a-z0-9][a-z0-9-]*)(?::([a-z]+))?\}\}/g;
+
+/** Pronoun slot name -> the key of the registry entry's `pronouns` object that holds the word. */
+export const PRONOUN_SLOTS = { subject: "subject", object: "object", possessive: "possessive", independent: "possessive_pronoun", reflexive: "reflexive" };
 
 const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** A whole-word match of a written-out label, never inside a token: {{sam-hayes}} holds no "Sam". */
@@ -171,6 +182,13 @@ export function loadNames(root) {
     if (form === "short") return m?.scene_name ?? name;
     if (form === "full") return entry?.full_name ?? name;
     if (form === "initial") return name.split(/\s+/)[0][0];
+    if (Object.hasOwn(PRONOUN_SLOTS, form)) {
+      const pron = entry?.pronouns;
+      const word = pron && typeof pron === "object" ? pron[PRONOUN_SLOTS[form]] : undefined;
+      if (typeof word !== "string" || !word) throw new Error(`names: {{${id}:${form}}} has no ${form} pronoun: the registry says pronouns ${pron === undefined ? "are missing" : pron && typeof pron === "object" ? `have no ${PRONOUN_SLOTS[form]}` : `are "${pron}"`} for ${id}. Fix: copy them from canon into the registry entry's pronouns, or write the sentence without a pronoun`);
+      if (word.includes("/")) throw new Error(`names: {{${id}:${form}}} is ambiguous: the registry holds "${word}" for ${id}. Fix: keep one word per slot, or write the sentence without a pronoun`);
+      return word;
+    }
     return null;
   };
   /** opts.keep: a token that is no character's ({{pattern:anxious}} in a data file another builder resolves) stays as written.
