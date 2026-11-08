@@ -16,7 +16,8 @@ const CLEAN_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) =>
 // Every git call is pinned to its throwaway folder (GIT_DIR, GIT_WORK_TREE) and may not look above the temp folder
 // (GIT_CEILING_DIRECTORIES), so it has no way to reach a real repository. Identity is passed per call, not written.
 const TMP = fs.realpathSync(os.tmpdir());
-const git = (dir, ...args) => execFileSync("git", ["-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args], {
+// maintenance.auto=false: a commit would otherwise start a background "git maintenance" that adds load to the test run.
+const git = (dir, ...args) => execFileSync("git", ["-c", "maintenance.auto=false", "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args], {
   encoding: "utf8",
   cwd: dir,
   env: { ...CLEAN_ENV, GIT_DIR: path.join(dir, ".git"), GIT_WORK_TREE: dir, GIT_CEILING_DIRECTORIES: TMP },

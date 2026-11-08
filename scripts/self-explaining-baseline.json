@@ -99,7 +99,6 @@
   "test/prop-index.test.mjs": "d977ff59af8e780f",
   "test/showcase.test.mjs": "0c5f30666ac69693",
   "test/signature-lock.test.mjs": "b2a85bfb1dc454ae",
-  "test/story-variants.test.mjs": "0ddb48cc1b0396b2",
   "test/story.test.mjs": "249471f9497ed24c",
   "test/tokens.test.mjs": "36cbebb10629f882"
  }
