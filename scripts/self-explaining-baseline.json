@@ -81,7 +81,6 @@
   "scripts/tag.mjs": "971bb7e5db5fba4d",
   "scripts/tokenize.mjs": "abc2a91a66cba235",
   "scripts/variants.v1.schema.json": "371d445a8d31879c",
-  "scripts/visual-continuity.v1.schema.json": "465b635295dbb820",
   "SECURITY.md": "5d9ec91b79ce6e6a",
   "test/anchor.test.mjs": "ce1b1d05cd068c67",
   "test/coherence.test.mjs": "82f32c83006c13b8",
