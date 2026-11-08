@@ -5,8 +5,12 @@ triadic_leg: diataxis
 diataxis_mode: lookup
 canonical_path: docs/3-reference/SINGLE-MUTATION-GATE-ARCHITECTURE.md
 status: active
-last_reviewed: 2026-10-21
+last_reviewed: 2026-11-08
 canonical: true
+what: The page for the one script every story change goes through, and the rules it checks.
+why: So a person or an agent knows what each command writes and why a change was refused.
+how: Find the command you need, run it on a copy first, then read the rule that refused it.
+next: Try the commands in the Try it on a copy part below.
 ---
 
 # The single mutation gate (`mutate.mjs`)
@@ -41,6 +45,40 @@ node scripts/mutate.mjs verify       <story-folder>
 | `retire-scene` | Removes the slug from `order` and adds it to `retired`, in every edition that reads it. The record stays in `scenes.json`, and the picture stays in `art/`. |
 | `set-prop` | `prop_blocking.<prop-id>` on the scene: the wrist, the camera facing, and the computed screen side. It also adds the prop to the scene's `props` if it is missing. |
 | `verify` | Nothing. It runs the story gates, the name checks on every record, and the laterality check on every blocked prop. |
+
+## A story kept in its own files (`--layout`)
+
+Some story repos do not keep a story folder. Their scenes, reading orders, parked pictures and wardrobe sit in files of their own, under their own names. Such a repo runs this same gate with `--layout <file>` in place of the story folder. It never copies the gate and edits the copy. A copied gate drifts, and then one rule is checked two ways (that is a **fork**).
+
+```bash
+node scripts/mutate.mjs verify       --layout <layout.json> [--strict]
+node scripts/mutate.mjs set-prop     --layout <layout.json> --slug <slug> --character <id> --prop <item-id> --intrinsic-wrist <left|right> \
+                                     --camera-facing <facing|back|profile> [--toward <screen-left|screen-right>] --author <who>
+node scripts/mutate.mjs add-scene    --layout <layout.json> --slug <slug> --payload <json-file> [--after <slug>] --author <who> --reason <text>
+```
+
+`update-scene` and `retire-scene` take `--layout` the same way. The layout file holds only story data: where each file is and what its fields are called. Every rule stays in `mutate.mjs`.
+
+| Key | What it says |
+| :--- | :--- |
+| `root` | The repo root, relative to the layout file. Every other path is relative to it. `--root <repo>` points the same layout at another copy, such as a test fixture. |
+| `story` | The story id. A character a scene names must belong to it (or list it under `also_in`). |
+| `registry` | The registry file. Default: `character-registry.json`. |
+| `scenes` | `{ "file", "key" }`: the file of scene records and the map that holds them. |
+| `editions` | The folder of reading orders, one `<id>.json` each, with `order` and `retired`. |
+| `parked` | `{ "file", "list", "key" }`: the parked-art file, its list of entries, and the key that holds each entry's path. |
+| `wardrobe` | The wardrobe file. Its props are named by `item_id`, and each is worn by one character. |
+| `market_tests` | The market-test file. Default: `market-tests.json` next to the scene records. |
+| `log` | `{ "file", "scope", "time_zone" }` for the story-mutation log entry. |
+| `fields` | The field names: `picture` (the picture line the laterality lint reads) and `layout`. |
+| `cast` | `kinds`: the registry kinds a scene may name. `token_fields`: more fields whose tokens must be cast of this story (a speaker, a margin author). |
+| `art` | `file`: the pattern of a picture's file name. `groups`: each with a `master` path and its `copies` (`{name}` and `{stem}` fill in). A group with `under_key` holds the pictures under a matching key. The one group without it holds the rest. |
+| `layouts` | The page layouts a scene may use. `{ "list": "strips", "count": 3 }` means that layout needs a list of that many items. |
+| `slug_pattern` | The pattern a slug must match. Default: the story folder's. |
+| `picture_rules` | `{ "field", "value", "refuse", "says" }`: a scene whose field holds the value may not have a picture line that matches `refuse`. Example: an indoor scene with "street" in its picture line. Verify checks them. |
+| `next` | A line printed after a change, such as the command that rebuilds the pages. |
+
+In a layout story, props are wardrobe `item_id`s, so `set-prop` also takes `--character`, and that character must wear the prop. `verify --strict` fails on a wrist prop that declares only `worn_on`. Without `--strict` the gate prints it as a gap, because it computes the screen side from `worn_on`. A story folder always fails on it. Every other rule below holds the same way in both shapes. The tests are in `test/mutate-layout.test.mjs`.
 
 ## The assertion rules
 
