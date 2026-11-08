@@ -234,6 +234,14 @@
       "status": "active"
     },
     {
+      "doc_id": "adr-011-no-off-switch-for-rules",
+      "title": "ADR-011 No story can turn a rule off; an old gap is dated, counted and can only shrink",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/decisions/ADR-011-no-off-switch-for-rules.md",
+      "status": "active"
+    },
+    {
       "doc_id": "explain-before-and-after-a-drifted-lead",
       "title": "Before and after: a drifted lead",
       "triadic_leg": "diataxis",
