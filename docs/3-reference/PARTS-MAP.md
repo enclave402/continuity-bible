@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-225 parts. 138 explain themselves. The rest are in the baseline and get their header when next changed.
+226 parts. 141 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -139,6 +139,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 |---|---|
 | [schemas/art-ledger.v1.schema.json](../../schemas/art-ledger.v1.schema.json) | The shape of an art run ledger, one row per plate. |
 | [schemas/customer-simulation.v1.schema.json](../../schemas/customer-simulation.v1.schema.json) | the shape of one simulated reader run. It holds the reader cards, the run settings and, once the run is done, the findings. |
+| [schemas/narrative-semantic-contract.v1.schema.json](../../schemas/narrative-semantic-contract.v1.schema.json) | The narrative semantic contract schema for story scenes. |
 
 ## scripts/
 
@@ -162,7 +163,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/check-story-art.mjs](../../scripts/check-story-art.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-story-built.mjs](../../scripts/check-story-built.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-story-coherence.mjs](../../scripts/check-story-coherence.mjs) | *no header yet (in the baseline)* |
-| [scripts/check-story-invariants.mjs](../../scripts/check-story-invariants.mjs) | *no header yet (in the baseline)* |
+| [scripts/check-story-invariants.mjs](../../scripts/check-story-invariants.mjs) | a gate that checks story files for banned lore and scene contracts. |
 | [scripts/check-story-retired.mjs](../../scripts/check-story-retired.mjs) | *no header yet (in the baseline)* |
 | [scripts/check.mjs](../../scripts/check.mjs) | *no header yet (in the baseline)* |
 | [scripts/cleanup_scratch.sh](../../scripts/cleanup_scratch.sh) | *no header yet (in the baseline)* |
@@ -251,7 +252,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/film-terms.test.mjs](../../test/film-terms.test.mjs) | tests that every film field explains itself: in the schema, in the guided questions and in each error. |
 | [test/film-timing-match.test.mjs](../../test/film-timing-match.test.mjs) | the proof that the reference timing for the time, editing and scale dry run is sound, that the scorer catches each kind of miss, and that the saved runs score the way the record page says. |
 | [test/gate.test.mjs](../../test/gate.test.mjs) | *no header yet (in the baseline)* |
-| [test/invariants.test.mjs](../../test/invariants.test.mjs) | *no header yet (in the baseline)* |
+| [test/invariants.test.mjs](../../test/invariants.test.mjs) | tests for the story invariants gate and semantic contract validator. |
 | [test/jev-narrative-linter.test.mjs](../../test/jev-narrative-linter.test.mjs) | *no header yet (in the baseline)* |
 | [test/lessons-feed.test.mjs](../../test/lessons-feed.test.mjs) | *no header yet (in the baseline)* |
 | [test/model-agnostic-art-style.test.mjs](../../test/model-agnostic-art-style.test.mjs) | Tests for the model-agnostic art style documents, rules and Jev gate. |
