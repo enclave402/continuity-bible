@@ -83,7 +83,7 @@ node scripts/sync-continuity-ssot.mjs --check scripts/continuity-sync.json scrip
 When `CONTINUITY_BIBLE_DIR` is set (on your own machine), the check does three more things:
 
 - It proves each pinned hash matches the bible at the pinned commit.
-- It fails on a **stale pin**: a pinned file the bible changed after your pinned commit. A bible commit that touches none of your pinned files does not fail. The check prints how many bible commits your pin is behind.
+- It fails on a **stale pin**: a pinned file the bible changed after your pinned commit. A bible commit that touches none of your pinned files does not fail. A pin newer than the track (bible work not merged yet) does not fail either; the check notes it. The check prints how many bible commits your pin is behind.
 - It reads the bible's engine list, so it finds a fork of any engine file, even one your manifest never listed.
 
 *Also called:* dependency freshness check (a stale pin), copy detection (a fork).
@@ -110,4 +110,4 @@ The pull refuses a changed schema without `--migration`, and records the file on
 | `SCHEMA_MOVED` | a schema changed in the bible | pull with `--migration` |
 | `STALE` | a check or doc you pinned changed in the bible after your pin | pull, then commit the copies and the manifest together |
 | `FORK` | a file outside the pinned copies has an engine file's name and much of its text | move its own changes into the bible, use the pinned copy, delete the fork |
-| `INFO` | a note, such as how far behind the pin is, or a same-name file that is not a fork | none |
+| `INFO` | a note, such as how far behind the pin is, a pin newer than the track, or a same-name file that is not a fork | none |

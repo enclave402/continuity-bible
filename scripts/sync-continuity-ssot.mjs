@@ -221,6 +221,8 @@ export function check({ manifestPath, root, bible }) {
     const latest = gitShow(bible, track, f.source);
     if (latest && sha256(latest) === f.sha256) continue;
     const n = countCommits(bible, m.bible.commit, track, f.source);
+    // Stale means the track changed the file after the pin. A pin ahead of the track (work not merged yet) is not.
+    if (n === 0) { lines.push(`[INFO] ${f.source}: the pin is newer than ${m.bible.track}. No commit on ${m.bible.track} changed it after the pin, so it is not stale.`); continue; }
     const since = n ? ` (${n} bible commit(s) touched it since the pin)` : "";
     if (f.kind === "schema") fail(`[SCHEMA_MOVED] ${f.source} changed in the bible at ${m.bible.track}${since}. Fix: run --pull with --migration <file> in one merge request.`);
     else if (!latest) fail(`[STALE] ${f.source} was removed from the bible at ${m.bible.track}${since}. Fix: remove the entry, or list the file's new home and run --pull.`);
