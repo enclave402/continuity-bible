@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/continuity-bible/blob/main/schemas/climax-index.schema.json",
+  "title": "Climax Index, version 1",
+  "description": "What this is: The climax index schema for lead climax plates. Why it exists: Each story needs a bold climax picture for graphic novel spreads. How to use it: Put character climax scene beats in registry/climax-plates.json. Next step: Run the check to prove each climax plate passes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_about",
+    "schema_version",
+    "climax_plates"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The link or path to this schema, so editors can check the file as you type."
+    },
+    "_about": {
+      "type": "object",
+      "description": "Four plain lines so a new reader knows what this file is.",
+      "required": ["what", "why", "how", "next"],
+      "properties": {
+        "what": {
+          "type": "string",
+          "description": "One sentence saying what this file is."
+        },
+        "why": {
+          "type": "string",
+          "description": "One sentence saying why this file exists."
+        },
+        "how": {
+          "type": "string",
+          "description": "One sentence saying how to use this file."
+        },
+        "next": {
+          "type": "string",
+          "description": "One sentence saying what to do next with this file."
+        }
+      }
+    },
+    "schema_version": {
+      "type": "string",
+      "description": "The version of this climax index schema."
+    },
+    "climax_plates": {
+      "type": "object",
+      "description": "Map of character key to climax plate specification.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "character_token",
+          "attachment_pattern",
+          "scene_beat",
+          "plate_description",
+          "cutout_transparent_asset"
+        ],
+        "properties": {
+          "character_token": {
+            "type": "string",
+            "description": "Canonical token for the lead character."
+          },
+          "attachment_pattern": {
+            "type": "string",
+            "enum": [
+              "anxious-preoccupied",
+              "dismissive-avoidant",
+              "fearful-avoidant",
+              "earned-secure"
+            ],
+            "description": "Attachment pattern represented by the character."
+          },
+          "scene_beat": {
+            "type": "string",
+            "description": "The narrative beat description where the climax occurs."
+          },
+          "plate_description": {
+            "type": "string",
+            "description": "Detailed visual and thematic description of the climax plate."
+          },
+          "cutout_transparent_asset": {
+            "type": "string",
+            "description": "Path to the transparent PNG cutout asset for graphic novel layout."
+          }
+        }
+      }
+    }
+  }
+}
