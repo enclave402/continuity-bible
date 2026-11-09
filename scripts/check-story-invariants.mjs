@@ -1,38 +1,32 @@
 #!/usr/bin/env node
 /**
- * scripts/check-story-invariants.mjs — Universal Story Invariants & Banned Lore Gate.
+ * check-story-invariants.mjs: checks negative story invariants and semantic contracts.
  *
- * WHY THIS EXISTS (Andrej Karpathy Principle):
- * AI story writers and large language models frequently reintroduce plot points you already
- * deleted (like bringing back a pet who wasn't there, or making two characters meet when
- * they shouldn't). This script acts as an automated guardrail so you never have to play
- * whack-a-mole with recurring plot mistakes.
- *
- * HOW IT WORKS:
- * 1. You list forbidden phrases or patterns in `character-registry.json` under "invariants".
- * 2. You explain WHY it is forbidden in plain English (e.g. "Bob Barker never met Theo").
- * 3. This script scans all your story scenes, prose, and dialogue files.
- * 4. If any forbidden phrase appears, it stops the build, points directly to the line,
- *    and tells you exactly how to fix it.
+ * What this is: a gate that checks story files for banned lore and scene contracts.
+ * Why it exists: writers bring back cut plot points and skip scene fields.
+ * How to use it: set rules in character-registry.json and run node scripts/check-story-invariants.mjs.
+ * Next step: add rules for any plot slips or contract gaps.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadRegistry, registryPath } from './lib.mjs';
+import { loadRegistry, registryPath, validate } from './lib.mjs';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+export const SEMANTIC_CONTRACT_SCHEMA_PATH = path.resolve(__dirname, '../schemas/narrative-semantic-contract.v1.schema.json');
+
+export function validateSemanticContract(substrate, schemaPath = SEMANTIC_CONTRACT_SCHEMA_PATH) {
+  if (!fs.existsSync(schemaPath)) {
+    throw new Error(`semantic contract schema missing at ${schemaPath}`);
+  }
+  const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
+  return validate(schema, substrate);
+}
 
 export function checkStoryInvariants({ registry, root, files } = {}) {
   const rootDir = root || registry?._root || process.cwd();
   const invariants = registry?.invariants || [];
-
-  if (!invariants.length) {
-    return {
-      pass: true,
-      hits: [],
-      filesScanned: 0,
-      invariantsCount: 0,
-      message: '0 invariants declared. (Add an invariant in character-registry.json under "invariants" to protect against plot regressions).'
-    };
-  }
 
   // Compile invariant regexes
   const compiled = invariants.map((inv) => {
@@ -54,7 +48,7 @@ export function checkStoryInvariants({ registry, root, files } = {}) {
     const gathered = new Set();
 
     // Add files from surfaces
-    if (registry.surfaces) {
+    if (registry?.surfaces) {
       for (const s of registry.surfaces) {
         if (s.file) {
           const resolved = path.isAbsolute(s.file) ? s.file : path.join(rootDir, s.file);
@@ -64,7 +58,7 @@ export function checkStoryInvariants({ registry, root, files } = {}) {
     }
 
     // Add token sources
-    if (registry.token_sources) {
+    if (registry?.token_sources) {
       for (const ts of registry.token_sources) {
         const pattern = ts.file;
         if (pattern && !pattern.includes('*')) {
@@ -108,6 +102,36 @@ export function checkStoryInvariants({ registry, root, files } = {}) {
     scannedCount++;
     const lines = content.split('\n');
     const rel = path.relative(rootDir, filePath);
+
+    // Validate any structured semantic contracts inside JSON files
+    if (filePath.endsWith('.json')) {
+      try {
+        const parsed = JSON.parse(content);
+        const candidates = [];
+        if (parsed.semantic_substrate) candidates.push({ key: 'semantic_substrate', data: parsed.semantic_substrate });
+        if (parsed.semantic_contract) candidates.push({ key: 'semantic_contract', data: parsed.semantic_contract });
+        if (parsed.scenes && typeof parsed.scenes === 'object' && !Array.isArray(parsed.scenes)) {
+          for (const [scKey, scVal] of Object.entries(parsed.scenes)) {
+            if (scVal?.semantic_substrate) candidates.push({ key: `scenes.${scKey}.semantic_substrate`, data: scVal.semantic_substrate });
+            if (scVal?.semantic_contract) candidates.push({ key: `scenes.${scKey}.semantic_contract`, data: scVal.semantic_contract });
+          }
+        }
+        for (const c of candidates) {
+          const problems = validateSemanticContract(c.data);
+          for (const prob of problems) {
+            hits.push({
+              file: rel,
+              line: 1,
+              name: `Semantic Contract Violation (${c.key})`,
+              why: prob,
+              text: c.key
+            });
+          }
+        }
+      } catch {
+        // Not a JSON object or parse error, regex scan will still handle lines
+      }
+    }
 
     lines.forEach((line, index) => {
       for (const inv of compiled) {

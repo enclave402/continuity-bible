@@ -1,6 +1,43 @@
+/**
+ * test/invariants.test.mjs: tests for story invariants and semantic contract checks.
+ *
+ * What this is: tests for the story invariants gate and semantic contract validator.
+ * Why it exists: invariants and semantic contracts catch plot slips and schema drift before ship.
+ * How to use it: run node --test test/invariants.test.mjs to verify both checks.
+ * Next step: add test cases when new invariant rules or contract fields are defined.
+ */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkStoryInvariants } from "../scripts/check-story-invariants.mjs";
+import { checkStoryInvariants, validateSemanticContract } from "../scripts/check-story-invariants.mjs";
+
+test("validateSemanticContract passes valid substrate and catches missing/invalid fields", () => {
+  const validSubstrate = {
+    anti_ekphrastic_banned_nouns: ["wristwatch", "chore jacket", "whiskey tumbler"],
+    autonomic_state: "sympathetic_hyperarousal",
+    predictive_vector: {
+      trigger: "delayed reply timestamp over 12 minutes",
+      internal_threat_prediction: "abandonment sequence initiated",
+      predicted_action: "compulsive secondary check ping"
+    },
+    charm_calculus: {
+      ipc_coordinate: "NO",
+      unbuffered_failure_mode: "anxious pursuit cycle",
+      buffering_countermove: "ten-second somatic hold before responding"
+    },
+    canon_lexicon_ids: ["f-active-inference-social", "f-dual-process-attachment"]
+  };
+
+  const okProblems = validateSemanticContract(validSubstrate);
+  assert.deepEqual(okProblems, []);
+
+  const invalidSubstrate = {
+    ...validSubstrate,
+    autonomic_state: "invalid_state"
+  };
+  const badProblems = validateSemanticContract(invalidSubstrate);
+  assert.equal(badProblems.length > 0, true);
+  assert.match(badProblems[0], /autonomic_state/);
+});
 
 test("checkStoryInvariants passes when no invariants are violated", () => {
   const fakeRegistry = {
