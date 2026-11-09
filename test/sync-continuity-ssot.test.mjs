@@ -277,6 +277,29 @@ test("with the bible present, a pinned check the bible changed since the pin fai
   assert.equal(fresh.status, 0, fresh.stdout + fresh.stderr);
 });
 
+test("with the bible present, a pin ahead of the track ref is not stale; a track commit that changes a pinned file after the pin still is (COA-424)", () => {
+  const bible = makeBible();
+  const product = makeProduct();
+  // The bible moves past its track ref (work not merged yet), and the product pins that newer commit.
+  fs.writeFileSync(path.join(bible.dir, "scripts/thing.v1.schema.json"), '{"version":1,"added":true}\n');
+  fs.writeFileSync(path.join(bible.dir, "scripts/check-thing.mjs"), "console.log('newer than track')\n");
+  git(bible.dir, "commit", "-q", "--no-verify", "-am", "newer than track");
+  assert.equal(run(product, ["--pull", "sync.json", "--ref", "HEAD"], bible.dir).status, 0);
+  const ahead = run(product, ["--check", "sync.json"], bible.dir);
+  assert.equal(ahead.status, 0, ahead.stdout + ahead.stderr);
+  assert.doesNotMatch(ahead.stdout, /STALE|SCHEMA_MOVED/);
+  assert.match(ahead.stdout, /\[INFO\] scripts\/check-thing\.mjs: the pin is newer than track\. No commit on track changed it after the pin, so it is not stale\./);
+
+  // The track then changes a pinned check on its own line of work: the pin is behind on that file, so it fails.
+  git(bible.dir, "checkout", "-q", "track");
+  fs.writeFileSync(path.join(bible.dir, "scripts/check-thing.mjs"), "console.log('the track changed it')\n");
+  git(bible.dir, "commit", "-q", "--no-verify", "-am", "track changes a pinned check");
+  const stale = run(product, ["--check", "sync.json"], bible.dir);
+  assert.equal(stale.status, 1, stale.stdout);
+  assert.match(stale.stdout, /\[STALE\] scripts\/check-thing\.mjs changed in the bible at track \(1 bible commit\(s\) touched it since the pin\)/);
+  assert.doesNotMatch(stale.stdout, /SCHEMA_MOVED/, "the track never changed the schema after the pin");
+});
+
 test("--pull takes one manifest at a time", () => {
   const r = spawnSync(process.execPath, [SCRIPT, "--pull", "a.json", "b.json"], { encoding: "utf8", env: CLEAN_ENV });
   assert.equal(r.status, 2);
