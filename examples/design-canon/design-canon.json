@@ -1,0 +1,41 @@
+{
+  "$schema": "../../schemas/design-canon.v1.schema.json",
+  "_about": {
+    "what": "A small sample design canon with three rules for a story site.",
+    "why": "A new reader needs one worked file to copy before writing their own rules.",
+    "how": "Copy this file into your product repo, then swap in your own rules and tests.",
+    "next": "Run node --test test/design-canon.test.mjs to see the sample pass."
+  },
+  "schema_version": "design-canon.v1",
+  "screenshot_widths": [390, 1440],
+  "owner_words_file": "examples/design-canon/OWNER-WORDS.md",
+  "entries": [
+    {
+      "id": "control-round",
+      "rule": "Every control a reader taps is round. No square buttons.",
+      "group": "part",
+      "carrier": "The round control",
+      "test": { "kind": "code", "check": "square-controls", "counts": "A control on the built page that is not round." },
+      "fix_tier": "mechanical",
+      "owner_words": "Round controls"
+    },
+    {
+      "id": "caption-length",
+      "rule": "A caption holds 25 words or fewer.",
+      "group": "part",
+      "carrier": "The caption",
+      "test": { "kind": "code", "check": "caption-words", "counts": "A caption on the built page with more than 25 words." },
+      "fix_tier": "mechanical",
+      "owner_words": "Short captions"
+    },
+    {
+      "id": "caption-adds",
+      "rule": "A caption adds what the picture cannot show. It never says what the picture shows.",
+      "group": "voice",
+      "carrier": "The caption",
+      "test": { "kind": "jev", "question": "caption_repeats_picture", "mode": "log-only" },
+      "fix_tier": "surgical",
+      "owner_words": "Words add, pictures show"
+    }
+  ]
+}

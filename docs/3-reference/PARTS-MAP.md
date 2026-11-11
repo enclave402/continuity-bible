@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-228 parts. 143 explain themselves. The rest are in the baseline and get their header when next changed.
+231 parts. 146 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -99,6 +99,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/concepts/BACKSLIDE.md](../4-explanation/concepts/BACKSLIDE.md) | Something that used to work and is broken again after a change. |
 | [docs/4-explanation/concepts/BRIEF.md](../4-explanation/concepts/BRIEF.md) | A short note, written before the work starts, that says what to make and what it must show. The person asking and the people making both agree to it. |
 | [docs/4-explanation/concepts/CHARACTER-CARD.md](../4-explanation/concepts/CHARACTER-CARD.md) | One page per character that says exactly how they look: face, body, hair, clothes, and the marks that never change. It shows them from the front, the side and the back. |
+| [docs/4-explanation/concepts/DESIGN-CANON.md](../4-explanation/concepts/DESIGN-CANON.md) | One file that holds each design rule of a site as an entry. Each entry has one test that runs on the built page. |
 | [docs/4-explanation/concepts/DONE-WHEN-LIST.md](../4-explanation/concepts/DONE-WHEN-LIST.md) | A short list, written before the work starts, of what must be true for the work to count as done. |
 | [docs/4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md](../4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md) | When a picture is wrong, you make a new one from the character's card. You do not paint over part of the old one. |
 | [docs/4-explanation/concepts/GATE.md](../4-explanation/concepts/GATE.md) | A check that must pass before work can move on. If it fails, the work stops until it is fixed. |
@@ -140,6 +141,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [schemas/art-ledger.v1.schema.json](../../schemas/art-ledger.v1.schema.json) | The shape of an art run ledger, one row per plate. |
 | [schemas/climax-index.schema.json](../../schemas/climax-index.schema.json) | The climax index schema for lead climax plates. |
 | [schemas/customer-simulation.v1.schema.json](../../schemas/customer-simulation.v1.schema.json) | the shape of one simulated reader run. It holds the reader cards, the run settings and, once the run is done, the findings. |
+| [schemas/design-canon.v1.schema.json](../../schemas/design-canon.v1.schema.json) | The shape of a design canon, one entry for each design rule of a site. |
 | [schemas/narrative-semantic-contract.v1.schema.json](../../schemas/narrative-semantic-contract.v1.schema.json) | The narrative semantic contract schema for story scenes. |
 
 ## scripts/
@@ -249,6 +251,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/concept-links.test.mjs](../../test/concept-links.test.mjs) | *no header yet (in the baseline)* |
 | [test/continuity.test.mjs](../../test/continuity.test.mjs) | *no header yet (in the baseline)* |
 | [test/customer-simulation-schema.test.mjs](../../test/customer-simulation-schema.test.mjs) | tests for schemas/customer-simulation.v1.schema.json, the shape of one simulated reader run. |
+| [test/design-canon.test.mjs](../../test/design-canon.test.mjs) | tests for the design canon schema and its sample file. |
 | [test/facial-dna-invariants.test.mjs](../../test/facial-dna-invariants.test.mjs) | a test that every person in the registry has facial DNA, and no two people share the same face facts. |
 | [test/film-sketches.test.mjs](../../test/film-sketches.test.mjs) | the proof that every film word in the glossary has one sketch, that each sketch is safe, plain SVG, and that the lens, easing and distortion math behind the drawings is right. |
 | [test/film-terms.test.mjs](../../test/film-terms.test.mjs) | tests that every film field explains itself: in the schema, in the guided questions and in each error. |

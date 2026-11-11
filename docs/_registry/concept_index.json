@@ -176,6 +176,13 @@
       "page": "docs/4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md",
       "also_called": ["style transfer invariant", "universal prompt architecture", "generator independence", "model portability", "cross-model visual fidelity"],
       "match": ["model-agnostic art style", "style transfer invariant", "universal prompt architecture", "generator independence"]
+    },
+    {
+      "id": "design-canon",
+      "term": "Design canon",
+      "page": "docs/4-explanation/concepts/DESIGN-CANON.md",
+      "also_called": ["design rules ledger", "design system rules", "design lint", "design tokens contract"],
+      "match": ["design canon"]
     }
   ]
 }
