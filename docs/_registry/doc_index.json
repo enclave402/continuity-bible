@@ -666,6 +666,14 @@
       "diataxis_mode": "reference",
       "canonical_path": "docs/3-reference/ART-RUN-LEDGER-AND-PROMPT-AUDIT-SSOT.md",
       "status": "active"
+    },
+    {
+      "doc_id": "concept-design-canon",
+      "title": "Design canon",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/concepts/DESIGN-CANON.md",
+      "status": "active"
     }
   ]
 }

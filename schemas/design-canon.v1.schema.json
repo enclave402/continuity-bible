@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/continuity-bible/blob/main/schemas/design-canon.v1.schema.json",
+  "title": "Design canon, version 1",
+  "description": "What this is: The shape of a design canon, one entry for each design rule of a site. Why it exists: A design rule kept in chat is lost, and the next page is built without it. How to use it: Write each rule as an entry with one test, then run the tests on the built pages. Next step: Open the design canon concept page and write the first entry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_about", "schema_version", "screenshot_widths", "owner_words_file", "entries"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The link or path to this schema, so editors can check the file as you type."
+    },
+    "_about": {
+      "type": "object",
+      "description": "Four plain lines so a new reader knows what the file is, why it exists, how to use it and what to do next.",
+      "additionalProperties": false,
+      "required": ["what", "why", "how", "next"],
+      "properties": {
+        "what": { "type": "string", "minLength": 1, "description": "What this file is, in one plain sentence." },
+        "why": { "type": "string", "minLength": 1, "description": "The problem this file fixes." },
+        "how": { "type": "string", "minLength": 1, "description": "How a person or a script uses this file." },
+        "next": { "type": "string", "minLength": 1, "description": "The one next step for a new reader." }
+      }
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": ["design-canon.v1"],
+      "description": "The name and version of this shape. A script reads it to know which rules apply."
+    },
+    "screenshot_widths": {
+      "type": "array",
+      "description": "The screen widths, in pixels, that a design task must show in screenshots before it closes. List the phone width first.",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "integer", "minimum": 200, "description": "One screen width in pixels." }
+    },
+    "owner_words_file": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The path of the one file that keeps the owner's own words. Entries point at a heading in it and never copy the words."
+    },
+    "entries": {
+      "type": "array",
+      "description": "The design rules. Each entry is one rule with one test.",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "description": "One design rule: what it says, what carries it on the screen, how it is tested, and how a miss is fixed.",
+      "additionalProperties": false,
+      "required": ["id", "rule", "group", "carrier", "test", "fix_tier", "owner_words"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "description": "A short name for the rule in lower-case words joined by hyphens. Tasks cite this id and never paste the rule."
+        },
+        "rule": {
+          "type": "string",
+          "pattern": "^[^\\n]{1,200}$",
+          "description": "The rule in one line of plain words."
+        },
+        "group": {
+          "type": "string",
+          "enum": ["part", "colour", "motion", "density", "loop", "motif", "voice", "process"],
+          "description": "The kind of rule: a building block, a colour role, a motion, how full a screen is, the main loop, a motif that returns, a voice, or how the work is done."
+        },
+        "carrier": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The part or motif on the screen that carries this rule, so a reader knows where to look."
+        },
+        "test": {
+          "description": "The one test for this rule. A code test counts or measures. A judge test asks a closed question about meaning.",
+          "anyOf": [
+            { "$ref": "#/$defs/code_test" },
+            { "$ref": "#/$defs/judge_test" }
+          ]
+        },
+        "fix_tier": {
+          "type": "string",
+          "enum": ["mechanical", "surgical", "structural"],
+          "description": "How a miss is fixed. Mechanical: a script or a one-line edit fixes it in the same turn. Surgical: a small rewrite of one part, then the test runs again. Structural: the layout or the plan is wrong, so the fix is a one-page brief with two options."
+        },
+        "owner_words": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The heading in the owner words file where the owner said this. A pointer only; the words stay in that one file."
+        },
+        "note": {
+          "type": "string",
+          "description": "An optional plain note, such as what is not built yet."
+        }
+      }
+    },
+    "code_test": {
+      "type": "object",
+      "description": "A test that code runs on the built page. It reports a count of misses, and that count may only go down.",
+      "additionalProperties": false,
+      "required": ["kind", "check", "counts"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["code"], "description": "Marks this as a code test: sizes, counts and areas." },
+        "check": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "description": "The name of the check in the product repo's check script."
+        },
+        "counts": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What one miss is, in plain words, so the count can be read without the code."
+        }
+      }
+    },
+    "judge_test": {
+      "type": "object",
+      "description": "A test that asks a judge model one closed question about meaning. It only logs until it has been checked against labelled examples.",
+      "additionalProperties": false,
+      "required": ["kind", "question", "mode"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["jev"], "description": "Marks this as a judge test: a closed question about meaning." },
+        "question": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "The key of the question in the product repo's one question file."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["log-only", "blocking"],
+          "description": "Log-only writes the answer down and never fails a build. Blocking is allowed only after the question has been checked against labelled examples."
+        }
+      }
+    }
+  }
+}

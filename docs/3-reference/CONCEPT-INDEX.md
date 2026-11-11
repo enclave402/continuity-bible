@@ -44,6 +44,7 @@ canonical: true
 | [On-model check](../4-explanation/concepts/ON-MODEL-CHECK.md) | on-model, off-model, automated visual QA, acceptance testing for images, reference-based identity verification, question-based faithfulness (TIFA, DSG) | A check that a new picture shows each character the way their card says, fact by fact, before the picture is used. |
 | [Golden set](../4-explanation/concepts/GOLDEN-SET.md) | golden dataset, labelled evaluation set, ground truth, calibration set, Cohen's kappa | A set of pictures whose right answer is already known: some are good, some are known mistakes. A checker is tested on it before anyone trusts it. |
 | [Model-agnostic art style](../4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md) | style transfer invariant, universal prompt architecture, generator independence, model portability, cross-model visual fidelity | A way to describe an art style so any image generator can make the exact same look. |
+| [Design canon](../4-explanation/concepts/DESIGN-CANON.md) | design rules ledger, design system rules, design lint, design tokens contract | One file that holds each design rule of a site as an entry; each entry has one test that runs on the built page. |
 
 ## How the list is kept
 

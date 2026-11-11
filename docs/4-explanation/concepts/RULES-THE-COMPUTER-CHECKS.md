@@ -25,7 +25,7 @@ canonical: true
 
 ## How it connects
 
-These checks run in a [quality gate](GATE.md). A good one is a form of [mistake-proofing](MISTAKE-PROOFING.md): it makes the wrong thing hard to do.
+These checks run in a [quality gate](GATE.md). A good one is a form of [mistake-proofing](MISTAKE-PROOFING.md): it makes the wrong thing hard to do. A [design canon](DESIGN-CANON.md) holds the look of a site as rules of this kind.
 
 **Source:** [Policy as Code](https://developer.hashicorp.com/sentinel/docs/concepts/policy-as-code), finding `cps-09` in the [concept page sources card](../../../research/corpus/concept-page-sources.md), status checked. HashiCorp Sentinel docs; settings in a data file is this repository's own rule.
 
