@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-231 parts. 146 explain themselves. The rest are in the baseline and get their header when next changed.
+235 parts. 150 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -109,6 +109,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md](../4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md) | A way to describe an art style so any image generator can make the exact same look. |
 | [docs/4-explanation/concepts/ON-MODEL-CHECK.md](../4-explanation/concepts/ON-MODEL-CHECK.md) | A check that a new picture shows each character the way their card says, fact by fact, before the picture is used. |
 | [docs/4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md](../4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md) | Each fact is written down in exactly one place. Everything else reads it from there. |
+| [docs/4-explanation/concepts/PANEL-CONTRACT.md](../4-explanation/concepts/PANEL-CONTRACT.md) | One row per story panel, with one field for each job the panel does: the picture, the note about the picture, the speech, the research line, the thing to try, the guess and the time stamp. |
 | [docs/4-explanation/concepts/READING-GRADE.md](../4-explanation/concepts/READING-GRADE.md) | A school grade that says how hard a piece of text is to read. Grade 8 means a typical 13-year-old can read it. |
 | [docs/4-explanation/concepts/REQUIRED-REVIEWERS.md](../4-explanation/concepts/REQUIRED-REVIEWERS.md) | A rule in the code host that says who must approve a change to certain files before it can merge. |
 | [docs/4-explanation/concepts/ROOT-CAUSE-AND-LASTING-FIX.md](../4-explanation/concepts/ROOT-CAUSE-AND-LASTING-FIX.md) | Finding the real reason a mistake happened, then changing the process so it cannot happen again. |
@@ -143,6 +144,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [schemas/customer-simulation.v1.schema.json](../../schemas/customer-simulation.v1.schema.json) | the shape of one simulated reader run. It holds the reader cards, the run settings and, once the run is done, the findings. |
 | [schemas/design-canon.v1.schema.json](../../schemas/design-canon.v1.schema.json) | The shape of a design canon, one entry for each design rule of a site. |
 | [schemas/narrative-semantic-contract.v1.schema.json](../../schemas/narrative-semantic-contract.v1.schema.json) | The narrative semantic contract schema for story scenes. |
+| [schemas/panel-contract.v1.schema.json](../../schemas/panel-contract.v1.schema.json) | The shape of one story chapter as panels, with one field for each job a panel does. |
 
 ## scripts/
 
@@ -156,6 +158,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/check-affordance.mjs](../../scripts/check-affordance.mjs) | an affordance checker (an "affordance" is what a tool lets a person do, such as reading a screen) that stops phones, screens and writing from facing the camera instead of the character. |
 | [scripts/check-art-ledger.mjs](../../scripts/check-art-ledger.mjs) | The art ledger check. It reads a ledger file and says if each plate row is valid. |
 | [scripts/check-docs.mjs](../../scripts/check-docs.mjs) | *no header yet (in the baseline)* |
+| [scripts/check-panel-contract.mjs](../../scripts/check-panel-contract.mjs) | The panel contract check. It reads one chapter file and says which panels pass the rules. |
 | [scripts/check-pixel-readings.mjs](../../scripts/check-pixel-readings.mjs) | the pixel check for worn props, such as a watch that must sit on one wrist. It compares what models saw in the finished pictures with the character's prop record. |
 | [scripts/check-private.config.json](../../scripts/check-private.config.json) | the config for check-private.mjs, listing regex patterns for private data. |
 | [scripts/check-private.mjs](../../scripts/check-private.mjs) | A check that makes sure no private words or names appear in public files. |
@@ -267,6 +270,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/mutate.test.mjs](../../test/mutate.test.mjs) | *no header yet (in the baseline)* |
 | [test/new-character.test.mjs](../../test/new-character.test.mjs) | *no header yet (in the baseline)* |
 | [test/origin-film.test.mjs](../../test/origin-film.test.mjs) | the proof that the film is sound (runtime, cited history, readable balloons, facing props, tokens) and that a broken sheet fails by name. It runs the renderer's checks on the example film and on edited copies of it. |
+| [test/panel-contract.test.mjs](../../test/panel-contract.test.mjs) | tests for the panel contract schema, its check and the sample chapter. |
 | [test/panel.test.mjs](../../test/panel.test.mjs) | *no header yet (in the baseline)* |
 | [test/pixel-readings.test.mjs](../../test/pixel-readings.test.mjs) | tests for the Inspector port and the pixel check of worn props. |
 | [test/pronoun-tokens.test.mjs](../../test/pronoun-tokens.test.mjs) | tests for pronoun tokens such as {{sam-hayes:subject}}, which names.mjs fills from the registry. |

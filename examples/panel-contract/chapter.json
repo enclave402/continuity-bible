@@ -1,0 +1,70 @@
+{
+  "$schema": "../../schemas/panel-contract.v1.schema.json",
+  "_about": {
+    "what": "A sample chapter in the panel contract shape, moved from the sample story in examples/story/scenes.json.",
+    "why": "It shows how old scene rows move over with no new story text: rows that fit are ready, and the rest stay draft.",
+    "how": "Run node scripts/check-panel-contract.mjs examples/panel-contract/chapter.json. Each draft row lists what it still needs.",
+    "next": "Copy this file into your story repo, then move your own scenes into it the same way."
+  },
+  "schema_version": "panel-contract.v1",
+  "chapter": {
+    "id": "part-one-six-hours",
+    "story": "main-story",
+    "title": "Part one: six hours",
+    "source": "examples/story/scenes.json"
+  },
+  "panels": [
+    {
+      "id": "the-porch",
+      "status": "ready",
+      "art": "main_the-porch",
+      "art_notes": "Two women on a narrow front porch at night, one bent over a glowing phone, one at the door with her keys out.",
+      "balloon": { "speaker": "{{sam-hayes}}", "text": "He read it. Look, it says read." },
+      "source": { "scene": "the-porch", "panel": "single" }
+    },
+    {
+      "id": "read-at-1152",
+      "status": "ready",
+      "art": "main_read-at-1152",
+      "art_notes": "{{sam-hayes:full}} at a kitchen table under lamplight, {{cracked-phone}} glowing between two mugs, {{chloe-jenkins}} across from her.",
+      "balloon": { "speaker": "{{sam-hayes}}", "text": "{{chloe-jenkins:nickname}}, is this a red flag?" },
+      "source": { "scene": "read-at-1152", "panel": "single" }
+    },
+    {
+      "id": "the-napkin-timeline",
+      "status": "draft",
+      "art": "main_the-napkin-timeline",
+      "art_notes": "A paper napkin on a kitchen table with a timeline drawn in pen, two pairs of hands at its edges.",
+      "source": { "scene": "the-napkin-timeline", "panel": "single" },
+      "open_items": ["the scene has no dialogue line and no research line to move"]
+    },
+    {
+      "id": "across-town",
+      "status": "draft",
+      "art": "main_across-town",
+      "art_notes": "A man alone in a carpenter's workshop under a hanging bulb, a phone face down beside the plane, a brass key on a nail by the door.",
+      "source": { "scene": "across-town", "panel": "single" },
+      "open_items": ["the only inner-voice line, the margin note, has 16 words, more than 12"]
+    },
+    {
+      "id": "morning-at-the-workbench",
+      "status": "draft",
+      "art": "main_morning-at-the-workbench",
+      "art_notes": "{{theo-vance}} in the workshop doorway at dawn, {{brass-key}} in his hand, grey light on the sawdust.",
+      "source": { "scene": "morning-at-the-workbench", "panel": "single" },
+      "open_items": ["the only inner-voice line, the margin note, has 16 words, more than 12"]
+    },
+    {
+      "id": "the-text-sent",
+      "status": "draft",
+      "art": "main_the-text-sent-1",
+      "art_notes": "A thumb over the send button of a cracked phone.",
+      "source": { "scene": "the-text-sent", "panel": "single" },
+      "open_items": [
+        "the dialogue line has 18 words, more than 12",
+        "the footnote has no finding id, so it cannot be a caption",
+        "the last panel needs a call_it or a stamp, and the scene has neither"
+      ]
+    }
+  ]
+}

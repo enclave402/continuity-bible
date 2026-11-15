@@ -434,6 +434,15 @@ function scanRepo(registry, surfaceFiles = []) {
   // the registry, its schema and every declared surface (those get the story-scoped rules instead) are not scanned here
   const self = new Set([path.relative(root, registry._file), path.relative(root, SCHEMA_PATH), ...surfaceFiles.map((f) => path.relative(root, f))]);
   let scanned = 0;
+  const watchwords = [];
+  for (const entry of Object.values(registry.characters || {})) {
+    for (const r of entry.retired || []) watchwords.push(r.toLowerCase());
+    if (entry.kind === "companion" && entry.species) {
+      watchwords.push(entry.name.toLowerCase());
+      const first = entry.name.split(/\s+/)[0];
+      if (first.length >= 3) watchwords.push(first.toLowerCase());
+    }
+  }
   for (const rel of textFiles(root)) {
     if (self.has(rel) || records.some((re) => re.test(rel))) continue;
     const full = path.join(root, rel);
@@ -441,7 +450,9 @@ function scanRepo(registry, surfaceFiles = []) {
     const buffer = fs.readFileSync(full);
     if (looksBinary(buffer)) continue;
     scanned += 1;
-    const lines = buffer.toString("utf8").split("\n");
+    const str = buffer.toString("utf8");
+    if (watchwords.length && !watchwords.some((w) => str.toLowerCase().includes(w))) continue;
+    const lines = str.split("\n");
     lines.forEach((line, i) => { for (const p of repoLineProblems(registry, line)) failures.push(`${rel}:${i + 1}: ${p}`); });
   }
   return { failures, scanned };
@@ -649,6 +660,7 @@ function coverageProblems(registry, surfaces, root) {
     ...(registry.token_sources || []).map((t) => t.file),
     ...(registry.render_templates || []),
   ].map(globToRegExp);
+  const compiledList = list.map(([label]) => ({ label, re: labelRegExp(label, "") }));
   let unclassified = 0;
   for (const rel of tracked) {
     if (classified.has(rel) || globs.some((re) => re.test(rel))) continue;
@@ -656,8 +668,10 @@ function coverageProblems(registry, surfaces, root) {
     if (!fs.existsSync(full) || fs.statSync(full).isDirectory()) continue;
     const buffer = fs.readFileSync(full);
     if (looksBinary(buffer)) continue;
-    const lines = buffer.toString("utf8").split("\n");
-    const hit = lines.map((line, i) => { const bare = line.replace(TOKEN, " "); const l = list.find(([label]) => labelRegExp(label, "").test(bare)); return l ? { label: l[0], line: i + 1 } : null; }).find(Boolean);
+    const str = buffer.toString("utf8");
+    if (!list.some(([label]) => str.includes(label))) continue;
+    const lines = str.split("\n");
+    const hit = lines.map((line, i) => { const bare = line.replace(TOKEN, " "); const l = compiledList.find((item) => item.re.test(bare)); return l ? { label: l.label, line: i + 1 } : null; }).find(Boolean);
     if (!hit) continue;
     unclassified += 1;
     problems.push(`${rel}:${hit.line}: names "${hit.label}" but is no surface, token source or record. Fix: list it under token_sources (a builder renders it), surfaces (the gate resolves its labels), records (dated history) or coverage.ignore (documentation that may show names), in ${path.basename(registry._file)}. If this is your own notes file, you can ignore this line`);
