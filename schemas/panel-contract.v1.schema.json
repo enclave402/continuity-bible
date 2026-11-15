@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/continuity-bible/blob/main/schemas/panel-contract.v1.schema.json",
+  "title": "Panel contract, version 1",
+  "description": "What this is: The shape of one story chapter as panels, with one field for each job a panel does. Why it exists: When one note holds both the picture and the words, the words end up telling what the picture already shows. How to use it: Write each panel as a row, then run node scripts/check-panel-contract.mjs on the file. Next step: Read the panel contract concept page, then copy the sample chapter.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_about", "schema_version", "chapter", "panels"],
+  "x-limits": {
+    "description": "The numbers the check reads. They live here once, so the check and the page never disagree.",
+    "balloon_max_words": 12,
+    "caption_max_words": 25,
+    "chapter_min_panels": 6,
+    "chapter_max_panels": 8,
+    "copy_run_words": 4
+  },
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The link or path to this schema, so editors can check the file as you type."
+    },
+    "_about": {
+      "type": "object",
+      "description": "Four plain lines so a new reader knows what the file is, why it exists, how to use it and what to do next.",
+      "additionalProperties": false,
+      "required": ["what", "why", "how", "next"],
+      "properties": {
+        "what": { "type": "string", "minLength": 1, "description": "What this file is, in one plain sentence." },
+        "why": { "type": "string", "minLength": 1, "description": "The problem this file fixes." },
+        "how": { "type": "string", "minLength": 1, "description": "How a person or a script uses this file." },
+        "next": { "type": "string", "minLength": 1, "description": "The one next step for a new reader." }
+      }
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": ["panel-contract.v1"],
+      "description": "The name and version of this shape. A script reads it to know which rules apply."
+    },
+    "chapter": {
+      "type": "object",
+      "description": "Which chapter this file holds and where its panels came from.",
+      "additionalProperties": false,
+      "required": ["id", "story", "title"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "A short chapter name in lower-case words joined by hyphens." },
+        "story": { "type": "string", "minLength": 1, "description": "The story this chapter belongs to." },
+        "title": { "type": "string", "minLength": 1, "description": "The chapter title as the story file has it." },
+        "source": { "type": "string", "minLength": 1, "description": "The story file the rows were moved from, so each row can be traced back." }
+      }
+    },
+    "panels": {
+      "type": "array",
+      "description": "The panels in reading order. The check wants 6 to 8 of them.",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/panel" }
+    }
+  },
+  "$defs": {
+    "token": {
+      "type": "string",
+      "pattern": "^\\{\\{[a-z0-9][a-z0-9-]*(:[a-z]+)?\\}\\}$",
+      "description": "A name token such as {{sam-hayes}}. The id must be in character-registry.json."
+    },
+    "finding_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$",
+      "description": "The id of one research finding, as the story's research list names it."
+    },
+    "line": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\n]+$",
+      "description": "One line of text with no line break."
+    },
+    "panel": {
+      "type": "object",
+      "description": "One panel. A draft needs only art and art_notes. A ready panel must pass every rule in the check.",
+      "additionalProperties": false,
+      "required": ["id", "status", "art", "art_notes"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "A short panel name in lower-case words joined by hyphens." },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "ready"],
+          "description": "draft: moved over and not yet whole. ready: must pass every rule."
+        },
+        "art": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$", "description": "The slot id of the picture. The visitor sees it as the picture." },
+        "art_notes": { "type": "string", "minLength": 1, "description": "What the picture shows. For the artist and the check only. The visitor never sees it, and it is never an input to the words." },
+        "balloon": {
+          "type": "object",
+          "description": "The speaker and one line of their inner voice. The visitor sees it.",
+          "additionalProperties": false,
+          "required": ["speaker", "text"],
+          "properties": {
+            "speaker": { "$ref": "#/$defs/token" },
+            "text": { "$ref": "#/$defs/line" }
+          }
+        },
+        "caption": {
+          "type": "object",
+          "description": "One line of research with its finding id. A caption with no finding id is not allowed. The visitor sees it.",
+          "additionalProperties": false,
+          "required": ["finding_id", "text"],
+          "properties": {
+            "finding_id": { "$ref": "#/$defs/finding_id" },
+            "text": { "$ref": "#/$defs/line" }
+          }
+        },
+        "move": {
+          "type": "object",
+          "description": "One thing to try, and who or what it is aimed at. The visitor sees it.",
+          "additionalProperties": false,
+          "required": ["text", "target"],
+          "properties": {
+            "text": { "$ref": "#/$defs/line" },
+            "target": { "type": "string", "minLength": 1, "description": "Who or what the move is aimed at." }
+          }
+        },
+        "call_it": {
+          "type": "object",
+          "description": "A guess beat: a question, three options, the true one and its finding id. The visitor sees it.",
+          "additionalProperties": false,
+          "required": ["question", "options", "answer", "finding_id"],
+          "properties": {
+            "question": { "$ref": "#/$defs/line" },
+            "options": { "type": "array", "minItems": 3, "maxItems": 3, "uniqueItems": true, "items": { "$ref": "#/$defs/line" }, "description": "Exactly three options." },
+            "answer": { "type": "string", "minLength": 1, "description": "The true option. It must be one of the three." },
+            "finding_id": { "$ref": "#/$defs/finding_id" }
+          }
+        },
+        "stamp": {
+          "type": "object",
+          "description": "A dial moment: the time and the one word for what is showing up then. The visitor sees it.",
+          "additionalProperties": false,
+          "required": ["time", "presentation"],
+          "properties": {
+            "time": { "type": "string", "minLength": 1, "description": "The moment, such as 11:40 PM Friday." },
+            "presentation": { "type": "string", "pattern": "^[A-Za-z-]+$", "description": "One word for what is showing up right now." }
+          }
+        },
+        "source": {
+          "type": "object",
+          "description": "Where this row's text came from in the story file. Optional.",
+          "additionalProperties": false,
+          "required": ["scene", "panel"],
+          "properties": {
+            "scene": { "type": "string", "minLength": 1, "description": "The scene id in the story file." },
+            "panel": { "type": "string", "minLength": 1, "description": "The panel name inside that scene." }
+          }
+        },
+        "open_items": {
+          "type": "array",
+          "description": "Why a draft row is not ready yet, one plain line each. A ready row has none.",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

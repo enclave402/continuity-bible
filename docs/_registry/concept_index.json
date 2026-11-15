@@ -183,6 +183,13 @@
       "page": "docs/4-explanation/concepts/DESIGN-CANON.md",
       "also_called": ["design rules ledger", "design system rules", "design lint", "design tokens contract"],
       "match": ["design canon"]
+    },
+    {
+      "id": "panel-contract",
+      "term": "Panel contract",
+      "page": "docs/4-explanation/concepts/PANEL-CONTRACT.md",
+      "also_called": ["panel schema", "comic panel fields", "word and picture split", "anti-ekphrasis rule", "script format for comics"],
+      "match": ["panel contract"]
     }
   ]
 }

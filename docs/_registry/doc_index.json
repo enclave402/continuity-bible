@@ -674,6 +674,14 @@
       "diataxis_mode": "understand",
       "canonical_path": "docs/4-explanation/concepts/DESIGN-CANON.md",
       "status": "active"
+    },
+    {
+      "doc_id": "concept-panel-contract",
+      "title": "Panel contract",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/concepts/PANEL-CONTRACT.md",
+      "status": "active"
     }
   ]
 }

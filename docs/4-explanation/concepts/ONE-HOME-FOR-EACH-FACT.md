@@ -25,7 +25,7 @@ canonical: true
 
 ## How it connects
 
-This repository's main tool is built on this idea: the registry is the home for every name, and the [character card](CHARACTER-CARD.md) is the home for every look. The [rules the computer checks](RULES-THE-COMPUTER-CHECKS.md) catch a fact that was typed in a second place.
+This repository's main tool is built on this idea: the registry is the home for every name, and the [character card](CHARACTER-CARD.md) is the home for every look. The [rules the computer checks](RULES-THE-COMPUTER-CHECKS.md) catch a fact that was typed in a second place. In a story panel, the [panel contract](PANEL-CONTRACT.md) keeps the note about the picture in its own field, so the words never repeat it.
 
 A list people read can still have one home: build it from the data. For art, the manifest is the home of each slot's purpose, place, cast and file; `scripts/art-manifest.mjs` writes the readable list from it, and the slot schema, `scripts/art-manifest-slot.v1.schema.json`, is the one home for what each field means.
 
