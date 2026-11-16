@@ -52,7 +52,6 @@
   "scripts/compile-prop-index.mjs": "bae867245ba5bf62",
   "scripts/continuity-cards.v1.schema.json": "c6c7fd1396c00e6c",
   "scripts/edition.v1.schema.json": "2036c447c64ff3d3",
-  "scripts/install-git-hooks.sh": "a389b320ac4bfdaf",
   "scripts/jev-system-one.v1.schema.json": "3e9b71ca58941b64",
   "scripts/new-character.mjs": "19c90d0855c74cd1",
   "scripts/panel.mjs": "e601df54083d0c8f",
