@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-235 parts. 150 explain themselves. The rest are in the baseline and get their header when next changed.
+237 parts. 153 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -188,11 +188,13 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/film-terms.v1.json](../../scripts/film-terms.v1.json) | The film terms glossary as data: one entry per camera, timing, light, color and caption word, in plain words. |
 | [scripts/film-terms.v1.schema.json](../../scripts/film-terms.v1.schema.json) | the shape of the film terms glossary, scripts/film-terms.v1.json. |
 | [scripts/film-timing-match.mjs](../../scripts/film-timing-match.mjs) | the scorer for a timing dry run. It compares the frame rate, model scale, shot lengths, time scales and joins a beginner chose with a reference file that was written before the run. |
+| [scripts/git-hooks/commit-msg](../../scripts/git-hooks/commit-msg) | the hook git runs on each commit message. It hands the message to the machine's own guard, when there is one. |
 | [scripts/git-hooks/pre-commit](../../scripts/git-hooks/pre-commit) | the checks git runs on your machine before each commit. |
+| [scripts/git-hooks/pre-merge-commit](../../scripts/git-hooks/pre-merge-commit) | the hook git runs before it records a merge commit. It refuses a merge into main or master on this machine. |
 | [scripts/git-hooks/pre-push](../../scripts/git-hooks/pre-push) | the checks git runs on your machine before each push. |
 | [scripts/guard-publish-target.mjs](../../scripts/guard-publish-target.mjs) | the check git runs before a push to GitHub. It reads the remote name and the refs being pushed. |
 | [scripts/inspector-port.mjs](../../scripts/inspector-port.mjs) | the Inspector port. One small contract for "look at a picture and answer a question". |
-| [scripts/install-git-hooks.sh](../../scripts/install-git-hooks.sh) | *no header yet (in the baseline)* |
+| [scripts/install-git-hooks.sh](../../scripts/install-git-hooks.sh) | the installer that points git at the hooks kept in scripts/git-hooks. |
 | [scripts/jev-art-eval.mjs](../../scripts/jev-art-eval.mjs) | A tool to run the five visual quality questions through Jev System One. |
 | [scripts/jev-narrative-linter.mjs](../../scripts/jev-narrative-linter.mjs) | the Jev narrative linter, a fast tool that checks story text and lines against customer mindsets and reading grade. |
 | [scripts/jev-system-one.v1.schema.json](../../scripts/jev-system-one.v1.schema.json) | *no header yet (in the baseline)* |

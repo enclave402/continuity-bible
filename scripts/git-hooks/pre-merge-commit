@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# What this is: the hook git runs before it records a merge commit. It refuses a merge into main or master on this machine.
+# Why it exists: on 2026-11-15, in another repo on this machine, a script merged a branch into local main with no
+#   check (COA-808). The machine's guard has this hook, but this repo uses its own hooks folder, which had none, so the
+#   guard never ran here.
+# How to use it: git runs it. main moves only when a merge request is merged on GitLab; then: git pull --ff-only origin main.
+# Next step: when it refuses, run git merge --abort. Then land the work with glab mr merge <number>, one per green merge request.
+#
+# A fast-forward makes no merge commit, so pulling main is never stopped. Merging main into your own branch is allowed.
+# It needs no other script. Install the hooks folder once with: bash scripts/install-git-hooks.sh
+set -u
+
+# The machine's own guard runs first when the machine has one. It asks the repo's owner to approve a merge into main
+# at a terminal, which an agent's shell cannot do.
+GUARD="$HOME/.git-global-hooks/pre-merge-commit"
+if [ -x "$GUARD" ]; then exec "$GUARD" "$@"; fi
+
+# No guard on this machine: refuse on main and master, allow everywhere else.
+BRANCH="$(git symbolic-ref --short -q HEAD 2>/dev/null || true)"
+if [ "$BRANCH" = "main" ] || [ "$BRANCH" = "master" ]; then
+  echo "pre-merge-commit: refused — a merge into ${BRANCH} is not made on this machine (COA-808)." >&2
+  echo "Next step: git merge --abort. Then land the work on GitLab: glab mr merge <number>, and git pull --ff-only origin ${BRANCH}." >&2
+  exit 1
+fi
+exit 0

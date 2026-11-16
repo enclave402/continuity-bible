@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# What this is: the hook git runs on each commit message. It hands the message to the machine's own guard, when there is one.
+# Why it exists: this repo uses its own hooks folder, and git runs hooks from one folder only. With no file here, a
+#   machine's commit-message guard never ran in this repo (COA-808).
+# How to use it: git runs it. On a machine with no such guard it does nothing and the commit goes on.
+# Next step: when a commit is refused, read the line the guard prints, fix the message, and commit again.
+set -u
+GUARD="$HOME/.git-global-hooks/commit-msg"
+if [ -x "$GUARD" ]; then exec "$GUARD" "$@"; fi
+exit 0
