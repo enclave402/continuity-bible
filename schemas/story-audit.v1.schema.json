@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/continuity-bible/blob/main/schemas/story-audit.v1.schema.json",
+  "title": "Story audit schema, version 1",
+  "description": "What this is: A story review receipt with checkbox checks for each spread. Why it exists: Story audits need clear fix lists that agents can read. How to use it: Pick tags in the review console and export this JSON file. Next step: Give the exported file to an agent to fix each spread.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_about",
+    "schema_version",
+    "audit_id",
+    "story_id",
+    "story_title",
+    "auditor",
+    "created_at",
+    "summary",
+    "spreads"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Path or URL to this schema definition."
+    },
+    "_about": {
+      "type": "object",
+      "description": "Four plain lines explaining what the file is, why it exists, how to use it, and what to do next.",
+      "additionalProperties": false,
+      "required": ["what", "why", "how", "next"],
+      "properties": {
+        "what": { "type": "string", "description": "What this file is." },
+        "why": { "type": "string", "description": "Why this file exists." },
+        "how": { "type": "string", "description": "How to use this file." },
+        "next": { "type": "string", "description": "What to do next." }
+      }
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Semantic version of this audit schema."
+    },
+    "audit_id": {
+      "type": "string",
+      "description": "Unique identifier for this review session."
+    },
+    "story_id": {
+      "type": "string",
+      "description": "Canonical story identifier being reviewed."
+    },
+    "story_title": {
+      "type": "string",
+      "description": "Display title of the story."
+    },
+    "auditor": {
+      "type": "string",
+      "description": "Name or identifier of the reviewer."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 timestamp when this audit receipt was generated."
+    },
+    "summary": {
+      "type": "object",
+      "description": "High-level aggregate metrics of the audit pass.",
+      "additionalProperties": false,
+      "required": ["total_spreads", "flagged_spreads", "clean_spreads", "by_category"],
+      "properties": {
+        "total_spreads": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total count of spreads in the story."
+        },
+        "flagged_spreads": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of spreads with at least one flag."
+        },
+        "clean_spreads": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of spreads with no flags."
+        },
+        "by_category": {
+          "type": "object",
+          "description": "Issue counts by category.",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Count of occurrences for this defect category."
+          }
+        }
+      }
+    },
+    "spreads": {
+      "type": "array",
+      "description": "List of spread evaluation entries.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "spread_num",
+          "scene_slug",
+          "title",
+          "art_path",
+          "flagged",
+          "categories",
+          "affected_characters",
+          "notes"
+        ],
+        "properties": {
+          "spread_num": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-based index in the reading edition."
+          },
+          "scene_slug": {
+            "type": "string",
+            "description": "Canonical slug from scene registry."
+          },
+          "title": {
+            "type": "string",
+            "description": "Scene title."
+          },
+          "act": {
+            "type": "string",
+            "description": "Narrative act (e.g. prologue, act1, act2, act3, epilogue)."
+          },
+          "art_path": {
+            "type": "string",
+            "description": "Relative file path of the current panel art."
+          },
+          "flagged": {
+            "type": "boolean",
+            "description": "True if any defect was flagged on this spread."
+          },
+          "categories": {
+            "type": "array",
+            "description": "Checklist categories checked on this spread.",
+            "items": {
+              "type": "string",
+              "description": "Defect category tag.",
+              "enum": [
+                "missing_art",
+                "text_mismatch",
+                "continuity_break",
+                "character_defect",
+                "prohibitive_text",
+                "legacy_naming",
+                "layout_defect",
+                "other"
+              ]
+            }
+          },
+          "affected_characters": {
+            "type": "array",
+            "description": "List of character IDs from character registry flagged for issues on this spread.",
+            "items": {
+              "type": "string",
+              "description": "Character registry ID."
+            }
+          },
+          "notes": {
+            "type": "string",
+            "description": "Reviewer notes or instructions for the fix."
+          }
+        }
+      }
+    }
+  }
+}
