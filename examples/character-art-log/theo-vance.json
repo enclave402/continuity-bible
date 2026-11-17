@@ -1,0 +1,78 @@
+{
+  "$schema": "../../schemas/character-art-log.v1.schema.json",
+  "_about": {
+    "what": "A sample art log for one character in the example story, with one row for each picture of him.",
+    "why": "It shows the shape a story repo copies, so each picture of a character can be found again.",
+    "how": "Copy this file into your story repo, change the token, and add a row the day a picture is made.",
+    "next": "Read the character art log concept page, then write the log for your lead character."
+  },
+  "schema_version": "character-art-log.v1",
+  "character": "theo-vance",
+  "registry": "character-registry.json",
+  "folders": [
+    {
+      "path": "examples/story/art/",
+      "match": "^main_(across-town|morning-at-the-workbench|read-at-1152|the-text-sent)",
+      "why": "The scene records in examples/story/scenes.json list this character in these scenes."
+    }
+  ],
+  "images": [
+    {
+      "path": "examples/story/art/main_across-town.png",
+      "date": "2026-10-19",
+      "made_by": "unknown",
+      "shows": "He sets his phone face down on the workbench, across town.",
+      "used_by": ["across-town"],
+      "state": "live"
+    },
+    {
+      "path": "examples/story/art/main_morning-at-the-workbench.png",
+      "date": "2026-10-19",
+      "made_by": "unknown",
+      "shows": "He writes a reply at the workbench at six in the morning.",
+      "used_by": ["morning-at-the-workbench"],
+      "state": "live"
+    },
+    {
+      "path": "examples/story/art/main_read-at-1152.png",
+      "date": "2026-10-19",
+      "made_by": "unknown",
+      "shows": "The kitchen table scene where his message is read at 11:52.",
+      "used_by": ["read-at-1152"],
+      "state": "live"
+    },
+    {
+      "path": "examples/story/art/main_read-at-1152-first-try.png",
+      "date": "2026-10-19",
+      "made_by": "unknown",
+      "shows": "The first render of the kitchen table, with the lamp in the wrong place.",
+      "used_by": [],
+      "state": "reference",
+      "note": "Parked in examples/story/parked-art.json and kept for the before-and-after."
+    },
+    {
+      "path": "examples/story/art/main_the-text-sent-1.png",
+      "date": "2026-10-19",
+      "made_by": "unknown",
+      "shows": "The text is sent: picture one of three.",
+      "used_by": ["the-text-sent"],
+      "state": "live"
+    },
+    {
+      "path": "examples/story/art/main_the-text-sent-2.png",
+      "date": "2026-10-19",
+      "made_by": "unknown",
+      "shows": "The text is sent: picture two of three.",
+      "used_by": ["the-text-sent"],
+      "state": "live"
+    },
+    {
+      "path": "examples/story/art/main_the-text-sent-3.png",
+      "date": "2026-10-19",
+      "made_by": "unknown",
+      "shows": "The text is sent: picture three of three.",
+      "used_by": ["the-text-sent"],
+      "state": "live"
+    }
+  ]
+}

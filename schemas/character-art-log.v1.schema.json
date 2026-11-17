@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/continuity-bible/blob/main/schemas/character-art-log.v1.schema.json",
+  "title": "Character art log, version 1",
+  "description": "What this is: The shape of a character art log, one file per character with one row for each picture of them. Why it exists: A picture left in a scratch folder or in chat is lost, and no one can find it again. How to use it: Write one log for each character, keyed by the registry token, and add a row the day a picture is made. Next step: Open the character art log concept page and copy the sample log.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_about", "schema_version", "character", "registry", "folders", "images"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The link or path to this schema, so editors can check the file as you type."
+    },
+    "_about": {
+      "type": "object",
+      "description": "Four plain lines so a new reader knows what the file is, why it exists, how to use it and what to do next.",
+      "additionalProperties": false,
+      "required": ["what", "why", "how", "next"],
+      "properties": {
+        "what": { "type": "string", "minLength": 8, "description": "What this file is, in one plain sentence." },
+        "why": { "type": "string", "minLength": 8, "description": "The problem this file fixes." },
+        "how": { "type": "string", "minLength": 8, "description": "How a person or a script uses this file." },
+        "next": { "type": "string", "minLength": 8, "description": "The one next step for a new reader." }
+      }
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": ["character-art-log.v1"],
+      "description": "The name and version of this shape. A script reads it to know which rules apply."
+    },
+    "character": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "The character's token in the registry, without the curly braces. One log per token."
+    },
+    "registry": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The path of the character registry that holds the token, so a check can confirm the character exists."
+    },
+    "folders": {
+      "type": "array",
+      "description": "The folders whose pictures belong to this character. A check walks each one and fails on a picture with no row.",
+      "items": { "$ref": "#/$defs/folder" }
+    },
+    "images": {
+      "type": "array",
+      "description": "One row for each picture of this character. A row is never removed; a picture that is no longer used is marked retired.",
+      "items": { "$ref": "#/$defs/image" }
+    }
+  },
+  "$defs": {
+    "folder": {
+      "type": "object",
+      "description": "One folder the log claims, with an optional file name rule.",
+      "additionalProperties": false,
+      "required": ["path", "why"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^(?!\\.context[/]scratch/)[^/].*/$",
+          "description": "The folder path from the repo root, ending in a slash. A scratch folder is never a home."
+        },
+        "match": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A pattern the file name must match to count, such as ^panel-lead-. Leave it out to claim every picture in the folder."
+        },
+        "why": {
+          "type": "string",
+          "minLength": 8,
+          "description": "The record that shows this folder holds this character, in one plain sentence."
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "description": "One picture: where it is, when it was made, who made it, what it shows, where it is used and its state.",
+      "additionalProperties": false,
+      "required": ["path", "date", "made_by", "shows", "used_by", "state"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^(?!\\.context[/]scratch/)(?!/)[^\\s].*\\.(png|jpe?g|webp|gif|avif|svg)$",
+          "description": "The picture's path from the repo root. A picture in a scratch folder has no home yet, so it is refused."
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "The day the picture was made or first saved, as YYYY-MM-DD."
+        },
+        "made_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who or what made it: a role, a tool, a person's role, or unknown. Never guess."
+        },
+        "shows": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the picture shows, in one plain line, or unknown with the reason."
+        },
+        "used_by": {
+          "type": "array",
+          "description": "The pages, slots or stories that use the picture. Empty when nothing uses it yet.",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "description": "One page, slot or story id." }
+        },
+        "state": {
+          "type": "string",
+          "enum": ["live", "reference", "candidate", "retired"],
+          "description": "live is shown to readers; reference guides new art; candidate waits for a choice; retired is kept but no longer used."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Anything else a reader needs, such as why a picture was retired."
+        }
+      }
+    }
+  }
+}
