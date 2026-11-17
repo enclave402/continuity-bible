@@ -44,9 +44,9 @@ canonical: true
 | [On-model check](../4-explanation/concepts/ON-MODEL-CHECK.md) | on-model, off-model, automated visual QA, acceptance testing for images, reference-based identity verification, question-based faithfulness (TIFA, DSG) | A check that a new picture shows each character the way their card says, fact by fact, before the picture is used. |
 | [Golden set](../4-explanation/concepts/GOLDEN-SET.md) | golden dataset, labelled evaluation set, ground truth, calibration set, Cohen's kappa | A set of pictures whose right answer is already known: some are good, some are known mistakes. A checker is tested on it before anyone trusts it. |
 | [Model-agnostic art style](../4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md) | style transfer invariant, universal prompt architecture, generator independence, model portability, cross-model visual fidelity | A way to describe an art style so any image generator can make the exact same look. |
+| [Character art log](../4-explanation/concepts/CHARACTER-ART-LOG.md) | per-character asset register, character image inventory, asset lifecycle log, art archive | One file per character that lists every picture of them, with its home, date, maker, use and state. |
 | [Design canon](../4-explanation/concepts/DESIGN-CANON.md) | design rules ledger, design system rules, design lint, design tokens contract | One file that holds each design rule of a site as an entry; each entry has one test that runs on the built page. |
 | [Panel contract](../4-explanation/concepts/PANEL-CONTRACT.md) | panel schema, comic panel fields, word and picture split, anti-ekphrasis rule, script format for comics | One row per story panel, with one field for each job the panel does: the picture, the note about the picture, the speech, the research line, the thing to try, the guess and the time stamp. |
-
 ## How the list is kept
 
 The terms live in one data file, `docs/_registry/concept_index.json`. The concept link lint, `scripts/concept-links.mjs`, reads it. `node scripts/check-docs.mjs` runs the lint inside `npm run verify`. It fails when:

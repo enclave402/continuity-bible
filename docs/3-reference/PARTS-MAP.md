@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-237 parts. 153 explain themselves. The rest are in the baseline and get their header when next changed.
+240 parts. 156 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -98,6 +98,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/concepts/ASSET-LIBRARY.md](../4-explanation/concepts/ASSET-LIBRARY.md) | The one place where finished pictures and other files are kept, each with a name, a version and details you can search. |
 | [docs/4-explanation/concepts/BACKSLIDE.md](../4-explanation/concepts/BACKSLIDE.md) | Something that used to work and is broken again after a change. |
 | [docs/4-explanation/concepts/BRIEF.md](../4-explanation/concepts/BRIEF.md) | A short note, written before the work starts, that says what to make and what it must show. The person asking and the people making both agree to it. |
+| [docs/4-explanation/concepts/CHARACTER-ART-LOG.md](../4-explanation/concepts/CHARACTER-ART-LOG.md) | One file per character that lists every picture of them: where it is, when it was made, who made it, what it shows, where it is used and its state. |
 | [docs/4-explanation/concepts/CHARACTER-CARD.md](../4-explanation/concepts/CHARACTER-CARD.md) | One page per character that says exactly how they look: face, body, hair, clothes, and the marks that never change. It shows them from the front, the side and the back. |
 | [docs/4-explanation/concepts/DESIGN-CANON.md](../4-explanation/concepts/DESIGN-CANON.md) | One file that holds each design rule of a site as an entry. Each entry has one test that runs on the built page. |
 | [docs/4-explanation/concepts/DONE-WHEN-LIST.md](../4-explanation/concepts/DONE-WHEN-LIST.md) | A short list, written before the work starts, of what must be true for the work to count as done. |
@@ -140,6 +141,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | Part | What this is |
 |---|---|
 | [schemas/art-ledger.v1.schema.json](../../schemas/art-ledger.v1.schema.json) | The shape of an art run ledger, one row per plate. |
+| [schemas/character-art-log.v1.schema.json](../../schemas/character-art-log.v1.schema.json) | The shape of a character art log, one file per character with one row for each picture of them. |
 | [schemas/climax-index.schema.json](../../schemas/climax-index.schema.json) | The climax index schema for lead climax plates. |
 | [schemas/customer-simulation.v1.schema.json](../../schemas/customer-simulation.v1.schema.json) | the shape of one simulated reader run. It holds the reader cards, the run settings and, once the run is done, the findings. |
 | [schemas/design-canon.v1.schema.json](../../schemas/design-canon.v1.schema.json) | The shape of a design canon, one entry for each design rule of a site. |
@@ -248,6 +250,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/anchor.test.mjs](../../test/anchor.test.mjs) | *no header yet (in the baseline)* |
 | [test/art-ledger.test.mjs](../../test/art-ledger.test.mjs) | Tests that a valid art ledger passes and a bad art ledger fails with a clear error. |
 | [test/art-manifest.test.mjs](../../test/art-manifest.test.mjs) | tests for scripts/art-manifest.mjs, the builder that writes an art list from an art manifest. |
+| [test/character-art-log.test.mjs](../../test/character-art-log.test.mjs) | tests for the character art log schema and its sample log. |
 | [test/check-private.test.mjs](../../test/check-private.test.mjs) | Tests for the private terms check and its linked worktree loader. |
 | [test/check-rules-on.test.mjs](../../test/check-rules-on.test.mjs) | the tests for scripts/check-rules-on.mjs, the check that keeps every story rule on. |
 | [test/climax-index.test.mjs](../../test/climax-index.test.mjs) | tests for the climax index schema and plates. |

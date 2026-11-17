@@ -178,6 +178,13 @@
       "match": ["model-agnostic art style", "style transfer invariant", "universal prompt architecture", "generator independence"]
     },
     {
+      "id": "character-art-log",
+      "term": "Character art log",
+      "page": "docs/4-explanation/concepts/CHARACTER-ART-LOG.md",
+      "also_called": ["per-character asset register", "character image inventory", "asset lifecycle log", "art archive"],
+      "match": ["character art log"]
+    },
+    {
       "id": "design-canon",
       "term": "Design canon",
       "page": "docs/4-explanation/concepts/DESIGN-CANON.md",

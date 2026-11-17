@@ -25,7 +25,7 @@ canonical: true
 
 ## How it connects
 
-The library holds the files. The [approval steps](APPROVAL-STEPS.md) say which files are ready to use.
+The library holds the files. The [approval steps](APPROVAL-STEPS.md) say which files are ready to use. A [character art log](CHARACTER-ART-LOG.md) lists the library's pictures one character at a time.
 
 **Source:** [What is digital asset management?](https://www.ibm.com/topics/digital-asset-management) (IBM): finding `cps-04` in the [concept page sources card](../../../research/corpus/concept-page-sources.md), status checked. One home and one use per picture is this repository's own rule, not the source's.
 
