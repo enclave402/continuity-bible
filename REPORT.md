@@ -17,7 +17,7 @@
 | 1 | Raw gate runs, A to I | `ratification/gate-run.log` | PASS, every exit code recorded |
 | 2 | Ratification report | `ratification/RATIFICATION-REPORT.md` | PASS, 22 gates, 3 open violations, 5 fix directives |
 | 3 | This report | `REPORT.md` | PASS |
-| 4 | `npm run verify` exits 0 | run G in the log | PASS, `G_EXIT=0` |
+| 4 | `npm run verify` exits 0 | run G in the log, and re-run after the fixes | PASS, `G_EXIT=0`, then 486 of 486 |
 | 5 | Publication gate passes | run H in the log | PASS, `H1_EXIT=0`, `H2_EXIT=0` |
 
 ## Phase 3 loops, closed in this same session
@@ -35,7 +35,7 @@ Phase 3 was left with one wrong check. It is fixed, and the fix is committed on 
 - **No art has drifted.** Every picture hash in the real relator-app ledger still matches its file. That is the best news in this phase.
 - **The words have drifted.** 111 typed names or pronouns sit in 57 scenes, and 6 graded tries name no maker and no judge.
 - **relator-app's pipeline never runs the sync check** (INV-020).
-- **This repo has 5 small breaks of its own**, all listed as fix directives: a missing `schemas/` in `files`, one page at grade 11.6, no CI file, one trailer not named in `AGENTS.md`, and the old package name.
+- **This repo has 5 breaks of its own**, all listed as fix directives: a missing `schemas/` in `files`, 54 doc pages above reading grade 8 (worst 18.0), no CI file, two trailers not named in `AGENTS.md`, and the old package name.
 
 ## Deviations
 

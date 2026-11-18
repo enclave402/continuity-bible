@@ -31,10 +31,10 @@ Real file: `products/rel8r/data/art-ledger.json` in relator-app, read only. Run 
 | G07 banned words, one list | INV-007 | info | red on B, green on A | pass, no banned word (E) |
 | G08 one picture, one place | INV-008 | warn | red on B, green on A | pass, no picture used twice (F) |
 | G09 every check is wired | INV-009 | blocker | green on C | pass, after the stem fix (D) |
-| G10 grade 8 docs | INV-010 | warn | green on C | **FAIL, one page at grade 11.6** (D) |
+| G10 grade 8 docs | INV-010 | warn | green on C | **FAIL, 54 pages above grade 8, worst 18.0** (D) |
 | G11 no push to main | INV-011 | warn | green on C | **FAIL, no `.gitlab-ci.yml`** (D) |
 | G12 GitHub gets gated main | INV-012 | info | green on C | pass (D) |
-| G13 trailers in the repo | INV-013 | warn | green on C | **FAIL, `AGENTS.md` never names `Delivers:`** (D) |
+| G13 trailers in the repo | INV-013 | warn | green on C | **FAIL, `AGENTS.md` never names `Delivers:` or `Requested:`** (D) |
 | G14 scratch not committed | INV-014 | info | green on C | pass (D) |
 | G15 nothing private | INV-015 | info | green on C | pass (D) |
 | G16 four header lines | INV-016 | info | green on C | pass (D) |
@@ -63,9 +63,9 @@ These are breaks in relator-app. Phase 4 does not fix them. It names them.
 Each names the file, the change, and the rule. These are safe, small, and do not touch art.
 
 1. **FD-1, INV-018, blocker.** In `package.json`, add `"schemas/"` to `files`. An installed copy today has no schemas, so its first read fails.
-2. **FD-2, INV-010.** In `docs/2-how-to/HOW-TO-EMULATE-ART-STYLES-ACROSS-MODELS.md`, cut or split until the page reads at grade 8 or below. It is at 11.6 now.
+2. **FD-2, INV-010, needs a decision first.** The gate reads every page in `docs/` at grade 8 or below. 54 pages are above it. The worst is `docs/4-explanation/decisions/ADR-006-story-as-records-and-editions.md` at 18.0. Either bring all 54 down, which is weeks of rewriting, or narrow the gate to new and changed pages, which is the rule `check-docs.mjs` already uses for new art pages. That is a rule change, so the owner decides it. The gate stays honest either way.
 3. **FD-3, INV-011.** Add `.gitlab-ci.yml` with one job that runs `npm run verify`. Without it, a push that skips the hooks is never checked.
-4. **FD-4, INV-013.** In `AGENTS.md`, name every trailer the guards demand: `Agent:`, `Delivers:`, `Requested:`. Today it names one.
+4. **FD-4, INV-013.** In `AGENTS.md`, name every trailer the guards demand: `Agent:`, `Delivers:`, `Requested:`. Today it names `Agent:` and neither of the other two.
 5. **FD-5, INV-019.** Rename the package from `narrative-token-ssot` to `continuity-bible` in `package.json`, and move any `$id` or link that names the old name.
 
 ## Apply or not, proposal by proposal
