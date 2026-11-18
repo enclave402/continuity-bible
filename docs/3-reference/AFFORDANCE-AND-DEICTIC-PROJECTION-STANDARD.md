@@ -25,27 +25,27 @@ aliases:
 ---
 
 ## 1. What This Is
-This rule makes sure that whenever a character holds a phone, reads a book, or writes a note in a story picture, the object is turned toward **them**, not turned around to face the camera like a backward billboard.
+A character holds a phone. A character reads a book. A character writes a note in a story picture. The object must turn toward **them**. It must not face the camera like a backward billboard.
 
 ---
 
 ## 2. Why It Matters (The Mistake It Stops)
-When AI image generators (like ChatGPT or DALL-E) draw a character with a smartphone or an open notebook, the computer almost always makes a silly mistake:
-* **The Backwards Phone:** It draws the phone screen and keyboard facing *us* (the audience), while the character sits behind the phone typing blind on the back of the case.
-* **The Upside-Down Notebook:** It draws the handwriting and bullet points right-side-up for *us*, which means the person sitting across the table would have to be writing upside-down underneath the line.
+AI image tools draw a character with a phone or an open book. ChatGPT and DALL-E are two. The tool almost always makes a silly mistake:
+* **The Backwards Phone:** It draws the phone screen and keyboard facing *us* (the audience). The character sits behind the phone, typing blind on the back of the case.
+* **The Upside-Down Notebook:** It draws the handwriting and bullet points right-side-up for *us*. So the person across the table would have to write upside-down under the line.
 
-In real life, tools belong to the person using them. If the picture ignores the person in the room just to show off the screen to the audience, the illusion breaks and the scene feels fake.
+Tools belong to the person using them. A picture may ignore that person. It may do so to show the screen to us. Then the illusion breaks. The scene feels fake.
 
 ---
 
 ## 3. How to Use It (The Two Plain-English Tests)
 
-Whenever you stage or prompt a scene with a handheld item or open document, run these two tests:
+Your scene may have a handheld item. It may have an open document. Run these two tests:
 
 ### Test 1: The Eyeline Test (Phones and Screens)
 * **The Question:** Can the character actually see what they are touching?
-* **The Rule:** If a character is looking at a phone or tablet, the screen must point toward their eyes. 
-* **If you want the audience to see the screen too (The Cheated-Out Turn):** Angle the phone halfway (a 45-degree angle) so both the character and the camera can see it at the same time. The top speaker of the phone must still point toward the character's chin, and the bottom edge with the keyboard must sit naturally between their thumbs.
+* **The Rule:** If a character looks at a phone or tablet, the screen must point toward their eyes. 
+* **If you want the audience to see the screen too (The Cheated-Out Turn):** Angle the phone halfway (a 45-degree angle). Then both the character and the camera can see it at the same time. The top speaker must still point toward the character's chin. The bottom edge with the keyboard must sit naturally between their thumbs.
 
 ```text
 CORRECT CHEATED-OUT PHONE GEOMETRY (Side View):
@@ -67,11 +67,11 @@ CORRECT CHEATED-OUT PHONE GEOMETRY (Side View):
 
 ### Test 2: The Table Test (Notebooks, Letters, and Papers)
 * **The Question:** Who opened the book?
-* **The Rule:** If a character is sitting across a desk from the camera writing in a notebook, the notebook belongs to them, not to the viewer.
+* **The Rule:** A character sits across a desk from the camera, writing in a notebook. The notebook belongs to them, not to the viewer.
 * **The Physics:**
   1. The top of the notebook page (the page header) is closest to the writer.
   2. The bottom of the notebook page faces the camera.
-  3. The handwriting flows from the writer's seat—which means to the person holding the camera across the table, the handwriting appears **upside-down (flipped 180 degrees)**.
+  3. The handwriting flows from the writer's seat. So to the person holding the camera across the table, the handwriting looks **upside-down (flipped 180 degrees)**.
   4. The bullet points sit on the writer's left, not the viewer's left.
 
 ```text
@@ -92,7 +92,7 @@ CORRECT TABLETOP NOTEBOOK GEOMETRY (Top-Down Desk View):
 
 ## 4. Technical Index & Engineering Taxonomy (For SEO and Code Verification)
 
-For software engineers, vision-model linters, and technical audits, the plain-English rules above map directly to established physical, mathematical, and cinematographic standards:
+These rules also serve software engineers and vision-model linters. They map to older standards. Those standards come from physics, math, and film:
 
 * `[Intrinsic (Egocentric) Frame of Reference]`: The coordinate system ($X_{\text{ego}}, Y_{\text{ego}}, Z_{\text{ego}}$) anchored to the character's anatomical center and sightline ($\vec{V}_{\text{gaze}}$).
 * `[Deictic (Allocentric) Frame of Reference]`: The coordinate system ($X_{\text{cam}}, Y_{\text{cam}}, Z_{\text{cam}}$) anchored to the camera sensor.

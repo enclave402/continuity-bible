@@ -7,17 +7,17 @@ canonical_path: docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md
 status: active
 last_reviewed: 2026-11-04
 canonical: true
-what: Every field of the continuity cards and the shot sheet, and the film fields for camera, timing and text.
-why: So you can fill in a card or a shot without guessing what a field means or what values it takes.
-how: Find the file you are editing, then find the field in its table.
-next: Fill in one shot, then run node scripts/check.mjs to check it.
+what: Every field of the continuity cards and the shot sheet. Also the film fields for camera, timing and text.
+why: So you can fill in a card or a shot without guessing. You will know what a field means and what values it takes.
+how: Find the file you are editing. Then find the field in its table.
+next: Fill in one shot. Then run node scripts/check.mjs to check it.
 ---
 
 # Continuity card and shot sheet fields
 
-Two files carry a story's state from one shot to the next, and one registry block says where each picture will be used. The **continuity cards** (`scripts/continuity-cards.v1.schema.json`) say how each character starts each story day. The **shot sheet** (`scripts/shot-sheet.v1.schema.json`) lists the scenes in reading order with their shots; every shot inherits the previous shot's state and only a change with a reason alters it. Both are declared in `character-registry.json` as surfaces, checked by `scripts/check.mjs`, and compiled into a pasteable block by `scripts/compile-shot.mjs`. The registry's `render_surfaces` (a story page, a product card, a cover) hold each place's look rules once; a shot names its surface and the block ends with KEEP and AVOID lines from it. How to use them: [HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md](../2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md). Why they look like this: [ADR-005](../4-explanation/decisions/ADR-005-continuity-card-and-shot-sheet.md). The example pair: `examples/continuity/cards.json`, `examples/continuity/shot-sheet.json`.
+Two files carry a story's state from one shot to the next. One registry block says where each picture will be used. The **continuity cards** (`scripts/continuity-cards.v1.schema.json`) say how each character starts each story day. The **shot sheet** (`scripts/shot-sheet.v1.schema.json`) lists the scenes in reading order with their shots. Every shot inherits the state of the shot before it. Only a change with a reason alters that state. Both files are declared in `character-registry.json` as surfaces. `scripts/check.mjs` checks them. `scripts/compile-shot.mjs` compiles them into a block you can paste. The registry's `render_surfaces` hold the look rules for each place once: a story page, a product card, a cover. A shot names its surface, and the block ends with KEEP and AVOID lines from it. How to use them: [HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md](../2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md). Why they look like this: [ADR-005](../4-explanation/decisions/ADR-005-continuity-card-and-shot-sheet.md). The example pair: `examples/continuity/cards.json`, `examples/continuity/shot-sheet.json`.
 
-Keys starting with `_` are notes anywhere in either file: never validated, never scanned. Every other string is a token source: a written-out name or look fails the gate with the token to write, exactly as in a scene file. Props are ids, never names.
+Keys starting with `_` are notes anywhere in either file. The tools never check them and never scan them. Every other string is a token source. A written-out name or look fails the gate, and the message names the token to write. This works just as in a scene file. Props are ids, never names.
 
 ## Declaring them in the registry
 
@@ -114,7 +114,7 @@ One continuity-cards surface and one shot-sheet surface per story, under `surfac
 
 ## Render surfaces: where a picture will be used
 
-`character-registry.json` holds `render_surfaces`, one entry per kind of picture, and `render_templates`, the globs of the files that assemble prompts. Every value is the author's own words; the engine ships no rule phrase and the compiler holds none.
+`character-registry.json` holds `render_surfaces`, one entry per kind of picture. It also holds `render_templates`, the globs of the files that build prompts. Every value is the author's own words. The engine ships no rule phrase, and the compiler holds none.
 
 ```json
 "render_surfaces": {
@@ -146,9 +146,9 @@ One continuity-cards surface and one shot-sheet surface per story, under `surfac
 | `continuity` | `false` for a surface with no story continuity (a card, a cover) | its scenes need no `story_day`, `location` or `time_of_day`, its shots no cast; no CHANGED line; a sheet scene of its own is not compared with the story's scene file |
 | `render_templates[]` | globs of templates, builders and scripts that assemble prompts | none may retype a surface phrase; a glob matching no tracked file fails |
 
-**KEEP** is `style_lock`, then `must_keep`, then `hands_rule`, then a `no_text` sentence, joined by semicolons and labelled `KEEP (<name>, <size>)`. **AVOID** is the held props' and in-frame props' `negative_tokens`, then the other values' words of the sheet surface's exclusive markers, then the render surface's `exclude` list, then `text` when `no_text` is `true`. Tokens inside any rule are resolved like any other string.
+**KEEP** starts with `style_lock`. Then comes `must_keep`, then `hands_rule`, then a `no_text` sentence. Semicolons join them, and the label is `KEEP (<name>, <size>)`. **AVOID** starts with the `negative_tokens` of the held props and the props in frame. Then come the other values' words of the sheet surface's exclusive markers. Then the render surface's `exclude` list. Then `text` when `no_text` is `true`. Tokens inside any rule are resolved like any other string.
 
-**The phrase gate.** A rule is written once, in the registry. A *phrase* is any `style_lock`, `must_keep`, `exclude`, `hands_rule` or `no_text` string of two or more words (a single word such as `hands` is AVOID vocabulary, not a rule, and ordinary prose may use it). The gate reads every file under `render_templates`, every structured surface (scene files, cards, sheets, prose data) and every `token_sources` file, and fails one that contains a phrase verbatim, case-insensitively: `<file>: <line or key>: retypes the render surface phrase "<phrase>" (render_surfaces.<id>.<field>). Fix: read it from the surface: node scripts/compile-shot.mjs prints KEEP and AVOID from render_surfaces.<id>, and a builder reads that entry from the registry`. It is the same inverted gate the registry applies to names: the copy is refused, the owner is read. Documentation and tests are not scanned; the registry itself is the owner.
+**The phrase gate.** A rule is written once, in the registry. A *phrase* is any `style_lock`, `must_keep`, `exclude`, `hands_rule` or `no_text` string of two or more words. A single word such as `hands` is AVOID vocabulary, not a rule, and ordinary prose may use it. The gate reads every file under `render_templates`, every structured surface (scene files, cards, sheets, prose data) and every `token_sources` file. It fails one that contains a phrase verbatim, in any case of letters: `<file>: <line or key>: retypes the render surface phrase "<phrase>" (render_surfaces.<id>.<field>). Fix: read it from the surface: node scripts/compile-shot.mjs prints KEEP and AVOID from render_surfaces.<id>, and a builder reads that entry from the registry`. It is the same inverted gate the registry applies to names. The copy is refused, and the owner is read. Documentation and tests are not scanned. The registry itself is the owner.
 
 ## What the gate checks
 
@@ -198,13 +198,13 @@ KEEP (<surface name>, <size>): <style_lock>; <must_keep ...>; <hands_rule>; <no_
 AVOID: <negative_tokens of held props and props in frame>, <every other value's words of each exclusive marker>, <the surface's exclude list>, text.
 ```
 
-The character comes first and the setting after, because text encoders weight early tokens most and reordering a description changes the face (research finding `accp-26`); the surface's rules close the block, where a style sentence steers without displacing the people. The header line carries no story day on a surface without continuity. An empty list prints nothing; `IN HAND: nothing` is always printed, so empty hands are stated. A character is labelled by position, never by name, so a pasted block carries no name; set `lead` to a form of your own to open each line differently. Someone changed off-screen is named.
+The character comes first and the setting after. Text encoders weight early tokens most, and reordering a description changes the face (research finding `accp-26`). The surface's rules close the block. There a style sentence steers without displacing the people. The header line carries no story day on a surface without continuity. An empty list prints nothing. `IN HAND: nothing` is always printed, so empty hands are stated. A character is labelled by position, never by name, so a pasted block carries no name. Set `lead` to a form of your own to open each line differently. Someone changed off-screen is named.
 
-`--json` prints the same shots as data (`characters[].in_hand` as ids, `avoid`, `changes`, `surface` with its `id`, `name`, `keep`, `avoid` and `continuity`, `block`). `--out` writes built output and says so; edit the sheet, never the output. The whole gate runs first: nothing is compiled from a sheet the gate fails. Exit 0 on success, 1 on a named problem, 2 on usage.
+`--json` prints the same shots as data (`characters[].in_hand` as ids, `avoid`, `changes`, `surface` with its `id`, `name`, `keep`, `avoid` and `continuity`, `block`). `--out` writes built output and says so. Edit the sheet, never the output. The whole gate runs first, so nothing is compiled from a sheet the gate fails. Exit 0 on success, 1 on a named problem, 2 on usage.
 
 ## Film fields (optional)
 
-A shot sheet for a short film or an animatic can add the blocks below. Every one is optional: a still story leaves them all out and passes as before. Why they look like this: [ADR-009](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md). The full example: `examples/motion/shot-sheet.json`. What each film word means, the safe value to type when you are not sure, and a small sketch: the [film terms glossary](FILM-TERMS-GLOSSARY.md). Each film field in the schema names its glossary term with `x-term`, and its help text starts with that term's plain sentence ([ADR-010](../4-explanation/decisions/ADR-010-film-fields-explain-themselves.md)). To be asked one plain question at a time instead: `node scripts/plan-film.mjs --ask`.
+A shot sheet for a short film or an animatic can add the blocks below. Every one is optional. A still story leaves them all out and passes as before. Why they look like this: [ADR-009](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md). The full example: `examples/motion/shot-sheet.json`. What each film word means, the safe value to type when you are not sure, and a small sketch: the [film terms glossary](FILM-TERMS-GLOSSARY.md). Each film field in the schema names its glossary term with `x-term`. Its help text starts with that term's plain sentence ([ADR-010](../4-explanation/decisions/ADR-010-film-fields-explain-themselves.md)). To be asked one plain question at a time instead: `node scripts/plan-film.mjs --ask`.
 
 ```json
 {
@@ -241,7 +241,7 @@ A shot sheet for a short film or an animatic can add the blocks below. Every one
 
 ### Grades: the color script (top of the sheet)
 
-`grades.<id>` holds one look, and a scene header names it with `grade`. Every value except `lut` and `why` is a design-token name from your palette: lower case, digits, dots, dashes. A hex code such as `#ffaa00` fails; the palette owns the colors.
+`grades.<id>` holds one look, and a scene header names it with `grade`. Every value except `lut` and `why` is a design-token name from your palette: lower case, digits, dots, dashes. A hex code such as `#ffaa00` fails. The palette owns the colors.
 
 | Field | Meaning |
 |---|---|
@@ -285,7 +285,7 @@ A shot sheet for a short film or an animatic can add the blocks below. Every one
 |---|---|---|
 | `preset` | a named look from `scripts/film-presets.v1.json`, such as `toy-town`, or a list of them in order. It fills the `size`, `camera`, `timing` and `scale` values the shot does not set itself. The shot's own values win; a later preset wins over an earlier one. It never sets a shot's length or timecode | a preset id, or a list of them |
 
-The gate fills presets in before any other check, so every check and the compiled block read the shot as it really is. An unknown preset fails and names the closest one. `node scripts/plan-film.mjs --looks` lists each preset with every value it sets and why.
+The gate fills presets in before any other check. So every check and the compiled block read the shot as it really is. An unknown preset fails and names the closest one. `node scripts/plan-film.mjs --looks` lists each preset with every value it sets and why.
 
 ### Timing (per shot)
 
@@ -308,7 +308,7 @@ The gate fills presets in before any other check, so every check and the compile
 
 ### Overlays: timed text (per shot)
 
-Speech bubbles, captions and lower-thirds are records on a text track, never drawn into the picture. That keeps them in line with a surface's `no_text` and an `exclude` of speech bubbles. The words live in the copy source; an overlay holds only `text_ref`. The schema refuses a `text` field.
+Speech bubbles, captions and lower-thirds are records on a text track. They are never drawn into the picture. That keeps them in line with a surface's `no_text` and an `exclude` of speech bubbles. The words live in the copy source. An overlay holds only `text_ref`. The schema refuses a `text` field.
 
 | Field | Meaning |
 |---|---|
@@ -333,13 +333,13 @@ A render surface may add these fields in `character-registry.json`:
 
 ### The copy file
 
-The words on screen live in a copy file, one line per caption or bubble, so a typo is fixed once (COA-68). An overlay points at a line with `text_ref`. The example: `examples/motion/copy/film.json`.
+The words on screen live in a copy file, one line per caption or bubble. So a typo is fixed once (COA-68). An overlay points at a line with `text_ref`. The example: `examples/motion/copy/film.json`.
 
 ```json
 { "lines": { "s14-bubble-1": { "kind": "bubble", "speaker": "{{sam-hayes}}", "text": "{{chloe-jenkins:nickname}}, is this a red flag?" } } }
 ```
 
-Declare the copy file as a token source in the registry, so a name typed in a line fails like anywhere else. The gate counts a line's words by the spaces between them; a name token counts as one word.
+Declare the copy file as a token source in the registry. Then a name typed in a line fails like anywhere else. The gate counts a line's words by the spaces between them. A name token counts as one word.
 
 ### What the gate checks
 
@@ -358,7 +358,7 @@ The schema checks every shape above: unknown fields, allowed words, number range
 | `lighting.practicals[]` are prop ids | `lighting.practicals "ann" is Ann (kind person), not a prop` |
 | no template, token source, structured surface or registry prompt field names a `reference_policy.reference_only` work | `names "Wes Anderson", a reference-only work` |
 
-These print as gaps (lines that start `gap:`), which pass but ask someone to look:
+These print as gaps, the lines that start `gap:`. They pass, but they ask someone to look:
 
 | Gap | When |
 |---|---|
@@ -381,4 +381,4 @@ A surface with `medium: video` adds its aspect and frame rate to the KEEP label:
 
 ## Left out on purpose
 
-Shoot days and call times (these stories are drawn, the story day governs the picture); takes; page eighths. Lens, camera height and camera angles in degrees were on this list until [ADR-009](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md) added them as the optional film fields above. Any other field can still be added to a shot as a note (`_camera`) without the gate caring. If a need for one is confirmed by the continuity-norms research (`research/corpus/prompts/continuity-norms-and-structures-prompt.md`), it enters the schema with a decision record.
+Shoot days and call times (these stories are drawn, the story day governs the picture). Takes. Page eighths. Lens, camera height and camera angles in degrees were on this list until [ADR-009](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md) added them as the optional film fields above. Any other field can still be added to a shot as a note (`_camera`) without the gate caring. If the continuity-norms research confirms a need for one (`research/corpus/prompts/continuity-norms-and-structures-prompt.md`), it enters the schema with a decision record.

@@ -7,14 +7,14 @@ canonical_path: docs/3-reference/WARDROBE-EXCLUSIVITY-INVARIANT.md
 status: active
 last_reviewed: 2026-10-30
 canonical: true
-what: The wardrobe exclusivity rule. Each signature item has one owner, and no one else may wear it.
+what: The wardrobe exclusivity rule. Each signature item has one owner. No one else may wear it.
 why: Image tools copy a lead's signature item onto other people in a group picture. A clear rule and a check stop that.
-how: Look up who owns an item in the table, then put it in the avoid list for everyone else in the picture.
+how: Look up who owns an item in the table. Then put it in the avoid list for everyone else in the picture.
 next: Run npm test. The prop check must pass with no clashes.
 ---
 
-<!-- WHAT THIS IS: Single Source of Truth (SSOT) invariant for character signature wardrobe exclusivity. -->
-<!-- WHY IT MATTERS (MONEY / SEO / SPEED): Stops AI diffusion models from leaking signature items (like Alexandra's pink sequin boots) onto background or secondary characters, preventing costly regeneration loops ($0.04-$0.12/image) and broken brand continuity. -->
+<!-- WHAT THIS IS: The single source of truth (SSOT) for who owns each signature item. -->
+<!-- WHY IT MATTERS (MONEY / SEO / SPEED): Image tools copy a signature item onto other people. Alexandra's pink sequin boots can land on a crowd, not just on her. A bad picture costs $0.04 to $0.12 to redo. The brand also stops looking the same. -->
 <!-- HOW TO USE IT (1 LINE): npm test (or node scripts/check-prop-continuity.mjs) -->
 <!-- WHERE ITS DATA LIVES (COLLOCATION): scripts/wardrobe-and-props.v1.schema.json + character-registry.json -->
 <!-- WHERE ITS AUTH LIVES (ENV SSOT): Invariant rule locked by owner mandate (2026-10-19 & 2026-10-25). -->
@@ -29,7 +29,7 @@ next: Run npm test. The prop check must pass with no clashes.
 
 ## 1. 8th-Grade Explanation (The Superhero Cloak Rule)
 
-Think of a **signature wardrobe item** like Thor's hammer, Cinderella's glass slipper, or Batman's cape:
+Think of a **signature wardrobe item** like Thor's hammer, Cinderella's glass slipper, or Batman's cape. Only one character may have it.
 * **Only ONE character is allowed to have it.**
 * In the Rel8r universe:
   * **Aleksandra** owns the **metallic magenta sequined 4-inch boots** and **Barnaby Bear**.
@@ -39,7 +39,7 @@ Think of a **signature wardrobe item** like Thor's hammer, Cinderella's glass sl
   * **Vesper** owns the **asymmetrical dark hair with the neon-magenta streak** and **industrial welding goggles around the neck**.
 
 ### The Problem (Why Computers Make Mistakes)
-When AI image generators (like ChatGPT DALL-E, Stable Diffusion, or Midjourney) draw a picture of a group of people standing together, the computer gets "confused." It sees the words *"metallic magenta sequined boots"* and starts putting sparkly pink boots on **every woman in the picture**.
+AI image generators draw a group of people standing together (ChatGPT DALL-E, Stable Diffusion, Midjourney). The computer gets "confused." It sees the words *"metallic magenta sequined boots"* and starts putting sparkly pink boots on **every woman in the picture**.
 
 ### The Solution (The Law)
 Whenever you create an image with more than one character:
@@ -83,7 +83,7 @@ Rule:
 
 ## 3. Andrej Karpathian Troubleshooting Tiers
 
-When a wardrobe collision or leak occurs, follow the 5-tier diagnostic ladder linearly:
+When a wardrobe collision or leak occurs, follow the 5-tier diagnostic ladder in order:
 
 | Tier | Level | Symptom / Signal | Action |
 | :--- | :--- | :--- | :--- |

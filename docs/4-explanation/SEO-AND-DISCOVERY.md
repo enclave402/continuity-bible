@@ -7,15 +7,19 @@ canonical_path: docs/4-explanation/SEO-AND-DISCOVERY.md
 status: active
 last_reviewed: 2026-10-23
 canonical: true
+what: The SEO plan for this repo. It names one search term and the pages that must show it.
+why: A term picked in chat gets lost. This page keeps it where a session can check it.
+how: When you write a page title or README line, use the term as this page spells it.
+next: Read docs/3-reference/NAMING.md before you pick another term.
 ---
 
 # SEO and discovery — one primary term, and where it is planted
 
-**What this is:** the search goal for this repository, stated as a single term with the surfaces it must appear on. Not a marketing plan — a register, so the phrase is planted once, in the right places, and never open to negotiation again.
+**What this is:** the search goal for this repository. It is one term, plus the surfaces that must show it. This is not a marketing plan. It is a register. The phrase is planted once, in the right places. It is not open to negotiation again.
 
-**Why it lives here:** a keyword decided in chat is remembered by nobody. Written down with its surfaces, any session can check compliance in one pass.
+**Why it lives here:** a keyword decided in chat is remembered by nobody. Written down with its surfaces, any session can check it in one pass.
 
-**How to use it:** when writing README text, docs titles, package metadata or a campaign, place the term on the surface listed below. One phrase per surface, exactly as written, in ordinary prose.
+**How to use it:** writing README text, docs titles, package metadata or a campaign? Place the term on the surface listed below. Use one phrase per surface. Write it exactly as written, in ordinary prose.
 
 **One next step:** the tutorial `docs/1-tutorials/` does not yet carry a title using the term. The next tutorial written should be titled *Build a continuity bible for a story*.
 
@@ -23,15 +27,15 @@ canonical: true
 
 ## The goal
 
-**Primary term: `continuity bible`.** Exact phrase, lowercase in prose, capitalised as a proper noun only when naming the product.
+**Primary term: `continuity bible`.** Use the exact phrase. Write it lowercase in prose. Capitalise it as a proper noun only when you name the product.
 
-**Why this term and not a branded one.** Nobody owns it as a product. The results it returns today are explainer articles — a script supervisor's guide, a vertical-drama production guide, a job description for a script coordinator — not software. It is also the trade's own word for the artifact this repository automates, so the phrase carries intent: whoever types it is already trying to stop a story drifting. See [NAMING.md](../3-reference/NAMING.md) for the full decision and the rejected names.
+**Why this term and not a branded one.** Nobody owns it as a product. Today it returns explainer articles, not software. Those are a script supervisor's guide, a vertical-drama production guide, and a job description for a script coordinator. It is also the trade's own word for the artifact this repository automates. So the phrase carries intent: whoever types it is already trying to stop a story drifting. See [NAMING.md](../3-reference/NAMING.md) for the full decision and the rejected names.
 
-**What can and cannot be won.** The term is descriptive, so it cannot be monopolised — not by us, not by anyone. That is the trade we took deliberately: no moat, but no fight either. We can rank for it; we cannot trademark it.
+**What can and cannot be won.** The term is descriptive, so no one can monopolise it. Not us, and not anyone. We took that trade on purpose: no moat, but no fight either. We can rank for it. We cannot trademark it.
 
 ## Supporting cluster
 
-Used in ordinary prose only where it is genuinely accurate. Never stuffed, never repeated within one paragraph.
+Use it in ordinary prose only where it is genuinely accurate. Never stuff it. Never repeat it within one paragraph.
 
 | Term | Intent of the person searching | Surface that answers it |
 |---|---|---|
@@ -58,7 +62,7 @@ Used in ordinary prose only where it is genuinely accurate. Never stuffed, never
 
 ## Cross-pollination: related surfaces we can sweep in
 
-The phrase travels only where a narrative artifact is genuinely involved. Anything else is term dilution and is listed as excluded, on purpose.
+The phrase travels only where a narrative artifact is genuinely involved. Anything else is term dilution. Those cases are listed as excluded, on purpose.
 
 | Related surface | What to plant | Why it is legitimate | State |
 |---|---|---|---|
@@ -72,13 +76,13 @@ The phrase travels only where a narrative artifact is genuinely involved. Anythi
 
 ## Measurement, honestly
 
-There is one indexable surface: the GitHub Pages site at `https://enclave402.com/continuity-bible/`, served from the `gh-pages` branch. As of 2026-10-23 its title, meta description, canonical URL, Open Graph tags and lede all carry the term, and the lede defines it in a sentence — which is what a search engine needs in order to associate the page with the phrase at all.
+There is one indexable surface: the GitHub Pages site at `https://enclave402.com/continuity-bible/`, served from the `gh-pages` branch. As of 2026-10-23 its title, meta description, canonical URL, Open Graph tags and lede all carry the term. The lede also defines it in a sentence. That is what a search engine needs to link the page to the phrase at all.
 
 The domain question is separate and still parked: no new domain was bought. The Pages site is enough to rank for a term nobody is competing for.
 
-Until the site has been indexed and has impressions, the repository's name, description and topics remain the discovery surface that works today, and they are all live.
+The site is not indexed yet and has no impressions. Until then, the repository's name, description and topics remain the discovery surface that works today. All of them are live.
 
-What to watch once indexed: impressions and average position for `continuity bible`, and whether the page is returned for the question forms ("what is a continuity bible", "continuity bible template"). A definition sentence answers the first; the tutorial answers the second.
+What to watch once indexed: impressions and average position for `continuity bible`. Also watch whether the page is returned for the question forms ("what is a continuity bible", "continuity bible template"). A definition sentence answers the first. The tutorial answers the second.
 
 ## What not to do
 

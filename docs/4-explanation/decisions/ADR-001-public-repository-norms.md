@@ -7,18 +7,22 @@ canonical_path: docs/4-explanation/decisions/ADR-001-public-repository-norms.md
 status: active
 last_reviewed: 2026-10-17
 canonical: true
+what: This record says the repo will use the owner's machine-wide norms as files it can publish.
+why: The private norms point at private paths, so a public repo could not use them as they were.
+how: Read the numbered decision list to see which file or script carries each norm.
+next: Read docs/4-explanation/decisions/ADR-002-research-process-in-repo.md for the next decision.
 ---
 
 # ADR-001: this repository adopts machine-wide operating norms in a form that is safe to publish
 
 **Status:** accepted, 2026-10-17.
-**Deciders:** the repository owner set the rule ("a public [SSOT](../concepts/ONE-HOME-FOR-EACH-FACT.md) process, never hardcoding, adaptive flows for all systems and users, leveraged on our own end to resolve our own issues"); the agent that built it chose the shape.
+**Deciders:** the repository owner set the rule: "a public [SSOT](../concepts/ONE-HOME-FOR-EACH-FACT.md) process, never hardcoding, adaptive flows for all systems and users, leveraged on our own end to resolve our own issues". The agent that built it chose the shape.
 
 ## Context
 
-The owner runs a set of private repositories under written machine-wide norms: documentation by reader intent in three legs, an append-only worklog with a rewritten state file, ephemeral agent scratch under `.context/`, repo context split into WHAT/HOW/NOW files, one branch per task with humans merging, local gates instead of hosted runners, research turned into graded findings on a local embedding model. Those norms live in a private folder and reference private paths, people, machines and products.
+The owner runs private projects. They follow written norms for the whole machine. The norms cover several things. Docs sort by reader intent, in three legs. A worklog appends, and a state file is rewritten. Agent scratch is short-lived and sits under `.context/`. Repo context splits into WHAT, HOW and NOW files. Each task gets one branch. Humans do the merge. Gates run on the local machine. They do not run on hosted runners. Research becomes graded findings on a local embedding model. Those norms live in a private folder. They name private paths, people, machines and products.
 
-This repository is public and promotes the registry those private projects use. It needed the same discipline without any of the private references, and it needed every mechanism to work on a stranger's laptop with any agent and any model.
+This repository is public. It promotes the registry those private projects use. It needed the same discipline. It could not carry a private reference. Each mechanism also had to work on a stranger's laptop. Any agent and any model had to work there too.
 
 ## Decision
 

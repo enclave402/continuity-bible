@@ -1,19 +1,19 @@
 # narrative-token-ssot: docs
 
-**What this is:** the front door to this repo's docs, sorted by what you want to do.
-**Why it exists:** so you can find a guide, a how-to, a fact sheet or a reason without searching.
-**How to use it:** pick the heading that fits your goal: learn, solve, look up, or understand.
+**What this is:** the front door to this repo's docs. It is sorted by what you want to do.
+**Why it exists:** so you can find a guide, a how-to, a fact sheet or a reason. You should not have to search.
+**How to use it:** pick the heading that fits your goal. The goals are learn, solve, look up, or understand.
 **Next step:** new here? Start with the first tutorial under Learn.
 
 Human front door to this repository's documentation. Placement policy: [Where docs go](../CONTRIBUTING.md#where-docs-go). Registry of canonical docs: [_registry/doc_index.json](_registry/doc_index.json). Unresolved placement: [_registry/open_loops.md](_registry/open_loops.md).
 
 ## What this repo is
 
-One registry file holds every character's name once; every source holds `{{id}}` tokens; a gate fails drift before it ships. Around that core: the story itself as one record per scene and one list per reading order, so a spread moves, is told from another character first, or is retired without a page being touched or a picture lost; a change to the words tested as a named variant of the text and written back as tokens by the machine that measured it, with a new spread left as a slot for the author; continuity cards and a shot sheet that carry wardrobe, props, marks, place and time from one shot to the next and compile into a pasteable block; a research process any agent can run on a local model; and a policy engine for choosing a visual anchor after a character has already drifted. WHAT: [`../PRODUCT.md`](../PRODUCT.md). HOW: [`../AGENTS.md`](../AGENTS.md).
+One registry file holds every character's name once. Every source holds `{{id}}` tokens. A gate fails drift before it ships. Around that core sits the story. It is one record per scene and one list per reading order. So a spread can move. It can be told from another character first. It can be retired without touching a page or losing a picture. A change to the words is tested as a named variant of the text. The machine that measured it writes it back as tokens. A new spread is left as a slot for the author. Continuity cards and a shot sheet carry wardrobe, props, marks, place and time from one shot to the next. They compile into a pasteable block. A research process any agent can run on a local model. And a policy engine for choosing a visual anchor after a character has already drifted. WHAT: [`../PRODUCT.md`](../PRODUCT.md). HOW: [`../AGENTS.md`](../AGENTS.md).
 
 ## Where this repo lives
 
-The record is GitLab `coachhype/continuity-bible` (the remote named `origin`): every branch, merge request and merge happens there. GitHub `github.com/enclave402/continuity-bible` (the remote named `github`) is the publish target: it receives finished `main` from `bash scripts/publish-to-github.sh` and nothing else, and it stays private until the owner opens it (Owner, 2026-11-02: "I'm not ready to make the repo public yet. So we should be using GitLab."). Going public is one command when he does: `gh repo edit enclave402/continuity-bible --visibility public`. Reasons: [Repository norms](4-explanation/REPOSITORY-NORMS.md) section 8.
+The record is GitLab `coachhype/continuity-bible` (the remote named `origin`). Every branch, merge request and merge happens there. GitHub `github.com/enclave402/continuity-bible` (the remote named `github`) is the publish target. It receives finished `main` from `bash scripts/publish-to-github.sh` and nothing else. It stays private until the owner opens it (Owner, 2026-11-02: "I'm not ready to make the repo public yet. So we should be using GitLab."). Going public is one command when he does: `gh repo edit enclave402/continuity-bible --visibility public`. Reasons: [Repository norms](4-explanation/REPOSITORY-NORMS.md) section 8.
 
 ## 1. Learn (`1-tutorials/`)
 

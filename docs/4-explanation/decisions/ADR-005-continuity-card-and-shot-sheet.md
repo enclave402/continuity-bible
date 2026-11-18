@@ -7,18 +7,22 @@ canonical_path: docs/4-explanation/decisions/ADR-005-continuity-card-and-shot-sh
 status: active
 last_reviewed: 2026-10-17
 canonical: true
+what: This record adds continuity cards and a shot sheet, so a story keeps its look from shot to shot.
+why: A chat bot drops a coat, a prop or a scar after a few turns, and the story then breaks.
+how: Fill a card for each character and story day, list the shots, then build the block.
+next: Read docs/4-explanation/decisions/ADR-006-story-as-records-and-editions.md for the next decision.
 ---
 
 # ADR-005: continuity cards (per character, per story day) and a shot sheet (per scene) carry wardrobe, props, marks, place and time from one shot to the next, and compile into one pasteable block
 
-**Status:** accepted, 2026-10-17, with open loops. The design rests on a structure proven in private production and on the findings of the one carded research report; the deep-research prompt on professional continuity norms (`research/corpus/prompts/continuity-norms-and-structures-prompt.md`) had not been run when this was built, so every choice that prompt should confirm is listed at the end and in `docs/_registry/open_loops.md`.
-**Deciders:** the owner named the gap (names and anchors hold, but nothing carries wardrobe, props, time of day, location and carried state from shot to shot) and asked for a layperson-friendly, LLM- and API-agnostic public form of the private continuity system, with nothing private copied; the agent designed the files, the engine and the gate.
+**Status:** accepted, 2026-10-17, with open loops. The design rests on a structure. That structure was proven in private production. It also rests on the findings of the one carded research report. One deep-research prompt was not run when this was built. It covers professional continuity norms (`research/corpus/prompts/continuity-norms-and-structures-prompt.md`). So every choice that prompt should confirm is listed at the end. It is also in `docs/_registry/open_loops.md`.
+**Deciders:** the owner named the gap. Names and anchors hold. But nothing carries wardrobe, props, time of day, location and carried state from shot to shot. The owner asked for a public form of the private continuity system. It had to suit a layperson. It had to work with any LLM and any API. Nothing private was to be copied. The agent designed the files, the engine and the gate.
 
 ## Context
 
-The registry keeps who a character is (name, look, canon tags, anchor). A story is a sequence of pictures, and between two pictures almost everything else can slip: a coat comes and goes, a phone changes hands, a scar heals in one panel, the kitchen gains a window, evening turns to daylight. A person pasting prompts into a browser chatbot has no script supervisor and no continuity photographs; the chatbot's own memory is the failure mode, not the fix (finding `accp-14`: conversational image models resurface earlier props, lighting and seating positions within a few turns).
+The registry keeps who a character is. That means the name, look, canon tags and anchor. A story is a sequence of pictures. Between two pictures almost everything else can slip. A coat comes and goes. A phone changes hands. A scar heals in one panel. The kitchen gains a window. Evening turns to daylight. A person pastes prompts into a browser chatbot. They have no script supervisor. They have no continuity photographs. The chatbot's own memory is the failure mode, not the fix. That is finding `accp-14`. Conversational image models resurface earlier props, lighting and seating positions within a few turns.
 
-A sibling system already does this privately: a continuity file with characters, story days, a per-scene matrix with wardrobe layers and a transition reason, props with where they are worn, state verbs for distress and accessories, and a compiled character line. Its structure is sound and its data is private. `CONTINUITY-ISSUE-CLASSES.md` already names the eight ways such a system goes silent, and the registry already has the mechanisms that answer them (props by id, contextual forms, exclusive markers, forbidden duplicate keys, coverage).
+A sibling system already does this privately. It has a continuity file with characters and story days. It has a per-scene matrix with wardrobe layers and a transition reason. It has props with where they are worn. It has state verbs for distress and accessories. It has a compiled character line. Its structure is sound. Its data is private. `CONTINUITY-ISSUE-CLASSES.md` already names the eight ways such a system goes silent. The registry already has the mechanisms that answer them. Those are props by id, contextual forms, exclusive markers, forbidden duplicate keys and coverage.
 
 ## Decision
 
@@ -47,7 +51,7 @@ A sibling system already does this privately: a continuity file with characters,
 
 ## Amendment, 2026-10-17: render surfaces are a declared structure, and no template may retype their rules
 
-**Context.** In the private consumer project a restage template was found hardcoding a sentence of look rules (keep the style, no text, every hand shows its digits, no packaging) that already lived as prose in the render program, while another surface of the same program, a product card, is deliberately packaging. The owner, the same evening: "we shouldn't be using hardcoding. It's brittle", and "this must be a structure in the deliverable". A rule copied into a template goes stale the day the surface changes, and a rule that is right for one surface is wrong for another.
+**Context.** The private consumer project had a restage template. It was found hardcoding a sentence of look rules. Those rules were to keep the style, add no text, show every hand's digits and add no packaging. They already lived as prose in the render program. Another surface of the same program is a product card. That one is deliberately packaging. The owner spoke the same evening: "we shouldn't be using hardcoding. It's brittle". The owner also said "this must be a structure in the deliverable". A rule copied into a template goes stale. It goes stale the day the surface changes. A rule that is right for one surface is wrong for another.
 
 **Decision.**
 
@@ -57,11 +61,11 @@ A sibling system already does this privately: a continuity file with characters,
 4. `scripts/lib.mjs` gains the inverted gate for rules, the same shape as the one for names: every file matched by `render_templates` (declared globs, so nothing is hardcoded about where templates live), every structured surface and every token source that contains a surface phrase verbatim fails with the file, the phrase, its source field and the fix: read it from the surface. A phrase is two or more words; single words are AVOID vocabulary and prose may use them.
 5. The example registry declares two surfaces and a template; the tests plant a retyped rule in the template and in a token source, an unknown surface, a missing surface, a surface with none declared and a glob with no file, and expect each to be named.
 
-**Consequences.** The rules reach every prompt through the compiled block and only through it; a change to a surface changes every later block and no template. The how-to's walk shows the gate finding the tutorial's own picture prompt retyping the page surface's style and exclusions, and the reader moving them to the surface, which is the private project's case in public form. The field names mirror the private project's so its export is a copy, not a translation; whether they match the names professionals use for a style guide and a [model sheet](../concepts/CHARACTER-CARD.md) is a further open loop for the continuity-norms research (below).
+**Consequences.** The rules reach every prompt through the compiled block. They reach them only that way. A change to a surface changes every later block. It changes no template. The how-to's walk shows the gate at work. The tutorial's own picture prompt retypes the page surface's style and exclusions. The reader moves them to the surface. That is the private project's case in public form. The field names mirror the private project's. So its export is a copy, not a translation. Do they match the names professionals use for a style guide? Do they match the names for a [model sheet](../concepts/CHARACTER-CARD.md)? That is a further open loop for the continuity-norms research below.
 
 ## Open loops the continuity-norms research should confirm or correct
 
-Each is also a line in `docs/_registry/open_loops.md`; the answer to the carded prompt becomes a card, and each loop closes against a finding id.
+Each is also a line in `docs/_registry/open_loops.md`. The answer to the carded prompt becomes a card. Each loop closes against a finding id.
 
 1. Field names and the split: wardrobe layers (`outer`, `top`, `bottom`, `shoes`) against a costume plot's own categories; `marks` against make-up and effects continuity; `accessories` as a list apart from wardrobe.
 2. The story day as the unit of the card: film numbers wardrobe by story day; animation and comics may not.

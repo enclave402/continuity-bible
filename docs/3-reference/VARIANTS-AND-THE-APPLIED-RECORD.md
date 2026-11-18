@@ -7,13 +7,17 @@ canonical_path: docs/3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md
 status: active
 last_reviewed: 2026-10-19
 canonical: true
+what: Every field of a variants file and the applied record that a win leaves.
+why: A variant applied with no record cannot be repeated or undone.
+how: Look up the step shape you need, then write it in the shape shown.
+next: Read HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md to test a variant.
 ---
 
 # Variant names and the applied record
 
-A story folder may hold a **variants file** (`variants.json`, `scripts/variants.v1.schema.json`): named, composable edits to the story's text. `scripts/story-variants.mjs` renders an edition with a variant applied, shows the difference, and writes the winning variant back into the records (**apply**), leaving an **applied record** (`variants-applied.json`) and, for an added spread, a **slot** in the scene file. How to use them: [HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md](../2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md). Why: [ADR-007](../4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md). The records themselves: [SCENE-AND-EDITION-FIELDS.md](SCENE-AND-EDITION-FIELDS.md). The example: `examples/story/variants.json`.
+A story folder may hold a **variants file** (`variants.json`, `scripts/variants.v1.schema.json`). It holds named, composable edits to the story's text. `scripts/story-variants.mjs` renders an edition with a variant applied. It shows the difference and writes the winning variant back into the records (**apply**). That leaves an **applied record** (`variants-applied.json`). For an added spread it also leaves a **slot** in the scene file. How to use them: [HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md](../2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md). Why: [ADR-007](../4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md). The records themselves: [SCENE-AND-EDITION-FIELDS.md](SCENE-AND-EDITION-FIELDS.md). The example: `examples/story/variants.json`.
 
-Keys starting with `_` are notes anywhere: never validated, never scanned. Every other string in the variants file is a token source: a written-out name fails the names gate with the token to write.
+Keys starting with `_` are notes anywhere. The tools never check them and never scan them. Every other string in the variants file is a token source. A written-out name fails the names gate, and the message names the token to write.
 
 ## The variants file
 
@@ -38,11 +42,11 @@ Keys starting with `_` are notes anywhere: never validated, never scanned. Every
 | `<name>.about` | yes | one line: what the variant tests |
 | `<name>.steps[]` | yes, at least one | the edits, in order, each one of the four shapes below |
 
-**Composition.** On the command line, `a+b` applies the steps of `a`, then `b`, and the result is named `a+b` everywhere (the applied record, a parked picture's reason, a slot's origin). `base` alone, or `base+a`, is allowed.
+**Composition.** On the command line, `a+b` applies the steps of `a`, then `b`. The result is named `a+b` everywhere: the applied record, a parked picture's reason, a slot's origin. `base` alone, or `base+a`, is allowed.
 
 ## The four step shapes
 
-Every phrase is resolved through the registry before it is used (`{{sam-hayes}}` becomes Sam), so a phrase matches the rendered text. Matching is exact: capital letters, punctuation and spaces count. A step must do what it says, or the render fails naming the variant, the step number and the fix; nothing renders in that case.
+Every phrase is resolved through the registry before it is used (`{{sam-hayes}}` becomes Sam). So a phrase matches the rendered text. Matching is exact: capital letters, punctuation and spaces count. A step must do what it says. If it does not, the render fails and names the variant, the step number and the fix. Nothing renders in that case.
 
 | Step | Shape | Does | Fails when |
 |---|---|---|---|
@@ -53,9 +57,9 @@ Every phrase is resolved through the registry before it is used (`{{sam-hayes}}`
 | banner | `{ "banner": "<one line>" }` | one line to the reader, printed as `BANNER:` under the title line, above the first spread; on apply it is written to the tested edition's `banner` field | the text is empty or more than one line |
 | add | `{ "add": "new-<slug>", "after": "<slug>", "draft": { ... } }` (or `"before"`) | the draft is rendered as a spread right after (or before) its neighbour, with the edition's numbering; on apply it becomes a slot | the name does not start with `new-`; the story already has it; it is added twice; the neighbour is not a scene; the draft has no `title`, `picture` or `time`, says nothing (no paragraphs and no dialogue), carries `layout` or `art`, or holds an unknown token |
 
-A draft carries `title`, `picture`, `time`, `paragraphs`, `dialogue`, and optionally `part`, `margin_note`, `margin_author`, `footnote`: the fields of a scene the reader meets, nothing else. In an edition where the neighbour is not read, the added spread is not placed (the diff says so); on apply the slot goes to that edition's `retired`.
+A draft carries `title`, `picture`, `time`, `paragraphs`, `dialogue`, and optionally `part`, `margin_note`, `margin_author`, `footnote`. These are the fields of a scene the reader meets, and nothing else. In an edition where the neighbour is not read, the added spread is not placed (the diff says so). On apply the slot goes to that edition's `retired`.
 
-Steps run in the order written: a replace after an add also touches the added spread's text, and the slot's `_draft` keeps the draft as it was tested.
+Steps run in the order written. A replace after an add also touches the added spread's text. The slot's `_draft` keeps the draft as it was tested.
 
 ## The commands
 
@@ -80,11 +84,11 @@ All run from the folder that holds `character-registry.json`, or with `--registr
 7. **The write and the gate.** The scene file and every edition whose content changed are written, `built/` is rebuilt for every edition, and the written records are rendered again: they must equal the tested text spread for spread, a slot being compared by its header line only. Then the names gate (`scripts/check.mjs`) runs on the project. If either fails, every file touched is put back as it was, created files included, and the run fails saying so.
 8. **The record.** One entry is appended to `variants-applied.json`.
 
-`--dry-run` runs steps 1 to 3 and prints the plan; nothing is written and step 7 is not run.
+`--dry-run` runs steps 1 to 3 and prints the plan. Nothing is written and step 7 is not run.
 
 ## A slot
 
-A slug that starts with `new-` is a slot: a spread the story has a place for and no words in. The apply step writes it from an `add` step:
+A slug that starts with `new-` is a slot. It is a spread the story has a place for and no words in. The apply step writes it from an `add` step:
 
 ```json
 "new-the-hallway": {
@@ -115,15 +119,15 @@ A slug that starts with `new-` is a slot: a spread the story has a place for and
 | a replace step cannot name a slot ("it has no words to change") | the variants renderer |
 | the author claims a slot by renaming it to a slug without `new-` in the scene file and in every edition, and filling in the fields of a scene; the `_slot` and `_draft` notes may stay or go | the author |
 
-`_slot.positions` is each edition's spread number at the time of the apply, or `retired`; it is a note, and later moves in an edition do not update it (the edition's `order` is the truth).
+`_slot.positions` is each edition's spread number at the time of the apply, or `retired`. It is a note. Later moves in an edition do not update it, because the edition's `order` is the truth.
 
 ## The banner
 
-An optional `banner` field on an edition (`scripts/edition.v1.schema.json`): one line to the reader, a token source, printed as the third header line of the built text, `BANNER: ...`, above the first spread. Written by hand or by an applied banner step; the built-output gate diffs it like everything else.
+An optional `banner` field on an edition (`scripts/edition.v1.schema.json`). It is one line to the reader and a token source. It prints as the third header line of the built text, `BANNER: ...`, above the first spread. Write it by hand or with an applied banner step. The built-output gate diffs it like everything else.
 
 ## The applied record
 
-`<story-folder>/variants-applied.json`, written by the apply step, one entry per run under `applied`, newest last. Read it as the record of what the machine did to the words and what it left.
+`<story-folder>/variants-applied.json` is written by the apply step. It holds one entry per run under `applied`, newest last. Read it as the record of what the machine did to the words and what it left.
 
 ```json
 {
@@ -157,7 +161,7 @@ An optional `banner` field on an edition (`scripts/edition.v1.schema.json`): one
 | `verified` | the round-trip check that passed, in words |
 | `tested_file` | the `--tested` file, when one was given |
 
-The file is a token source like the variants file (`variants*.json`), so the drafts it quotes hold tokens.
+The file is a token source like the variants file (`variants*.json`). So the drafts it quotes hold tokens.
 
 ## Declaring it in the registry
 
@@ -167,4 +171,4 @@ The file is a token source like the variants file (`variants*.json`), so the dra
 ]
 ```
 
-The scene file is already a `scenes` surface and the editions token sources ([SCENE-AND-EDITION-FIELDS.md](SCENE-AND-EDITION-FIELDS.md)); a slot record adds nothing to scan.
+The scene file is already a `scenes` surface, and the editions are token sources ([SCENE-AND-EDITION-FIELDS.md](SCENE-AND-EDITION-FIELDS.md)). A slot record adds nothing to scan.
