@@ -7,16 +7,20 @@ canonical_path: docs/4-explanation/decisions/ADR-002-research-process-in-repo.md
 status: active
 last_reviewed: 2026-10-17
 canonical: true
+what: This record says research is filed and mined by nine small scripts in this repo, on a local model.
+why: The private research tools needed a private model, so this repo could not run them.
+how: Read the decision list, then run the steps in scripts/research/ in the order given.
+next: Read docs/4-explanation/decisions/ADR-003-continuity-gate-extensions.md for the next decision.
 ---
 
 # ADR-002: research is ingested by a repository-native toolchain that any agent can run on a local model
 
 **Status:** accepted, 2026-10-17.
-**Deciders:** the owner asked for the machine's research process, including its ingestion skill and local model, to be established in this repository and used on the continuity research report; the agent built the toolchain.
+**Deciders:** the owner asked for the machine's research process. That means its ingestion skill. It also means its local model. Both were to be set up in this repo. They were then used on the continuity research report. The agent built the toolchain.
 
 ## Context
 
-The machine-wide process has five layers (corpus cards, a generated index, atomic findings, checked sources, hybrid retrieval) and a knowledge-compile skill that produces deterministic retrieval packs. Its tools live in a private folder, import a private embedding client, and default to one machine's model registry. A public repository cannot depend on any of that, and a research document handed to it (here: an 860 KB owner-run deep-research report with 221 embedded figures and 160 citations) had to be filed, chunked, mined and verified without leaking anything.
+The machine-wide process has five layers. Those layers are corpus cards. Then a generated index. Then atomic findings. Then checked sources. Then hybrid retrieval. A knowledge-compile skill builds retrieval packs. The packs are deterministic. The skill's tools live in a private folder. They import a private embedding client. They default to one machine's model registry. A public repo cannot depend on any of that. A research document was handed to it. Here that was an 860 KB deep-research report. The owner ran it. It held 221 embedded figures and 160 citations. That report had to be filed. It had to be chunked. Then mined. Then verified. None of it could leak.
 
 ## Decision
 

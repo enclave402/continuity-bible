@@ -6,12 +6,16 @@ canonical_path: docs/3-reference/operator/CONTINUITY-ISSUE-CLASSES.md
 status: active
 last_reviewed: 2026-10-22
 canonical: true
+what: The four classes of continuity break that a story with panels must guard against.
+why: Each visual issue gets one name, so a gate can report it and a fix has a place to start.
+how: Find the class that fits the break you see, then use its fix line.
+next: Read docs/4-explanation/decisions/ADR-003-continuity-gate-extensions.md to see the gate rule for each class.
 ---
 
 # Continuity Issue Classes
 
-The four canonical classes of visual continuity breaks that every story
-project inherits from narrative-token-ssot. Any story with sequential panels
+The four canonical classes of visual continuity breaks. Every story
+project inherits them from narrative-token-ssot. Any story with sequential panels
 must guard against these.
 
 ---
@@ -29,11 +33,11 @@ disagrees with its own visual description.
 **Example fail:**
 - `environment_polarity: "outdoor"` but `visualDescription` contains "candlelit café booth"
 
-**Severity:** FAIL — this is a hard gate. An image generator given a visualDescription
-that contradicts the declared environment will produce a panel that cannot be placed
+**Severity:** FAIL. This is a hard gate. An image generator gets a visualDescription
+that contradicts the declared environment. It will make a panel that cannot go
 in the correct scene slot.
 
-**Fix:** Split the scene, correct the polarity declaration, or rewrite the
+**Fix:** Split the scene. Correct the polarity declaration. Or rewrite the
 visualDescription to match the environment.
 
 ---
@@ -43,17 +47,17 @@ visualDescription to match the environment.
 **Class tag:** `precipitation`
 
 **Definition:** A scene's `visualDescription` references rain, mist, or wet surfaces
-but its `visualGroundTruth` does not, or rain appears in an indoor scene without
-explanation (e.g. rain streaming down a window).
+but its `visualGroundTruth` does not. Or rain appears in an indoor scene
+with no explanation (e.g. rain streaming down a window).
 
 **Example warn:**
 - `visualDescription`: "Walking through the rain with an umbrella"  
 - `visualGroundTruth`: "Two people walking on a dry sidewalk"
 
-**Severity:** WARN — precipitation is often omitted from ground-truth descriptions
-by accident. A warn prompts the author to reconcile.
+**Severity:** WARN. People often leave rain out of ground-truth descriptions
+by accident. A warn asks the author to fix the gap.
 
-**Fix:** Add rain/wet to visualGroundTruth, or remove it from visualDescription.
+**Fix:** Add rain or wet to visualGroundTruth. Or take it out of visualDescription.
 
 ---
 
@@ -61,19 +65,19 @@ by accident. A warn prompts the author to reconcile.
 
 **Class tag:** `wardrobe`
 
-**Definition:** A garment owned by one character (as declared in the wardrobe
-registry or character-registry) appears on a different character without an
-explicit transfer verb (`placed`, `set`, `gave`, `handed`, `draped`).
+**Definition:** One character owns a garment (as declared in the wardrobe
+registry or character-registry). That garment appears on a different character.
+No transfer verb is written (`placed`, `set`, `gave`, `handed`, `draped`).
 
 **Example warn:**
 - Scene N: Theo wears his charcoal wool coat
 - Scene N+1: Sam wears the charcoal wool coat, but no transfer is described
 
-**Severity:** WARN — wardrobe transfers are valid story beats but must be
-explicitly authored. An unwritten transfer reads as an image continuity error.
+**Severity:** WARN. A wardrobe transfer can be a valid story beat. But the
+author must write it. An unwritten transfer reads as an image continuity error.
 
-**Fix:** Either insert a transfer beat (Theo placing the coat on Sam's shoulders)
-or remove the coat from the non-owner's description.
+**Fix:** Insert a transfer beat (Theo places the coat on Sam's shoulders).
+Or remove the coat from the description of the character who does not own it.
 
 ---
 
@@ -81,8 +85,8 @@ or remove the coat from the non-owner's description.
 
 **Class tag:** `screen`
 
-**Definition:** A scene contains a phone, screen, iMessage thread, or other
-handheld illuminated device in its prose or visual description but does not
+**Definition:** A scene has a phone, screen, iMessage thread, or other
+handheld lit device in its prose or visual description. But it does not
 declare a `screen_affordance` guard.
 
 **The guard format:**
@@ -99,11 +103,11 @@ declare a `screen_affordance` guard.
 }
 ```
 
-**Why this matters:** AI image generators exhibit "Canonical View Bias" — they
-turn the screen toward the camera so the viewer can read it, forcing the
+**Why this matters:** AI image generators show "Canonical View Bias." They
+turn the screen toward the camera so the viewer can read it. That forces the
 character to stare at the blank back chassis. The guard locks the orientation.
 
-**Severity:** WARN — informational only; becomes a FAIL when the project opts
+**Severity:** WARN. This is informational only. It becomes a FAIL when the project opts
 into strict mode.
 
 **Fix:** Add a `screen_affordance` block to the scene record.
@@ -113,7 +117,7 @@ into strict mode.
 ## Linter
 
 The reference linter is `scripts/check-story-coherence.mjs`. Downstream projects
-inherit these four classes and implement their own linter (e.g.
+inherit these four classes. They write their own linter (e.g.
 relator-app's `scripts/check-story-visual-coherence.mjs`).
 
 Run it:

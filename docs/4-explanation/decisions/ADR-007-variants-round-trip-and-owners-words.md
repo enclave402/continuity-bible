@@ -7,16 +7,20 @@ canonical_path: docs/4-explanation/decisions/ADR-007-variants-round-trip-and-own
 status: active
 last_reviewed: 2026-10-19
 canonical: true
+what: This record makes each change to the words a named variant that the machine writes back after a test.
+why: An edit made on a hunch enters the story untested, and an AI can write spreads no one asked for.
+how: Write a variant, test its text, then apply it with the tested file and let the gate check it.
+next: Read docs/4-explanation/decisions/ADR-008-simulated-panel-checks.md for the next decision.
 ---
 
 # ADR-007: a change to the words is a named variant of the rendered text, written back by the machine that measured it; a new spread is a slot whose words are the author's
 
 **Status:** accepted, 2026-10-19.
-**Deciders:** the owner asked for the private story system's innovations to be captured as reusable, automated elements of this public framework in the order of its capture document; after records and editions (ADR-006) come the edit round trip and the owner's-words boundary. The agent designed the variant shapes, the parser, the apply step, the slot and the gates on the private system's proven pattern, with nothing of its story, names, art or paths copied.
+**Deciders:** the owner asked for the private story system's innovations to be captured. They were to become reusable, automated elements of this public framework. They follow the order of its capture document. Records and editions came first (ADR-006). Next come the edit round trip and the owner's-words boundary. The agent designed the variant shapes, the parser, the apply step, the slot and the gates. They follow the private system's proven pattern. Nothing of its story, names, art or paths was copied.
 
 ## Context
 
-With the story as records and editions, a change to the words is an edit to a record. That leaves two problems the private system met and solved. First, a change made in the records cannot be measured before it is made: a reader panel sees the built text, so an edit has to be written to be tested, and an edit written on a hunch is in canon before anyone read it. The private system tested 146 spreads' worth of edits on a simulated panel before writing them; what made that safe was that the edit had a name, the tested text was reproducible from the name, and the step that wrote the winner back proved that the records it wrote render as the text the panel saw. Second, an AI that proposes and tests edits will, sooner or later, propose a spread the story does not have, and the draft that tests best is the one most likely to be written into canon by the same loop. The private system drew the line as a mechanism, not a reminder: a spread the tests want becomes a named empty place with its position recorded and the draft quoted in a task for the author, and nothing is written into the story; three such slots were left that way on 2026-10-19.
+With the story as records and editions, a change to the words is an edit to a record. That leaves two problems. The private system met them and solved them. First, a change made in the records cannot be measured before it is made. A reader panel sees the built text. So an edit has to be written to be tested. An edit written on a hunch is in canon before anyone read it. The private system tested edits worth 146 spreads. It tested them on a simulated panel before writing them. Three things made that safe. The edit had a name. The tested text was reproducible from the name. The step that wrote the winner back proved something. It proved the records it wrote render as the text the panel saw. Second, an AI will propose and test edits. Sooner or later it will propose a spread the story does not have. The draft that tests best is the one most likely to be written into canon. The same loop writes it. The private system drew the line as a mechanism, not a reminder. A spread the tests want becomes a named empty place. Its position is recorded. The draft is quoted in a task for the author. Nothing is written into the story. Three such slots were left that way on 2026-10-19.
 
 ## Decision
 

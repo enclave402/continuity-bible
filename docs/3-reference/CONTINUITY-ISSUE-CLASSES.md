@@ -15,7 +15,7 @@ next: Add any new failure class to this list with its test.
 
 # Continuity issue classes
 
-Eight ways a character-and-continuity system goes silent, found in production use of this registry on 2026-10-17 and generalised here so any project can check itself. Each class names the symptom, why it happens, the mechanism in this repository that answers it, and how to adopt it. The mechanisms are declared in the registry; none hardcodes a project's data. Decision record: [ADR-003](../4-explanation/decisions/ADR-003-continuity-gate-extensions.md).
+Eight ways a character-and-continuity system goes silent. They came from production use of this registry on 2026-10-17. They are generalised here so any project can check itself. Each class names the symptom. It says why it happens. It gives the mechanism in this repository that answers it. It says how to adopt it. The mechanisms are declared in the registry. None hardcodes a project's data. Decision record: [ADR-003](../4-explanation/decisions/ADR-003-continuity-gate-extensions.md).
 
 | # | Class | Mechanism |
 |---|---|---|
@@ -35,73 +35,73 @@ Eight ways a character-and-continuity system goes silent, found in production us
 
 ## 1. Prose data the gate never reads
 
-**Symptom.** Run notes, session notes, runbooks or export manifests carry written-out names. A rename leaves them stale and nothing says so.
+**Symptom.** Run notes, session notes, runbooks or export manifests carry written-out names. A rename leaves them stale. Nothing says so.
 
-**Why.** They were never declared, and the script that writes them copies notes straight into built files.
+**Why.** They were never declared. The script that writes them copies notes straight into built files.
 
-**Mechanism.** List them under `token_sources` (globs allowed) so a written-out name fails with the token to write; render them to built output with `node scripts/render.mjs <src> --out <dest>` (or `loadNames(root).resolveTokens` inside the generator); built output may hold names, the source holds tokens. The coverage report (class 7) catches the next file like this before anyone declares it.
+**Mechanism.** List them under `token_sources` (globs allowed). Then a written-out name fails, and the error gives the token to write. Render them to built output with `node scripts/render.mjs <src> --out <dest>`. Inside a generator, use `loadNames(root).resolveTokens`. Built output may hold names. The source holds tokens. The coverage report (class 7) catches the next file like this. It does so before anyone declares it.
 
 ## 2. One field living in two files
 
-**Symptom.** A scene's description exists in the scene registry and again in the art manifest. An edit lands in one; the other describes the old image.
+**Symptom.** A scene's description exists in the scene registry. It exists again in the art manifest. An edit lands in one. The other describes the old image.
 
-**Why.** The second copy was convenient for a builder that could have read the first.
+**Why.** The second copy was convenient. The builder could have read the first.
 
-**Mechanism.** The builder reads the owner; the registry forbids the copy: `forbid_keys: [{ "key": "visualDescription", "owner": "examples/scenes.json" }]` on the manifest's surface. The gate fails any entry that still carries it.
+**Mechanism.** The builder reads the owner. The registry forbids the copy. This line sits on the manifest's surface: `forbid_keys: [{ "key": "visualDescription", "owner": "examples/scenes.json" }]`. The gate fails any entry that still carries it.
 
 ## 3. An object found by substring, not by id
 
-**Symptom.** A prompt compiler prints a prop's look only when the prop's name string occurs in the scene text. The text says "the four things"; the prop is named "the four earned tools"; the line never fires, and after a restage the prop's tokens are wrong with no error.
+**Symptom.** A prompt compiler prints a prop's look only when the prop's name string occurs in the scene text. The text says "the four things". The prop is named "the four earned tools". The line never fires. After a restage the prop's tokens are wrong, and no error is raised.
 
 **Why.** Matching prose is a guess. Ids are a contract.
 
-**Mechanism.** The prop is a registry entry (`kind: "prop"`, `prompt_tokens`, `negative_tokens`); the scene lists it under `props: ["<id>"]` exactly as it lists its cast; the gate resolves each id; the compiler prints what the entry says. Nothing matches names in prose.
+**Mechanism.** The prop is a registry entry (`kind: "prop"`, `prompt_tokens`, `negative_tokens`). The scene lists it under `props: ["<id>"]`, exactly as it lists its cast. The gate resolves each id. The compiler prints what the entry says. Nothing matches names in prose.
 
 ## 4. An attribute left to "the prompt writer picks"
 
-**Symptom.** A prop or companion has a different attitude, look or state by life stage or story day, written on its card as prose with the note that the writer chooses. It is never compiled; every prompt gets the default.
+**Symptom.** A prop or companion has a different attitude, look or state by life stage or story day. It is written on its card as prose. The card notes that the writer chooses. It is never compiled. Every prompt gets the default.
 
-**Why.** The selecting dimension existed on the scene, but no rule mapped it to the variant.
+**Why.** The selecting dimension existed on the scene. No rule mapped it to the variant.
 
-**Mechanism.** A contextual form: `forms.attitude = { "by": "stage", "values": { "childhood": "...", "adult": "...", "default": "..." } }`. The scene's own `stage` picks the text when `{{brass-key:attitude}}` is resolved; no match and no default fails the build naming the field. If the dimension lives one level up (a story day's stage), the builder copies that one scalar onto the scene before resolving, and the gate's exclusive markers (class 6) keep the copy honest.
+**Mechanism.** Use a contextual form: `forms.attitude = { "by": "stage", "values": { "childhood": "...", "adult": "...", "default": "..." } }`. The scene's own `stage` picks the text when `{{brass-key:attitude}}` is resolved. No match and no default fails the build, and the error names the field. Sometimes the dimension lives one level up, on a story day's stage. Then the builder copies that one scalar onto the scene before resolving. The gate's exclusive markers (class 6) keep the copy honest.
 
 ## 5. Records of different kinds forced through one template
 
-**Symptom.** A fixes file holds face edits by tool; a full restage of a master has no template, so its record is hand-written once and nothing checks it.
+**Symptom.** A fixes file holds face edits by tool. A full restage of a master has no template. So its record is hand-written once, and nothing checks it.
 
-**Why.** The record schema had no discriminator, so the template had no branch.
+**Why.** The record schema had no discriminator. The template had no branch.
 
-**Mechanism.** Give each record a `kind` from a declared list (`face`, `restage`, ...); the template branches on it; the gate validates the enum and that each kind's required fields are present. In this repository the registry's `known` and `anchor` records show the shape: a typed object with required keys, validated by schema, never free prose. A restage record takes the scene's description (read from its owner, class 2) and the compiled continuity block, so it is generated like every other record.
+**Mechanism.** Give each record a `kind` from a declared list (`face`, `restage`, ...). The template branches on it. The gate validates the enum and each kind's required fields. In this repository the registry's `known` and `anchor` records show the shape. Each is a typed object with required keys. A schema validates it. None is free prose. A restage record takes the scene's description (read from its owner, class 2) and the compiled continuity block. So it is generated like every other record.
 
 ## 6. A label that contradicts its own text
 
-**Symptom.** A story day is labelled "an evening at home" while its scene's description says morning daylight. Both were edited by hand, by different people, and no gate compares them.
+**Symptom.** A story day is labelled "an evening at home". Its scene's description says morning daylight. Two people edited both by hand. No gate compares them.
 
-**Why.** The label implies a vocabulary nobody declared.
+**Why.** The label implies a vocabulary. Nobody declared it.
 
-**Mechanism.** `exclusive_markers` on the scenes surface: `{ "field": "time_of_day", "values": { "morning": [...], "evening": [...] } }`. A scene whose text uses a word of another value fails: `says "sunrise" (time_of_day morning) but time_of_day is "evening"`. The words are the project's own; the engine ships none.
+**Mechanism.** `exclusive_markers` on the scenes surface: `{ "field": "time_of_day", "values": { "morning": [...], "evening": [...] } }`. A scene whose text uses a word of another value fails: `says "sunrise" (time_of_day morning) but time_of_day is "evening"`. The words are the project's own. The engine ships none.
 
 ## 7. A gate that covers one file of a family
 
-**Symptom.** The "program data" rule checks the fixes file; the masters file and the sessions file are the same kind of data and are never read.
+**Symptom.** The "program data" rule checks the fixes file. The masters file and the sessions file are the same kind of data. They are never read.
 
 **Why.** Files were enumerated one at a time.
 
-**Mechanism.** Declare families as globs (`token_sources`, `records`, `coverage.ignore`), and let the coverage report list every tracked text file that is still unclassified and names a character. Set `coverage.strict: true` to fail on them. The question "does the gate read file X?" always has an answer in the output.
+**Mechanism.** Declare families as globs (`token_sources`, `records`, `coverage.ignore`). Let the coverage report list every tracked text file that is still unclassified and names a character. Set `coverage.strict: true` to fail on them. The question "does the gate read file X?" always has an answer in the output.
 
 ## 8. Dated output failing after a rename
 
-**Symptom.** Prompt records already sent to a studio hold written-out names; after a rename, the check fails every unrendered record until it is rewritten from its template.
+**Symptom.** Prompt records already sent to a studio hold written-out names. After a rename, the check fails every unrendered record. It fails until the record is rewritten from its template.
 
-**Why.** This is the design: a record is dated output, and a renamed character must not be sent under the old name.
+**Why.** This is the design. A record is dated output. A renamed character must not be sent under the old name.
 
-**Mechanism.** Records that are history go under `records` and are never rewritten. Records that are still to be sent are regenerated from their token source with `render.mjs`. Nobody edits a built file by hand, and nobody "fixes" the gate to accept the old name.
+**Mechanism.** Records that are history go under `records`. They are never rewritten. Records still to be sent are regenerated from their token source with `render.mjs`. Nobody edits a built file by hand. Nobody "fixes" the gate to accept the old name.
 
 ## 9. Bilateral Hand-Action Decoupling (Diffusion Laterality Inversion)
 
 > **Origin:** Production story prompt feedback in `coachhype/relator-app` (Prologue Spread 8 / Spread 12, 2026-10-20 & 2026-10-21).
 
-**Symptom.** Watches or asymmetrical accessories drift between left and right wrists across sequential panels, or appear on the wrong hand during physical actions (gripping portfolio handles, checking time, holding phones). In a single spread, one character's watch appears on their left wrist while the opposing character's watch flips to their right wrist.
+**Symptom.** Watches or asymmetrical accessories drift between left and right wrists across sequential panels. They also appear on the wrong hand during physical actions (gripping portfolio handles, checking time, holding phones). In a single spread, one character's watch appears on their left wrist. The opposing character's watch flips to their right wrist.
 
 **Why (First-Principles Architectural [Root Cause](../4-explanation/concepts/ROOT-CAUSE-AND-LASTING-FIX.md)).**
 1. **The Viewer vs. Character Coordinate Paradox:** A human viewer observing a character face-to-face sees the character's anatomical right arm on the viewer's *screen-left*, and the character's anatomical left arm on the viewer's *screen-right*. When the character turns their back to the viewer, their anatomical right arm aligns with the viewer's *screen-right*. Stating "left wrist" in an unprojected prompt creates ambiguity between the character's body frame and the 2D canvas frame.
@@ -126,9 +126,9 @@ Eight ways a character-and-continuity system goes silent, found in production us
 
 > **Origin:** Production web reader leak in `coachhype/relator-app` (`products/rel8r/reader/index.html`, 2026-10-20).
 
-**Symptom.** Internal engineering metadata, AI diffusion directives, camera angles ("Extreme close-up"), clinical jargon ("Somatic Neuroception"), or internal diorama scales ("Noir diorama, one-to-six doll scale") appear directly on public reading surfaces or within HTML `alt` tags under `<strong>Scene:</strong>`.
+**Symptom.** Internal engineering metadata appears on public reading surfaces. So do AI diffusion directives, camera angles ("Extreme close-up"), clinical jargon ("Somatic Neuroception"), and internal diorama scales ("Noir diorama, one-to-six doll scale"). They can also appear in HTML `alt` tags under `<strong>Scene:</strong>`.
 
-**Why.** The same schema field (`visualDescription`) is overloaded for two incompatible purposes: internal AI generation prompting and public front-facing captioning.
+**Why.** One schema field (`visualDescription`) serves two purposes that do not fit. It is used for internal AI generation prompts. It is used for public captions.
 
 **Mechanism.**
 1. Architectural Separation per `SURFACING-ETHOS.md` and `AGENT-SSOT-LAYERS.md`: Discovery Tier (public presentation) vs. Execution Tier (tooling & prompts).
@@ -140,9 +140,9 @@ Eight ways a character-and-continuity system goes silent, found in production us
 
 > **Origin:** Style collision between Lane 1 (Graphic Novel) and Lanes 2 & 3 (Noir Diorama) in `coachhype/relator-app` (2026-10-20).
 
-**Symptom.** Vocabulary, framing, or scale tokens from one visual language appear inside prompts or prose of an incompatible product lane (e.g., pasting "Noir diorama, one-to-six doll scale" into a 2D graphic novel narrative panel).
+**Symptom.** Vocabulary, framing, or scale tokens from one visual language appear inside prompts or prose of an incompatible product lane. For example, "Noir diorama, one-to-six doll scale" is pasted into a 2D graphic novel narrative panel.
 
-**Why.** Copy-pasting prompts across projects or lanes without strict schema boundary validation.
+**Why.** Prompts were copied across projects or lanes. No strict schema boundary check ran.
 
 **Mechanism.**
 1. Lane-Specific Vocabulary Isolation: Define forbidden vocabulary per lane or story surface in `visual-continuity.json`.
@@ -152,9 +152,9 @@ Eight ways a character-and-continuity system goes silent, found in production us
 
 > **Origin:** Owner mandate in `coachhype/relator-app` (2026-10-20, `wl-eb204e32-2b4a-4522-9390-190d2252daa6`).
 
-**Symptom.** When an author states that artwork is missing from a narrative segment or requests additive story beats, an agent erroneously scopes the solution as overwriting, deleting, or replacing an existing scene panel or prompt.
+**Symptom.** An author says artwork is missing from a narrative segment. Or the author asks for additive story beats. An agent then scopes the solution as overwriting, deleting, or replacing an existing scene panel or prompt. This is an error.
 
-**Why.** AI models default to 1:1 slot replacement rather than recognizing that narrative art omissions require expanding the underlying manifest, splitting spreads, or adding sequential visual slots.
+**Why.** AI models default to 1:1 slot replacement. They do not see that missing narrative art needs a bigger manifest, split spreads, or new sequential visual slots.
 
 **Mechanism.**
 1. **Strict Additive Expansion Invariant:** Assertions of "missing art" or "add segments" must NEVER be treated as delete-and-replace. The schema and edition manifest must expand additively to accommodate the new visual beat while preserving existing registered artwork.
@@ -165,9 +165,9 @@ Eight ways a character-and-continuity system goes silent, found in production us
 
 > **Origin:** Narrative graphic novel production in `coachhype/relator-app` (2026-11-06, Linear `COA-484`).
 
-**Symptom.** A spread's reader-facing prose describes specific physical actions, postures, settings, props, or emotional states that conflict with the paired illustration, or the prose exceeds 100 words under a single art plate, creating reading fatigue and pushing artwork out of the mobile viewport.
+**Symptom.** A spread's reader-facing prose describes physical actions, postures, settings, props, or emotional states. They conflict with the paired illustration. Or the prose exceeds 100 words under a single art plate. That causes reading fatigue and pushes artwork out of the mobile viewport.
 
-**Why.** Narrative prose and visual generation prompts were authored separately or edited asynchronously without an automated cross-modal verification gate.
+**Why.** Narrative prose and visual generation prompts were authored separately. Or they were edited at different times. No automated cross-modal gate checked them.
 
 **Mechanism.**
 1. **100-Word Density Ceiling:** Every story spread enforces a hard ceiling of 100 words per art piece (target: 60–90 words). Any spread exceeding 100 words or containing dual emotional beats must split into two sequential spreads by adding a new macro sensory art plate (Rule 12 Additive Expansion; zero text deletion).

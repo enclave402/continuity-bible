@@ -13,21 +13,21 @@ canonical: true
 
 *Also called:* acceptance criteria, definition of done, exit criteria
 
-**What it is:** A short list, written before the work starts, of what must be true for the work to count as done.
+**What it is:** A short list. You write it before the work starts. It says what must be true for the work to count as done.
 
-**Why it matters:** Without it, done means whatever the maker felt. With it, anyone can check.
+**Why it matters:** Without it, done means what the maker felt that day. With it, anyone can check.
 
 **The rule here:** Every task has a done-when list. Each line can be checked by a person or a script.
 
-**How to use it:** Write each line as a fact you can test, like "the page links every concept page", not a wish.
+**How to use it:** Write each line as a fact you can test. For example: "the page links every concept page". Do not write a wish.
 
 **Next step:** Add a done-when list to the [brief](BRIEF.md) for your next task.
 
 ## How it connects
 
-A [quality gate](GATE.md) is a done-when list that a computer checks. For a picture, the character's card is the done-when list, and the [on-model check](ON-MODEL-CHECK.md) turns each card line into a yes or no test.
+A [quality gate](GATE.md) is a done-when list that a computer checks. For a picture, the character's card is the done-when list. The [on-model check](ON-MODEL-CHECK.md) turns each card line into a yes or no test.
 
-**Source:** [Acceptance testing](https://en.wikipedia.org/wiki/Acceptance_testing) (Wikipedia), finding `cps-07` in the [concept page sources card](../../../research/corpus/concept-page-sources.md), status checked. Wikipedia is kept because the IEEE and ISO definitions it quotes are paywalled. The Agile Alliance glossary entry on the Definition of Done agrees, but its site refused the repository's verify tool.
+**Source:** [Acceptance testing](https://en.wikipedia.org/wiki/Acceptance_testing) (Wikipedia) has finding `cps-07` in the [concept page sources card](../../../research/corpus/concept-page-sources.md). Its status is checked. We keep Wikipedia because the IEEE and ISO definitions it quotes are paywalled. The Agile Alliance glossary entry on the Definition of Done agrees. Its site refused the repository's verify tool.
 
 All terms: [concept index](../../3-reference/CONCEPT-INDEX.md).
 

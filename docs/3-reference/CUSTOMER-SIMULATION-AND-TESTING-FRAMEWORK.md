@@ -15,15 +15,15 @@ next: Test your draft lines against the customer questions in scripts/jev-narrat
 
 # Customer Simulation and Rapid Testing Framework
 
-**What this is:** a fast tool that checks story text and lines against customer mindsets. It runs in half a second.
+**What this is:** a fast tool. It checks story text and lines against how customers think. It runs in half a second.
 
-**Why it exists:** AI writers drift into preachy therapy talk and cheap comfort. This framework stops bad lines fast.
+**Why it exists:** AI writers drift into preachy therapy talk. They add cheap comfort. This framework stops bad lines fast.
 
 **How to use it:** run `node scripts/jev-narrative-linter.mjs <file-or-prose>`.
 
-**Next step:** test your draft lines against the customer questions in `scripts/jev-narrative-linter.mjs`.
+**Next step:** test your draft lines against the customer questions. They are in `scripts/jev-narrative-linter.mjs`.
 
-*Also called:* pre-panel triage, synthetic reader testing, fast-path qualification, customer persona linter.
+*Also called:* pre-panel triage. Synthetic reader testing. Fast-path check. Customer persona linter.
 
 ---
 
@@ -38,7 +38,7 @@ Every test in this repo serves two goals:
 
 ## 2. Four-Stage Testing Architecture
 
-The framework replaces slow, guess-and-check writing with a four-stage ladder:
+The framework replaces slow writing by guess. It uses four stages, in a ladder:
 
 ```
 [Draft Lines] 
@@ -80,7 +80,7 @@ The framework replaces slow, guess-and-check writing with a four-stage ladder:
 
 ## 3. Calibrated Core Questions
 
-The [single source of truth](../4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md) for narrative and customer questions is `scripts/jev-narrative-linter.mjs` (conforming to `scripts/jev-system-one.v1.schema.json`).
+The [single source of truth](../4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md) for these questions is `scripts/jev-narrative-linter.mjs`. That file follows `scripts/jev-system-one.v1.schema.json`.
 
 | Question Key | Plain-English Test | What Fails It | Passing Threshold |
 | :--- | :--- | :--- | :---: |
@@ -94,7 +94,7 @@ The [single source of truth](../4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md
 
 ## 4. Persona Nervous-System Lenses
 
-Different readers process words through different nervous-system filters. A line that comforts one person may push another away.
+Different readers process words through different filters in the body. A line that comforts one person may push another away.
 
 ### A. Anxious Mindset (Clarity Lens)
 * **Goal:** quick, direct grounding.
@@ -115,7 +115,7 @@ Different readers process words through different nervous-system filters. A line
 
 ## 5. Separation of Duties
 
-Per Ethos 11, the agent that drafts the words never grades its own copy:
+Ethos 11 gives one rule. The agent that drafts the words never grades its own copy:
 1. **Maker:** an agent or author writes candidate variants using one distinct editorial lever per line.
 2. **Judge:** the linter evaluates the text against outside criteria stored in `scripts/jev-system-one.v1.schema.json`.
 3. **Audience:** simulated reader personas read lines blind with scrambled identifiers ($A, B, C, D$) to prevent bias.

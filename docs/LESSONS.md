@@ -12,7 +12,7 @@ canonical: true
 
 # Lessons
 
-One lesson from each product research entry, in log order. A line the publication gate would refuse is left out, never edited. The element is the single one the line names, and the state is that element's Public row. A line that names no element, or more than one, is unassigned.
+Each product research entry gives one lesson. The list runs in log order. A line the gate would refuse is left out. We do not edit it. Each line names one element. The state is that element's Public row. Some lines name no element. Some name more than one. Those lines are unassigned.
 
 - 2026-10-18 22:40 EDT: one variant per change built mechanically from the exported text, the same readers paired, a `baseline` reread as the noise floor (`scripts/dry-run/variants.mjs`, `analyze-variants.mjs`); framework element 5, to extract. (element 5, to extract)
 - 2026-10-18 22:46 EDT: an author's direction enters the loop as a named base variant (`dinerreal`) that every later test inherits, never as a hand edit; framework element 8, to extract. (element 8, to extract)

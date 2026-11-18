@@ -7,16 +7,20 @@ canonical_path: docs/4-explanation/decisions/ADR-006-story-as-records-and-editio
 status: active
 last_reviewed: 2026-10-19
 canonical: true
+what: This record makes each scene one record and each reading order a list, so no page needs a number.
+why: Hand numbers and copies lost work, and a cut deleted art. Records and editions keep both.
+how: Edit a scene record or an edition list, then build the pages and run the gates.
+next: Read docs/4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md for the next decision.
 ---
 
 # ADR-006: the story is one record per scene and one list per reading order; built pages are output; a retirement keeps the record and the picture
 
 **Status:** accepted, 2026-10-19.
-**Deciders:** the owner asked for the private story system's innovations to be captured as reusable, automated elements of this public framework, naming this pair first: scenes as records with editions and a retired list, and parked art that is never deleted; the agent designed the schemas, the loader, the renderer and the gates on the private system's proven shape, with nothing of its story, names, art or paths copied.
+**Deciders:** the owner asked for the private story system's innovations to be captured. They were to become reusable, automated elements of this public framework. The owner named this pair first. It was scenes as records, with editions and a retired list. It was also parked art that is never deleted. The agent designed the schemas, the loader, the renderer and the gates. They follow the private system's proven shape. Nothing of its story, names, art or paths was copied.
 
 ## Context
 
-The registry keeps who a character is, and the continuity cards and shot sheet keep what each picture shows from one shot to the next. Nothing yet kept the story itself straight: which spreads exist, in what order a reader meets them, and what happens to a spread and its pictures when the author takes it out. A story kept as pages has three failure modes, all seen in the private system before it was rebuilt this way: a spread numbered by hand that has to be renumbered when one moves, so nobody moves one; a second telling (the same story opened on another character) kept as a copy, so an edit lands in one copy and not the other; and a cut that becomes a deletion, so a spread the author may want back, and the picture that cost a render to make, are gone. The private system once lost twelve spreads and their art to a count typed into a script. Its answer, which this ADR generalises, was: records with no numbers, orders as separate manifests, a retired list, every built page rebuilt from the records, and a gate that refuses a silent deletion.
+The registry keeps who a character is. The continuity cards and shot sheet keep what each picture shows from one shot to the next. Nothing yet kept the story itself straight. Three things were open. Which spreads exist. In what order a reader meets them. What happens to a spread and its pictures when the author takes it out. A story kept as pages has three failure modes. All three were seen in the private system before it was rebuilt this way. First, a spread was numbered by hand. It had to be renumbered when one moved. So nobody moved one. Second, a second telling was kept as a copy. That is the same story opened on another character. An edit landed in one copy and not the other. Third, a cut became a deletion. A spread the author may want back was gone. So was the picture that cost a render to make. The private system once lost twelve spreads and their art. The cause was a count typed into a script. Its answer is what this ADR generalises. Records have no numbers. Orders are separate manifests. There is a retired list. Every built page is rebuilt from the records. A gate refuses a silent deletion.
 
 ## Decision
 
