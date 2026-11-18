@@ -13,13 +13,13 @@ canonical: true
 
 *Also called:* character model sheet, turnaround, character bible, golden record, master data
 
-**What it is:** One page per character that says exactly how they look: face, body, hair, clothes, and the marks that never change. It shows them from the front, the side and the back.
+**What it is:** One page per character. It says exactly how they look: face, body, hair, clothes, and the marks that never change. It shows them from the front, the side and the back.
 
-**Why it matters:** When many pictures are made by many people or tools, each one guesses a little. The card stops the guessing. Every picture is drawn from the card, so the character stays the same person.
+**Why it matters:** Many people and tools may make the pictures. Each one guesses a little. The card stops the guessing. Every picture is drawn from the card. So the character stays the same person.
 
 **The rule here:** A character's look lives only on their card. A scene, a prompt or a file never retypes it. A picture is checked against the card, never against an older picture.
 
-**How to use it:** Before the first scene, fill in the card's fields in `character-registry.json`, including the four views. Point every prompt at the card by token.
+**How to use it:** Before the first scene, fill in the card's fields in `character-registry.json`. Add the four views. Point every prompt at the card by token.
 
 **Next step:** Read [Registry fields](../../3-reference/REGISTRY-FIELDS.md), then add the four views for one character.
 

@@ -33,18 +33,18 @@ next: Read "Parked: the domain" before you register continuitybible.com.
 
 ## Why this term, and not an invented one
 
-"Continuity bible" is the *existing trade term* for the artifact this project automates: the living document a production keeps so a series does not drift out of its own established facts.
+"Continuity bible" is the *existing trade term* for the artifact this project automates. That artifact is the living document a production keeps. It stops a series from drifting out of its own facts.
 
 - **Film.** The script supervisor builds it at breakdown: props, wardrobe state, story day, per scene. ([filmandpen.com](https://filmandpen.com/behind-the-scenes/script-supervisor-film-continuity-guide))
 - **Episodic television.** The script coordinator maintains "a comprehensive continuity bible, which tracks all established show facts across episodes and seasons." ([climbtheladder.com](https://climbtheladder.com/what-is-a-script-coordinator-in-tv-production/))
 - **Vertical drama.** "The continuity bible is the document that prevents drift. Not by imposing creative restrictions but by making the established facts of the series' universe accessible at the moment any production decision is made." ([axisaistudios.com](https://www.axisaistudios.com/blog/how-to-build-a-vertical-drama-continuity-bible-tracking-70-episodes-without-drift))
 - **Comics.** A publisher's shared universe "tangentially linked by a continuity bible, which it calls the Platinum Macroverse." ([tcj.com](https://www.tcj.com/scott-rosenbergs-platinum-pipeline-to-hollywood/))
 
-The name explains the product to anyone inside narrative production. Outside it, the name needs no explanation. It also inherits search demand that already exists. It does not compete for a word nobody is looking for.
+The name explains the product to anyone inside narrative production. Outside it, the name needs no explanation. It also picks up search demand that is already there. It does not fight for a word nobody looks for.
 
 ## The trade-off, stated plainly
 
-Descriptive names cannot be owned. A trademark office would treat "continuity bible" for narrative-consistency software as merely descriptive. So it is a **category name, not a moat**. Use it freely. Do not expect to shut others out of it. If a moat is ever wanted, a coined mark sits on top later. "Continuity Bible" would be the thing. An invented word would be the company.
+Descriptive names cannot be owned. A trademark office would call "continuity bible" merely descriptive for this kind of software. So it is a **category name, not a moat**. Use it freely. Do not expect to shut others out of it. If a moat is ever wanted, a coined mark sits on top later. "Continuity Bible" would be the thing. An invented word would be the company.
 
 ## Availability, as measured
 
@@ -92,7 +92,7 @@ If the day comes:
 
 ## Open items this record does not close
 
-- **`package.json` still says `name: "narrative-token-ssot"`.** Renaming the package is a separate, riskier change (import paths, docs, any consumer). Park it until a publish decision exists.
-- **README headline still reads "Narrative Token [SSOT](../4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md)".** The repo name and description now lead with Continuity Bible; the README headline is the next surface to align.
+- **`package.json` name: closed.** The package is now `continuity-bible`. The old name `narrative-token-ssot` is gone from the manifest.
+- **README headline: closed.** The page now opens with "Continuity Bible" and names the old name once, as history.
 - **npm publication status unverified.** `npm view narrative-token-ssot` returned nothing on 2026-10-23; treat as unpublished until confirmed.
 - **The `-launch` folder** (`~/narrative-token-ssot-launch`) is not a git repository; it is unattached working material and still carries the old name in its path.

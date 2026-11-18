@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-255 parts. 194 explain themselves. The rest are in the baseline and get their header when next changed.
+256 parts. 195 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -70,21 +70,21 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md](../2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md) | A guide to testing a change to your story's words before it reaches your files. |
 | [docs/2-how-to/HOW-TO-TRACK-PROPS-AND-WARDROBE.md](../2-how-to/HOW-TO-TRACK-PROPS-AND-WARDROBE.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md](../2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md) | A guide to making every picture for a story from a browser chatbot tab. |
-| [docs/3-reference/AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md](AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md) | A rule that keeps handheld tools and screens turned toward the character who uses them. |
+| [docs/3-reference/AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md](AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md) | A rule that keeps hand-held tools and screens turned toward the person who uses them. |
 | [docs/3-reference/ART-RUN-LEDGER-AND-PROMPT-AUDIT-SSOT.md](ART-RUN-LEDGER-AND-PROMPT-AUDIT-SSOT.md) | The rule book for a ledger that tracks each picture try, the prompt, the anchors, the file hash, and the grade. |
 | [docs/3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md) | Where the first 73 film word entries came from, and the record of how they were researched, read-checked and dry-run. |
 | [docs/3-reference/CONCEPT-INDEX.md](CONCEPT-INDEX.md) | the list of every process term this repository explains, each with its own page. |
 | [docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md) | Every field of the continuity cards and the shot sheet. Also the film fields for camera, timing and text. |
-| [docs/3-reference/CONTINUITY-ISSUE-CLASSES.md](CONTINUITY-ISSUE-CLASSES.md) | The classes of continuity issues found in production, and how each one is stopped. |
+| [docs/3-reference/CONTINUITY-ISSUE-CLASSES.md](CONTINUITY-ISSUE-CLASSES.md) | The kinds of continuity issue found in production, and how each one is stopped. |
 | [docs/3-reference/CROSS-MODAL-SEMANTIC-CONCORDANCE.md](CROSS-MODAL-SEMANTIC-CONCORDANCE.md) | A concordance rule that makes sure story words match the picture. |
 | [docs/3-reference/CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md](CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md) | A fast tool that checks story text and lines against customer mindsets. It runs in half a second. |
 | [docs/3-reference/CUSTOMER-SIMULATION-FRAMEWORK.md](CUSTOMER-SIMULATION-FRAMEWORK.md) | The one standard for a simulated reader run. It joins the full dry-run method with this repo's checks and the Jev System One gates. |
-| [docs/3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md](FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md) | The facial DNA rule. Every person in the registry has five written face facts, and no two people share them. |
+| [docs/3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md](FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md) | The facial DNA rule. Each person in the registry has five written face facts. No two people share them. |
 | [docs/3-reference/FILM-TERMS-GLOSSARY.md](FILM-TERMS-GLOSSARY.md) | Every film word the shot sheet uses, in plain words, with a safe answer and a small sketch for each. |
 | [docs/3-reference/INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md](INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md) | A rule that keeps props and watches on the same wrist across all panels. |
 | [docs/3-reference/LAUNCH-READINESS-2026-10-20.md](LAUNCH-READINESS-2026-10-20.md) | The list of what this repository still needs before it launches as a free tool. |
 | [docs/3-reference/LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md](LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md) | How the 38 film words for light, color, on-screen words and delivery were checked, with a link to each entry. |
-| [docs/3-reference/MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md](MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md) | The rule book for keeping an art look the same across different picture tools. |
+| [docs/3-reference/MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md](MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md) | One rule book for one art look across many picture tools. |
 | [docs/3-reference/NAMING.md](NAMING.md) | The record of the project name, what was rejected, and the parked domain. |
 | [docs/3-reference/ON-MODEL-CHECK-LAYERS.md](ON-MODEL-CHECK-LAYERS.md) | the steps of the [on-model check](../4-explanation/concepts/ON-MODEL-CHECK.md) for a new picture: its layers, the judge role, and how the check is tested. |
 | [docs/3-reference/operator/CONTINUITY-ISSUE-CLASSES.md](operator/CONTINUITY-ISSUE-CLASSES.md) | The four classes of continuity break that a story with panels must guard against. |
@@ -97,14 +97,14 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/STORY-AUDIT-FRAMEWORK.md](STORY-AUDIT-FRAMEWORK.md) | A guide to the story audit framework for visual reviews. |
 | [docs/3-reference/TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md](TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md) | The record of how the 19 film words for time, editing, scale and staging were researched, read-checked and dry-run, with a link to each entry. |
 | [docs/3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md](VARIANTS-AND-THE-APPLIED-RECORD.md) | Every field of a variants file and the applied record that a win leaves. |
-| [docs/3-reference/WARDROBE-EXCLUSIVITY-INVARIANT.md](WARDROBE-EXCLUSIVITY-INVARIANT.md) | The wardrobe exclusivity rule. Each signature item has one owner. No one else may wear it. |
+| [docs/3-reference/WARDROBE-EXCLUSIVITY-INVARIANT.md](WARDROBE-EXCLUSIVITY-INVARIANT.md) | The wardrobe rule. Each signature item has one owner. No one else may wear it. |
 | [docs/4-explanation/BEFORE-AND-AFTER-A-DRIFTED-LEAD.md](../4-explanation/BEFORE-AND-AFTER-A-DRIFTED-LEAD.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/concepts/APPROVAL-STEPS.md](../4-explanation/concepts/APPROVAL-STEPS.md) | The steps a picture moves through. They are draft, approved and rejected. Each step has a rule. Meet the rule to move on. |
 | [docs/4-explanation/concepts/ASSET-LIBRARY.md](../4-explanation/concepts/ASSET-LIBRARY.md) | The one place that keeps finished pictures and other files. Each file has a name. It has a version. It has details you can search. |
 | [docs/4-explanation/concepts/BACKSLIDE.md](../4-explanation/concepts/BACKSLIDE.md) | A thing that used to work. It broke again after a change. |
 | [docs/4-explanation/concepts/BRIEF.md](../4-explanation/concepts/BRIEF.md) | A short note, written before the work starts, that says what to make and what it must show. The person asking and the people making both agree to it. |
 | [docs/4-explanation/concepts/CHARACTER-ART-LOG.md](../4-explanation/concepts/CHARACTER-ART-LOG.md) | One file for each character. It lists every picture of that person. Each row gives where the picture is, when it was made, who made it, what it shows, where it is used and its state. |
-| [docs/4-explanation/concepts/CHARACTER-CARD.md](../4-explanation/concepts/CHARACTER-CARD.md) | One page per character that says exactly how they look: face, body, hair, clothes, and the marks that never change. It shows them from the front, the side and the back. |
+| [docs/4-explanation/concepts/CHARACTER-CARD.md](../4-explanation/concepts/CHARACTER-CARD.md) | One page per character. It says exactly how they look: face, body, hair, clothes, and the marks that never change. It shows them from the front, the side and the back. |
 | [docs/4-explanation/concepts/DESIGN-CANON.md](../4-explanation/concepts/DESIGN-CANON.md) | One file that holds each design rule of a site as an entry. Each entry has one test that runs on the built page. |
 | [docs/4-explanation/concepts/DONE-WHEN-LIST.md](../4-explanation/concepts/DONE-WHEN-LIST.md) | A short list. You write it before the work starts. It says what must be true for the work to count as done. |
 | [docs/4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md](../4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md) | A picture is wrong, so you make a new one from the character's card. You do not paint over part of the old one. |
@@ -127,7 +127,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/concepts/STORY-AUDIT.md](../4-explanation/concepts/STORY-AUDIT.md) | A fast check of story art against continuity rules. |
 | [docs/4-explanation/concepts/TWO-MASTERS.md](../4-explanation/concepts/TWO-MASTERS.md) | Two things kept in step. One is the product. The product is a real story. The other is the framework. The framework is the method written down. That way others can use it. |
 | [docs/4-explanation/decisions/ADR-001-public-repository-norms.md](../4-explanation/decisions/ADR-001-public-repository-norms.md) | This record says the repo will use the owner's machine-wide norms as files it can publish. |
-| [docs/4-explanation/decisions/ADR-002-research-process-in-repo.md](../4-explanation/decisions/ADR-002-research-process-in-repo.md) | This record says research is filed and mined by nine small scripts in this repo, on a local model. |
+| [docs/4-explanation/decisions/ADR-002-research-process-in-repo.md](../4-explanation/decisions/ADR-002-research-process-in-repo.md) | Nine small scripts in this repo file and mine research on a local model. |
 | [docs/4-explanation/decisions/ADR-003-continuity-gate-extensions.md](../4-explanation/decisions/ADR-003-continuity-gate-extensions.md) | This record adds seven gate rules to the registry, one for each way the check went silent. |
 | [docs/4-explanation/decisions/ADR-004-retrospective-anchor-policy.md](../4-explanation/decisions/ADR-004-retrospective-anchor-policy.md) | This record adds a tool that picks a past image as the anchor once a character has drifted. |
 | [docs/4-explanation/decisions/ADR-005-continuity-card-and-shot-sheet.md](../4-explanation/decisions/ADR-005-continuity-card-and-shot-sheet.md) | This record adds continuity cards and a shot sheet, so a story keeps its look from shot to shot. |
@@ -296,6 +296,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/prop-continuity.test.mjs](../../test/prop-continuity.test.mjs) | *no header yet (in the baseline)* |
 | [test/prop-index.test.mjs](../../test/prop-index.test.mjs) | *no header yet (in the baseline)* |
 | [test/publish-guard.test.mjs](../../test/publish-guard.test.mjs) | tests for the publish guard. Each case makes a tiny git repo with a fake github remote and pushes to it. |
+| [test/reading-grade.test.mjs](../../test/reading-grade.test.mjs) | the test for the reading grade. It feeds known text to `gradeOf` and checks what the score does and does not include. |
 | [test/self-explaining.test.mjs](../../test/self-explaining.test.mjs) | tests for the self-explaining parts check. Each case builds a tiny repo in a temp folder and runs it. |
 | [test/showcase.test.mjs](../../test/showcase.test.mjs) | *no header yet (in the baseline)* |
 | [test/signature-lock.test.mjs](../../test/signature-lock.test.mjs) | *no header yet (in the baseline)* |

@@ -16,7 +16,7 @@ next: Run node scripts/check-prop-continuity.mjs to test your scenes.
 # Self-Announcing Architecture: Intrinsic Anatomical Laterality and Camera-Space Projection Matrix
 
 > **Core Philosophy (Andrej Karpathy Transparency Standard):**  
-> *"Every data structure and continuity schema in this repository must self-announce its own WHY, WHAT, and HOW. Zero magic, zero hidden heuristics. If a developer, creator, or buyer inspects this repository, the system must immediately declare what failure mode it eliminates and the mathematical coordinate logic governing it."*
+> *"Every data structure and continuity schema in this repository must self-announce its own WHY, WHAT and HOW. No magic. No hidden rules. If a developer, creator or buyer inspects this repo, the system must at once declare what failure it removes. It must also show the math that sets its coordinates."*
 >
 > **Companion Standard:** For handheld devices, screens, and tabletop documents (preventing backwards screens and upside-down notebooks), see [The Who-Is-Using-It Rule: Prop and Screen Orientation Standard](AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md).
 
@@ -24,23 +24,23 @@ next: Run node scripts/check-prop-continuity.mjs to test your scenes.
 
 ## 1. The Core Failure Mode: Why Generative AI Flips Wrists and Props
 
-Two-dimensional text-to-image models make sequential panels. Midjourney, DALL-E 3, Stable Diffusion and Flux are examples. Asymmetrical props often flip. A watch may jump between the left and right wrist. A holster, ring or armband can move too. The name for this is **Bilateral Chirality Inversion**.
+2D text-to-image models make sequential panels. Midjourney, DALL-E 3, Stable Diffusion and Flux are examples. A one-sided prop often flips. A watch may jump between the left and right wrist. A holster, ring or armband can move too. The name for this is **Bilateral Chirality Inversion**.
 
 ### The Root Cause: Latent Reflection Invariance & The Coordinate Paradox
 
 1. **The Viewer vs. Character Coordinate Paradox:**
-   - When a character stands **facing the viewer** (camera-facing):
-     - The character's anatomical **right** hand appears on the viewer's **screen-left**.
-     - The character's anatomical **left** hand appears on the viewer's **screen-right**.
-   - When a character stands with their **back to the viewer** (dorsal view):
-     - The character's anatomical **right** hand appears on the viewer's **screen-right**.
-     - The character's anatomical **left** hand appears on the viewer's **screen-left**.
+   - A character may stand **facing the viewer**, which we call camera-facing:
+     - Their **right** hand shows on the viewer's **screen-left**.
+     - Their **left** hand shows on the viewer's **screen-right**.
+   - A character may stand with their **back to the viewer**, which we call the dorsal view:
+     - Their **right** hand shows on the viewer's **screen-right**.
+     - Their **left** hand shows on the viewer's **screen-left**.
 
 2. **Diffusion Reflectional Symmetry Bias:**
    Text-to-image models learn from huge sets of 2D pictures. Those sets hold millions of mirrored photos and selfies. Their feature maps and attention layers have no 3D skeleton. So:
-   - A prompt like `"watch on left wrist"` gives a weak signal. Nothing ties the word to a limb.
-   - The model falls back on **global symmetry habits**. It puts the prop on the arm that is active, or on the arm that balances the frame.
-   - In a scene with two people (for example, both reaching for one bag handle), the model makes them mirror images. One watch lands on the wrong wrist.
+   - In a prompt like `"watch on left wrist"`, the words give a weak signal. Nothing ties the word to a limb.
+   - The model falls back on **global symmetry habits**. It puts the prop on the active arm. Or it puts it on the arm that balances the frame.
+   - Two people may both reach for one bag handle. The model then makes them mirror images. One watch lands on the wrong wrist.
 
 ---
 
@@ -60,7 +60,7 @@ This repository ties prop side to five fields of study. That gives fixed, testab
 
 ## 3. The Mathematical Transformation Matrix
 
-Every narrative prompt in this repository goes through one fixed projection step. The step runs before the prompt goes to an image generator:
+Every narrative prompt here goes through one fixed projection step. The step runs before the prompt reaches an image generator:
 
 $$\text{Screen Wrist} = \begin{cases} 
 \text{SCREEN RIGHT}, & \text{if } \text{Anatomical Wrist} = \text{LEFT} \text{ and Subject Faces Camera} \\ 
@@ -110,30 +110,30 @@ Every prop definition announces its own purpose. It also gives its transform rul
 
 A schema alone does not stop [regressions](../4-explanation/concepts/BACKSLIDE.md). It needs an automated CI gate. The gate enforces four rules:
 
-1. **Schema Validation:** Rejects any prop marked with `worn_on: "LEFT_WRIST_ONLY"` or `"RIGHT_WRIST_ONLY"` that lacks `intrinsic_laterality` and `screen_projection_rules`.
-2. **Prompt Coordinate Disambiguation:** Fails any prompt that mixes screen coordinates (`"Left: ... Right: ..."`) with anatomical words (`"left wrist"`) without explicit projection.
-3. **Dual-Limb Action Binding:** Requires prompts depicting manual actions to explicitly state which hand acts and which hand bears the prop.
-4. **Pixel Vision Reading Verification:** Compares post-render vision readings (e.g. `found.side: "left", frame: "anatomical"`) against the canonical registry, failing the build on mismatch. Implemented in `scripts/check-pixel-readings.mjs` through the [Inspector port](ON-MODEL-CHECK-LAYERS.md#the-inspector-port-and-the-pixel-check-for-worn-props); a screen-frame reading is turned into a wrist by code, from `facing` and `screen_side`.
+1. **Schema Validation:** Rejects any prop marked `worn_on: "LEFT_WRIST_ONLY"` or `"RIGHT_WRIST_ONLY"` if it lacks `intrinsic_laterality` and `screen_projection_rules`.
+2. **Prompt Coordinate Disambiguation:** Fails a prompt that mixes screen coordinates (`"Left: ... Right: ..."`) with body words (`"left wrist"`) and gives no projection.
+3. **Dual-Limb Action Binding:** A prompt with hands at work must say which hand acts. It must say which hand holds the prop.
+4. **Pixel Vision Reading Verification:** Compares the vision reading after render (e.g. `found.side: "left", frame: "anatomical"`) with the registry. A mismatch fails the build. It runs in `scripts/check-pixel-readings.mjs` through the [Inspector port](ON-MODEL-CHECK-LAYERS.md#the-inspector-port-and-the-pixel-check-for-worn-props). Code turns a screen-frame reading into a wrist, from `facing` and `screen_side`.
 
 ---
 
 ## 6. Commercial Asset Viability
 
 This design can be sold as a product. It gives three things:
-- The repository becomes **transparent and auditable** to prospective buyers, licensors, and technical teams.
-- Creators do not need to memorize ad-hoc prompt tricks; the system compiler automatically injects correct 2D screen projections based on scene blocking.
-- Narrative continuity transitions from speculative LLM memory into an empirical, testable software engineering discipline.
+- Buyers, licensors and tech teams can **check and audit** the repo.
+- Creators do not need to learn ad-hoc prompt tricks. The compiler adds the right 2D screen side for them. It reads the scene blocking.
+- Story continuity stops being a guess in an LLM's memory. It becomes a testable branch of software work.
 
 ---
 
 ## 7. Diegetic Text and Screen Orientation (the Same Rule for Writing)
 
-**Rule.** A prop you read, write on, or look at takes its orientation from the character who uses it. A phone, notebook, letter or book is such a prop. It does not face the viewer. Its baseline is the line the text sits on. That line and its top edge face the character's body. Text that looks upside-down to the camera is correct. That is so when the character reads or writes it.
+**Rule.** A prop you read, write on or look at takes its facing from the person who uses it. A phone, notebook, letter or book is such a prop. It does not face the viewer. Its baseline is the line the text sits on. That line and its top edge face the person's body. Text that looks upside-down to the camera is right. That holds when the person reads or writes it.
 
-**Why.** Image models turn text and screens to face the camera. A watch on the wrong arm is the same mistake. The character's own sightline and seat are the fixed frame here. So the rule uses the same split as sections 2 and 3. It sets the character's frame against the screen.
+**Why.** Image models turn text and screens to face the camera. A watch on the wrong arm is the same mistake. The person's own sightline and seat are the fixed frame here. So the rule uses the same split as sections 2 and 3. It sets the person's frame against the screen.
 
 **Full standard.** The two plain tests live in [The Who-Is-Using-It Rule](AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md). They are the Eyeline Test for screens and the Table Test for paper. Their prompt templates are there too. This section does not repeat them. Its job is to say the same rule covers text.
 
-**Check.** The rendering gate `scripts/check-affordance.mjs` asks the vision check for `diegetic_text_orientation_violation` on every picture. It fails a picture where text faces the camera. Its prompt guard (`--check-prompt`) asks for text-orientation wording. It does so on notebook, letter, and book prompts that face front.
+**Check.** The render gate `scripts/check-affordance.mjs` asks the vision check for `diegetic_text_orientation_violation` on every picture. It fails a picture where text faces the camera. Its prompt guard (`--check-prompt`) asks for text-facing words. It does so on notebook, letter and book prompts that face front.
 
 Run `node scripts/check-affordance.mjs --prompt` to print the rubric, and `npm test` to test it.

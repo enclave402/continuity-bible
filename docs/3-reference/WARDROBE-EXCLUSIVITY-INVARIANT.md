@@ -7,13 +7,13 @@ canonical_path: docs/3-reference/WARDROBE-EXCLUSIVITY-INVARIANT.md
 status: active
 last_reviewed: 2026-10-30
 canonical: true
-what: The wardrobe exclusivity rule. Each signature item has one owner. No one else may wear it.
+what: The wardrobe rule. Each signature item has one owner. No one else may wear it.
 why: Image tools copy a lead's signature item onto other people in a group picture. A clear rule and a check stop that.
 how: Look up who owns an item in the table. Then put it in the avoid list for everyone else in the picture.
 next: Run npm test. The prop check must pass with no clashes.
 ---
 
-<!-- WHAT THIS IS: The single source of truth (SSOT) for who owns each signature item. -->
+<!-- WHAT THIS IS: The one source of truth (SSOT) for who owns each signature item. -->
 <!-- WHY IT MATTERS (MONEY / SEO / SPEED): Image tools copy a signature item onto other people. Alexandra's pink sequin boots can land on a crowd, not just on her. A bad picture costs $0.04 to $0.12 to redo. The brand also stops looking the same. -->
 <!-- HOW TO USE IT (1 LINE): npm test (or node scripts/check-prop-continuity.mjs) -->
 <!-- WHERE ITS DATA LIVES (COLLOCATION): scripts/wardrobe-and-props.v1.schema.json + character-registry.json -->
@@ -23,13 +23,13 @@ next: Run npm test. The prop check must pass with no clashes.
 
 *Terms:* [character card](../4-explanation/concepts/CHARACTER-CARD.md) · [rules the computer checks](../4-explanation/concepts/RULES-THE-COMPUTER-CHECKS.md) · [gate](../4-explanation/concepts/GATE.md) · [fresh render, not a patch](../4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md). All terms: [concept index](../3-reference/CONCEPT-INDEX.md).
 
-> **[Amnesiac](../4-explanation/concepts/SELF-EXPLAINING-PART.md) Landing:** You do not need prior context to understand this rule. Read the 8th-grade summary, check the schema table, and follow the Karpathian troubleshooting steps below.
+> **[Amnesiac](../4-explanation/concepts/SELF-EXPLAINING-PART.md) Landing:** You do not need prior context to follow this rule. Read the 8th-grade summary. Check the schema table. Then follow the Karpathian steps below.
 
 ---
 
 ## 1. 8th-Grade Explanation (The Superhero Cloak Rule)
 
-Think of a **signature wardrobe item** like Thor's hammer, Cinderella's glass slipper, or Batman's cape. Only one character may have it.
+Think of a **signature wardrobe item**. It is like Thor's hammer, Cinderella's glass slipper, or Batman's cape. Only one character may have it.
 * **Only ONE character is allowed to have it.**
 * In the Rel8r universe:
   * **Aleksandra** owns the **metallic magenta sequined 4-inch boots** and **Barnaby Bear**.
@@ -39,13 +39,13 @@ Think of a **signature wardrobe item** like Thor's hammer, Cinderella's glass sl
   * **Vesper** owns the **asymmetrical dark hair with the neon-magenta streak** and **industrial welding goggles around the neck**.
 
 ### The Problem (Why Computers Make Mistakes)
-AI image generators draw a group of people standing together (ChatGPT DALL-E, Stable Diffusion, Midjourney). The computer gets "confused." It sees the words *"metallic magenta sequined boots"* and starts putting sparkly pink boots on **every woman in the picture**.
+AI image tools draw a group of people standing together. Those tools include ChatGPT DALL-E, Stable Diffusion and Midjourney. The computer gets "confused." It sees the words *"metallic magenta sequined boots"*. Then it puts sparkly pink boots on **every woman in the picture**.
 
 ### The Solution (The Law)
-Whenever you create an image with more than one character:
+Whenever you make an image with more than one character:
 1. Put the signature item **only** in the prompt for the character who owns it.
-2. Put the signature item into the **negative prompt (AVOID)** for **every other character in the scene**.
-3. If any other character wears it, the build fails immediately.
+2. Put the item in the **negative prompt (AVOID)** for **every other character in the scene**.
+3. If any other character wears it, the build fails at once.
 
 ---
 
@@ -83,7 +83,7 @@ Rule:
 
 ## 3. Andrej Karpathian Troubleshooting Tiers
 
-When a wardrobe collision or leak occurs, follow the 5-tier diagnostic ladder in order:
+A wardrobe clash or leak can happen. Follow the 5-tier ladder in order:
 
 | Tier | Level | Symptom / Signal | Action |
 | :--- | :--- | :--- | :--- |

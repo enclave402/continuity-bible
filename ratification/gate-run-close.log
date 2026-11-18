@@ -1,0 +1,30 @@
+# Closing re-run of the Phase 4 gates, 2026-11-18 18:44 EST
+# What this is: the evidence for the five closed fix directives.
+# How to read it: each block names the command and the exit code it returned.
+
+## CD1: continuity gate, all 22 rules
+CD1_EXIT=0
+ok   G22-retired-guard INV-022 [warn]
+continuity gate: pass (0 blocker, 0 warn, 0 info; failing on blocker and above)
+
+## CD2: npm test
+CD2_EXIT=0
+ℹ tests 497
+ℹ pass 497
+ℹ fail 0
+
+## CD3: npm run verify, with the continuity gate wired in last
+CD3_EXIT=0
+ok   G19-package-identity INV-019 [warn]
+ok   G20-relator-sync-ci INV-020 [warn]
+ok   G21-stories-covered INV-021 [warn]
+ok   G22-retired-guard INV-022 [warn]
+continuity gate: pass (0 blocker, 0 warn, 0 info; failing on blocker and above)
+
+## CD4: publication gate
+CD4_EXIT=0
+publication gate: pass (531 file(s), 16 patterns, 7 private term(s) from .private-terms)
+
+## CD5: self-explaining
+CD5_EXIT=0
+self-explaining: pass (256 parts; 195 explain themselves; 61 in the baseline, which only shrinks)

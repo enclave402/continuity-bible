@@ -25,7 +25,7 @@ canonical: true
 
 ## How it connects
 
-One popular editing model has a paper behind it. That paper measures a character drifting a little more with each edit in a row. It shows visible flaws after six edits. Going back to the card each time keeps every picture one step from the truth.
+A popular editing model has a paper behind it. The paper measures a character drifting a little more with each edit in a row. It shows clear flaws after six edits. Go back to the card each time, and each picture stays one step from the truth.
 
 **Source:** *FLUX.1 Kontext* ([arXiv 2506.15742](https://arxiv.org/abs/2506.15742), 2025) has finding `accp-15` in [research findings](../../../research/FINDINGS.jsonl). Its status is checked. The finding holds the paper's own measures of drift over edits in a row. It also holds the paper's note that many edits in a row add visible flaws.
 
