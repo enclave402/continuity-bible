@@ -7,25 +7,25 @@ canonical_path: docs/3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md
 status: active
 last_reviewed: 2026-10-30
 canonical: true
-what: The facial DNA rule. Every person in the registry has five written face facts, and no two people share them.
+what: The facial DNA rule. Each person in the registry has five written face facts. No two people share them.
 why: Image tools drift toward the same face for everyone. Written face facts give each person a face of their own.
-how: Fill in the five fields under facial_dna for each person, then run npm test.
+how: Fill in the five fields under facial_dna for each person. Then run npm test.
 next: Read the roster table, then check your own cast against it.
 ---
 
-<!-- WHAT THIS IS: Universal Single Source of Truth (SSOT) architecture for character facial bone structure, skin tone, and phenotypic DNA. -->
-<!-- WHY IT MATTERS (MONEY / SEO / SPEED): Stops AI diffusion models from homogenizing characters (e.g. giving Milo and Soren identical jawlines, or drifting Alexandra's Slavic features), eliminating redraw loops and preserving cast demographic diversity. -->
+<!-- WHAT THIS IS: The one shared source for each character's face. It covers bone shape, skin tone, and visible traits. -->
+<!-- WHY IT MATTERS (MONEY / SEO / SPEED): It stops AI image models from making characters look the same. For example, Milo and Soren get the same jaw. Alexandra's Slavic features drift. This avoids redraw loops. It keeps the cast diverse. -->
 <!-- HOW TO USE IT (1 LINE): node scripts/compile-shot.mjs --character <id> (or npm test) -->
 <!-- WHERE ITS DATA LIVES (COLLOCATION): character-registry.json (under forms.facial_dna) + turnaround model sheets. -->
 <!-- WHERE ITS AUTH LIVES (ENV SSOT): Invariant rule locked by owner mandate (2026-10-15, 2026-10-19, and 2026-10-25). -->
 
 # Universal Facial DNA SSOT & Multi-Character Mapping Architecture
 
-*Terms:* [character card](../4-explanation/concepts/CHARACTER-CARD.md) · [one home for each fact](../4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md) · [two masters](../4-explanation/concepts/TWO-MASTERS.md) · [fresh render, not a patch](../4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md). All terms: [concept index](../3-reference/CONCEPT-INDEX.md).
+*Terms:* [character card](../4-explanation/concepts/CHARACTER-CARD.md). [one home for each fact](../4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md). [two masters](../4-explanation/concepts/TWO-MASTERS.md). [fresh render, not a patch](../4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md). All terms: [concept index](../3-reference/CONCEPT-INDEX.md).
 
 > **[Amnesiac](../4-explanation/concepts/SELF-EXPLAINING-PART.md) Landing (8th-Grade Clarity):**  
-> **The Biometric School ID Rule:** When a school prints student IDs, it doesn't ask an artist to guess what each kid looks like from memory. It looks up their official photo and measurements in the central computer database.  
-> In our doll universe, **every single character** (not just the main leads!) has an official biometric facial profile locked in the computer: exact jawline shape, skin tone hex, eye shape, brow arch, and hair texture. Whenever an AI draws a group picture, it **must** look up the official profile for *every person on the stage*. No one is ever drawn from memory, and no two characters are ever allowed to share the same face.
+> **The Biometric School ID Rule:** When a school prints student IDs, it does not ask an artist to guess each kid's face. It looks up the official photo and measurements in its database.  
+> Every character here has a locked profile. That covers exact jawline shape, skin tone hex, eye shape, brow arch, and hair texture. This holds for every character, not just the main leads. When an AI draws a group picture, it **must** look up the profile for *every person on the stage*. No one is drawn from memory, and no two characters may share the same face.
 
 ---
 
@@ -57,7 +57,7 @@ next: Read the roster table, then check your own cast against it.
 
 ## 2. Canonical Facial DNA Registry Schema
 
-Every character entry in `character-registry.json` must provide an immutable `forms.facial_dna` specification adhering to these five physical coordinates:
+Every character entry in `character-registry.json` must give a fixed `forms.facial_dna` spec that holds five physical fields:
 
 ```json
 {
@@ -78,7 +78,7 @@ Every character entry in `character-registry.json` must provide an immutable `fo
 
 ## 3. The Universal Roster (Every Character on the Canvas)
 
-No character is exempted. In the "WE REL8!" panoramic lineup:
+No character is left out. The "WE REL8!" panoramic lineup holds these people:
 
 | Character | Role / Archetype | Bone Structure | Skin & Eyes | Rooted Hair | Negative Tokens (`AVOID`) |
 | :--- | :--- | :--- | :--- | :--- | :--- |

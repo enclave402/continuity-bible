@@ -7,16 +7,20 @@ canonical_path: docs/4-explanation/decisions/ADR-008-simulated-panel-checks.md
 status: active
 last_reviewed: 2026-10-19
 canonical: true
+what: This record adds three checks that make a simulated panel honest, and it picks no winner.
+why: A panel can quote words it never saw and report a typed number, so the checks test both.
+how: Run the four panel commands on the example, then point them at your own answer files.
+next: Read docs/2-how-to/HOW-TO-CHECK-A-SIMULATED-PANEL.md and run its commands on your own files.
 ---
 
 # ADR-008: simulated panel checks verify quotes, a no-read control and a paired difference, and do not decide the winner
 
 **Status:** accepted, 2026-10-19.
-**Deciders:** the public framework already ships scene records, editions and the edit round trip (ADR-006, ADR-007). ADR-007 left the simulated reader panel as the next element and said which text wins is the author's or their readers' call. This decision ships the checks that make a simulated panel honest, and leaves the rest of that element unbuilt.
+**Deciders:** the public framework already ships scene records, editions and the edit round trip (ADR-006, ADR-007). ADR-007 left the simulated reader panel as the next element. It said the author or their readers call which text wins. This decision ships the checks that make a simulated panel honest. It leaves the rest of that element unbuilt.
 
 ## Context
 
-A simulated panel is useful only when three things are true. The words a reader claims to have seen are in the text they were given. A reader who was not given the text cannot pass the quiz. The comparison of two texts uses the same readers on both, and the number in the report is the number the script just computed. None of those checks chooses a winner. Treating a simulated score as an audience, or typing a difference into a report, fails the point of the check.
+A simulated panel is useful only when three things are true. The words a reader claims to have seen are in the text they were given. A reader who was not given the text cannot pass the quiz. The test of two texts uses the same readers on both. And the number in the report is the number the script just computed. None of those checks picks a winner. A simulated score is not an audience. A typed difference is not a result. Either one fails the point of the check.
 
 ## Decision
 
@@ -27,7 +31,7 @@ A simulated panel is useful only when three things are true. The words a reader 
 
 ## Consequences
 
-A layperson can run the four commands in the how-to on the example and then point the same commands at their own answer files. An agent can prepare those files. It cannot make this script declare a winning text, and it cannot commit a report whose number was typed.
+A layperson can run the four commands in the how-to on the example. Then they can point the same commands at their own answer files. An agent can prepare those files. But it cannot make this script declare a winning text. And it cannot commit a report whose number was typed.
 
 ## Left out on purpose
 
@@ -35,4 +39,4 @@ Copying any private panel's reader files, names or measured prices into this rep
 
 ## Open loops
 
-A persona record (a dial position and a life, not a label) and a sandbox that shows one reader only its own folder, still to build, and still required to say simulated on every output. A price ladder and the four Van Westendorp questions, as their own element, after this one.
+A persona record (a dial position and a life, not a label) and a sandbox that shows one reader only its own folder. Both are still to build. Both must still say simulated on every output. A price ladder and the four Van Westendorp questions come later, as their own element.

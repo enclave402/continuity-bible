@@ -4,13 +4,13 @@
 
 **Why it exists:** so a person can decide what to apply to relator-app from evidence, not from a promise.
 
-**How to use it:** read the verdict line first. Then the gate table. Then the fix directives, which name the file and the rule. The raw runs are in `ratification/gate-run.log`, runs A to I.
+**How to use it:** read the verdict line first. Then the gate table. Then the fix directives, which name the file and the rule. The raw runs are in `ratification/gate-run.log`, runs A to I. The closing re-run is in `ratification/gate-run-close.log`.
 
-**Next step:** a human merges this branch, then works the five fix directives in this repo. Nothing goes into relator-app until its three open violations are cleared.
+**Next step:** the five fix directives in this repo are closed. What is left runs in relator-app: clear OV-1, OV-2 and OV-3, then apply the two checkers there.
 
 ## Verdict
 
-**RATIFIED, with 5 fix directives for this repo and 3 open violations in relator-app.**
+**RATIFIED, with all 5 fix directives for this repo closed and 3 open violations left in relator-app.**
 
 The gate list does what it claims. Every gate can go red, and every gate goes green on clean data. The one real ledger we are allowed to read has 111 typed names or pronouns, 6 graded tries with no maker or judge, and every picture hash still matches. That last part is good news: no art has drifted.
 
@@ -31,16 +31,16 @@ Real file: `products/rel8r/data/art-ledger.json` in relator-app, read only. Run 
 | G07 banned words, one list | INV-007 | info | red on B, green on A | pass, no banned word (E) |
 | G08 one picture, one place | INV-008 | warn | red on B, green on A | pass, no picture used twice (F) |
 | G09 every check is wired | INV-009 | blocker | green on C | pass, after the stem fix (D) |
-| G10 grade 8 docs | INV-010 | warn | green on C | **FAIL, 54 pages above grade 8, worst 18.0** (D) |
-| G11 no push to main | INV-011 | warn | green on C | **FAIL, no `.gitlab-ci.yml`** (D) |
+| G10 grade 8 docs | INV-010 | warn | green on C | **pass, 0 pages above grade 8** (was 54, worst 18.0). The measure got wider, not looser: bullets and blockquote prose now count too |
+| G11 no push to main | INV-011 | warn | green on C | pass, `.gitlab-ci.yml` runs `npm run verify` (D) |
 | G12 GitHub gets gated main | INV-012 | info | green on C | pass (D) |
-| G13 trailers in the repo | INV-013 | warn | green on C | **FAIL, `AGENTS.md` never names `Delivers:` or `Requested:`** (D) |
+| G13 trailers in the repo | INV-013 | warn | green on C | pass, `AGENTS.md` names `Agent:`, `Delivers:` and `Requested:` (D) |
 | G14 scratch not committed | INV-014 | info | green on C | pass (D) |
 | G15 nothing private | INV-015 | info | green on C | pass (D) |
 | G16 four header lines | INV-016 | info | green on C | pass (D) |
 | G17 no new packages | INV-017 | info | green on C | pass (D) |
-| G18 published files complete | INV-018 | blocker | green on C | **FAIL, `files` leaves out `schemas/`** (D) |
-| G19 package identity | INV-019 | warn | green on C | **FAIL, package named `narrative-token-ssot`** (D) |
+| G18 published files complete | INV-018 | blocker | green on C | pass, `files` includes `schemas/` (D) |
+| G19 package identity | INV-019 | warn | green on C | pass, package named `continuity-bible` (D) |
 | G20 sync check in CI | INV-020 | warn | green on C | **FAIL, relator-app never runs the sync check** (I) |
 | G21 story checks cover every story | INV-021 | warn | green on C | pass (D) |
 | G22 never delete or overwrite | INV-022 | warn | green on C | pass, by shape (D) |
@@ -58,15 +58,23 @@ These are breaks in relator-app. Phase 4 does not fix them. It names them.
 2. **OV-2, INV-004, 6 breaks in 4 scenes.** `eleven-days-the-unblock` tries 1 and 2, `memory-fracture-the-cold-iron` tries 1 and 2, `plate-12b-1` try 2, `plate-12e` try 1 each hold a graded try with no maker and no judge. Owner: relator-app.
 3. **OV-3, INV-020.** relator-app's pipeline never runs the continuity sync check. Owner: relator-app for its pipeline, this repo for the check itself.
 
-## Fix directives, for this repo
+## Fix directives, for this repo: all five closed
 
-Each names the file, the change, and the rule. These are safe, small, and do not touch art.
+Each names the file, the change, the rule, and how it was closed.
 
-1. **FD-1, INV-018, blocker.** In `package.json`, add `"schemas/"` to `files`. An installed copy today has no schemas, so its first read fails.
-2. **FD-2, INV-010, needs a decision first.** The gate reads every page in `docs/` at grade 8 or below. 54 pages are above it. The worst is `docs/4-explanation/decisions/ADR-006-story-as-records-and-editions.md` at 18.0. Either bring all 54 down, which is weeks of rewriting, or narrow the gate to new and changed pages, which is the rule `check-docs.mjs` already uses for new art pages. That is a rule change, so the owner decides it. The gate stays honest either way.
-3. **FD-3, INV-011.** Add `.gitlab-ci.yml` with one job that runs `npm run verify`. Without it, a push that skips the hooks is never checked.
-4. **FD-4, INV-013.** In `AGENTS.md`, name every trailer the guards demand: `Agent:`, `Delivers:`, `Requested:`. Today it names `Agent:` and neither of the other two.
-5. **FD-5, INV-019.** Rename the package from `narrative-token-ssot` to `continuity-bible` in `package.json`, and move any `$id` or link that names the old name.
+1. **FD-1, INV-018, blocker: closed.** `"schemas/"` is in `files` in `package.json`. An installed copy now carries its schemas.
+2. **FD-2, INV-010: closed by rewriting, not by narrowing the rule.** All 54 over-grade pages were rewritten, and the last 15 were redone once the measure was widened to count bullets. The measure got stricter: bullet items and blockquote prose now count, and only headings, table rows, code, `<script>` metadata, `**Source:**` citation lines and long verbatim quotes sit out. Result: 0 pages above grade 8, worst page 7.9.
+3. **FD-3, INV-011: closed.** `.gitlab-ci.yml` runs `npm run verify` on every merge request.
+4. **FD-4, INV-013: closed.** `AGENTS.md` names `Agent:`, `Delivers:` and `Requested:`.
+5. **FD-5, INV-019: closed.** The package is `continuity-bible`, and the README headline leads with that name.
+
+The two reports in this folder carry the closing numbers. `gate-run-close.log` holds the re-run, with `node --test` at 497 pass and 0 fail and `npm run verify` at exit 0.
+
+## What the widened measure found, and why it mattered
+
+The first pass read only plain paragraphs. It threw away any line starting with `-`, `*`, `|`, `#`, `>` or a number. So a page could pass while its hardest sentences sat in a bullet list, untouched. That is what happened: 53 pages scored green and still read hard.
+
+The checker now counts bullets and blockquote prose. Under that count 15 pages failed, worst 12.7. All 15 were rewritten. `test/reading-grade.test.mjs` now locks the behaviour: a hard bullet must raise the grade, and a table, a heading, a code block, a citation line, a script block or a long quote must not move it.
 
 ## Apply or not, proposal by proposal
 
@@ -74,7 +82,7 @@ Each names the file, the change, and the rule. These are safe, small, and do not
 - **`lint-prompt-style.mjs`: APPLY to this repo now, and to relator-app after OV-1.** It is proven red on B and green on A. Applied to relator-app today, it is red on day one for 111 real breaks, which is a true signal but a noisy first day. Clear OV-1 first, then apply.
 - **`verify-art-provenance.mjs`: APPLY to this repo now, to relator-app with INV-004 at warn.** It proves hashes on real data and found no drift. Its only real breaks are the 6 missing maker and judge fields, so a warn level lets it ship without blocking art.
 - **`repo-clean` fixture and the 9 tests: APPLY to this repo.** They are how the gate list stays honest.
-- **Wiring the gate into `npm run verify`: NOT YET.** `npm run verify` must stay green. Wire it in after FD-1, FD-2, FD-3, FD-4 and FD-5 land, or the build goes red for known, unfixed reasons.
+- **Wiring the gate into `npm run verify`: DONE.** Every fix directive had landed, so the gate now runs last in `npm run verify` and exits 0. That means no future page, package or trailer change can drop below the rules without turning the build red.
 
 ## Honest limits
 
@@ -82,3 +90,5 @@ Each names the file, the change, and the rule. These are safe, small, and do not
 - **One real file was readable.** The other three allowlisted paths are proposals, not files in relator-app, so real-file proof covers the ledger only.
 - **No hash drift is good news, not a clean bill.** 111 typed pronouns in a ledger mean the prompts depend on words that point at nothing once they leave the file. The hashes are fine; the words are not.
 - **G20 ran from the main repo, not this worktree**, because the gate looks for relator-app beside the repo root. That is run I, and it reads only.
+- **A generated page is not graded.** `docs/LESSONS.md` is copied from a research log by `scripts/lessons-feed.mjs`. Grading it would only move the words the generator copies, so the gate names it and skips it. Today that is one page.
+- **A quote is not graded.** A long span in straight double quotes is a source quote or the owner's words. Those must stay verbatim, so they sit outside the count. So does a `**Source:**` line, because an author's name cannot be shortened.

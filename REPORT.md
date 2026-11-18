@@ -6,7 +6,7 @@
 
 **How to use it:** read the checklist. Then read the verdict in `ratification/RATIFICATION-REPORT.md`. The raw runs are in `ratification/gate-run.log`.
 
-**Next step:** merge this branch, then work the five fix directives in this repo. relator-app stays untouched until its three open violations are cleared.
+**Next step:** the five fix directives in this repo are closed and the gate runs in `npm run verify`. relator-app stays untouched until its three open violations are cleared.
 
 **Phase:** 4 of 4 | **Branch:** `hermes/continuity-bible-phase-4` | **Worktree:** `.worktrees/hermes-phase-4` | **Mode:** read and report
 
@@ -15,9 +15,9 @@
 | # | Deliverable | Path | State |
 | --- | --- | --- | --- |
 | 1 | Raw gate runs, A to I | `ratification/gate-run.log` | PASS, every exit code recorded |
-| 2 | Ratification report | `ratification/RATIFICATION-REPORT.md` | PASS, 22 gates, 3 open violations, 5 fix directives |
+| 2 | Ratification report | `ratification/RATIFICATION-REPORT.md` | PASS, 22 gates, 3 open violations in relator-app, 5 fix directives all closed |
 | 3 | This report | `REPORT.md` | PASS |
-| 4 | `npm run verify` exits 0 | run G in the log, and re-run after the fixes | PASS, `G_EXIT=0`, then 486 of 486 |
+| 4 | `npm run verify` exits 0 | run G in the log, and the closing run in `ratification/gate-run-close.log` | PASS, `G_EXIT=0`, then 497 of 497 |
 | 5 | Publication gate passes | run H in the log | PASS, `H1_EXIT=0`, `H2_EXIT=0` |
 
 ## Phase 3 loops, closed in this same session
@@ -35,7 +35,20 @@ Phase 3 was left with one wrong check. It is fixed, and the fix is committed on 
 - **No art has drifted.** Every picture hash in the real relator-app ledger still matches its file. That is the best news in this phase.
 - **The words have drifted.** 111 typed names or pronouns sit in 57 scenes, and 6 graded tries name no maker and no judge.
 - **relator-app's pipeline never runs the sync check** (INV-020).
-- **This repo has 5 breaks of its own**, all listed as fix directives: a missing `schemas/` in `files`, 54 doc pages above reading grade 8 (worst 18.0), no CI file, two trailers not named in `AGENTS.md`, and the old package name.
+- **This repo had 5 breaks of its own**, all listed as fix directives: a missing `schemas/` in `files`, 54 doc pages above reading grade 8 (worst 18.0), no CI file, two trailers not named in `AGENTS.md`, and the old package name. All five are now closed, and the closing evidence is in `ratification/gate-run-close.log`.
+
+## Closing run: the five fix directives, done
+
+This section replaces the "5 breaks of its own" finding with its result. Every number below comes from a command that was run, and the output is in `ratification/gate-run-close.log`.
+
+- **FD-1 closed.** `schemas/` is in `files`. The published list now matches what an installed copy reads.
+- **FD-2 closed by rewriting, not by loosening the rule.** All 54 pages were rewritten. Then the measure was widened, because the first version skipped every bullet: a page could pass while its hard sentences sat in a list, untouched. With bullets counted, 15 pages failed again, worst 12.7. All 15 were rewritten. Today: 0 pages above grade 8, worst page 7.9.
+- **FD-3 closed.** `.gitlab-ci.yml` runs `npm run verify` on every merge request.
+- **FD-4 closed.** `AGENTS.md` names `Agent:`, `Delivers:` and `Requested:`.
+- **FD-5 closed.** The package is `continuity-bible`, and `README.md` leads with that name.
+- **The gate is wired in.** `verify-continuity` now runs last inside `npm run verify`, so a later change cannot quietly drop below these rules.
+
+A new test file, `test/reading-grade.test.mjs`, holds the measure itself: a hard bullet or blockquote must raise the grade, and a heading, table row, code block, citation line, script block or long quote must not move it. The suite is 497 tests, all passing.
 
 ## Deviations
 
@@ -75,7 +88,7 @@ One earlier test failed and was fixed in Phase 3, before this phase started: the
 | Cost | $0.00 |
 | Wall clock | 17:26 to 17:29 EST, about 3 minutes |
 | Gate runs | 9, A to I |
-| Tests | 486 pass, 0 fail |
+| Tests | 497 pass, 0 fail |
 | Commits | 3 on `hermes/continuity-bible-phase-4`, plus 1 closing Phase 3 |
 
 The token and turn fields are empty because the spec asks for them from an SDK result object, and this run has none. A made-up number would be worse than none.
@@ -89,4 +102,4 @@ The token and turn fields are empty because the spec asks for them from an SDK r
 
 ## Close the loop
 
-Next action: merge this branch, then do FD-1 to FD-5 in this repo, then wire `verify-continuity` into `npm run verify`. After that, clear OV-1 and OV-2 in relator-app and apply the two checkers there.
+Next action: clear OV-1, OV-2 and OV-3 in relator-app, then apply `lint-prompt-style.mjs` and `verify-art-provenance.mjs` there. In this repo the phases are closed: FD-1 to FD-5 done, and `verify-continuity` now runs inside `npm run verify`.

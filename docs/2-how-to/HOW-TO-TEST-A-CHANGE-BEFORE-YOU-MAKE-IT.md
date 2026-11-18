@@ -7,15 +7,19 @@ canonical_path: docs/2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md
 status: active
 last_reviewed: 2026-10-19
 canonical: true
+what: A guide to testing a change to your story's words before it reaches your files.
+why: A change written straight into the records cannot be compared or undone.
+how: Name a variant, test it on readers, then let the machine write the winner back.
+next: Read VARIANTS-AND-THE-APPLIED-RECORD.md for every field of a variant.
 ---
 
 # How to test a change to the words before you make it, and let the machine write the winner back
 
-Outcome: you can try a change to your story's words on readers before it touches your files, and when a version wins, the machine writes exactly that version into your records, names as tokens, and proves it did. An AI can propose and test as much as it likes; it never writes a new spread into your story. A spread the tests say the story needs becomes a labelled empty place, with the draft kept beside it, until you write it. Field by field: [Variant names and the applied record](../3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md). Why it is built this way: [ADR-007](../4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md).
+Outcome: you can try a change to your story's words on readers before it touches your files. When a version wins, the machine writes exactly that version into your records. Names stay as tokens, and the machine proves it wrote them. An AI can propose and test as much as it likes. It never writes a new spread into your story. A spread the tests say the story needs becomes a labelled empty place, with the draft kept beside it, until you write it. Field by field: [Variant names and the applied record](../3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md). Why it is built this way: [ADR-007](../4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md).
 
-This page uses the repository's own example story, `examples/story`, so every command runs as written from the repository folder (the one with `scripts/` in it). It assumes you have read [how the story is kept as records and editions](HOW-TO-REORDER-AND-RETIRE-SPREADS.md): a story folder with `scenes.json`, `editions/`, `art/` and `built/`. The last section says how to set up your own.
+This page uses the repository's own example story, `examples/story`. So every command runs as written from the repository folder (the one with `scripts/` in it). It assumes you have read [how the story is kept as records and editions](HOW-TO-REORDER-AND-RETIRE-SPREADS.md): a story folder with `scenes.json`, `editions/`, `art/` and `built/`. The last section says how to set up your own.
 
-Three words first. A **variant** is a named change to the story's text, kept in `variants.json` in the story folder: replace a phrase in one spread, or in every spread; leave a spread out; put one line to the reader above the first spread; add a spread from a draft. It is applied to the text a reader meets, never to your records, so the text a reader tested can always be made again from the variant's name. **base** is the text as the records are now. A **slot** is a spread the story has a place for and no words in yet; its name starts with `new-`.
+Three words first. A **variant** is a named change to the story's text, kept in `variants.json` in the story folder. It can replace a phrase in one spread, or in every spread. It can leave a spread out. It can put one line to the reader above the first spread. It can add a spread from a draft. It is applied to the text a reader meets, never to your records. So the text a reader tested can always be made again from the variant's name. **base** is the text as the records are now. A **slot** is a spread the story has a place for and no words in yet. Its name starts with `new-`.
 
 ## 1. See the variants, and read the text two ways
 
@@ -50,9 +54,9 @@ Each variant is a few lines in `examples/story/variants.json`. The first one rea
 }
 ```
 
-Names in a variant are tokens, like everywhere else in this repository (`{{sam-hayes}}`, never Sam); the machine puts the name in before it looks for the phrase. `"in"` is a spread's slug, `"every spread"`, or `"one spread"`, which means exactly one spread must hold the phrase, and the variant fails if none or several do, so a phrase that moved does not change the wrong page by accident.
+Names in a variant are tokens, like everywhere else in this repository (`{{sam-hayes}}`, never Sam). The machine puts the name in before it looks for the phrase. `"in"` is a spread's slug, `"every spread"`, or `"one spread"`. `"one spread"` means exactly one spread must hold the phrase. The variant fails if none or several do. So a phrase that moved does not change the wrong page by accident.
 
-Now make the two texts you will compare. Both go to files in the repository folder; you delete them at the end.
+Now make the two texts you will compare. Both go to files in the repository folder. You delete them at the end.
 
 ```bash
 node scripts/story-variants.mjs render examples/story sam-first base > base.txt
@@ -62,13 +66,13 @@ node scripts/story-variants.mjs render examples/story sam-first base > base.txt
 node scripts/story-variants.mjs render examples/story sam-first night-in-the-time-line+shorter-porch > night.txt
 ```
 
-The `+` joins two variants: the steps of the first, then the second. `base.txt` is the same text as `examples/story/built/sam-first.txt`. `night.txt` is the story as a reader would meet it with both changes made, and nothing in `examples/story` has changed.
+The `+` joins two variants: the steps of the first, then the second. `base.txt` is the same text as `examples/story/built/sam-first.txt`. `night.txt` is the story as a reader would meet it with both changes made. Nothing in `examples/story` has changed.
 
 ## 2. Measure it
 
-The machine does not judge the words. It makes the two texts exactly, and it makes sure the words you ship are the words that were tested. The judging is yours, or your readers': give `base.txt` and `night.txt` to two people who have not read the story, or paste each into a browser chatbot in a fresh conversation with the same question after it (for instance: "You are reading this cold. After spread 2, do you know what night it is and how long she has waited? Answer in two sentences, then say which line told you."). Ask the same question of both texts, and write down which name won and why. Three readers are better than one; the same reader seeing both texts in one conversation is worse than none, because the second text is read with the first in mind.
+The machine does not judge the words. It makes the two texts exactly. It makes sure the words you ship are the words that were tested. The judging is yours, or your readers'. Give `base.txt` and `night.txt` to two people who have not read the story. Or paste each into a browser chatbot in a fresh conversation, with the same question after it. One example question: "You are reading this cold. After spread 2, do you know what night it is and how long she has waited? Answer in two sentences, then say which line told you." Ask the same question of both texts. Write down which name won and why. Three readers are better than one. The same reader seeing both texts in one conversation is worse than none. The second text is read with the first in mind.
 
-If you want a tested text to stand as the record of what the readers saw, keep the file: the next step takes it and refuses to write anything else.
+If you want a tested text to stand as the record of what the readers saw, keep the file. The next step takes it and refuses to write anything else.
 
 ## 3. See exactly what would change
 
@@ -93,7 +97,7 @@ spread 3 of 5: across-town: 1 line(s) out, 1 in
   + TIME: Thursday night, 11:55 PM
 ```
 
-Three spreads hold "Thursday, " and all three change; the morning spreads do not. If a step cannot do what it says (the phrase is in no spread, or in two when you said one, or the slug is misspelled), the command stops and names the variant, the step and the fix, and nothing renders.
+Three spreads hold "Thursday, " and all three change. The morning spreads do not. A step may fail to do what it says. The phrase may be in no spread, or in two when you said one. The slug may be misspelled. Then the command stops and names the variant, the step and the fix. Nothing renders.
 
 ## 4. Write the winner back
 
@@ -113,7 +117,7 @@ story-variants: verified: sam-first renders equal to the tested text: 5 spreads 
 story-variants: next: node scripts/story.mjs check examples/story, then commit the story folder
 ```
 
-What happened, in order. The machine first checked that every record of the story reads back from its own built text (if a record could not, it would stop here and say which). It made the tested text again from the variant's name and compared it with `night.txt`; had they differed, because the records or the variant changed since the test, it would have stopped. Then it read each spread of the tested text back into its fields, found the four that differ from the records, put the names back as tokens and checked that the tokens render to the tested words again, wrote only those four fields, rebuilt `built/` for both editions, and read the written records back one more time: the gate is that they render equal to the tested text spread for spread. Last it ran the names gate on the result. Had any of that failed, every file would have been put back as it was.
+What happened, in order. First the machine checked that every record of the story reads back from its own built text. If a record could not, it would stop here and say which. It made the tested text again from the variant's name and compared it with `night.txt`. Had they differed, because the records or the variant changed since the test, it would have stopped. Then it read each spread of the tested text back into its fields. It found the four that differ from the records. It put the names back as tokens. It checked that the tokens render to the tested words again. It wrote only those four fields. It rebuilt `built/` for both editions. It read the written records back one more time. The gate is that they render equal to the tested text spread for spread. Last it ran the names gate on the result. Had any of that failed, every file would have been put back as it was.
 
 The records changed by exactly those lines (`git diff examples/story/scenes.json` shows them):
 
@@ -127,7 +131,7 @@ The records changed by exactly those lines (`git diff examples/story/scenes.json
 +      "time": "Thursday night, 11:50 PM",
 ```
 
-The names are tokens in the file, as they were; the paragraph that did not change is byte for byte what it was. `examples/story/variants-applied.json` now holds one entry: the variant, the edition, the four fields, the check that passed, and the name of the tested file. It is the record of what the machine did to your words and why. Run the story's checks and commit the folder:
+The names are tokens in the file, as they were. The paragraph that did not change is byte for byte what it was. `examples/story/variants-applied.json` now holds one entry: the variant, the edition, the four fields, the check that passed, and the name of the tested file. It is the record of what the machine did to your words and why. Run the story's checks and commit the folder:
 
 ```bash
 node scripts/story.mjs check examples/story
@@ -140,11 +144,11 @@ check-story-retired: pass (1 scene(s) retired in every edition with their record
 story: pass (6 scenes, 2 editions: built output current, every picture accounted for, nothing deleted)
 ```
 
-From now on `base` is the new text; the variant you applied is done and can be deleted from `variants.json`, or kept as a note of what was tried. `--tested` is optional: without it the apply step writes what the variant renders now, which is the right thing when you tested a moment ago from the same records.
+From now on `base` is the new text. The variant you applied is done. You can delete it from `variants.json`, or keep it as a note of what was tried. `--tested` is optional. Without it the apply step writes what the variant renders now. That is right when you tested a moment ago from the same records.
 
 ## 5. A spread the tests want is a slot, not a page
 
-Now the other kind of change. The `the-hallway` variant adds a spread between the porch and the kitchen from a draft, and `rest-the-workshop` leaves the night-time workshop out. Test them together:
+Now the other kind of change. The `the-hallway` variant adds a spread between the porch and the kitchen from a draft. `rest-the-workshop` leaves the night-time workshop out. Test them together:
 
 ```bash
 node scripts/story-variants.mjs diff examples/story sam-first the-hallway+rest-the-workshop
@@ -180,7 +184,7 @@ story-variants: verified: sam-first renders equal to the tested text: 5 spreads 
 story-variants: next: node scripts/story.mjs check examples/story, then commit the story folder; the slot waits for your words
 ```
 
-The dropped spread was retired in both editions and its picture parked with the variant's name as the reason, exactly as if you had done it by hand. The added spread was not written. In its place the story now has a slot:
+The dropped spread was retired in both editions. Its picture was parked with the variant's name as the reason. That is exactly as if you had done it by hand. The added spread was not written. In its place the story now has a slot:
 
 ```bash
 node scripts/story.mjs list examples/story
@@ -198,7 +202,7 @@ the-text-sent             5          5           The text, sent
 new-the-hallway           2          3           (slot: not written yet; the words are the author's)
 ```
 
-Its place is held in both editions (after the porch, wherever the porch is), and the built text says so where a reader would meet it:
+Its place is held in both editions (after the porch, wherever the porch is). The built text says so where a reader would meet it:
 
 ```text
 === SPREAD 2 OF 5 ===
@@ -206,9 +210,9 @@ SLOT: new-the-hallway
 This spread is not written yet: its words are the author's. The draft that was tested is a note on its record, and nothing of it is printed.
 ```
 
-In `examples/story/scenes.json` the slot's record holds two notes and no fields: `_slot` (which variant made it, when, after which spread, and its position in each edition) and `_draft` (the draft as it was tested, names as tokens). The same draft is quoted under `left` in `variants-applied.json`, so your to-do list and the record agree.
+In `examples/story/scenes.json` the slot's record holds two notes and no fields. `_slot` says which variant made it, when, after which spread, and its position in each edition. `_draft` holds the draft as it was tested, names as tokens. The same draft is quoted under `left` in `variants-applied.json`. So your to-do list and the record agree.
 
-**When you write it.** Open `scenes.json`, read the draft, and write the spread yourself, in your words, as a scene record: give it its real name (rename `new-the-hallway` to `the-hallway`, in `scenes.json` and in both editions' `order`), fill in `title`, `picture`, `time`, `layout`, `art`, `paragraphs` and `dialogue`, add its picture to `art/`, and delete the notes if you like. Then build and check as always. The `new-` prefix is what makes it a slot; renaming it is how you say the words are yours.
+**When you write it.** Open `scenes.json`, read the draft, and write the spread yourself, in your words, as a scene record. Give it its real name: rename `new-the-hallway` to `the-hallway`, in `scenes.json` and in both editions' `order`. Fill in `title`, `picture`, `time`, `layout`, `art`, `paragraphs` and `dialogue`. Add its picture to `art/`. Delete the notes if you like. Then build and check as always. The `new-` prefix is what makes it a slot. Renaming it is how you say the words are yours.
 
 **If words are typed into a slot.** Say an AI, or you in a hurry, writes `paragraphs` into `new-the-hallway` without renaming it. Every story command refuses to load the story:
 
@@ -216,7 +220,7 @@ In `examples/story/scenes.json` the slot's record holds two notes and no fields:
 examples/story/scenes.json: new-the-hallway is a slot (its slug starts with new-), and a slot's words are the author's, but paragraphs is filled in. Fix: if the words are yours, give the spread its real name: rename new-the-hallway to a slug without new- here and in every edition, and fill in title, picture, time, layout and art; if they are a draft, keep it under _draft and take paragraphs out
 ```
 
-The same goes for a title or a picture sentence typed into a slot: a slot holds notes only.
+The same goes for a title or a picture sentence typed into a slot. A slot holds notes only.
 
 ## 6. What an AI may never write into your story
 
@@ -236,7 +240,7 @@ Then delete `examples/story/variants-applied.json`, `base.txt` and `night.txt`, 
 
 ## 8. Your own story
 
-In your story folder (the `book/` from the records how-to), write `variants.json` with a `variants` map like the example's, one entry per change you want to test, names as tokens. Tell the names gate about it in `character-registry.json`, next to the story's other token sources:
+In your story folder (the `book/` from the records how-to), write `variants.json` with a `variants` map like the example's. Use one entry per change you want to test, names as tokens. Tell the names gate about it in `character-registry.json`, next to the story's other token sources:
 
 ```json
 "token_sources": [

@@ -7,9 +7,9 @@ canonical_path: docs/3-reference/AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md
 status: active
 last_reviewed: 2026-11-01
 canonical: true
-what: A rule that keeps handheld tools and screens turned toward the character who uses them.
-why: Image models turn phones and books around to face the camera like backward signs.
-how: Follow the two plain tests for eye line and desk tables when writing prompts.
+what: A rule that keeps hand-held tools and screens turned toward the person who uses them.
+why: Image models turn phones and books around to face the camera. They look like backward signs.
+how: Use the two plain tests for eye line and desk tables when you write prompts.
 next: Check your scene pictures with node scripts/check-affordance.mjs.
 aliases:
   - "[Deictic-Intrinsic Affordance Projection Standard]"
@@ -20,32 +20,32 @@ aliases:
 # The Who-Is-Using-It Rule: How to Keep Props, Phones, and Books Facing the Character
 
 > **The [Amnesiac](../4-explanation/concepts/SELF-EXPLAINING-PART.md) Rule (Andrej Karpathy Standard):**  
-> *"If a creator, buyer, or new AI agent wakes up with zero memory and lands on this page, they must understand within thirty seconds what failure mode this rule stops, why it happens, and how to write a prompt that never breaks it."*
+> *"If a creator, buyer or new AI agent wakes up with no memory and lands on this page, they must know three things within thirty seconds. What failure this rule stops. Why it happens. How to write a prompt that never breaks it."*
 
 ---
 
 ## 1. What This Is
-This rule makes sure that whenever a character holds a phone, reads a book, or writes a note in a story picture, the object is turned toward **them**, not turned around to face the camera like a backward billboard.
+A character holds a phone. A character reads a book. A character writes a note in a story picture. The object must turn toward **them**. It must not face the camera like a backward billboard.
 
 ---
 
 ## 2. Why It Matters (The Mistake It Stops)
-When AI image generators (like ChatGPT or DALL-E) draw a character with a smartphone or an open notebook, the computer almost always makes a silly mistake:
-* **The Backwards Phone:** It draws the phone screen and keyboard facing *us* (the audience), while the character sits behind the phone typing blind on the back of the case.
-* **The Upside-Down Notebook:** It draws the handwriting and bullet points right-side-up for *us*, which means the person sitting across the table would have to be writing upside-down underneath the line.
+AI image tools draw a character with a phone or an open book. ChatGPT and DALL-E are two. The tool almost always makes a silly mistake:
+* **The Backwards Phone:** It draws the phone screen and keyboard facing *us*. That means the audience. The character sits behind the phone. They type blind on the back of the case.
+* **The Upside-Down Notebook:** It draws the writing and the bullet points right-side-up for *us*. The person across the table would then write upside-down. Their hand would sit under the line.
 
-In real life, tools belong to the person using them. If the picture ignores the person in the room just to show off the screen to the audience, the illusion breaks and the scene feels fake.
+Tools belong to the person using them. A picture may ignore that person. It may do so to show the screen to us. Then the illusion breaks. The scene feels fake.
 
 ---
 
 ## 3. How to Use It (The Two Plain-English Tests)
 
-Whenever you stage or prompt a scene with a handheld item or open document, run these two tests:
+Your scene may have a hand-held item. It may have an open page. Run these two tests:
 
 ### Test 1: The Eyeline Test (Phones and Screens)
-* **The Question:** Can the character actually see what they are touching?
-* **The Rule:** If a character is looking at a phone or tablet, the screen must point toward their eyes. 
-* **If you want the audience to see the screen too (The Cheated-Out Turn):** Angle the phone halfway (a 45-degree angle) so both the character and the camera can see it at the same time. The top speaker of the phone must still point toward the character's chin, and the bottom edge with the keyboard must sit naturally between their thumbs.
+* **The Question:** Can the character really see what they touch?
+* **The Rule:** If a character looks at a phone or a tablet, the screen must point toward their eyes. 
+* **If you want the audience to see the screen too (The Cheated-Out Turn):** Angle the phone half way, at a 45-degree angle. Then the character and the camera both see it. The top speaker must still point toward the character's chin. The bottom edge holds the keyboard. It sits between their thumbs.
 
 ```text
 CORRECT CHEATED-OUT PHONE GEOMETRY (Side View):
@@ -67,12 +67,12 @@ CORRECT CHEATED-OUT PHONE GEOMETRY (Side View):
 
 ### Test 2: The Table Test (Notebooks, Letters, and Papers)
 * **The Question:** Who opened the book?
-* **The Rule:** If a character is sitting across a desk from the camera writing in a notebook, the notebook belongs to them, not to the viewer.
+* **The Rule:** A character sits across a desk from the camera. They write in a notebook. The notebook belongs to them. It does not belong to the viewer.
 * **The Physics:**
-  1. The top of the notebook page (the page header) is closest to the writer.
-  2. The bottom of the notebook page faces the camera.
-  3. The handwriting flows from the writer's seat—which means to the person holding the camera across the table, the handwriting appears **upside-down (flipped 180 degrees)**.
-  4. The bullet points sit on the writer's left, not the viewer's left.
+  1. The top of the page, the page head, sits closest to the writer.
+  2. The bottom of the page faces the camera.
+  3. The handwriting flows from the writer's seat. So the person holding the camera across the table sees it **upside-down (flipped 180 degrees)**.
+  4. The bullet points sit on the writer's left. They do not sit on the viewer's left.
 
 ```text
 CORRECT TABLETOP NOTEBOOK GEOMETRY (Top-Down Desk View):
@@ -92,17 +92,17 @@ CORRECT TABLETOP NOTEBOOK GEOMETRY (Top-Down Desk View):
 
 ## 4. Technical Index & Engineering Taxonomy (For SEO and Code Verification)
 
-For software engineers, vision-model linters, and technical audits, the plain-English rules above map directly to established physical, mathematical, and cinematographic standards:
+These rules also help software engineers and vision-model linters. They map to older standards. Those standards come from physics, math and film:
 
-* `[Intrinsic (Egocentric) Frame of Reference]`: The coordinate system ($X_{\text{ego}}, Y_{\text{ego}}, Z_{\text{ego}}$) anchored to the character's anatomical center and sightline ($\vec{V}_{\text{gaze}}$).
-* `[Deictic (Allocentric) Frame of Reference]`: The coordinate system ($X_{\text{cam}}, Y_{\text{cam}}, Z_{\text{cam}}$) anchored to the camera sensor.
-* `[Deictic Projection Error / Perspective Collapse]`: The failure mode where a generative model maps an object's operational surface directly to the camera sensor rather than the character's body frame.
-* `[Affordance Inversion]`: When interactive controls (buttons, keyboards, writing surfaces) face $180^\circ$ away from the actor attempting to actuate them, violating ecological affordance theory (Gibson / Norman).
-* `[Gaze-Normal Condition]`: The geometric proof $\vec{V}_{\text{gaze}} \cdot \vec{N}_{\text{surface}} < 0$, requiring the character's gaze vector and the surface normal of an opaque tool to oppose each other.
-* `[Cheated-Out Staging / Three-Quarter Turn]`: The theatrical and cinematographic technique of angling an actor or prop at an intermediate oblique vector ($30^\circ$–$45^\circ$) to allow simultaneous observation by both actor and lens without flattening the plane.
-* `[Baseline Inversion]`: The typographic contradiction where text viewed from the opposite side of a desk places the baseline above the glyphs rather than beneath them, forcing the writer to write suspended beneath the line.
-* `[Leading vs. Trailing Margin Chirality]`: In Left-to-Right (LTR) orthography, bullets anchor to the leading margin; viewing the page from $180^\circ$ swaps leading and trailing margins across the $Y$-axis.
-* `[Codicological Head-to-Foot Asymmetry]`: The anatomical reality of a bound codex/notebook where the head (spine headband and ribbon marker anchor) must originate from the side opened by the reader.
+* `[Intrinsic (Egocentric) Frame of Reference]`: The frame ($X_{\text{ego}}, Y_{\text{ego}}, Z_{\text{ego}}$) sits on the character's anatomical center. It follows their sightline ($\vec{V}_{\text{gaze}}$).
+* `[Deictic (Allocentric) Frame of Reference]`: The frame ($X_{\text{cam}}, Y_{\text{cam}}, Z_{\text{cam}}$) sits on the camera sensor.
+* `[Deictic Projection Error / Perspective Collapse]`: The failure mode where a generative model maps a thing's working face to the camera sensor. It should map it to the character's body frame instead.
+* `[Affordance Inversion]`: When the controls (buttons, key pads, writing faces) point $180^\circ$ away from the person trying to use them. This breaks ecological affordance theory (Gibson / Norman), the study of what a thing invites you to do.
+* `[Gaze-Normal Condition]`: The proof $\vec{V}_{\text{gaze}} \cdot \vec{N}_{\text{surface}} < 0$. It asks the character's gaze and the surface normal of a solid tool to point apart.
+* `[Cheated-Out Staging / Three-Quarter Turn]`: The stage and film trick of angling a person or prop at $30^\circ$–$45^\circ$. Then the actor and the lens both see it. The plane does not go flat.
+* `[Baseline Inversion]`: A type clash. Text seen from the far side of a desk puts the baseline above the letters. That forces the writer to write under the line.
+* `[Leading vs. Trailing Margin Chirality]`: In Left-to-Right (LTR) writing, bullets sit at the leading margin. Seen from $180^\circ$, leading and trailing margins swap across the $Y$-axis.
+* `[Codicological Head-to-Foot Asymmetry]`: A bound codex has a head and a foot. The head (spine headband and ribbon marker) must start on the side the reader opens.
 
 ---
 

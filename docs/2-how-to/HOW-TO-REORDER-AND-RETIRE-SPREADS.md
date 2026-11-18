@@ -7,15 +7,19 @@ canonical_path: docs/2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md
 status: active
 last_reviewed: 2026-10-19
 canonical: true
+what: A guide to moving, reordering and retiring spreads without losing words or pictures.
+why: Numbered pages turn a move into a rewrite, and a retirement into a quiet delete.
+how: Keep each spread as a record, keep the order in an edition, then run the checks.
+next: Run the first command in section 1 to see where every spread sits.
 ---
 
 # How to retire a spread without losing it, and tell the same story in two orders
 
-Outcome: your story is a set of records, not a stack of pages. Each spread (the picture and the words a reader meets at one time) is written once, in one file, with no number on it. A reading order is a separate list of those records' names. So you can move a spread, open the book on a different character, or take a spread out of the book without deleting anything, and every page that is built from the records follows. Three checks stop the three ways this goes wrong: a built page that no longer matches the records, a picture that is lost or kept by accident, and a retirement that quietly became a deletion. Field by field: [Scene and edition fields](../3-reference/SCENE-AND-EDITION-FIELDS.md). Why it is built this way: [ADR-006](../4-explanation/decisions/ADR-006-story-as-records-and-editions.md).
+Outcome: your story is a set of records, not a stack of pages. Each spread (the picture and the words a reader meets at one time) is written once in one file. It has no number on it. A reading order is a separate list of those records' names. So you can move a spread, open the book on a different character, or take a spread out of the book without deleting anything. Every page built from the records follows. Three checks stop the three ways this goes wrong. One: a built page that no longer matches the records. Two: a picture that is lost or kept by accident. Three: a retirement that quietly became a deletion. Field by field: [Scene and edition fields](../3-reference/SCENE-AND-EDITION-FIELDS.md). Why it is built this way: [ADR-006](../4-explanation/decisions/ADR-006-story-as-records-and-editions.md).
 
-This page uses the repository's own example story, `examples/story`, so every command runs as written from the repository folder (the one with `scripts/` in it). The last section says how to set up the same files for your own story.
+This page uses the repository's own example story, `examples/story`. So every command runs as written from the repository folder (the one with `scripts/` in it). The last section says how to set up the same files for your own story.
 
-Three words first. A **scene record** is one spread's title, words, picture description and picture files, kept under a short name called its **slug** (`the-porch`). An **edition** is one reading order: a list of slugs. A story can have several editions and the records never change between them. A **retired** scene is one that an edition reads nowhere; its record and its pictures stay.
+Three words first. A **scene record** is one spread's title, words, picture description and picture files. It is kept under a short name called its **slug** (`the-porch`). An **edition** is one reading order: a list of slugs. A story can have several editions. The records never change between them. A **retired** scene is one that an edition reads nowhere. Its record and its pictures stay.
 
 ## 1. See where every spread is
 
@@ -34,7 +38,7 @@ morning-at-the-workbench  4          2           Morning at the workbench
 the-text-sent             5          5           The text, sent
 ```
 
-The porch is spread 1 in one edition and spread 3 in the other. Nobody typed those numbers: each is the slug's position in its edition's list. The napkin scene has a record and a picture, and neither edition reads it.
+The porch is spread 1 in one edition and spread 3 in the other. Nobody typed those numbers. Each is the slug's position in its edition's list. The napkin scene has a record and a picture. Neither edition reads it.
 
 The story folder holds:
 
@@ -52,7 +56,7 @@ The story folder holds:
 node scripts/story.mjs render examples/story theo-first
 ```
 
-The first spread it prints is the workshop, because that edition's list starts with `across-town`:
+The first spread it prints is the workshop. That edition's list starts with `across-town`:
 
 ```text
 SIX HOURS (Six Hours, Theo first): 5 spreads, read in order.
@@ -65,7 +69,7 @@ PICTURE: A man alone in a carpenter's workshop under a hanging bulb, a phone fac
 TIME: Thursday, 11:55 PM
 ```
 
-Every spread prints the same way: the title, the PICTURE line (what the picture shows, in one sentence), the time, the paragraphs, the dialogue, the margin note, the footnote. The same text is kept in `built/`, so a change to the records shows up as a diff. The three checks run together:
+Every spread prints the same way: the title, the PICTURE line (what the picture shows, in one sentence), the time, the paragraphs, the dialogue, the margin note, the footnote. The same text is kept in `built/`. So a change to the records shows up as a diff. The three checks run together:
 
 ```bash
 node scripts/story.mjs check examples/story
@@ -80,9 +84,9 @@ story: pass (6 scenes, 2 editions: built output current, every picture accounted
 
 ## 3. Retire a spread without losing it
 
-Say the workshop scene, `across-town`, comes too early and you want it out of the book for now. You will not delete anything. You move its slug, rebuild, and park its picture.
+Say the workshop scene, `across-town`, comes too early. You want it out of the book for now. You will not delete anything. You move its slug, rebuild, and park its picture.
 
-**Move the slug.** Open `examples/story/editions/sam-first.json`. Take `"across-town"` out of `order` and add it to `retired`, so the file reads:
+**Move the slug.** Open `examples/story/editions/sam-first.json`. Take `"across-town"` out of `order`. Add it to `retired`, so the file reads:
 
 ```json
 {
@@ -103,9 +107,9 @@ Say the workshop scene, `across-town`, comes too early and you want it out of th
 }
 ```
 
-Do the same in `examples/story/editions/theo-first.json`: take `"across-town"` out of `order` and add it to `retired`. (A scene retired in one edition and read in another is fine too; it is only "retired in every edition" when no edition reads it.)
+Do the same in `examples/story/editions/theo-first.json`: take `"across-town"` out of `order` and add it to `retired`. A scene retired in one edition and read in another is fine too. It is only "retired in every edition" when no edition reads it.
 
-**Run the check.** It fails twice, and each line says what to do:
+**Run the check.** It fails twice. Each line says what to do:
 
 ```bash
 node scripts/story.mjs check examples/story
@@ -121,7 +125,7 @@ check-story-retired: pass (2 scene(s) retired in every edition with their record
 story: fail (2 of 3 gates failed)
 ```
 
-The built pages still say five spreads; the records now say four. And the workshop picture is now loaded by nothing, which is allowed only on purpose.
+The built pages still say five spreads. The records now say four. And the workshop picture is now loaded by nothing. That is allowed only on purpose.
 
 **Rebuild, and park the picture with a reason.** Two commands, in this order:
 
@@ -143,7 +147,7 @@ check-story-art: wrote examples/story/parked-art.json (3 parked picture(s))
 check-story-art: pass (parked list written)
 ```
 
-The reason is written next to the file name in `parked-art.json`; pictures already parked keep the reasons they had. Now the check passes, and the list shows the retirement:
+The reason is written next to the file name in `parked-art.json`. Pictures already parked keep the reasons they had. Now the check passes, and the list shows the retirement:
 
 ```bash
 node scripts/story.mjs check examples/story
@@ -171,7 +175,7 @@ morning-at-the-workbench  3          1           Morning at the workbench
 the-text-sent             4          4           The text, sent
 ```
 
-Nothing was deleted: `scenes.json` still holds the workshop record, `art/` still holds its picture, and `parked-art.json` says why it is there. To bring the spread back, move the slug from `retired` to `order` wherever you want it read, rebuild, and run `--park` again with any reason (the entry for a loaded picture is dropped).
+Nothing was deleted. `scenes.json` still holds the workshop record. `art/` still holds its picture. `parked-art.json` says why it is there. To bring the spread back, move the slug from `retired` to `order` wherever you want it read. Rebuild, and run `--park` again with any reason. The entry for a loaded picture is dropped.
 
 ## 4. Tell the same story in another order
 
@@ -185,7 +189,7 @@ A second (or third) telling is one new file. Make `examples/story/editions/kitch
 }
 ```
 
-Every scene of the story must be in `order` or in `retired`, once; the loader refuses a slug it does not know, a slug listed twice, a slug in both lists, and a scene in neither, so no scene is lost by being forgotten. Build, and the new edition has its own numbers and its own built text:
+Every scene of the story must be in `order` or in `retired`, once. The loader refuses a slug it does not know. It refuses a slug listed twice, a slug in both lists, and a scene in neither. So no scene is lost by being forgotten. Build, and the new edition has its own numbers and its own built text:
 
 ```bash
 node scripts/story.mjs build examples/story
@@ -232,7 +236,7 @@ check-story-retired: fail (2 problem(s))
 story: fail (2 of 3 gates failed)
 ```
 
-The usual answer is to put the picture back. If it must go, the author writes the note: in `parked-art.json`, take the file's entry out of `parked` and add it under `removed`:
+The usual answer is to put the picture back. If it must go, the author writes the note. In `parked-art.json`, take the file's entry out of `parked` and add it under `removed`:
 
 ```json
 "removed": [
@@ -240,11 +244,11 @@ The usual answer is to put the picture back. If it must go, the author writes th
 ]
 ```
 
-With that note the checks pass, and the note stays in the file as the record of who decided. The record of the scene itself stays in `scenes.json` either way. To undo everything you did on this page: `git checkout -- examples/story` and delete `examples/story/editions/kitchen-first.json` and `examples/story/built/kitchen-first.txt`.
+With that note the checks pass. The note stays in the file as the record of who decided. The record of the scene itself stays in `scenes.json` either way. To undo everything you did on this page, run `git checkout -- examples/story`. Then delete `examples/story/editions/kitchen-first.json` and `examples/story/built/kitchen-first.txt`.
 
 ## 6. Your own story
 
-Make a folder next to your registry (the tutorial's `my-story/` is fine) and inside it a story folder, say `book/`, with `scenes.json`, an `editions/` folder and an `art/` folder. Copy `examples/story/scenes.json` as a start and replace its scenes with yours: for each spread a slug, a `title`, the `paragraphs` and `dialogue` with `{{id}}` tokens for every name (people and props alike), the `picture` sentence, the `time`, a `layout` from the `layouts` block, and the picture file names under `art`, each starting with the `art_prefix` and the slug. Copy `examples/story/editions/sam-first.json` as your first edition and list your slugs in `order`. Then tell the gate about the files in `character-registry.json`:
+Make a folder next to your registry (the tutorial's `my-story/` is fine). Inside it, make a story folder, say `book/`. It needs `scenes.json`, an `editions/` folder and an `art/` folder. Copy `examples/story/scenes.json` as a start and replace its scenes with yours. For each spread give a slug, a `title`, the `paragraphs` and `dialogue` with `{{id}}` tokens for every name (people and props alike), the `picture` sentence, the `time`, a `layout` from the `layouts` block, and the picture file names under `art`. Each file name starts with the `art_prefix` and the slug. Copy `examples/story/editions/sam-first.json` as your first edition and list your slugs in `order`. Then tell the gate about the files in `character-registry.json`:
 
 ```json
 "surfaces": [
@@ -266,7 +270,7 @@ node ../scripts/check-story-art.mjs book --park --reason "first pictures, kept"
 node ../scripts/story.mjs check book
 ```
 
-The first command catches a typed name anywhere in the story (`names "June" in a token source. Fix: write {{june-okafor}}`); the other three are this page. `built/<edition>.txt` is what you paste, print, or diff; `scenes.json` is what you edit.
+The first command catches a typed name anywhere in the story (`names "June" in a token source. Fix: write {{june-okafor}}`). The other three are this page. `built/<edition>.txt` is what you paste, print, or diff. `scenes.json` is what you edit.
 
 ## Where to go next
 

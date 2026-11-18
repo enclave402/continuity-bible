@@ -7,8 +7,8 @@ canonical_path: docs/4-explanation/decisions/ADR-010-film-fields-explain-themsel
 status: active
 last_reviewed: 2026-11-04
 canonical: true
-what: The decision to make every film field explain itself, in the schema, in a guided mode, in every error and in a glossary with a sketch per word.
-why: The film fields of ADR-009 use camera and editing words a beginner does not know. Without help in the tool, a beginner needs another app or a search engine, and guesses.
+what: Every film field explains itself. The help sits in the schema, in a guided mode, in every error and in a glossary with a sketch per word.
+why: The film fields of ADR-009 use camera and editing words a beginner does not know. Without help in the tool, a beginner needs another app or a search. Then they guess.
 how: Read Decision for what was built. Read The eighth-grade dry run for what a beginner got stuck on, and the fix for each.
 next: Run node scripts/plan-film.mjs --ask and plan one shot.
 ---
@@ -16,11 +16,11 @@ next: Run node scripts/plan-film.mjs --ask and plan one shot.
 # ADR-010: every film field explains itself
 
 **Status:** accepted, 2026-11-04.
-**Task:** COA-74. Parent: COA-69 (the film fields, [ADR-009](ADR-009-motion-cinematography-and-overlays.md)). Uses the explainer research of COA-71 (groups A to D, done); COA-73 (H to K) checked its groups on 2026-11-04 ([record](../../3-reference/LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md)), and so did COA-72 (E to G) ([record](../../3-reference/TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md)).
+**Task:** COA-74. Parent: COA-69 (the film fields, [ADR-009](ADR-009-motion-cinematography-and-overlays.md)). It uses the explainer research of COA-71 (groups A to D, done). COA-73 (H to K) checked its groups on 2026-11-04 ([record](../../3-reference/LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md)). COA-72 (E to G) did the same ([record](../../3-reference/TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md)).
 
 ## Context
 
-[ADR-009](ADR-009-motion-cinematography-and-overlays.md) added film fields to the shot sheet: the camera, the clock, the light, the color and the words on screen. They use trade words: azimuth, focus band, motion cadence, transition, lift. This repo's rule is that an eighth grader can use every feature (AGENTS.md, Ethos 1 and 4). A reviewed explainer page covered 73 of the camera words (COA-71). Nothing tied a field to its explainer, the timing, light, color and caption words had no explainer, an error such as `$.scenes.a.shots[0].camera.elevation_deg: expected number, got string` named no word and no fix, and there was no guided way to fill the fields. A beginner still needed another tool to plan a film.
+[ADR-009](ADR-009-motion-cinematography-and-overlays.md) added film fields to the shot sheet: the camera, the clock, the light, the color and the words on screen. They use trade words: azimuth, focus band, motion cadence, transition, lift. This repo's rule is that an eighth grader can use every feature (AGENTS.md, Ethos 1 and 4). A reviewed explainer page covered 73 of the camera words (COA-71). But nothing tied a field to its explainer. The timing, light, color and caption words had no explainer. An error such as `$.scenes.a.shots[0].camera.elevation_deg: expected number, got string` named no word and no fix. And there was no guided way to fill the fields. A beginner still needed another tool to plan a film.
 
 ## Decision
 
@@ -35,7 +35,7 @@ Six parts, each one built and checked by a script.
 | 5. Presets, not numbers | Thirteen named looks (`toy-town`, `feel-small`, `heart-to-heart`, `dream` and more) in `scripts/film-presets.v1.json`. Each lists the values it sets, the term behind each, and why. A shot writes `"preset": "toy-town"`; the gate fills the values in under the shot's own before any check. | `scripts/film-presets.v1.json`, `withPresets` |
 | 6. A sketch per word | 109 small diagrams, one per term, drawn from numbers by `scripts/film-sketches.mjs`. No film stills. | `docs/3-reference/assets/film-terms/` |
 
-`node scripts/film-glossary.mjs --check` runs in `npm run verify`. It fails when a film field names no term, when its help no longer starts with the term's plain sentence, when a term cites a source that is not in `research/SOURCES.json`, when an entry reads above the grade limit, when a guided question names a field the schema does not have, when a preset sets a value the schema refuses (or a shot's length or timecode), and when the page or a sketch is stale. `test/film-terms.test.mjs` plants each mistake.
+`node scripts/film-glossary.mjs --check` runs in `npm run verify`. It fails in several cases. A film field names no term. Its help no longer starts with the term's plain sentence. A term cites a source that is not in `research/SOURCES.json`. An entry reads above the grade limit. A guided question names a field the schema does not have. A preset sets a value the schema refuses, or a shot's length or timecode. The page or a sketch is stale. `test/film-terms.test.mjs` plants each mistake.
 
 **What we do beyond the standard.** The usual practice is a glossary page and tooltips. Four things go further:
 
@@ -44,13 +44,13 @@ Six parts, each one built and checked by a script.
 3. **Never misread in silence.** Every plain answer is echoed with how it was read (`→ -15 (down is minus)`), a positive elevation reminds that up is plus, and a phone's real lens number gets a warning. This is the lesson of the ADR-004 dry run, where `--ask` dropped answers it could not read.
 4. **The beginner test is part of the decision.** A fresh agent playing a 13-year-old planned a 30-second scene with these tools alone, before merge. Every stuck point became a fix, recorded below.
 
-**Why presets are data.** A preset is a look, not code: what it sets and why are facts a reader checks. Data keeps them in one file, lets the glossary page print them, and lets a test check each value against the schema.
+**Why presets are data.** A preset is a look, not code. What it sets and why are facts a reader checks. Data keeps them in one file. It lets the glossary page print them. And it lets a test check each value against the schema.
 
-**Why a preset never sets a shot's length or timecode.** Those place a shot in the cut, and they belong to that shot. A preset that set them would make every shot of that look the same length.
+**Why a preset never sets a shot's length or timecode.** Those place a shot in the cut. They belong to that shot. A preset that set them would make every shot of that look the same length.
 
 ## The eighth-grade dry run
 
-**How it was run.** On 2026-11-04 a fresh agent (a different model from the one that built the tools) played a 13-year-old who knows no film words. It worked in a throwaway copy of the repo and could use only `plan-film.mjs` (`--ask`, `--explain`, `--looks`), `check.mjs`, `compile-shot.mjs`, the glossary page, the short-film how-to page and a text editor on the shot sheet and the copy file. No code, schemas or web. The task: a 30-second porch scene, at least 5 shots, one caption and two speech bubbles, one shot that looks like a toy town and one that feels sad, ending with a passing check. It also made seven scripted beginner mistakes on purpose (below).
+**How it was run.** On 2026-11-04 a fresh agent played a 13-year-old who knows no film words. It was a different model from the one that built the tools. It worked in a throwaway copy of the repo. It could use only `plan-film.mjs` (`--ask`, `--explain`, `--looks`), `check.mjs`, `compile-shot.mjs`, the glossary page, the short-film how-to page and a text editor on the shot sheet and the copy file. No code, schemas or web. The task: a 30-second porch scene, at least 5 shots, one caption and two speech bubbles. One shot had to look like a toy town and one had to feel sad. It ended with a passing check. It also made seven scripted beginner mistakes on purpose (below).
 
 **Run 1 result.** It finished: 6 shots, 30 s against a 30 s target, one caption, two bubbles, and `check.mjs` passed. It rated the error messages 5 of 5 and the safe answers 4 of 5. It also logged 17 places where it got stuck or the tool misread it. Each one became a fix:
 
@@ -89,7 +89,7 @@ Words it did not know, which led to the plain-first questions and the inline exp
 | 6c | set the focus band to `540` | "a share of the frame from 0 to 1, not pixels. 540 px of a 1080 px frame is 0.5" | yes |
 | 7 | wrote the preset `toy-towm` | "Did you mean toy-town (Toy town)?" | yes |
 
-**Run 2, after the fixes.** A second fresh agent, again a 13-year-old with only the tools, planned a different scene: a 30-second kitchen scene with a close look at a note, a tense shot and a dream shot, a caption and two bubbles. It drove the guided mode as a real interactive program. It finished: 7 shots, 30 s of 30 s ("right on time"), and `check.mjs` passed. It made seven new scripted mistakes; the message alone was enough to fix six of them:
+**Run 2, after the fixes.** A second fresh agent, again a 13-year-old with only the tools, planned a different scene. It was a 30-second kitchen scene with a close look at a note, a tense shot and a dream shot, a caption and two bubbles. It drove the guided mode as a real interactive program. It finished: 7 shots, 30 s of 30 s ("right on time"), and `check.mjs` passed. It made seven new scripted mistakes. The message alone was enough to fix six of them:
 
 | # | Mistake | What the tool said (shortened) | Enough? |
 |---|---|---|---|
@@ -116,21 +116,21 @@ It rated the checker's messages 5 of 5 and the questions and the safe answers 4 
 | a caption's out time came out 1 s after it came in, for 3 words | the shortest time any words stay up is now 1.5 s, the DCMP's floor of 1 s and 10 frames rounded up (finding `ftcs-05`) |
 | the action named Theo, who was not listed in the shot | the tool offers to add anyone the action names |
 
-One point it raised is outside these fields and is now its own task: the compiled block prints the CAMERA and TIMING lines but not the scene's light or grade (COA-371).
+One point it raised is outside these fields. It is now its own task: the compiled block prints the CAMERA and TIMING lines but not the scene's light or grade (COA-371).
 
 **Verdict.** Both beginners finished a 30-second scene with only the tools, and the gate passed. Every stuck point from either run is fixed and has a test. This is the eighth-grade dry run that ADR-004's practice asks for before merge.
 
 ## The sketches were checked by a second reader
 
-The sketches are drawn by `scripts/film-sketches.mjs` from numbers: 15 kinds of drawing (side view, top view, shot frame, focus band, lens wedge, distortion grid, cube, timeline, curve, cards, words on screen, tone, shapes to scale, camera moves, light), each fed the term's own values. What can be computed is tested in `test/film-sketches.test.mjs`: the lens wedges are drawn at `2 × atan(36 / 2f)` (73.7, 39.6 and 23.9 degrees for 24, 50 and 85 mm), the easing curves come from the real functions, barrel and pincushion use `r' = r(1 + k r²)` with the right sign, frame shapes are to scale, 24 frames make one second, and each sketch's alt text is its entry's `sketch_shows`. No sketch holds a film still, a raster or a link.
+The sketches are drawn by `scripts/film-sketches.mjs` from numbers. There are 15 kinds of drawing (side view, top view, shot frame, focus band, lens wedge, distortion grid, cube, timeline, curve, cards, words on screen, tone, shapes to scale, camera moves, light). Each is fed the term's own values. What can be computed is tested in `test/film-sketches.test.mjs`. The lens wedges are drawn at `2 × atan(36 / 2f)` (73.7, 39.6 and 23.9 degrees for 24, 50 and 85 mm). The easing curves come from the real functions. Barrel and pincushion use `r' = r(1 + k r²)` with the right sign. Frame shapes are to scale. 24 frames make one second. Each sketch's alt text is its entry's `sketch_shows`. No sketch holds a film still, a raster or a link.
 
-A second reader, a different model from the one that drew them, then checked all 109 against their captions and meanings, on rendered contact sheets. It found nothing wrong or misleading. It checked by name: lens wedges, the signs of the up and down angles, azimuth (90 is the subject's own left), where each shot size cuts the body, barrel against pincushion, perspective against orthographic, the focus band's 0 at the bottom, ones against twos, the dissolve's overlap, the easing curves, the frame shapes and the rule-of-thirds lines. It listed eight small points; six were fixed: a clipped label on headroom (now "eyes on the 1/3 line" under the frame), a bracket at the edge of focus band height, an unpointed "sharp" on blur falloff, "roll forward" on camera move (now "move forward", since roll is the Dutch angle; the term's plain words changed with it), "front left" on key light (now "frame left"), and a bare `{{id}}` on speaker (now labeled as the name, written as a token). Two were left as they are, being correct: the 25 mm and 50 mm wedges on lens-equivalent look different in size only because the two cameras sit apart, and the figures on focal plane are small but readable.
+A second reader checked all 109 against their captions and meanings, on rendered contact sheets. It was a different model from the one that drew them. It found nothing wrong or misleading. It checked by name: lens wedges, the signs of the up and down angles, azimuth (90 is the subject's own left), where each shot size cuts the body, barrel against pincushion, perspective against orthographic, the focus band's 0 at the bottom, ones against twos, the dissolve's overlap, the easing curves, the frame shapes and the rule-of-thirds lines. It listed eight small points. Six were fixed: a clipped label on headroom (now "eyes on the 1/3 line" under the frame), a bracket at the edge of focus band height, an unpointed "sharp" on blur falloff, "roll forward" on camera move (now "move forward", since roll is the Dutch angle; the term's plain words changed with it), "front left" on key light (now "frame left"), and a bare `{{id}}` on speaker (now labeled as the name, written as a token). Two were left as they are, being correct. The 25 mm and 50 mm wedges on lens-equivalent look different in size only because the two cameras sit apart. The figures on focal plane are small but readable.
 
-The sketch maker also flagged one entry, which was then fixed: T-stop said the blur is the same as at the f-stop; it is about the same (see *Changes to the A to D words*).
+The sketch maker also flagged one entry, which was then fixed. T-stop said the blur is the same as at the f-stop. It is about the same (see *Changes to the A to D words*).
 
 ## Changes to the A to D words
 
-The 73 entries moved from the A to D page into the glossary data word for word, with two fixes:
+The 73 entries moved from the A to D page into the glossary data word for word. Two fixes came with them:
 
 - **Projection**, plain words: read at grade 8.22 by `scripts/reading-grade.mjs`, above the limit. Now: "Perspective means far things look smaller, as they do to your eyes. Orthographic means things keep the same size however far away they are. Isometric is one tipped orthographic view." (grade 7.48 for the whole entry).
 - **T-stop**, on the picture and the sketch: it said the blur "is the same" as the f-stop's. The sketch maker flagged that a lens set to T2.8 has a slightly lower f-number, so the blur is close, not equal. Now: "The blur is about the same as at the same f-stop", and the sketch shows an about-equals sign.
@@ -156,4 +156,4 @@ The 73 entries moved from the A to D page into the glossary data word for word, 
 
 ## Sources
 
-The entries cite their sources one by one; the list is at the end of the [glossary](../../3-reference/FILM-TERMS-GLOSSARY.md). [Reading grade](../concepts/READING-GRADE.md): `scripts/reading-grade.mjs` (Flesch-Kincaid), limit from `scripts/self-explaining.config.json`.
+The entries cite their sources one by one. The list is at the end of the [glossary](../../3-reference/FILM-TERMS-GLOSSARY.md). [Reading grade](../concepts/READING-GRADE.md): `scripts/reading-grade.mjs` (Flesch-Kincaid), limit from `scripts/self-explaining.config.json`.

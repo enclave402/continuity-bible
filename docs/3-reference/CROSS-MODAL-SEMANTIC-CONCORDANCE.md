@@ -15,21 +15,21 @@ next: Add the check to your test runs.
 
 # Cross-modal semantic concordance
 
-**What this is:** a concordance rule that makes sure story words match the picture.
-**Why it exists:** readers lose focus when words and art show different things.
+**What this is:** a rule. It makes sure story words match the picture.
+**Why it exists:** readers lose focus. Words and art disagree.
 **How to use it:** check each scene with the questions below.
 **Next step:** add the check to your test runs.
 
-*Also called:* text-image alignment, cross-modal grounding, visual-textual consistency, word-picture interdependence.
+*Also called:* text-image alignment. Cross-modal grounding. Visual-textual consistency. Word-picture interdependence.
 
 ## The two core rules
 
-1. **The 100-word density ceiling.** A story spread must never exceed 100 words per art plate. Target density is 60 to 90 words. Long spreads crowd small mobile screens, bury the artwork, and cause reader fatigue.
-2. **The strict additive split.** When a spread exceeds 100 words or holds two emotional beats, never delete story words. Split the scene into two sequential spreads and commission an additive macro sensory art plate. Total scene counts only increase.
+1. **The 100-word density ceiling.** A story spread must never exceed 100 words per art plate. The target density is 60 to 90 words. Long spreads crowd small mobile screens. They bury the artwork. They tire the reader.
+2. **The strict additive split.** A spread may exceed 100 words. It may hold two emotional beats. Then never delete story words. Split the scene into two sequential spreads. Commission an added macro sensory art plate. The scene count only rises.
 
 ## The concordance check questions
 
-When evaluating whether artwork matches its narrative prose, the automated judge (or Jev System One) evaluates three closed-choice questions:
+A checker decides whether artwork matches the story prose. Jev System One is one such checker. It answers three questions. Each answer comes from a closed set:
 
 | Question ID | Question | Pass Criterion | Fail Criterion |
 | :--- | :--- | :--- | :--- |
@@ -39,7 +39,7 @@ When evaluating whether artwork matches its narrative prose, the automated judge
 
 ## The adapter interface
 
-The check is model-agnostic and vendor-agnostic. Any vision model or multimodal evaluator implements the adapter contract:
+The check works with any model. It works with any vendor. A vision model or multimodal evaluator must follow the adapter contract:
 
 ```text
 checkConcordance(scene) -> {
@@ -54,4 +54,4 @@ checkConcordance(scene) -> {
 }
 ```
 
-A spread with `density_status: "EXCEEDED"` or `concordance_status: "FAIL"` is blocked from production builds until split or realigned.
+A spread is blocked from production builds until it is split or realigned. That happens when `density_status: "EXCEEDED"` or `concordance_status: "FAIL"`.

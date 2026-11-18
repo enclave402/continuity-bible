@@ -7,13 +7,17 @@ canonical_path: docs/3-reference/SCENE-AND-EDITION-FIELDS.md
 status: active
 last_reviewed: 2026-10-19
 canonical: true
+what: Every field of a scene file, an edition file and the parked-art manifest.
+why: A field nobody writes down gets guessed, and a guessed record fails a check.
+how: Look up the field in its table, then write it in the shape shown.
+next: Read HOW-TO-REORDER-AND-RETIRE-SPREADS.md to use the fields in order.
 ---
 
 # Scene and edition fields
 
-A story folder holds the story as data: one **scene file** with a record per spread (`scripts/scene.v1.schema.json`), one **edition** file per reading order (`scripts/edition.v1.schema.json`), the pictures, a **parked-art manifest** that accounts for every picture nothing loads, and **built output** that renders each edition the way a reader meets it. `scripts/story.mjs` loads, lists, renders and builds; three gate scripts check the folder. How to use them: [HOW-TO-REORDER-AND-RETIRE-SPREADS.md](../2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md). Why they look like this: [ADR-006](../4-explanation/decisions/ADR-006-story-as-records-and-editions.md). The example: `examples/story/`.
+A story folder holds the story as data. It has one **scene file** with a record per spread (`scripts/scene.v1.schema.json`). It has one **edition** file per reading order (`scripts/edition.v1.schema.json`). It holds the pictures. A **parked-art manifest** accounts for every picture that nothing loads. The **built output** renders each edition the way a reader meets it. `scripts/story.mjs` loads, lists, renders and builds. Three gate scripts check the folder. How to use them: [HOW-TO-REORDER-AND-RETIRE-SPREADS.md](../2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md). Why they look like this: [ADR-006](../4-explanation/decisions/ADR-006-story-as-records-and-editions.md). The example: `examples/story/`.
 
-Keys starting with `_` are notes anywhere: never validated, never scanned. Every other string in the scene file, the edition files and the manifest is a token source: a written-out name of a character or a prop fails the names gate with the token to write (`names "the cracked phone" in a token source. Fix: write {{cracked-phone}}`).
+Keys starting with `_` are notes anywhere. They are never validated. They are never scanned. Every other string in the scene file, the edition files and the manifest is a token source. A written-out name of a character or a prop fails the names gate. The message gives the token to write (`names "the cracked phone" in a token source. Fix: write {{cracked-phone}}`).
 
 ## The story folder
 
@@ -88,7 +92,7 @@ Each scene record:
 | `layout` | yes | a key of `layouts` | not printed; sets how many files `art` lists |
 | `art[]` | yes | the picture file names inside the art folder, in reading order, exactly as many as the layout's `pictures`; each starts with `art_prefix` and the slug (`main_the-porch.png`, `main_the-text-sent-1.png`) | not printed |
 
-What the loader refuses in a scene record, beyond the schema: a `layout` that is not a key of `layouts`; an `art` list whose length is not the layout's `pictures`; a picture name with a folder in it or not named after its scene (the message gives the name to use); a spread with no paragraphs and no dialogue ("says nothing"); a slug with a capital letter or a space (the message gives the slug to use, to change here and in every edition); a token that is no character of the story.
+The loader refuses some things in a scene record, beyond the schema. It refuses a `layout` that is not a key of `layouts`. It refuses an `art` list whose length is not the layout's `pictures`. It refuses a picture name with a folder in it. It refuses a name that does not match its scene. The message gives the name to use. It refuses a spread with no paragraphs and no dialogue ("says nothing"). It refuses a slug with a capital letter or a space. The message gives the slug to use, to change here and in every edition. It refuses a token that is no character of the story.
 
 ## An edition file
 
@@ -107,7 +111,7 @@ What the loader refuses in a scene record, beyond the schema: a `layout` that is
 | `order[]` | yes, at least one | scene slugs in reading order; position 1 is spread 1 |
 | `retired[]` | no | scene slugs read in no spread of this edition; their records and pictures stay |
 
-What the loader refuses, listing every problem of every edition in one run: a slug in `order` or `retired` that `scenes.json` lacks (with the nearest slug when there is one); a slug listed twice in `order`; a slug in both `order` and `retired`; a scene in neither list ("neither placed nor retired", naming the scene and the edition that forgot it). A scene is **placed** when any edition reads it, and **retired in every edition** when none does; the picture gates use that distinction.
+The loader refuses these, and lists every problem of every edition in one run. It refuses a slug in `order` or `retired` that `scenes.json` lacks. The message gives the nearest slug when there is one. It refuses a slug listed twice in `order`. It refuses a slug in both `order` and `retired`. It refuses a scene in neither list ("neither placed nor retired"). That message names the scene and the edition that forgot it. A scene is **placed** when any edition reads it. It is **retired in every edition** when none does. The picture gates use that distinction.
 
 ## The parked-art manifest
 
@@ -153,7 +157,7 @@ MARGIN NOTE: I counted the hours like they were evidence. They were not evidence
 
 ```
 
-Line by line: the story title in capitals with the edition title in parentheses and the spread count; a fixed second line; then, per spread, the `=== SPREAD n OF N ===` header (n is the position in `order`), `PART:` when the record has one, `TITLE:`, `PICTURE:`, `TIME:`, a blank line, each paragraph followed by a blank line, `DIALOGUE:` with its lines and a blank line when there is dialogue, `MARGIN NOTE:` with ` — author` and a blank line when there is one, `FOOTNOTE:` and a blank line when there is one. Names and forms are resolved through `scripts/names.mjs`; a token left in the text fails the build.
+Here is the text line by line. First comes the story title in capitals, with the edition title in parentheses and the spread count. A fixed second line follows. Then comes each spread. It starts with the `=== SPREAD n OF N ===` header (n is the position in `order`). `PART:` comes next when the record has one. Then `TITLE:`, `PICTURE:` and `TIME:`. A blank line follows. Each paragraph comes after that, with a blank line after it. `DIALOGUE:` follows with its lines and a blank line when there is dialogue. `MARGIN NOTE:` follows with ` — author` and a blank line when there is one. `FOOTNOTE:` follows with a blank line when there is one. Names and forms are resolved through `scripts/names.mjs`. A token left in the text fails the build.
 
 ## The commands
 
