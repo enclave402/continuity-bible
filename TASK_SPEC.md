@@ -21,26 +21,42 @@ checkout that branch. Required inputs:
 
 ## Tool Policy
 Read (both repos; relator-app reads remain allowlisted to the four Phase 1
-paths), Write/Edit ONLY inside `docs/continuity-canon/` (create it if absent).
+paths). Write/Edit ONLY inside `canon/`, `schemas/`, `docs/2-how-to/`,
+`docs/continuity-canon/` and `REPORT.md` (create any of them if absent), plus
+the one generated file named in the Generated-artifact exception below.
 
 ## Boundaries
-- Writes confined to `docs/continuity-canon/` in THIS worktree.
+- Writes confined to `canon/`, `schemas/`, `docs/2-how-to/`,
+  `docs/continuity-canon/` and `REPORT.md` in THIS worktree.
 - relator-app: read-only, allowlisted paths only — same four files as Phase 1.
-- No edits to scripts, gate configs, or any pre-existing file. If the canon
-  requires changing an existing file, the change is described in the canon
-  doc as a directive — Phase 3 implements, you do not touch it here.
+- No edits to scripts, gate configs, or any pre-existing hand-written file. If
+  the canon requires changing one, describe it in the canon doc as a directive —
+  Phase 3 implements, you do not touch it here.
+- **Generated-artifact exception (binding):** `docs/3-reference/PARTS-MAP.md` is
+  generated, not written. The pre-commit hook fails on any new file under
+  `docs/` until that map is regenerated, so run `node scripts/parts-map.mjs`
+  and include the result in your commit. This is not a boundary breach and must
+  not be raised as a question. Never use `--no-verify`.
 
 ## Deliverables (commit each)
-1. `docs/continuity-canon/CONTINUITY-CANON.md` — the invariants. Each entry:
+The four paths below are the acceptance set and are checked on disk after the
+run. Each must exist at exactly that path.
+
+1. `canon/CANON.md` — the invariants. Each entry:
    ID (INV-###), statement, evidence citation (Phase 1 file:line), owning
    repo, enforcement mechanism (existing/missing/proposed).
-2. `docs/continuity-canon/PARITY-RULES.md` — for every gap row in the parity
+2. `schemas/canon.schema.json` — a JSON Schema (draft 2020-12) that validates the
+   `canon/CANON.md` entries transcribed as data: id, statement, evidence,
+   owning repo, enforcement. No prose-only schema.
+3. `docs/2-how-to/authoring-rules.md` — how a writer adds or amends an invariant:
+   where it belongs, what evidence it needs, how it gets enforced.
+4. `REPORT.md` — checklist, deviations, verbatim errors, usage figures.
+5. `docs/continuity-canon/PARITY-RULES.md` — for every gap row in the parity
    matrix: the rule that closes it, its gate (existing or to-be-built in
    Phase 3), and severity (blocker/warn/info).
-3. `docs/continuity-canon/OWNERSHIP-MATRIX.md` — consolidated ownership:
+6. `docs/continuity-canon/OWNERSHIP-MATRIX.md` — consolidated ownership:
    invariant → owner repo → enforcing file → backup owner. This matrix is
    the authority Phase 4 consults before fixing anything.
-4. `REPORT.md` — checklist, deviations, verbatim errors, usage figures.
 
 ## Definition of rule quality
 A rule is acceptable only if: testable (a script could check it), cited
@@ -48,7 +64,7 @@ A rule is acceptable only if: testable (a script could check it), cited
 `## Deferred` with a reason.
 
 ## Circuit breaker
-Hard cap: 40 turns or 25 minutes. On trip: commit whatever canon exists,
+Hard cap: 90 turns or 25 minutes. On trip: commit whatever canon exists,
 report as PARTIAL.
 
 ## Inherited Conditions (binding for every phase)
