@@ -8,7 +8,7 @@
       "gate (npm run verify)": "docs/4-explanation/concepts/GATE.md"
     }
   },
-  "name": "narrative-token-ssot",
+  "name": "continuity-bible",
   "version": "1.0.0",
   "description": "Continuity bible for AI story characters: keep them the same from the first picture to the last. One file says who they are; a checker catches the slip.",
   "type": "module",
@@ -81,19 +81,20 @@
   ],
   "author": "Coach Hype (https://coachhype.com)",
   "license": "MIT",
-  "homepage": "https://github.com/enclave402/narrative-token-ssot#readme",
+  "homepage": "https://github.com/enclave402/continuity-bible#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/enclave402/narrative-token-ssot.git"
+    "url": "git+https://github.com/enclave402/continuity-bible.git"
   },
   "bugs": {
-    "url": "https://github.com/enclave402/narrative-token-ssot/issues"
+    "url": "https://github.com/enclave402/continuity-bible/-/issues"
   },
   "engines": {
     "node": ">=18"
   },
   "files": [
     "scripts/",
+    "schemas/",
     "character-registry.json",
     "examples/",
     "research/research.config.json",

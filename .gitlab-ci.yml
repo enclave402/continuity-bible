@@ -1,0 +1,13 @@
+# What this is: the server-side gate. It runs the same `npm run verify` the local hooks run, on every
+# merge request, so a push that skips the hooks is still checked before anything can merge.
+# Why it exists: a check that only runs on one machine is a promise, not a gate.
+# How to use it: push a branch and open a merge request; GitLab runs this job.
+# Next step: read the job log when it is red. It prints the same lines the local run prints.
+verify:
+  image: node:22-bookworm
+  # This repo has no dependencies, so nothing is installed. An install would write a
+  # package-lock.json the repo does not track, and the self-explaining gate would then fail
+  # the very job that created it.
+  script:
+    - node --version
+    - npm run verify

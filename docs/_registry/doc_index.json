@@ -6,7 +6,7 @@
     "next": "Run node scripts/check-docs.mjs."
   },
   "schema_version": 1,
-  "repository": "narrative-token-ssot",
+  "repository": "continuity-bible",
   "updated_at": "2026-11-08",
   "docs": [
     {
