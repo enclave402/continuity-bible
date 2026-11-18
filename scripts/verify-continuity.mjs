@@ -1,0 +1,350 @@
+#!/usr/bin/env node
+/**
+ * What this is: the continuity gate runner. It reads one gate list and runs every check, then prints one line per gate.
+ * Why it exists: twenty-two rules were written down and none of them ran. This is the one command that runs them all and says pass or fail.
+ * How to use it: run node scripts/verify-continuity.mjs --root . Add --only G01 to run one gate, or --json for a machine report. Exit 0 means clean, 1 means a gate failed, 2 means the command was misused.
+ * Next step: read the FAIL lines, fix the first one, run it again. Nothing else in this repo needs to change to add a gate: add a row to the gate list.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_CONFIG = path.join(HERE, "..", "proposals", "gates-phase-3", "continuity.gates.json");
+const SEVERITY_ORDER = ["blocker", "warn", "info"];
+const FAIL_LEVELS = ["blocker", "warn", "info"];
+
+/** Read a JSON file, or return null when it is not there. */
+function readJson(file) {
+  if (!fs.existsSync(file)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (error) {
+    return { __error: error.message };
+  }
+}
+
+/** Read a text file, or return an empty string when it is not there. */
+function readText(file) {
+  return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+}
+
+/** Every file under a folder, following folders down. */
+function walk(dir, filter = () => true) {
+  if (!fs.existsSync(dir)) return [];
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === "node_modules" || entry.name === ".git" || entry.name === ".worktrees") continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walk(full, filter));
+    else if (filter(full)) out.push(full);
+  }
+  return out;
+}
+
+/** The name of the repo a folder belongs to, even inside a worktree. */
+export function repoName(root) {
+  try {
+    const common = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: root, encoding: "utf8" }).trim();
+    return path.basename(path.dirname(common));
+  } catch (error) {
+    return path.basename(root);
+  }
+}
+
+/** The count of syllables in a word, by counting vowel groups. */
+export function syllables(word) {
+  const clean = String(word).toLowerCase().replace(/[^a-z]/g, "");
+  if (!clean) return 0;
+  if (clean.length <= 3) return 1;
+  const groups = clean.replace(/e$/, "").match(/[aeiouy]+/g);
+  return Math.max(1, groups ? groups.length : 1);
+}
+
+/** The Flesch-Kincaid grade of a block of prose. Returns 0 for too little text. */
+export function gradeOf(text) {
+  const prose = text
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/`[^`]*`/g, " ")
+    .split("\n")
+    .filter((line) => !/^\s*([|#>]|[-*]\s|\d+\.\s)/.test(line))
+    .join(" ");
+  const words = prose.match(/[A-Za-z][A-Za-z'-]*/g) || [];
+  const sentences = prose.split(/[.!?]+/).filter((part) => part.trim().split(/\s+/).length > 2);
+  if (words.length < 40 || sentences.length === 0) return 0;
+  const total = words.reduce((sum, word) => sum + syllables(word), 0);
+  return 0.39 * (words.length / sentences.length) + 11.8 * (total / words.length) - 15.59;
+}
+
+/** True when the text names a check, with or without the .mjs ending. story.mjs lists its gates without it. */
+export function named(text, name) {
+  return text.includes(name) || text.includes(String(name).replace(/\.mjs$/, ""));
+}
+
+/** Every place a check can be called from: the verify command, the scripts it names, and the tests. */
+export function wiringText(root, verifyScript) {
+  const parts = [verifyScript];
+  for (const name of verifyScript.match(/scripts\/[A-Za-z0-9._-]+\.mjs/g) || []) {
+    parts.push(readText(path.join(root, name)));
+  }
+  for (const file of walk(path.join(root, "test"), (item) => item.endsWith(".mjs"))) parts.push(readText(file));
+  return parts.join("\n");
+}
+
+/** Find the ledger files the art gates should read. */
+function findLedgers(root, override) {
+  if (override) return fs.existsSync(override) ? [override] : [];
+  const found = [];
+  for (const rel of ["data/art-ledger.json", "products/rel8r/data/art-ledger.json"]) {
+    const full = path.join(root, rel);
+    if (fs.existsSync(full)) found.push(full);
+  }
+  return found;
+}
+
+/** Load the two proposal checkers once, so each gate does not re-import them. */
+async function loadProposals() {
+  const stylePath = path.join(HERE, "..", "proposals", "gates-phase-3", "scripts", "lint-prompt-style.mjs");
+  const provPath = path.join(HERE, "..", "proposals", "gates-phase-3", "scripts", "verify-art-provenance.mjs");
+  const style = fs.existsSync(stylePath) ? await import(`file://${stylePath}`) : null;
+  const prov = fs.existsSync(provPath) ? await import(`file://${provPath}`) : null;
+  return { style, prov };
+}
+
+/** The checks. Each returns {status, problems, note} and never throws on bad data. */
+async function buildChecks(root, ledgers, config) {
+  const pkg = readJson(path.join(root, "package.json")) || {};
+  const verifyScript = String((pkg.scripts || {}).verify || "");
+  const proposals = await loadProposals();
+  const banned = (readJson(path.join(root, "schemas", "art-ledger.v1.schema.json")) || {})["x-banned-prompt-tokens"] || [];
+  const art = (fn) => {
+    if (ledgers.length === 0) {
+      return { status: "skip", note: "no ledger here. This gate needs real data: data/art-ledger.json is not in this repo." };
+    }
+    const problems = [];
+    for (const ledger of ledgers) {
+      const found = fn(ledger);
+      for (const problem of found) {
+        problems.push(`${path.relative(root, ledger)}: ${problem.at}: ${problem.message} Fix: ${problem.fix}`);
+      }
+    }
+    return { status: problems.length ? "fail" : "ok", problems };
+  };
+  const invOnly = (inv) => (list) => list.filter((problem) => problem.inv === inv);
+
+  return {
+    "prompt-tokens": () => art((ledger) => proposals.style ? invOnly("INV-001")(proposals.style.run({ ledger, root, banned })) : []),
+    "picture-hash": () => art((ledger) => proposals.prov ? invOnly("INV-002")(proposals.prov.run({ ledger, root })) : []),
+    "real-ledger-run": () => {
+      if (verifyScript.includes("check-art-ledger")) return { status: "ok" };
+      return { status: "fail", problems: ["npm run verify never calls check-art-ledger.mjs, so a broken ledger passes every check."] };
+    },
+    "maker-judge": () => art((ledger) => proposals.prov ? invOnly("INV-004")(proposals.prov.run({ ledger, root })) : []),
+    "prompt-placeholder": () => art((ledger) => proposals.style ? invOnly("INV-005")(proposals.style.run({ ledger, root, banned })) : []),
+    "path-hash-pair": () => art((ledger) => proposals.prov ? invOnly("INV-006")(proposals.prov.run({ ledger, root })) : []),
+    "banned-words": () => art((ledger) => proposals.style ? invOnly("INV-007")(proposals.style.run({ ledger, root, banned })) : []),
+    "one-place": () => art((ledger) => proposals.prov ? invOnly("INV-008")(proposals.prov.run({ ledger, root })) : []),
+    "wired-checks": () => {
+      const allow = ["check-art-ledger.mjs", "check.mjs"];
+      const wired = wiringText(root, verifyScript);
+      const scripts = walk(path.join(root, "scripts"), (file) => /check-.*\.mjs$/.test(file)).map((file) => path.basename(file));
+      const unwired = scripts.filter((name) => !named(wired, name) && !allow.includes(name));
+      return unwired.length
+        ? { status: "fail", problems: unwired.map((name) => `scripts/${name} runs in no check. Wire it into npm run verify, or add it to the allow list with a reason.`) }
+        : { status: "ok" };
+    },
+    "docs-grade": () => {
+      const pages = walk(path.join(root, "docs"), (file) => file.endsWith(".md"));
+      const problems = [];
+      for (const page of pages) {
+        const grade = gradeOf(readText(page));
+        if (grade > 8) problems.push(`${path.relative(root, page)} reads at grade ${grade.toFixed(1)}, above 8. Cut long sentences and plain-word the jargon.`);
+      }
+      return { status: problems.length ? "fail" : "ok", problems };
+    },
+    "server-pipeline": () => {
+      const file = path.join(root, ".gitlab-ci.yml");
+      if (!fs.existsSync(file)) return { status: "fail", problems: [".gitlab-ci.yml is not in the repo, so a push that skips the local hooks is never checked."] };
+      return readText(file).includes("npm run verify")
+        ? { status: "ok" }
+        : { status: "fail", problems: [".gitlab-ci.yml exists but never runs npm run verify."] };
+    },
+    "publish-guard": () => {
+      const missing = ["scripts/guard-publish-target.mjs", "test/publish-guard.test.mjs"].filter((rel) => !fs.existsSync(path.join(root, rel)));
+      return missing.length ? { status: "fail", problems: missing.map((rel) => `${rel} is missing.`) } : { status: "ok" };
+    },
+    "trailers-documented": () => {
+      const text = readText(path.join(root, "AGENTS.md"));
+      if (!text) return { status: "skip", note: "AGENTS.md is not in this repo, so no trailer rule can be read." };
+      const wanted = ["Agent:", "Delivers:", "Requested:"];
+      const missing = wanted.filter((trailer) => !text.includes(trailer));
+      return missing.length
+        ? { status: "fail", problems: missing.map((trailer) => `AGENTS.md never names the "${trailer}" trailer, so a commit can omit it and still look correct.`) }
+        : { status: "ok" };
+    },
+    "scratch-guard": () => {
+      const file = path.join(root, "scripts", "git-hooks", "pre-commit");
+      if (!fs.existsSync(file)) return { status: "fail", problems: ["scripts/git-hooks/pre-commit is missing, so a scratch file can be committed."] };
+      return /scratch/i.test(readText(file)) ? { status: "ok" } : { status: "fail", problems: ["the pre-commit hook never mentions scratch files."] };
+    },
+    "private-gate": () => {
+      const file = path.join(root, "scripts", "check-private.mjs");
+      if (!fs.existsSync(file)) return { status: "fail", problems: ["scripts/check-private.mjs is missing."] };
+      return named(wiringText(root, verifyScript), "check-private") ? { status: "ok" } : { status: "fail", problems: ["check-private.mjs exists but nothing in the verify chain calls it."] };
+    },
+    "header-gate": () => {
+      const file = path.join(root, "scripts", "check-self-explaining.mjs");
+      if (!fs.existsSync(file)) return { status: "fail", problems: ["scripts/check-self-explaining.mjs is missing."] };
+      return named(wiringText(root, verifyScript), "check-self-explaining") ? { status: "ok" } : { status: "fail", problems: ["check-self-explaining.mjs exists but nothing in the verify chain calls it."] };
+    },
+    "no-dependencies": () => {
+      const deps = Object.keys(pkg.dependencies || {});
+      const dev = Object.keys(pkg.devDependencies || {});
+      const all = [...deps, ...dev];
+      return all.length ? { status: "fail", problems: all.map((name) => `package.json depends on "${name}". This repo runs on Node's own library.`) } : { status: "ok" };
+    },
+    "files-cover-reads": () => {
+      const files = Array.isArray(pkg.files) ? pkg.files : [];
+      const readsSchemas = walk(path.join(root, "scripts"), (file) => file.endsWith(".mjs")).some((file) => /schemas\//.test(readText(file)));
+      const problems = [];
+      if (readsSchemas && !files.some((entry) => entry.startsWith("schemas"))) {
+        problems.push("scripts read schemas/ but package.json files does not ship schemas/, so an installed copy fails at its first read.");
+      }
+      if (!files.includes("scripts/") && !files.includes("scripts")) problems.push("package.json files does not ship scripts/, so the commands it names cannot run.");
+      return { status: problems.length ? "fail" : "ok", problems };
+    },
+    "package-identity": () => {
+      const repo = repoName(root);
+      const problems = [];
+      if (pkg.name && pkg.name !== repo) problems.push(`package.json name is "${pkg.name}" but this repo is "${repo}". A name that points elsewhere makes every link wrong.`);
+      for (const schema of walk(path.join(root, "schemas"), (file) => file.endsWith(".json"))) {
+        const id = String((readJson(schema) || {}).$id || "");
+        if (!id) continue;
+        if (/relator-app/.test(id)) problems.push(`${path.relative(root, schema)} has $id "${id}", which names another repo.`);
+      }
+      return { status: problems.length ? "fail" : "ok", problems };
+    },
+    "relator-sync-ci": () => {
+      const file = path.join(root, "..", "relator-app", ".gitlab-ci.yml");
+      if (!fs.existsSync(file)) return { status: "skip", note: "relator-app is not beside this repo. This gate needs real data and a human approval." };
+      return /sync-continuity/.test(readText(file))
+        ? { status: "ok" }
+        : { status: "fail", problems: ["relator-app's pipeline never runs the sync check."] };
+    },
+    "stories-covered": () => {
+      const stories = fs.existsSync(path.join(root, "examples"))
+        ? fs.readdirSync(path.join(root, "examples"), { withFileTypes: true }).filter((entry) => entry.isDirectory() && fs.existsSync(path.join(root, "examples", entry.name, "story"))).map((entry) => entry.name)
+        : [];
+      const hardcoded = verifyScript.match(/examples\/[a-z0-9-]+\/story/g) || [];
+      const uncovered = stories.filter((name) => !verifyScript.includes(`examples/${name}`) && !hardcoded.length);
+      return uncovered.length
+        ? { status: "fail", problems: uncovered.map((name) => `examples/${name}/story is never checked by npm run verify.`) }
+        : { status: "ok" };
+    },
+    "retired-guard": () => {
+      const file = path.join(root, "scripts", "check-story-retired.mjs");
+      if (!fs.existsSync(file)) return { status: "skip", note: "no retired-scene check in this repo. This gate needs real data." };
+      return named(wiringText(root, verifyScript), "check-story-retired") ? { status: "ok" } : { status: "fail", problems: ["check-story-retired.mjs exists but nothing in the verify chain calls it."] };
+    },
+  };
+}
+
+/** Parse the command line. */
+function parseArgs(argv) {
+  const options = { config: DEFAULT_CONFIG, root: process.cwd(), ledger: "", only: "", failOn: "", json: false };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === "--config") options.config = argv[++i];
+    else if (arg === "--root") options.root = path.resolve(argv[++i]);
+    else if (arg === "--ledger") options.ledger = path.resolve(argv[++i]);
+    else if (arg === "--only") options.only = argv[++i];
+    else if (arg === "--fail-on") options.failOn = argv[++i];
+    else if (arg === "--json") options.json = true;
+    else if (arg === "--help" || arg === "-h") options.help = true;
+    else {
+      process.stderr.write(`verify-continuity: unknown argument "${arg}". Run with --help.\n`);
+      process.exit(2);
+    }
+  }
+  return options;
+}
+
+/** Run every gate and return the results. */
+export async function runGates(options) {
+  const config = readJson(options.config);
+  if (!config || config.__error) {
+    process.stderr.write(`verify-continuity: cannot read the gate list at ${options.config}${config && config.__error ? ` (${config.__error})` : ""}.\n`);
+    process.exit(2);
+  }
+  const failOn = options.failOn || config.failOn || "blocker";
+  if (!FAIL_LEVELS.includes(failOn)) {
+    process.stderr.write(`verify-continuity: --fail-on must be blocker, warn or info, not "${failOn}".\n`);
+    process.exit(2);
+  }
+  const gates = options.only ? config.gates.filter((gate) => gate.id === options.only || gate.inv === options.only) : config.gates;
+  if (gates.length === 0) {
+    process.stderr.write(`verify-continuity: no gate matches "${options.only}".\n`);
+    process.exit(2);
+  }
+  const ledgers = findLedgers(options.root, options.ledger);
+  const checks = await buildChecks(options.root, ledgers, config);
+  const results = [];
+  for (const gate of gates) {
+    const check = checks[gate.check];
+    let result;
+    if (!check) result = { status: "fail", problems: [`no check is implemented for "${gate.check}".`] };
+    else {
+      try {
+        result = check();
+      } catch (error) {
+        result = { status: "fail", problems: [`the check crashed: ${error.message}`] };
+      }
+    }
+    results.push({ ...gate, ...result });
+  }
+  return { results, failOn, config };
+}
+
+/** Print the results, one line per gate. */
+function print(results, failOn) {
+  const counts = { blocker: 0, warn: 0, info: 0 };
+  let below = 0;
+  for (const result of results) {
+    const head = `${result.id} ${result.inv} [${result.severity}]`;
+    if (result.status === "ok") {
+      process.stdout.write(`ok   ${head}\n`);
+    } else if (result.status === "skip") {
+      process.stdout.write(`SKIP ${head}: ${result.note}\n`);
+    } else {
+      const failing = SEVERITY_ORDER.indexOf(result.severity) <= SEVERITY_ORDER.indexOf(failOn);
+      if (failing) counts[result.severity] += 1;
+      else below += 1;
+      const problems = result.problems || ["the check failed with no message."];
+      problems.forEach((problem, index) => {
+        const label = index === 0 ? `FAIL ${head}: ${result.message} ` : `     ${result.id}: `;
+        process.stderr.write(`${label}${problem}\n`);
+      });
+    }
+  }
+  const total = counts.blocker + counts.warn + counts.info;
+  const extra = below ? `; ${below} more below the line` : "";
+  const line = `continuity gate: ${total === 0 ? "pass" : "fail"} (${counts.blocker} blocker, ${counts.warn} warn, ${counts.info} info; failing on ${failOn} and above${extra})`;
+  process.stdout.write(`${line}\n`);
+  return total;
+}
+
+if (process.argv[1] && process.argv[1].endsWith("verify-continuity.mjs")) {
+  const options = parseArgs(process.argv.slice(2));
+  if (options.help) {
+    process.stdout.write("usage: verify-continuity.mjs [--config file] [--root dir] [--ledger file] [--only G01|INV-001] [--fail-on blocker|warn|info] [--json]\n");
+    process.exit(0);
+  }
+  const { results, failOn } = await runGates(options);
+  if (options.json) {
+    process.stdout.write(`${JSON.stringify({ failOn, results }, null, 2)}\n`);
+    process.exit(results.some((result) => result.status === "fail" && SEVERITY_ORDER.indexOf(result.severity) <= SEVERITY_ORDER.indexOf(failOn)) ? 1 : 0);
+  }
+  const total = print(results, failOn);
+  process.exit(total === 0 ? 0 : 1);
+}

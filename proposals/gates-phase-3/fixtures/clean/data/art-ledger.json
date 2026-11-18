@@ -1,0 +1,69 @@
+{
+  "_about": {
+    "what": "A made-up art ledger used by the continuity gate test.",
+    "why": "A gate needs a small file it can pass and a small file it can fail.",
+    "how": "Point verify-continuity.mjs at this folder with --root.",
+    "next": "Read TEST-EVIDENCE.md to see which rule each break trips."
+  },
+  "schema_version": "art-ledger.v1",
+  "plate-one": {
+    "plate_id": "plate-one",
+    "scene_slug": "window-light",
+    "aspect_ratio": "3:2",
+    "refs": {
+      "atmosphere": "refs/light.png",
+      "subject_a": "refs/ava.png",
+      "subject_b": "refs/coat.png"
+    },
+    "model": "maker-a",
+    "attempts_count": 2,
+    "status": "verified",
+    "history": [
+      {
+        "attempt": 1,
+        "prompt": "{{ava-stone}} stands at the window, {{her-coat}} on the chair, hard side light",
+        "candidate_path": "",
+        "sha256": "",
+        "grade": "fail",
+        "failure_reason": "the coat reads flat and the wrist is wrong",
+        "maker": "maker-a",
+        "judge": "judge-b"
+      },
+      {
+        "attempt": 2,
+        "prompt": "{{ava-stone}} stands at the window, {{her-coat}} on the chair, hard side light",
+        "candidate_path": "pictures/plate-one.png",
+        "sha256": "dd2a4d821ca263c57240de1c9837703b5cb7277ede3a0eb2afd5a7aaa5cba0ca",
+        "grade": "pass",
+        "failure_reason": "",
+        "maker": "maker-a",
+        "judge": "judge-b"
+      }
+    ]
+  },
+  "plate-two": {
+    "plate_id": "plate-two",
+    "scene_slug": "hall-door",
+    "aspect_ratio": "3:2",
+    "refs": {
+      "atmosphere": "refs/light.png",
+      "subject_a": "refs/ava.png",
+      "subject_b": "refs/coat.png"
+    },
+    "model": "maker-a",
+    "attempts_count": 1,
+    "status": "verified",
+    "history": [
+      {
+        "attempt": 1,
+        "prompt": "{{ava-stone}} reaches for the hall door, soft grey coat, low key light",
+        "candidate_path": "pictures/plate-two.png",
+        "sha256": "9be224805e3dda05df766c4f4a52dcb9f6d50a8b456e614c70e4716501781d27",
+        "grade": "pass",
+        "failure_reason": "",
+        "maker": "maker-c",
+        "judge": "judge-b"
+      }
+    ]
+  }
+}

@@ -180,6 +180,7 @@
       "test/**",
       "scripts/**",
       ".context/**",
+  "ratification/**",
       "examples/anchor/**",
       "examples/story/built/**",
       "examples/story-audit/**"

@@ -1,0 +1,91 @@
+{
+  "about": {
+    "what": "The seven art gates on their own, so a small fixture folder can drive them.",
+    "why": "The full list needs a whole repo. A fixture is only a ledger and some pictures.",
+    "how": "Run verify-continuity.mjs --config this file --root fixtures/clean.",
+    "next": "Use the full list for the repo, and this list for fixtures."
+  },
+  "version": "gates.v1",
+  "failOn": "blocker",
+  "gates": [
+    {
+      "id": "G01-prompt-tokens",
+      "inv": "INV-001",
+      "severity": "blocker",
+      "check": "prompt-tokens",
+      "targets": [
+        "data/art-ledger.json"
+      ],
+      "message": "A ledger prompt types a name or a pronoun. Names and pronouns must be tokens.",
+      "fix": "replace the word with its {{token}} in every prompt."
+    },
+    {
+      "id": "G02-picture-hash",
+      "inv": "INV-002",
+      "severity": "blocker",
+      "check": "picture-hash",
+      "targets": [
+        "data/art-ledger.json",
+        "pictures/"
+      ],
+      "message": "A picture file does not match the hash the ledger recorded.",
+      "fix": "restore the approved file, or record a new try with the new hash."
+    },
+    {
+      "id": "G04-maker-judge",
+      "inv": "INV-004",
+      "severity": "warn",
+      "check": "maker-judge",
+      "targets": [
+        "data/art-ledger.json"
+      ],
+      "message": "A graded try has no maker or judge, or the maker judged its own work.",
+      "fix": "name both, and make them different tools or people."
+    },
+    {
+      "id": "G05-prompt-placeholder",
+      "inv": "INV-005",
+      "severity": "warn",
+      "check": "prompt-placeholder",
+      "targets": [
+        "data/art-ledger.json"
+      ],
+      "message": "A prompt is placeholder text, and the try is not marked legacy with a reason.",
+      "fix": "write the real prompt, or mark the try legacy and say why it cannot be recovered."
+    },
+    {
+      "id": "G06-path-hash-pair",
+      "inv": "INV-006",
+      "severity": "info",
+      "check": "path-hash-pair",
+      "targets": [
+        "data/art-ledger.json"
+      ],
+      "message": "A try has a picture path with no hash, or a hash with no path.",
+      "fix": "set both, or clear both."
+    },
+    {
+      "id": "G07-banned-words",
+      "inv": "INV-007",
+      "severity": "info",
+      "check": "banned-words",
+      "targets": [
+        "data/art-ledger.json",
+        "schemas/art-ledger.v1.schema.json"
+      ],
+      "message": "A prompt holds a word from the ban list in the ledger schema.",
+      "fix": "name the real cloth and soft edge, then drop the banned word."
+    },
+    {
+      "id": "G08-one-place",
+      "inv": "INV-008",
+      "severity": "warn",
+      "check": "one-place",
+      "targets": [
+        "data/art-ledger.json"
+      ],
+      "message": "One picture file is placed on more than one plate.",
+      "fix": "save a separate file for each plate."
+    }
+  ]
+}

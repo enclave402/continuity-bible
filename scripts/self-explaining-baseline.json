@@ -39,7 +39,6 @@
   "docs/4-explanation/SEO-AND-DISCOVERY.md": "16d8db6de837f306",
   "scripts/anchor.mjs": "4ebf7061bb81787b",
   "scripts/build.mjs": "c1aa2d7e57156b64",
-  "scripts/check-docs.mjs": "cca0b9ddadd32ce1",
   "scripts/check-prop-continuity.mjs": "47ef606725bcf707",
   "scripts/check-signature-lock.mjs": "313d46be6101a3bc",
   "scripts/check-story-art.mjs": "db07b9aa7dfdf9ef",

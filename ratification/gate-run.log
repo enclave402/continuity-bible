@@ -1,0 +1,827 @@
+# Phase 4 gate runs
+# run at: 2026-11-18 17:26 EST
+# worktree: ~/continuity-bible/.worktrees/hermes-phase-4
+# commit: c1a2847
+
+## RUN A: seven art gates, clean fixture (must pass)
+ok   G01-prompt-tokens INV-001 [blocker]
+ok   G02-picture-hash INV-002 [blocker]
+ok   G04-maker-judge INV-004 [warn]
+ok   G05-prompt-placeholder INV-005 [warn]
+ok   G06-path-hash-pair INV-006 [info]
+ok   G07-banned-words INV-007 [info]
+ok   G08-one-place INV-008 [warn]
+continuity gate: pass (0 blocker, 0 warn, 0 info; failing on blocker and above)
+A_EXIT=0
+
+## RUN B: seven art gates, broken fixture (must fail)
+FAIL G01-prompt-tokens INV-001 [blocker]: A ledger prompt types a name or a pronoun. Names and pronouns must be tokens. data/art-ledger.json: plate-one try 2: the bare name "ava stone" is typed. Names must be {{tokens}} so one swap changes every prompt. Fix: replace "ava stone" with its {{token}} in the prompt.
+     G01-prompt-tokens: data/art-ledger.json: plate-one try 2: the pronoun "she" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "she" with the {{token}} of the person it means.
+FAIL G02-picture-hash INV-002 [blocker]: A picture file does not match the hash the ledger recorded. data/art-ledger.json: plate-two try 1: "pictures/plate-two.png" hashes to 9be224805e3d…, but the ledger says 000000000000…. The file changed after it was approved. Fix: put the approved file back, or record a new try with the new hash and a new grade.
+FAIL G04-maker-judge INV-004 [warn]: A graded try has no maker or judge, or the maker judged its own work. data/art-ledger.json: plate-one try 1: "same-tool" made and judged this try. A tool that grades its own work passes everything. Fix: a different tool or model must judge it.
+FAIL G05-prompt-placeholder INV-005 [warn]: A prompt is placeholder text, and the try is not marked legacy with a reason. data/art-ledger.json: plate-three try 1: the prompt holds placeholder text "tbd" and the try is not marked legacy. Fix: write the real prompt, or set legacy and legacy_reason with the reason it cannot be recovered.
+FAIL G06-path-hash-pair INV-006 [info]: A try has a picture path with no hash, or a hash with no path. data/art-ledger.json: plate-four try 1: the picture path and the sha256 must both be set, or both be empty. Fix: save the file and record its sha256.
+FAIL G07-banned-words INV-007 [info]: A prompt holds a word from the ban list in the ledger schema. data/art-ledger.json: plate-two try 1: the prompt holds the banned word "comic book". Fix: name the real cloth and the soft edge, then drop "comic book".
+FAIL G08-one-place INV-008 [warn]: One picture file is placed on more than one plate. data/art-ledger.json: pictures/plate-one.png: one picture is placed on 2 plates (plate-one, plate-three). Two plates that share a file cannot change apart. Fix: save a separate file for each plate, or name the plate this file really belongs to.
+continuity gate: fail (2 blocker, 0 warn, 0 info; failing on blocker and above; 5 more below the line)
+B_EXIT=1
+
+## RUN C: all 22 gates, clean repo fixture (must pass)
+ok   G01-prompt-tokens INV-001 [blocker]
+ok   G02-picture-hash INV-002 [blocker]
+ok   G03-real-ledger-run INV-003 [warn]
+ok   G04-maker-judge INV-004 [warn]
+ok   G05-prompt-placeholder INV-005 [warn]
+ok   G06-path-hash-pair INV-006 [info]
+ok   G07-banned-words INV-007 [info]
+ok   G08-one-place INV-008 [warn]
+ok   G09-wired-checks INV-009 [blocker]
+ok   G10-docs-grade INV-010 [warn]
+ok   G11-server-pipeline INV-011 [warn]
+ok   G12-publish-guard INV-012 [info]
+ok   G13-trailers-documented INV-013 [warn]
+ok   G14-scratch-guard INV-014 [info]
+ok   G15-private-gate INV-015 [info]
+ok   G16-header-gate INV-016 [info]
+ok   G17-no-dependencies INV-017 [info]
+ok   G18-files-cover-reads INV-018 [blocker]
+ok   G19-package-identity INV-019 [warn]
+ok   G20-relator-sync-ci INV-020 [warn]
+ok   G21-stories-covered INV-021 [warn]
+ok   G22-retired-guard INV-022 [warn]
+continuity gate: pass (0 blocker, 0 warn, 0 info; failing on blocker and above)
+C_EXIT=0
+
+## RUN D: all 22 gates, this worktree (real state)
+SKIP G01-prompt-tokens INV-001 [blocker]: no ledger here. This gate needs real data: data/art-ledger.json is not in this repo.
+SKIP G02-picture-hash INV-002 [blocker]: no ledger here. This gate needs real data: data/art-ledger.json is not in this repo.
+ok   G03-real-ledger-run INV-003 [warn]
+SKIP G04-maker-judge INV-004 [warn]: no ledger here. This gate needs real data: data/art-ledger.json is not in this repo.
+SKIP G05-prompt-placeholder INV-005 [warn]: no ledger here. This gate needs real data: data/art-ledger.json is not in this repo.
+SKIP G06-path-hash-pair INV-006 [info]: no ledger here. This gate needs real data: data/art-ledger.json is not in this repo.
+SKIP G07-banned-words INV-007 [info]: no ledger here. This gate needs real data: data/art-ledger.json is not in this repo.
+SKIP G08-one-place INV-008 [warn]: no ledger here. This gate needs real data: data/art-ledger.json is not in this repo.
+ok   G09-wired-checks INV-009 [blocker]
+FAIL G10-docs-grade INV-010 [warn]: A doc page reads above the grade limit. docs/2-how-to/HOW-TO-EMULATE-ART-STYLES-ACROSS-MODELS.md reads at grade 11.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-ENFORCE-STORY-INVARIANTS-AND-AFFORDANCES.md reads at grade 11.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-INGEST-RESEARCH.md reads at grade 9.3, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md reads at grade 9.8, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-PLAN-A-DIORAMA-FILM.md reads at grade 10.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md reads at grade 8.1, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-RESOLVE-CHARACTER-DRIFT.md reads at grade 11.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md reads at grade 8.2, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md reads at grade 9.1, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md reads at grade 13.8, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md reads at grade 9.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md reads at grade 8.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/CONTINUITY-ISSUE-CLASSES.md reads at grade 10.9, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/CROSS-MODAL-SEMANTIC-CONCORDANCE.md reads at grade 10.8, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md reads at grade 9.7, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md reads at grade 10.1, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md reads at grade 13.4, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md reads at grade 8.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md reads at grade 13.9, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/NAMING.md reads at grade 9.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/RESEARCH-LAYERS.md reads at grade 10.2, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/SCENE-AND-EDITION-FIELDS.md reads at grade 13.3, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md reads at grade 9.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/WARDROBE-EXCLUSIVITY-INVARIANT.md reads at grade 9.8, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/operator/CONTINUITY-ISSUE-CLASSES.md reads at grade 11.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/REPOSITORY-NORMS.md reads at grade 9.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/SEO-AND-DISCOVERY.md reads at grade 9.5, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/APPROVAL-STEPS.md reads at grade 9.5, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/ASSET-LIBRARY.md reads at grade 9.1, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/BACKSLIDE.md reads at grade 8.7, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/CHARACTER-ART-LOG.md reads at grade 8.5, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/DONE-WHEN-LIST.md reads at grade 8.7, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md reads at grade 8.9, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/GOLDEN-SET.md reads at grade 8.9, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/MADE-BY-RECORD.md reads at grade 9.7, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/MISTAKE-PROOFING.md reads at grade 10.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md reads at grade 10.1, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/ON-MODEL-CHECK.md reads at grade 10.1, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/REQUIRED-REVIEWERS.md reads at grade 9.4, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/ROOT-CAUSE-AND-LASTING-FIX.md reads at grade 8.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/SECOND-CHECKER.md reads at grade 8.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/SELF-EXPLAINING-PART.md reads at grade 8.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/TWO-MASTERS.md reads at grade 9.3, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-001-public-repository-norms.md reads at grade 15.2, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-002-research-process-in-repo.md reads at grade 17.2, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-003-continuity-gate-extensions.md reads at grade 15.5, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-004-retrospective-anchor-policy.md reads at grade 10.8, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-005-continuity-card-and-shot-sheet.md reads at grade 14.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-006-story-as-records-and-editions.md reads at grade 18.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md reads at grade 15.9, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-008-simulated-panel-checks.md reads at grade 9.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-010-film-fields-explain-themselves.md reads at grade 8.4, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/LESSONS.md reads at grade 8.8, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/README.md reads at grade 8.1, above 8. Cut long sentences and plain-word the jargon.
+FAIL G11-server-pipeline INV-011 [warn]: No server-side pipeline runs npm run verify, so a push that skips the hooks is never checked. .gitlab-ci.yml is not in the repo, so a push that skips the local hooks is never checked.
+ok   G12-publish-guard INV-012 [info]
+FAIL G13-trailers-documented INV-013 [warn]: A commit trailer the guards require is not written in AGENTS.md. AGENTS.md never names the "Delivers:" trailer, so a commit can omit it and still look correct.
+     G13-trailers-documented: AGENTS.md never names the "Requested:" trailer, so a commit can omit it and still look correct.
+ok   G14-scratch-guard INV-014 [info]
+ok   G15-private-gate INV-015 [info]
+ok   G16-header-gate INV-016 [info]
+ok   G17-no-dependencies INV-017 [info]
+FAIL G18-files-cover-reads INV-018 [blocker]: A shipped script reads a folder that the package files list leaves out. scripts read schemas/ but package.json files does not ship schemas/, so an installed copy fails at its first read.
+FAIL G19-package-identity INV-019 [warn]: The package name, its links or a schema $id name another repo. package.json name is "narrative-token-ssot" but this repo is "continuity-bible". A name that points elsewhere makes every link wrong.
+SKIP G20-relator-sync-ci INV-020 [warn]: relator-app is not beside this repo. This gate needs real data and a human approval.
+ok   G21-stories-covered INV-021 [warn]
+ok   G22-retired-guard INV-022 [warn]
+continuity gate: fail (1 blocker, 0 warn, 0 info; failing on blocker and above; 4 more below the line)
+D_EXIT=1
+
+## RUN E: prompt style on the real relator-app ledger
+~/relator-app/products/rel8r/data/art-ledger.json: forty-five-minutes-of-paralysis try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: marching-through-washington-square try 1: the pronoun "she" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "she" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: marching-through-washington-square try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: one-line try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: pinned-against-the-counter try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: plate-12b-1 try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: plate-12b-1 try 2: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: plate-12b-2 try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: plate-12b-3 try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: plate-12d-1 try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: plate-12d-2 try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: plate-12d-3 try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: saturday-sensory-exhaustion try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-all-night-booth-the-hyperactivation-cycle try 1: the pronoun "they" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "they" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-all-night-booth-the-origami-defense try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-all-night-booth-the-origami-defense try 1: the pronoun "their" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "their" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-all-night-booth-the-server-crash try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-antiseptic-chignon try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-architects-sketch try 1: the pronoun "he" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "he" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-archive-of-earned-security try 1: the pronoun "she" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "she" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-archive-of-earned-security try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-ascent-over-manhattan try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-bad-spring try 1: the pronoun "he" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "he" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-bad-spring try 1: the pronoun "him" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "him" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-bad-spring try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-brushed-knuckles-threshold try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-brushed-knuckles-threshold try 1: the pronoun "them" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "them" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-brushed-knuckles-threshold try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-catastrophic-projection-other-woman try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-catastrophic-projection-the-reaching-hand try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-catastrophic-projection-the-reaching-hand try 1: the pronoun "them" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "them" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-catastrophic-projection-the-reaching-hand try 2: the pronoun "she" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "she" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-catastrophic-projection-the-reaching-hand try 2: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-catastrophic-projection-the-reaching-hand try 2: the pronoun "him" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "him" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-cold-rain-on-mercer try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-conservation-table try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-corner-cafe-on-madison try 1: the pronoun "them" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "them" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-cursor-blinking-in-the-void try 1: the pronoun "him" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "him" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-detached-protector-strikes try 1: the pronoun "he" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "he" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-dream-portal-what-if-they-had-the-tools try 1: the pronoun "they" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "they" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-final-micro-cuts try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 1: the pronoun "she" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "she" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 1: the pronoun "he" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "he" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 1: the pronoun "them" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "them" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 1: the pronoun "their" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "their" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 2: the pronoun "she" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "she" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 2: the pronoun "he" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "he" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 2: the pronoun "they" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "they" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 2: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 2: the pronoun "them" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "them" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 2: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 2: the pronoun "their" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "their" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 3: the pronoun "their" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "their" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 4: the pronoun "they" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "they" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 4: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-heat-on-the-iron try 4: the pronoun "their" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "their" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-flinch try 1: the pronoun "he" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "he" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-flinch try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-flinch try 1: the pronoun "him" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "him" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-flinch try 1: the pronoun "them" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "them" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-flinch try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-flinch try 1: the pronoun "hers" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "hers" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-flinch try 1: the pronoun "their" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "their" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-flinch try 2: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-flinch try 2: the pronoun "their" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "their" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-flinch try 3: the pronoun "they" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "they" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-flinch try 3: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-flinch try 3: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-flinch try 3: the pronoun "their" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "their" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-last-inch try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-last-inch try 1: the pronoun "them" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "them" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-last-inch try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-last-inch try 1: the pronoun "their" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "their" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-load-rating try 1: the pronoun "they" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "they" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-load-rating try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-load-rating try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-fire-escape-the-load-rating try 1: the pronoun "their" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "their" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-gaze-drops try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-glowing-screen-in-the-dark try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-group-chat-trophy try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-hallway-limbo try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-knight-in-the-nolita-night try 1: the pronoun "she" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "she" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-knight-in-the-nolita-night try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-knight-in-the-nolita-night try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-loft-party-arrival try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-mercer-and-prince-downpour try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-morning-kitchen-the-moka-pot-and-the-wire try 1: the pronoun "he" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "he" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-morning-kitchen-the-moka-pot-and-the-wire try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-prosecutors-finger try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-reciprocal-kneel try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-reciprocal-kneel try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-reservoir-counterfactual try 1: the pronoun "he" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "he" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-reservoir-the-pass try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-reservoir-translucent-gaze try 1: the pronoun "he" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "he" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-reservoir-translucent-gaze try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-resuscitation-on-bleecker try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-roommate-bob-barker-and-chloe try 1: the bare name "chloe" is typed. Names must be {{tokens}} so one swap changes every prompt. Fix: replace "chloe" with its {{token}} in the prompt.
+~/relator-app/products/rel8r/data/art-ledger.json: the-sentinel-and-the-watch try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-sky-cab-ascent try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-soap-bubble-rupture try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-somatic-recoil-extreme try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-stumble-home-in-the-rain try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-two-masters-of-their-craft try 1: the pronoun "their" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "their" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-vulnerability-hangover try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: the-wall-of-sound try 1: the bare name "theo" is typed. Names must be {{tokens}} so one swap changes every prompt. Fix: replace "theo" with its {{token}} in the prompt.
+~/relator-app/products/rel8r/data/art-ledger.json: the-wall-of-sound try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: twenty-two-seconds try 1: the pronoun "her" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "her" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: twenty-two-seconds try 1: the pronoun "them" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "them" with the {{token}} of the person it means.
+~/relator-app/products/rel8r/data/art-ledger.json: twenty-two-seconds try 1: the pronoun "his" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "his" with the {{token}} of the person it means.
+E_EXIT=1
+
+## RUN F: provenance on the real relator-app ledger
+~/relator-app/products/rel8r/data/art-ledger.json: eleven-days-the-unblock try 1: a graded try must name a maker and a judge. Fix: set maker and judge to the tool or person that did each job.
+~/relator-app/products/rel8r/data/art-ledger.json: eleven-days-the-unblock try 2: a graded try must name a maker and a judge. Fix: set maker and judge to the tool or person that did each job.
+~/relator-app/products/rel8r/data/art-ledger.json: memory-fracture-the-cold-iron try 1: a graded try must name a maker and a judge. Fix: set maker and judge to the tool or person that did each job.
+~/relator-app/products/rel8r/data/art-ledger.json: memory-fracture-the-cold-iron try 2: a graded try must name a maker and a judge. Fix: set maker and judge to the tool or person that did each job.
+~/relator-app/products/rel8r/data/art-ledger.json: plate-12b-1 try 2: a graded try must name a maker and a judge. Fix: set maker and judge to the tool or person that did each job.
+~/relator-app/products/rel8r/data/art-ledger.json: plate-12e try 1: a graded try must name a maker and a judge. Fix: set maker and judge to the tool or person that did each job.
+F_EXIT=1
+
+## RUN G: npm run verify (must exit 0)
+
+> narrative-token-ssot@1.0.0 verify
+> node scripts/check.mjs && node --test && node scripts/check-art-ledger.mjs --test && node scripts/story.mjs check examples/story && node scripts/check-story-invariants.mjs && node scripts/check-rules-on.mjs examples/visual-continuity.json && node scripts/check-prop-continuity.mjs && node scripts/compile-prop-index.mjs --check && npm run check:locks && node scripts/showcase.mjs --check && node scripts/check-private.mjs && node scripts/research/index.mjs --check && node scripts/film-glossary.mjs --check && node scripts/build-story-audit.mjs --check && node scripts/check-docs.mjs && node scripts/check-self-explaining.mjs
+
+character registry: pass (5 entries, 69 labels resolved on 5 surfaces, 11 token sources, 365 files scanned, 2 render surface(s), 1 template(s))
+✔ placeholder (0.3195ms)
+✔ AFFORDANCE_INSPECTION_PROMPT includes Gaze-Affordance Decoupling rules (0.421125ms)
+✔ parseAffordanceResult accurately identifies PASS and FAIL verdicts (0.152583ms)
+✔ checkPromptAffordanceGuards validates orientation tokens (0.481042ms)
+✔ batchCheckAffordance counts PASS and FAIL, passes a picture with no device, and keeps each reason (0.194166ms)
+✔ batchCheckAffordance never passes a picture it could not check, and a PASS that reports the bias is a FAIL (0.425458ms)
+✔ --batch scans a folder or a pattern, prints the table, and exits 1 on a backwards phone, 0 when all pass (189.253375ms)
+✔ --batch says plainly when answers are missing, the folder is wrong, or an --inspector command answers instead (492.007292ms)
+✔ AFFORDANCE_INSPECTION_PROMPT asks the vision check about text orientation toward the person who uses it (0.180125ms)
+✔ batchCheckAffordance fails a picture whose text is turned to the camera, even with no device, and keeps old answers passing (0.198709ms)
+✔ checkPromptAffordanceGuards asks for text orientation on a front-facing notebook prompt, and accepts the grounded wording (0.112167ms)
+✔ origin and terminal keep the ends of the sequence (0.72225ms)
+✔ consensus picks the image nearest the centroid, which is in the majority state, and lists the rest for regeneration (0.435334ms)
+✔ pruning drops the failed render before the centroid is computed (0.142916ms)
+✔ mode keeps the most frequent tag combination (0.217584ms)
+✔ the comparison shows origin is the expensive policy here (0.223167ms)
+✔ canon keeps the declared state even when it is the minority, and says so when nothing matches (0.482333ms)
+✔ the CLI reads the registry defaults and refuses --write without a character (229.524292ms)
+✔ with tags and no embeddings the bill is by tags: canon lists every image off canon; mode, origin and terminal list every image whose tags differ from the anchor's (5.461125ms)
+✔ with embeddings the bill stays by cosine; with neither embeddings nor tags on the anchor there is no bill (0.201417ms)
+✔ the CLI reports a tag bill as a tag bill, never as null, and says when there is none (152.430917ms)
+✔ keep composes with every policy: only images that keep the tags are eligible, the rest are always billed (1.59325ms)
+✔ --prefer speaks the plain names, --keep is repeatable, and the record carries keep and prefer (287.163625ms)
+✔ --ask asks the two questions in plain words and answers in plain words, from piped stdin too (110.389042ms)
+✔ a kept tag the person could not read is never drift: not eligible, not billed for it (0.547459ms)
+✔ sheet.mjs writes one page agreeing with the anchor report, with the replacement record as pairs (104.710375ms)
+✔ sheet.mjs opens with the turnaround model sheet from the registry entry or --turnaround: angle badges, notes, missing views (194.304542ms)
+✔ --ask returns the prompt on its own when stdin stays open, on every exit path (83.0465ms)
+✔ readKeep reads colons, any capital letters and 'and' between traits, and hands back what is not a trait (0.605291ms)
+✔ --ask says back what it will use, re-asks what it cannot read, and says when a typed list replaces the registry's (75.132708ms)
+✔ when the answers run out, --ask uses the defaults and says so; a missing anchor picture is pointed out (302.051333ms)
+✔ a broken tags line or registry is reported with the file, the real line and a plain cause, never ignored (142.401084ms)
+✔ --ask checks a typed trait against the tags: a typo is pointed out and asked again, and typed twice it is kept (119.575ms)
+✔ a --character the registry does not have stops with the id it was meant to be; a misnamed tags file is named (137.281125ms)
+✔ an empty file, a file holding the command, or one with the page's ``` lines gets a plain cause (1.424792ms)
+✔ tag.mjs asks about each picture and writes the tags file anchor.mjs reads, in the format the tutorial shows (136.710875ms)
+✔ tag.mjs re-asks an empty first answer, notes a value off the fixed trait, and never writes half a file (160.093792ms)
+✔ tag.mjs names a wrong id, a missing pictures folder and an existing file, and exits by itself with stdin left open (225.393375ms)
+✔ asking again after recording starts from what was recorded, and a yes that would replace it says so (200.463792ms)
+✔ the wrong tags file for a character is named, and two spellings of one look in the tags are pointed out (65.456417ms)
+✔ a curly-quoted value is located; tag.mjs shows what Enter repeats, asks again after a near-duplicate, and notes download names (69.230417ms)
+✔ built-in art ledger fixtures agree with the schema (5.186959ms)
+✔ valid ledgers pass and malformed ledgers name the bad field (0.732208ms)
+✔ the art ledger check --test command exits 0 (86.69075ms)
+✔ new art ledger docs read at grade 8 or below (0.968084ms)
+✔ the example manifest matches the slot schema (0.681792ms)
+✔ an unknown field, a wrong status and a slot with no file all fail (1.923791ms)
+✔ notes keys are skipped and every schema field is explained (0.238333ms)
+✔ --check fails on a hand edit and passes once rebuilt (274.406667ms)
+✔ the committed example list is current (53.500417ms)
+✔ the sample art log fits the schema (0.990667ms)
+✔ the sample's character is in its registry (0.215292ms)
+✔ each picture the sample lists is on disk, and each path is listed once (0.131375ms)
+✔ each picture in a folder the sample claims has a row (0.227959ms)
+✔ a state outside live, reference, candidate and retired is refused (2.191ms)
+✔ a row with no shows line is refused (0.461291ms)
+✔ a picture in the scratch folder is refused as a home (0.378666ms)
+✔ a scratch folder cannot be claimed as a folder (0.743458ms)
+✔ a date not written as YYYY-MM-DD is refused (0.469ms)
+✔ a character key that is not a registry token is refused (0.424333ms)
+✔ from a linked worktree, the gate loads the main worktree's private terms and says where they came from (467.84225ms)
+✔ a worktree's own .private-terms wins over the main one, and PRIVATE_TERMS_FILE wins over both (318.416417ms)
+✔ with no private terms file anywhere, the gate says so instead of passing silently (193.567ms)
+✔ the schema pins exactly the three rules on, and names them as the rules that stay on (1.897625ms)
+✔ a story entry with enforce_anchors: false fails (0.865792ms)
+✔ every rule turned off is caught, and so is a value that is not true (1.151375ms)
+✔ a rule turned off in the manifest's defaults fails (0.141125ms)
+✔ a story file the entry points at, with enforce_anchors: false, fails (3.275542ms)
+✔ a rule left out or set to true passes (0.427833ms)
+✔ a gap whose count matches passes and prints its count every run (4.8215ms)
+✔ a gap whose count rises fails (0.597458ms)
+✔ a gap whose count falls fails until the gap is lowered, so it cannot grow back (0.157125ms)
+✔ a gap with no misses left asks to be deleted (0.487667ms)
+✔ a gap past its date fails, even when the count matches (0.405083ms)
+✔ a gap is still open on its last day (0.163917ms)
+✔ misses for a rule with no dated gap fail (0.092125ms)
+✔ a gap without a reason, a real date, a whole count or a known rule fails (0.29175ms)
+✔ two gaps for one rule fail (0.067833ms)
+✔ with no counts, a gap's date and shape are still checked, and it says it was not counted (0.064ms)
+✔ isDate takes only real days (0.03325ms)
+✔ the command line passes the bible's example manifest and fails a story that turns a rule off (225.033959ms)
+✔ climax-index schema validates registry/climax-plates.json (0.784584ms)
+▶ checkScene — environmental polarity
+  ✔ passes when no polarity mismatch (0.635709ms)
+  ✔ fails when indoor scene has outdoor visualDescription (0.232125ms)
+  ✔ fails when outdoor scene has indoor visualDescription (0.14675ms)
+  ✔ infers polarity from description when not declared (0.114958ms)
+✔ checkScene — environmental polarity (1.562042ms)
+▶ checkScene — precipitation
+  ✔ warns when visualDescription has rain but visualGroundTruth does not (0.07725ms)
+  ✔ warns when rain appears in an indoor scene (0.049417ms)
+  ✔ passes when rain is consistent (0.049292ms)
+✔ checkScene — precipitation (0.256375ms)
+▶ checkScene — screen affordance
+  ✔ warns when phone content exists without screen_affordance (0.08325ms)
+  ✔ passes when screen_affordance is declared (0.053709ms)
+  ✔ passes when no screen content exists (0.070417ms)
+✔ checkScene — screen affordance (0.299458ms)
+▶ checkWardrobe — coat transfer
+  ✔ warns when coat appears on Sam without a transfer verb (0.321291ms)
+  ✔ passes when coat is placed on Sam with a transfer verb (0.061458ms)
+✔ checkWardrobe — coat transfer (0.423708ms)
+▶ checkStoryCoherence — integration
+  ✔ returns empty findings for a clean registry (1.446125ms)
+  ✔ aggregates findings correctly (0.147333ms)
+✔ checkStoryCoherence — integration (1.673083ms)
+✔ the public example compiles to a schema-valid prop index (11.601125ms)
+✔ --check passes the saved file and fails when a page is dropped (162.367ms)
+✔ the three leads have two layered outfits and a four-view turnaround (0.634792ms)
+✔ passes when the first use links to the page (8.91125ms)
+✔ fails when the first use does not link, and names the line and the fix (5.718542ms)
+✔ ignores code, headings, hyphen-joined words and link targets (4.562834ms)
+✔ flags a page that no doc links to (5.420292ms)
+✔ flags a page whose Also called line or DefinedTerm differs from the data file (5.662458ms)
+✔ flags an index that misses a page and a page with no data entry (4.052291ms)
+✔ the clean fixture passes every art gate (51.135125ms)
+✔ the broken fixture fails and every art rule names its break (88.436625ms)
+✔ a warn gate fails the run only when --fail-on warn asks it to (203.280667ms)
+✔ the command refuses bad input instead of passing it (148.0805ms)
+✔ --json prints the same answer the exit code gives (136.310583ms)
+✔ each proposal script runs alone, red on broken and green on clean (159.257916ms)
+✔ the whole 22-gate list passes on the clean repo fixture (66.351333ms)
+✔ a check counts as wired when the caller leaves the .mjs off (0.139791ms)
+✔ the shipped gate list covers every rule once and names a real check (0.768417ms)
+✔ the example cards and shot sheet pass the gate, and the scene compiles with no token left (997.220875ms)
+✔ state carries: the coat is on at the porch, off in the kitchen with the change spelled out, and stays off two shots later (1273.150542ms)
+✔ the block puts the character first, builds AVOID from props and the declared vocabularies, and prints marks and props in frame (800.889875ms)
+✔ a wardrobe change without a reason fails (775.76575ms)
+✔ a prop in a character's hand that the card does not give them fails (679.78025ms)
+✔ after a hand-over the giver no longer holds the prop, in the same shot (849.023833ms)
+✔ a character in a shot with no card for the story day fails: there is nothing to carry (517.7445ms)
+✔ a card missing a required field fails, naming it (541.341ms)
+✔ exclusive markers: a shot in the kitchen may not describe the workshop (619.68825ms)
+✔ a scene header missing a required field, or naming an unknown day or place, fails (1640.294291ms)
+✔ carries and holding take prop ids only (969.655125ms)
+✔ a typed name in the shot sheet fails with the token to write; a change that changes nothing fails (1024.790583ms)
+✔ the sheet and the story's scene file must agree on the time of day (417.935167ms)
+✔ a shot sheet without continuity cards for its story fails (371.691417ms)
+✔ marks that end a story day and vanish from the next day's card are a gap, not a failure (538.274166ms)
+✔ compile-shot refuses a sheet the gate fails, and names an unknown scene or shot (526.990083ms)
+✔ render surfaces: the same prop compiles two different blocks, one per surface; a card scene carries no story continuity (464.932292ms)
+✔ a template that retypes a render surface phrase fails with the file, the phrase and the fix (210.180708ms)
+✔ a token source that retypes a rule fails too; a single word of a rule is vocabulary, not a phrase (216.959875ms)
+✔ once a surface is declared every shot names one; an unknown or missing surface fails, so does a surface with none declared or a template glob with no file (846.714125ms)
+✔ --out writes built output and says so (216.099667ms)
+✔ carryContinuity is pure: a one-line wardrobe becomes the outfit layer, a layered change goes over it, and hands moves the prop (2.310834ms)
+✔ a story folder with markdown scenes and no scene file still compiles: the sheet is the only structured plan (110.374875ms)
+✔ decomposed layers compile in visual order: coat with its hood over the top, then trousers, shoes, cloth, whatever order the card used (0.280042ms)
+✔ a card that names an outfit id gets every layer, the outfit's negative tokens land in AVOID, and taking off the coat still works (665.635584ms)
+✔ the wardrobe link is checked: a missing file or an unknown character id fails the gate, and compile-shot names the file (437.817292ms)
+✔ the schema is well formed, every $ref resolves and the header has its four lines (0.931458ms)
+✔ a planned run and a complete run both pass (0.723041ms)
+✔ a run that says it is not simulated fails (0.125417ms)
+✔ a complete run with no results fails (0.1285ms)
+✔ an unknown field, a bad dial and a bad attachment style all fail (0.118041ms)
+✔ the sandbox rules cannot be turned off (2.646834ms)
+✔ the report must carry the simulated disclaimer and a rate between 0 and 1 (0.442584ms)
+✔ a gate with a threshold outside 0 to 1 or a bad direction fails (0.337417ms)
+✔ the sample design canon fits the schema (2.782459ms)
+✔ the sample points at an owner words file that exists, and each heading is in it (0.183542ms)
+✔ entry ids are unique in the sample (0.094666ms)
+✔ an entry with no test is refused (0.147709ms)
+✔ a test must be marked code or jev (0.123584ms)
+✔ a judge test needs a question key and a mode (0.59925ms)
+✔ a fix tier outside the three named tiers is refused (0.092333ms)
+✔ a canon with no screenshot widths is refused (0.0755ms)
+✔ a rule that runs over one line is refused (0.097709ms)
+✔ Universal Facial DNA SSOT: every person provides valid, unique facial_dna (0.454625ms)
+✔ SKETCH_IDS is exactly the term ids in film-terms.v1.json (1.690083ms)
+✔ an id with no drawing throws an error that names it (0.21825ms)
+✔ every sketch is a standalone SVG with one title and one desc taken from its entry (1.314958ms)
+✔ no sketch holds a script, a link, an outside picture or a named font (0.935084ms)
+✔ every sketch is the same on every call (5.287208ms)
+✔ every sketch is well-formed XML at a basic level (17.307958ms)
+✔ every url(#id) points at an id in the same sketch, and ids do not repeat (0.55975ms)
+✔ every sketch stays small and every label is at least 10 px (0.451292ms)
+✔ angle of view uses the 36 mm full-frame width: 24, 50 and 85 mm (0.069708ms)
+✔ easing curves start at 0, end at 1, and in-out is halfway at the middle (0.124667ms)
+✔ lens distortion: barrel (k < 0) pulls an edge point in, pincushion (k > 0) pushes it out (0.071875ms)
+✔ azimuth on a top view: 0 at the bottom, 90 on the page's right (the subject's own left), 180 at the top (0.063417ms)
+✔ the count and letter sketches say exactly what their entries say (0.1855ms)
+✔ shutter, model height, forced perspective and speed ramp math (COA-72) (0.066792ms)
+✔ the time, editing and scale sketches say what their entries say (COA-72) (0.100375ms)
+✔ the glossary, the presets and the schemas agree (film-glossary rules 1 to 6) (56.523041ms)
+✔ every film field of both schemas names a real term, and its help starts with the term's plain sentence (0.559916ms)
+✔ the checks catch a drifted help line, a field with no term and a bad preset (7.25ms)
+✔ every color word says how it maps to design tokens, and the check catches one that does not (COA-73) (8.448041ms)
+✔ every time, editing and scale word says how it feels to watch, and the check catches one that does not (COA-72) (10.5645ms)
+✔ the toy-look speed sits inside the checked range: faster than real time, at most the square root of the scale (COA-72) (0.873584ms)
+✔ the light and balloon words are choices the guided mode reads (COA-73) (37.523416ms)
+✔ every term has a sketch path, two mistakes, a source line and a safe answer (0.972334ms)
+✔ natural answers turn into the field's value, and say how they were read (6.5325ms)
+✔ Enter, not sure, ?, skip and nonsense each get their own plain reply; nothing is misread in silence (0.55475ms)
+✔ plain words find a term and a preset (13.248667ms)
+✔ each scripted beginner mistake fails with the term in plain words and the one fix (2.4765ms)
+✔ the gate prints the plain message, and a registry film field explains itself too (1026.042875ms)
+✔ a non-film field keeps the schema's own words (0.103125ms)
+✔ a preset fills what the shot does not set, and the shot's own values win (4.822917ms)
+✔ a shot that names a preset passes the whole gate and compiles with the preset's camera (1405.449791ms)
+✔ guided mode: every question shows the plain words and the safe answer first, and Enter takes it (2.449333ms)
+✔ guided mode: plain words pick a look, the words go to the copy file, and the reading time is worked out (1.530833ms)
+✔ guided mode: a wrong answer is explained and asked again; three misses take the safe answer (8.060625ms)
+✔ guided mode: a speaker typed by name becomes a token (0.296125ms)
+✔ plan-film: --explain answers in plain words, --looks lists the presets, and no flag prints usage (169.160167ms)
+✔ plan-film --ask --write saves the shot and the words, and the result passes the gate (852.25875ms)
+✔ dry run: evening words pick evening light, and an evening scene offers evening light first (0.708875ms)
+✔ dry run: "small and lonely" picks the sad look, not toy town (1.02975ms)
+✔ dry run: 15 meant as down and a phone's 6 mm lens are asked about before they are kept (0.75075ms)
+✔ dry run: the gate prints a gap for a phone lens number and for daylight in an evening scene (706.007833ms)
+✔ dry run: rest takes the safe answers for the rest of the shot (0.427041ms)
+✔ dry run: names typed in plain words become tokens; words typed for the speaker are kept (0.924041ms)
+✔ dry run: words typed into the sheet beside a text_ref are told to go, not renamed (0.458333ms)
+✔ dry run 2: plain words for an insert, a close-up, a tense look and lamp light at night (2.556125ms)
+✔ dry run 2: the plain summary names each transition once, as in and out (0.268167ms)
+✔ dry run 2: a new scene offers the story's surface, its story days and a ? at each step (871.060709ms)
+✔ the reference holds together: its lengths add up to its total, and its own answer passes (1.242041ms)
+✔ the brief hands over no answers: its answer form is all blanks (0.115291ms)
+✔ a band is the wider of a fixed give and a share of the length, never under the floor (0.0915ms)
+✔ the scorer catches each kind of miss (7.021ms)
+✔ a join is the first shot's way out unless that is a cut; then the next shot's way in (0.247125ms)
+✔ the saved dry runs score as the record says: run 1 missed one item, the last run passes (4.188958ms)
+✔ a contextual form is picked by the unit's own field, falls back to default, and fails without one (378.625667ms)
+✔ a written-out variant of a contextual form is a label: tokenize finds it, the gate refuses it (1118.055208ms)
+✔ a prop is listed by id; an unknown prop id fails like an unknown name (769.159833ms)
+✔ forbid_keys: a field another file owns may not be copied into a surface (750.160958ms)
+✔ exclusive_markers: a scene's text may not use another value's vocabulary (740.025166ms)
+✔ coverage: a file that is nobody's surface and names a character is reported; strict makes it a failure (952.872ms)
+✔ render writes built output with names and contextual variants, never a token (158.490208ms)
+✔ the gate fails an unknown id, an unknown form and a token lookalike in a token source, each with the token to write (2382.518917ms)
+✔ render refuses a typed name in a token source, finds the file by its real name, and checks a mis-capitalised one (451.546375ms)
+✔ a registry that is missing, mis-named or not plain JSON gets a plain answer from the gate and from render, never a stack trace (607.286959ms)
+✔ near-tokens fail too: single braces around an id, a missing or extra brace, and a scene saved as rich text (1351.356667ms)
+✔ a scene saved with .txt on the end is named by the gate and by render; the gate run one folder up says which registry it checked (657.676583ms)
+✔ a registry field with the wrong value is said in plain words, with what most characters use (475.278417ms)
+✔ a name in capital letters, an empty scene and a scene holding the paste command all fail; an invalid id is said in plain words (811.361458ms)
+✔ render suggests the ending a file name left off and always ends the screen on a new line; a mis-cased registry is named (322.205458ms)
+✔ validateSemanticContract passes valid substrate and catches missing/invalid fields (0.887583ms)
+✔ checkStoryInvariants passes when no invariants are violated (0.323542ms)
+✔ checkStoryInvariants detects banned assertion and reports exact file and line (0.130667ms)
+✔ JEV System One schema: valid JSON schema with all four primitives (0.442625ms)
+✔ optionsFor: correctly extracts options for question types (3.10225ms)
+✔ softmax and answerFromLogprobs: computes calibrated probability distribution (0.123542ms)
+✔ heuristicFallback: validates clean Coach Hype narrative vs jargon-laden text (0.277541ms)
+compared order:
+  expect - 2026-10-18 22:40 EDT: the panel pairs the same readers; framework element 5, to extract. (element 5, to extract)
+  actual - 2026-10-18 22:40 EDT: the panel pairs the same readers; framework element 5, to extract. (element 5, to extract)
+  expect - 2026-10-18 22:46 EDT: names are tokens; framework element 1. (element 1, shipped)
+  actual - 2026-10-18 22:46 EDT: names are tokens; framework element 1. (element 1, shipped)
+compared drop: heading printed true; term in feed false; bullets 1
+compared unassigned:
+  expect - 2026-10-19 10:00 EDT: write the lesson down where the next person can find it. (unassigned)
+  actual - 2026-10-19 10:00 EDT: write the lesson down where the next person can find it. (unassigned)
+✔ two entries stay in order with the named element and its Public state (103.416667ms)
+✔ a line carrying a private term from the gate's list is dropped and its heading printed (138.876708ms)
+✔ a line that names no element is unassigned (140.359667ms)
+✔ concept page exists, has schema.org JSON-LD and reads at grade <= 8.0 (1.165334ms)
+✔ reference SSOT defines 3-slot matrix, vocabulary lock, and spatial magnet law (0.276292ms)
+✔ how-to guide contains 5 calibration steps and reads at grade <= 8.0 (0.276833ms)
+✔ jev-art-eval exports 5 questions and validates gate pass/fail (6.288166ms)
+✔ no private character names or local author paths in newly added files (1.817666ms)
+✔ a full model sheet with sourced pronouns passes and is complete (865.9045ms)
+✔ a model sheet missing a field fails the schema (973.666084ms)
+✔ an empty fact list fails: write the facts or the word unknown (782.295958ms)
+✔ a mood word is not checkable and fails with the word named (750.356583ms)
+✔ a written-out name fails; the {{id}} token passes (1282.701708ms)
+✔ an unknown field needs a todo, is a gap, and leaves the sheet incomplete (1189.627333ms)
+✔ pronouns: a missing slot or a missing source fails; a sheet without pronouns fails (1651.198291ms)
+✔ a source that does not exist fails; an anchor that is not a picture fails; a missing picture is a gap (598.257ms)
+✔ a line longer than the limit fails: one visible fact per line (0.230708ms)
+✔ the example film sheet fits the shot sheet schema (1.186416ms)
+✔ a still-image sheet with no film blocks still fits: every film field is optional (1.645792ms)
+✔ film blocks added to the still example pass the whole gate, and the scene still compiles (1405.686375ms)
+✔ an overlay may not hold its words: text is refused, text_ref is required (1.565291ms)
+✔ camera numbers out of range fail by name (1.671292ms)
+✔ a camera move, cadence or transition outside the list fails, naming the allowed words (2.843667ms)
+✔ timecode, scale and grade values must have the right form (1.953417ms)
+✔ a render surface may be a video surface with look development and a reference-only list (0.569916ms)
+✔ a shot with no film fields reads exactly as before (0.947875ms)
+✔ a sound film passes every cross-file gate, and the runtime is summed from the shots (2.419375ms)
+✔ gate 1: an overlay's speaker and anchor.who are characters of the story (0.364417ms)
+✔ gate 2: text_ref resolves to a line in the copy file, or fails with the fix (0.316ms)
+✔ gate 3: an overlay stays up long enough to read at edit.reading_wps (0.208792ms)
+✔ gate 4: an overlay leaves after it appears, and inside the shot's length (0.240959ms)
+✔ gate 5: timecode is real, tc_out is after tc_in, it agrees with duration_s, and the cut has no gap or overlap (0.369458ms)
+✔ drop-frame timecode skips two labels a minute at 29.97, except every tenth minute (0.045708ms)
+✔ gate 6: a scene's grade is a key of grades, and edit.order names real shots once (0.209417ms)
+✔ gate 7: lighting.practicals are prop ids (13.165333ms)
+✔ gate 8 (a gap, not a failure): min_subject_px against the frame and the shot size (0.264208ms)
+✔ the runtime is summed by script and compared with edit.target_runtime_s (a gap when they differ) (0.136334ms)
+✔ a still sheet meets none of the film gates: no edit, no cut, no runtime (0.100417ms)
+✔ gate 9: a template, token source or the registry's own prompt fields may not name a reference-only work (968.636042ms)
+✔ compile: a film shot prints CAMERA and TIMING lines, a video surface adds its frame rate to KEEP, and no words reach the picture (4.810541ms)
+✔ cameraLine and timingLine say each set field once, and say nothing for a still shot (0.207ms)
+✔ regression: film blocks only add CAMERA and TIMING lines, and a still shot prints exactly as before (350.334958ms)
+✔ parseArgs: --layout replaces the story folder, --strict is a switch, and flags may come first (0.927542ms)
+✔ losses: a null field filled with a value loses nothing; other changes are named with their path (0.257666ms)
+✔ checkTokens: one line per string that writes a label, whole words only, notes skipped (0.327333ms)
+✔ a layout names its pictures by group: a picture under a spotIllustration key is a spot, with its master and copies (12.042583ms)
+✔ a layout with an unknown key, or no default picture group, is a usage error that names the key (11.726083ms)
+✔ verify passes a sound layout story; a wrist prop with only worn_on is a gap, and --strict fails on it (122.130042ms)
+✔ verify fails on each rule the layout story keeps, with the scene and the fix (99.957417ms)
+✔ set-prop records the wearer, the wrist and the computed screen side, logs the layout's scope, and prints the next step (249.483208ms)
+✔ set-prop refuses a prop the character does not wear, and a wrist the wardrobe does not say (152.218958ms)
+✔ add-scene places the record after --after in every edition; a picture whose master is missing is refused (153.980708ms)
+✔ update-scene refuses a loss without authorization, fills a null field freely, and parks a picture no scene loads (349.094875ms)
+✔ retire-scene needs a market test from the layout's file or the owner's words, and keeps the record (160.979542ms)
+✔ --root points a layout at another copy of the repo (122.2815ms)
+✔ parseArgs takes a command, a story folder and value flags, and refuses anything else with exit 2 (0.913166ms)
+✔ a merge patch adds, replaces and removes (null), and losses() names every value a change would lose (0.362167ms)
+✔ the projection: facing the camera the left wrist is on screen-right, back to the camera screen-left, profile needs a direction (0.1735ms)
+✔ names are tokens: a typed name fails with its token; people are tokens of registered people; props are ids, never names (5.005125ms)
+✔ the laterality check: a wrong screen side, a wrist against the canon, a missing profile direction and a mixed-up picture line all fail (1.252625ms)
+✔ verify passes on the example story and fails on a typed name or a blocking whose screen side is wrong (1593.413625ms)
+✔ add-scene places the record after --after in every edition, unparks its picture, rebuilds, passes the gates and logs one entry (1146.850959ms)
+✔ add-scene with no --after places the scene last in every edition (780.869625ms)
+✔ add-scene refuses an existing slug, a typed name, an untokened character, a prop by name, a missing picture and an unplaced --after (996.12675ms)
+✔ update-scene applies an additive patch, and refuses an overwrite, a removal and a dropped item without an authorization (1205.026833ms)
+✔ update-scene with --owner-auth replaces a value and a picture: the old picture is parked, the new one unparked, the owner's words logged (730.479166ms)
+✔ retire-scene always needs an authorization; a market test must be recorded, authorized by the author and list the scene (1245.190083ms)
+✔ retire-scene with --owner-auth records the owner's words in the worklog, never in the token sources (579.914292ms)
+✔ set-prop computes the screen side, lists the prop on the scene, records the old blocking, and refuses ambiguity and names (1239.642ms)
+✔ set-prop refuses a wrist against the canon in wardrobe-and-props.json: the watch-on-the-wrong-wrist defect never reaches a record (648.557875ms)
+✔ a mutation with no worklog to record it is refused before anything is written (365.567084ms)
+✔ a new registry from piped answers: the file the tutorial's box writes, which the gate passes and render turns into words (407.157166ms)
+✔ adding to an existing registry keeps every other line as it was, and the robot's tokens render (242.256958ms)
+✔ an invalid typed id is refused with the id it could be, and asked again (87.5255ms)
+✔ a taken id or name is refused; a close spelling of one is pointed out; an unreadable trait is asked again (218.912292ms)
+✔ a trait joined by 'and' is pointed out and asked once more; a yes trait is looked for by its name in the look (193.862625ms)
+✔ a run cut short writes nothing, new file or old; a broken registry is named and left alone (138.438709ms)
+✔ it exits by itself with stdin left open, and refuses to write into the tool's own folder (259.928917ms)
+✔ idFrom and insertEntry: accents dropped, the file's own indent and line endings, null for a one-line characters (2.172334ms)
+✔ the origin film passes every rule (38.240375ms)
+✔ the film's own registry passes the names gate: every doll and prop on a surface, no typed name in any token source (541.177416ms)
+✔ the committed shot list and balloon page are the renderer's own output (58.967542ms)
+✔ the film runs 60 to 90 seconds and the cuts add up to the target (4.5995ms)
+✔ every history line (a line that states a year) cites a source that is in SOURCES.json (3.677167ms)
+✔ a balloon that leaves before it can be read fails, and so does one that outlives its cut (2.857625ms)
+✔ an overlay must point at a real line, and the kinds must agree (9.961292ms)
+✔ speakers: the coach speaks only in a bubble, a thought belongs to a doll in the shot, a caption has none (6.743708ms)
+✔ a token that is not a registry id fails, and a hand holds only a prop (2.959708ms)
+✔ a prop with a facing rule needs a staging line that says which way it faces (the who-is-using-it rule) (1.388417ms)
+✔ the surface must be a no-text video surface the registry knows (6.328875ms)
+✔ the balloon page is HTML and CSS only, carries every line, and names speakers by token (1.47525ms)
+✔ the shot list carries every cut with its camera, focus, light and overlays, and computes the set height (1.206792ms)
+✔ the renderer exits 1 and names the cut when a copy of the film is broken (62.994666ms)
+✔ the screenplay's cut lengths and total are the sheet's numbers, not typed ones (1.088459ms)
+✔ the sample chapter fits the schema (1.1065ms)
+✔ the sample chapter passes the check, and its ending rule waits while rows are draft (15.722458ms)
+✔ the sample moves text only: each art note and balloon is in the sample story (0.293375ms)
+✔ a draft row with only art and art notes is valid (8.83225ms)
+✔ a full ready chapter that ends in a stamp passes (2.333708ms)
+✔ a ready chapter whose last panel has no call_it or stamp is refused (7.045542ms)
+✔ a ready chapter may end in a call_it instead (12.031375ms)
+✔ a chapter of 5 or of 9 panels is refused (1.999416ms)
+✔ a caption with no finding id is refused (0.601375ms)
+✔ a balloon over 12 words and a caption over 25 words are refused (0.52575ms)
+✔ the word limits are read from the schema, not the check (0.499166ms)
+✔ a typed name and an unknown token are refused (20.009166ms)
+✔ words copied from the art notes into a balloon or caption are refused (1.650125ms)
+✔ a call_it needs three options and an answer among them (2.431667ms)
+✔ a ready row needs a balloon or a caption and no open items (2.389125ms)
+✔ one picture is used in one panel only (0.530542ms)
+✔ word count counts a name token as one word (0.036958ms)
+✔ a quote that sits in the named spread passes (0.562875ms)
+✔ a quote that is not in the spread fails (2.77825ms)
+✔ a no-read control at zero passes and a score above the ceiling throws the quiz out (0.208208ms)
+✔ a missing no-read reader is not a passed control (0.062ms)
+✔ the paired difference is the mean of the same readers and the report says simulated (0.264041ms)
+✔ a reader on only one side is counted unpaired and is not filled in (0.053625ms)
+✔ port: a record with no model id or a bad hash is refused, with a fix (0.450792ms)
+✔ port: inspect hashes the file itself and refuses a reading made on another file (2.748708ms)
+✔ port: the sidecar adapter picks the answer for this question and this exact file (3.399375ms)
+✔ observedWrist: code turns facing and screen side into a wrist; no frame is an error (1.023292ms)
+✔ coverage floor: zero panels fails, never passes (2.198542ms)
+✔ two readers agree on the registry's wrist: pass (0.407583ms)
+✔ the Spread 64 mistake: a left wrist read as SCREEN_LEFT on a camera-facing figure fails (0.284125ms)
+✔ an old reading with only side: left and no frame fails (0.518584ms)
+✔ a reading made for another file, or with no reading at all, fails as unread (0.815083ms)
+✔ one reader, or the same model twice, is not enough (0.818459ms)
+✔ readers who disagree make the panel disputed, and it fails (0.875542ms)
+✔ a prop that is not worn fails unless a dated exemption with a reason covers the panel (0.500542ms)
+✔ a prop missing from the registry fails instead of passing (0.193583ms)
+✔ each pronoun slot reads its word from the entry, and independent reads possessive_pronoun (8.095834ms)
+✔ pronouns the registry calls unknown, or never states, stop the build with a fix (0.234125ms)
+✔ a slot holding two words is ambiguous and stops the build (0.064667ms)
+✔ a form the entry declares with a pronoun slot's name still wins, as every declared form does (1.651708ms)
+✔ the registry check accepts a pronoun slot in a token source, and still names a slot that does not exist (278.233584ms)
+✔ projectLaterality computes correct 2D screen projections across all camera facings (0.363625ms)
+✔ validatePropLateralityRegistry validates compliant Karpathian prop schemas (0.127417ms)
+✔ validatePropLateralityRegistry rejects missing intrinsic_laterality or inverted projection rules (0.5065ms)
+✔ lintPromptLaterality detects unprojected ambiguous prompts and passes disambiguated prompts (1.004083ms)
+✔ schema: a representative inverted prop index is valid and holds its invariants (1.71ms)
+✔ schema: an empty props map and a prop with no scenes are valid (0.102083ms)
+✔ schema: the draft and the top-level contract are as specified (0.090833ms)
+✔ schema: a prop missing item_id fails (1.378ms)
+✔ schema: a prop missing timeline fails (0.087ms)
+✔ schema: a prop missing worn_count fails (0.081042ms)
+✔ schema: an index missing version or props fails (0.079958ms)
+✔ schema: a timeline entry missing presence fails (0.071541ms)
+✔ schema: enum violations fail (0.295208ms)
+✔ schema: types, minimums and unknown fields fail (0.446625ms)
+✔ chirality: a left-wrist prop worn on the right in a scene is rejected (0.110417ms)
+✔ chirality: worn_on and intrinsic_laterality on opposite sides are rejected (0.067084ms)
+✔ chirality: projection rules that mirror the wrong way are rejected (0.052375ms)
+✔ chirality: a scene's projected screen side must follow its camera facing (0.039583ms)
+✔ chirality: a right-wrist prop projects as the mirror of a left-wrist one (0.073208ms)
+✔ chirality: side is not checked for a prop with no laterality or a scene where it is not worn (0.050041ms)
+✔ invariant: total_scenes === worn_count + removed_count + exempt count (0.045292ms)
+✔ bijection: counts that disagree with the timeline are rejected (0.039042ms)
+✔ bijection: a scene listed twice in one prop's timeline is rejected (0.036875ms)
+✔ bijection: a prop keyed by an id other than its item_id is rejected (0.040458ms)
+✔ the config names GitLab origin as the record and GitHub as the publish target, and the guard knows the target by name or url (0.842708ms)
+✔ guard() lets a branch go to origin, refuses a branch or a deletion to github, and lets main through only with the publish flag (0.471125ms)
+✔ through git: a branch pushed to the fake github remote is refused, main without the flag is refused, main with it lands, origin takes a branch (931.6655ms)
+✔ the real pre-push hook runs the guard first and still refuses a direct push to main elsewhere (0.170583ms)
+✔ publish-to-github.sh refuses off main, a dirty tree, and a main that is not the tip of origin/main (1344.8225ms)
+✔ no case changed the real repository's remotes, hooks or shared config (22.865458ms)
+✔ a script with the four lines in plain words passes (35.334792ms)
+✔ a script with no header fails, naming the file, the missing line and the next step (42.64525ms)
+✔ a header above grade 8 fails with its grade (13.231875ms)
+✔ header lines out of order fail (15.436542ms)
+✔ a name the header never uses fails (25.381334ms)
+✔ a JSON data file needs an _about object with the four keys (132.462792ms)
+✔ a schema needs labelled sentences in its description and a description on every field (37.991875ms)
+✔ a SQL schema keeps the four lines in its -- comments (29.835625ms)
+✔ a script's header ends at its first line of code (21.616375ms)
+✔ a Python docstring header counts (29.259583ms)
+✔ a doc can keep the four lines in its front matter (14.1645ms)
+✔ the baseline lets an old part wait, fails it once it changes, and only shrinks (227.730375ms)
+✔ a known misleading name fails until its fix is recorded (75.519166ms)
+✔ the parts map lists each part with its What this is line (35.995542ms)
+✔ discovery finds every case folder, sorted, with its pictures, and lists a folder with no case.json instead of skipping it (5.604583ms)
+✔ --new scaffolds a case.json from the template, prints the next steps, and never overwrites a folder (167.058208ms)
+✔ a freshly scaffolded case fails --check until its pictures and words are the author's own (1.783ms)
+✔ --check passes good cases with up-to-date gallery files and exits 0 (98.956ms)
+✔ --check fails with exit 1 and one plain fix per problem (96.03175ms)
+✔ --check fails when a gallery file is missing or out of date with the cases (157.3175ms)
+✔ the Markdown gallery explains why and how, shows each pair side by side with relative paths, and says what kind of pictures they are (4.472208ms)
+✔ the HTML viewer is one static page: escaped text, both pictures, a slider, a word-by-word prompt diff, no outside files (5.036875ms)
+✔ wordDiff keeps shared words and marks what was added and dropped (0.22025ms)
+✔ the repository's own cases pass and its gallery files are up to date (45.020667ms)
+✔ the example cast passes: owners and their younger selves use their own items (61.068458ms)
+✔ a pack character in a lead's signature boots fails and names the item (65.662375ms)
+✔ a companion in an image record without its owner fails (52.9915ms)
+✔ two leads whose locks overlap fail (44.367ms)
+✔ an engine copy that drifted from the recorded sha256 fails (52.586166ms)
+✔ skills manifest exists and defines the 6 essential skills (0.437541ms)
+✔ every skill matches directory name, has Karpathy preamble and reads at grade <= 8.0 (1.307291ms)
+✔ compileAuditData compiles examples/story cleanly with 5 spreads and 8 universal defect categories (7.31875ms)
+✔ renderAuditHtml generates self-contained HTML with embedded JS that parses with 0 syntax errors (1.453625ms)
+✔ all referenced image paths in public example resolve on disk relative to console location (0.897125ms)
+✔ sample-audit-receipt.json validates against story-audit.v1.schema.json with 0 errors (0.457292ms)
+✔ invalid audit receipt payloads are correctly rejected by the validator (1.750292ms)
+✔ base renders exactly the built output; list names every variant with its steps; a composed name joins steps (295.813375ms)
+✔ diff says what changes, spread by spread, with the lines out and in (62.979917ms)
+✔ every step does what it says, or the render fails naming the variant, the step and the fix (1135.20975ms)
+✔ the variants file is checked: every step shape at once, base as a name, a name the file lacks, a missing file (641.114208ms)
+✔ the names gate reads the variants file: a typed name in a phrase fails with the token (634.741667ms)
+✔ the round trip: apply writes the winner back as tokens, retires the dropped spread and parks its picture, makes a slot, and the written records render as the tested text (2770.395459ms)
+✔ apply refuses before writing: a broken format, a speaker who is no character, an author who is no character, a tested file that differs, base, a record that does not read back (654.20075ms)
+✔ a names-gate failure after the write puts every file back; a dry run writes nothing (1552.849ms)
+✔ a field a variant takes out is removed from the record; an edition that reads a dropped spread nowhere is left alone (747.087916ms)
+✔ a slot holds notes only: words or other fields fail every story command with the fix, and the schema refuses a slot's fields too (530.720834ms)
+✔ the author claims a slot by renaming it: the record gets its fields and picture, the slot is gone, every gate passes (1461.049917ms)
+✔ the parser reads every example record back as written; a block in the renderer's format parses; names go back as tokens (3.734958ms)
+✔ the example story loads, both editions render with no token left, and spread numbers come from position (3.205458ms)
+✔ list and render run from the command line; an unknown edition names the ones that exist (146.373458ms)
+✔ the three gates pass on the example, alone and together (925.516375ms)
+✔ the names gate covers the story: a typed name in a scene fails with the token, a prop's name too (2189.281708ms)
+✔ an edition that names an unknown slug, lists one twice, or places and retires the same scene fails, every problem at once (549.786417ms)
+✔ a scene neither placed nor retired fails in the edition that forgot it; a retired slug the story lacks fails (688.937709ms)
+✔ a scene record is checked: layout and picture count, a picture not named after its scene, a spread that says nothing, a bad slug (836.382417ms)
+✔ built output equals source: retiring a spread without rebuilding fails with the edition, the line and the fix; build makes it pass (621.409625ms)
+✔ every picture is accounted for: a missing picture, an unparked one, a parked one that is loaded or gone, a parked entry without a reason (1880.6595ms)
+✔ --park writes the parked list for every picture nothing loads and keeps the reasons already there (562.16025ms)
+✔ a retirement is never a deletion: a retired spread's picture that is gone fails, and only the owner's note under removed lets it go (733.0255ms)
+✔ in a git checkout: a picture added but not tracked fails, a deletion staged or not fails without a note, and passes with one (1401.506292ms)
+✔ telling the same story in a third order is one new file: the records do not change, the numbers follow the order (350.314375ms)
+✔ pull copies each file, pins the commit and hashes, and check then passes with and without the bible (608.0475ms)
+✔ check fails on a deliberately changed copy, even with no bible on the machine (396.399875ms)
+✔ check fails when a copy is missing or a manifest was never pulled (330.067625ms)
+✔ with the bible present, a schema that moved upstream fails until the pin moves with a migration (649.054417ms)
+✔ a pin that does not match the bible at the pinned commit fails (278.301542ms)
+✔ usage errors exit 2 and name the fix (39.297208ms)
+✔ a copy of an engine file outside the pinned copies fails as a fork, even with no bible on the machine (237.5375ms)
+✔ a file that only shares an engine file's name is not a fork, and the check says why (204.465458ms)
+✔ with the bible present, its engine list catches a fork of a file the manifest never listed, even untracked in a git checkout (477.946125ms)
+✔ a file another manifest pins is a fork of nothing when every manifest is checked in one run (558.226083ms)
+✔ with the bible present, a pinned check the bible changed since the pin fails as stale; a bible commit that touches no pinned file does not (683.207375ms)
+✔ with the bible present, a pin ahead of the track ref is not stale; a track commit that changes a pinned file after the pin still is (COA-424) (572.705208ms)
+✔ --pull takes one manifest at a time (26.057834ms)
+✔ the engine list names files that exist, and every file a listed script imports or reads beside itself is listed too (2.609458ms)
+✔ following the adoption guide in an empty folder gives a repo whose sync check passes and whose story checks run (2034.646625ms)
+✔ after the adoption guide's step 1, the guide's own gate and the picture check run from the pulled copy and catch a wrong wrist (COA-428) (2030.858666ms)
+✔ no case changed the real repository's shared git config (0.248583ms)
+✔ --registry wins, then CHARACTER_REGISTRY, then this folder, then the nearest folder above the script (18.745042ms)
+✔ a pinned copy run from a sub folder tokenizes with the repo's registry; --registry reaches one elsewhere (124.632542ms)
+✔ tokenize replaces every registered name, the main names included (2.716625ms)
+✔ tokenize then resolve gives back the original text (0.209833ms)
+✔ tokenize never rewrites inside an existing token (0.076917ms)
+✔ one entry owning a label twice is not shared, and the bare token wins (0.80275ms)
+✔ a label two entries share is skipped and reported (0.103667ms)
+✔ an unknown id fails the build instead of printing a name (0.157583ms)
+✔ check passes on the examples and fails on a written-out name, with the token to write (1111.01675ms)
+✔ tokenize never rewrites a card's own label (scene_name) unless told to (0.234625ms)
+ℹ tests 486
+ℹ suites 5
+ℹ pass 486
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15902.536084
+ok empty ledger: pass
+ok pending row: pass
+ok prompt ready: pass
+ok failed candidate: pass
+ok verified row: pass
+ok wired row: pass
+ok unknown field: art ledger: $.plate-01: unknown field note. Why: the file must match the art ledger schema. Fix: change the field the line names.
+ok bad status: art ledger: $.plate-01.status: must be one of pending, prompt_ready, candidate, verified, wired. Why: the file must match the art ledger schema. Fix: change the field the line names.
+ok attempts count: art ledger: row plate-01: attempts_count is 9 but history has 1 try. Why: the count is the history length. Fix: set attempts_count to 1.
+ok verified while failing: art ledger: row plate-01: status verified needs the last try to pass, with a path and a sha256. Why: the maker does not grade its own work, and a fail cannot be wired. Fix: a different judge must pass the last try first.
+ok banned prompt: art ledger: row plate-01: try 1: the prompt has banned words "comic book". Why: those words pull hard cartoon lines. Fix: name real cloth and soft edges, then drop "comic book".
+ok pass with a fail reason: art ledger: row plate-01: try 2: a pass must have an empty failure_reason. Why: a pass and a fail reason disagree. Fix: clear the reason, or set the grade to fail.
+ok plate id mismatch: art ledger: row plate-01: plate_id is "plate-99" but the row key is "plate-01". Why: the key and the id must be the same fact. Fix: make them match.
+ok bad sha256: art ledger: $.plate-01.history[0].sha256: "not-a-hash" does not match the expected form (The sha256 hash of the picture file, or empty when no file is saved yet.). Why: the file must match the art ledger schema. Fix: change the field the line names.
+ok missing schema version: art ledger: $: missing schema_version. Why: the file must match the art ledger schema. Fix: change the field the line names.
+art ledger self-test: pass (15 fixtures)
+check-story-built: pass (2 edition(s) built from 6 scene(s), output equal to the source)
+check-story-art: pass (7 picture(s) loaded by 5 placed scene(s), 2 parked with a reason, 9 in examples/story/art/)
+check-story-retired: pass (1 scene(s) retired in every edition with their records and pictures kept, 0 picture(s) removed with a note, 0 deletion(s) in git)
+story: pass (6 scenes, 2 editions: built output current, every picture accounted for, nothing deleted)
+check-story-invariants: OK (52 files scanned, 1 invariants held)
+  [INFO] 1 stories, 0 dated gaps, rules that stay on: require_continuity, require_blocking, enforce_anchors.
+check-rules-on: every rule is on, and every gap is dated and no bigger than before.
+
+✅ Prop Continuity Gate Passed: All props conform to Karpathian intrinsic laterality and screen projection standards.
+
+prop index: examples/continuity/prop-index.json matches the public example
+
+> narrative-token-ssot@1.0.0 check:locks
+> SIG_LOCK_ROOT=examples/signature-lock node scripts/check-signature-lock.mjs signature-locks.json
+
+check-signature-lock: OK (4 locked items from 3 leads; 0 known violation(s) tracked)
+showcase: pass (3 case(s), gallery files up to date)
+publication gate: pass (528 file(s), 16 patterns, 7 private term(s) from the main worktree's .private-terms)
+research index: pass (12 card(s), 125 finding(s))
+film glossary: pass (133 terms, 13 presets, 133 sketches, every film field names its term)
+story audit check: examples/story-audit/index.html is up to date (5 spreads).
+docs gate: pass (88 registered doc(s))
+self-explaining: pass (255 parts; 172 explain themselves; 83 in the baseline, which only shrinks)
+G_EXIT=0
+
+## RUN H: publication gate (self-explaining + private terms)
+self-explaining: pass (255 parts; 172 explain themselves; 83 in the baseline, which only shrinks)
+H1_EXIT=0
+publication gate: pass (528 file(s), 16 patterns, 7 private term(s) from the main worktree's .private-terms)
+H2_EXIT=0
+
+## RUN I: G20 against relator-app as a sibling of the main repo (read-only)
+FAIL G20-relator-sync-ci INV-020 [warn]: relator-app does not run the sync check in its pipeline. relator-app's pipeline never runs the sync check.
+continuity gate: pass (0 blocker, 0 warn, 0 info; failing on blocker and above; 1 more below the line)
+I_EXIT=0
