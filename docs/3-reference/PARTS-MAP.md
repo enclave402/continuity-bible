@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-250 parts. 166 explain themselves. The rest are in the baseline and get their header when next changed.
+252 parts. 168 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -139,6 +139,8 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | The principles and rules that govern this public repository. |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | the search goal for this repository, stated as a single term with the surfaces it must appear on. Not a marketing plan — a register, so the phrase is planted once, in the right places, and never open to negotiation again. *(header not finished; in the baseline)* |
 | [docs/continuity-canon/CONTINUITY-CANON.md](../continuity-canon/CONTINUITY-CANON.md) | the list of rules (invariants) that must stay true in continuity-bible and relator-app. |
+| [docs/continuity-canon/OWNERSHIP-MATRIX.md](../continuity-canon/OWNERSHIP-MATRIX.md) | the ownership matrix. For each invariant it names the owner repo, the file that enforces it, and a backup owner. |
+| [docs/continuity-canon/PARITY-RULES.md](../continuity-canon/PARITY-RULES.md) | the parity rules. For each row of the Phase 1 parity matrix, this page gives the rule that closes the gap, the gate that checks it, and how serious a break is. |
 | [docs/CONTRIBUTING.md](../CONTRIBUTING.md) | a pointer for contributing docs, so the docs folder still leads to its placement rules. |
 | [docs/README.md](../README.md) | the front door to this repo's docs, sorted by what you want to do. |
 
