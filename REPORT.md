@@ -18,7 +18,7 @@
 | 2 | Style linter proposal | `proposals/gates-phase-3/scripts/lint-prompt-style.mjs` | PASS, carries INV-001, 005, 007 |
 | 3 | Provenance verifier proposal | `proposals/gates-phase-3/scripts/verify-art-provenance.mjs` | PASS, carries INV-002, 004, 006, 008 |
 | 4 | Fixtures | `proposals/gates-phase-3/fixtures/` | PASS, four folders |
-| 5 | Test | `test/continuity-gate.test.mjs` | PASS, 8 cases; `npm test` 483 pass, 0 fail |
+| 5 | Test | `test/continuity-gate.test.mjs` | PASS, 8 cases; `npm test` 485 pass, 0 fail |
 | 6 | Test evidence | `proposals/gates-phase-3/TEST-EVIDENCE.md` | PASS, one row per gate |
 | 7 | Report | `REPORT.md` | PASS, this file |
 
@@ -70,7 +70,7 @@ The gate prints a gate's second problem on a continuation line starting `     G0
 | Turns | not tracked, no SDK session |
 | Cost | $0.00 |
 | Wall clock | 17:14:23 to 17:18 EST, about 4 minutes |
-| Tests | 483 pass, 0 fail |
+| Tests | 485 pass, 0 fail |
 | Commits | 1 deliverable commit on `hermes/continuity-bible-phase-3` |
 
 These are real figures. The token and turn fields are empty because the spec asks for them from an SDK result object, and this run has none. A made-up number would be worse than none.
