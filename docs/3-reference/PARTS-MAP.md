@@ -40,7 +40,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [package.json](../../package.json) | The package file. It names this project and lists the commands you can run with npm. |
 | [PRODUCT.md](../../PRODUCT.md) | the list of what this repo ships, who it is for, and when each piece is done. |
 | [README.md](../../README.md) | a free tool that keeps the people in an AI story the same from the first picture to the last. One file says who they are; a checker catches the slip. |
-| [REPORT.md](../../REPORT.md) | the closing report for Phase 3. It says what was built, what each deliverable scored, and what it cost. |
+| [REPORT.md](../../REPORT.md) | the closing report for Phase 4. It says what was run, what the runs found, and what a human should apply. |
 | [SECURITY.md](../../SECURITY.md) | *no header yet (in the baseline)* |
 | [TASK_SPEC.md](../../TASK_SPEC.md) | A task sheet for writing the story rules canon. > |
 

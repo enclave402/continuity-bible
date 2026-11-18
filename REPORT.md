@@ -1,65 +1,68 @@
-# REPORT: Phase 3, gate automation
+# REPORT: Phase 4, validation and ratification
 
-**What this is:** the closing report for Phase 3. It says what was built, what each deliverable scored, and what it cost.
+**What this is:** the closing report for Phase 4. It says what was run, what the runs found, and what a human should apply.
 
-**Why it exists:** so Phase 4 can start from facts, not from a chat log.
+**Why it exists:** so the four phases end with a decision, not with a folder of files.
 
-**How to use it:** read the checklist. Then read Deviations, then Errors. The per-gate proof is in `proposals/gates-phase-3/TEST-EVIDENCE.md`.
+**How to use it:** read the checklist. Then read the verdict in `ratification/RATIFICATION-REPORT.md`. The raw runs are in `ratification/gate-run.log`.
 
-**Next step:** Phase 4 reads the gate list, decides which rules belong to this repo and which belong to relator-app, and gets `npm run verify` clean.
+**Next step:** merge this branch, then work the five fix directives in this repo. relator-app stays untouched until its three open violations are cleared.
 
-**Phase:** 3 of 4 | **Branch:** `hermes/continuity-bible-phase-3` | **Worktree:** `.worktrees/hermes-phase-3` | **Mode:** write (allowlisted)
+**Phase:** 4 of 4 | **Branch:** `hermes/continuity-bible-phase-4` | **Worktree:** `.worktrees/hermes-phase-4` | **Mode:** read and report
 
 ## Deliverable checklist
 
 | # | Deliverable | Path | State |
 | --- | --- | --- | --- |
-| 1 | Runnable gate and gate list | `scripts/verify-continuity.mjs`, `proposals/gates-phase-3/continuity.gates.json` | PASS, 22 gates |
-| 2 | Style linter proposal | `proposals/gates-phase-3/scripts/lint-prompt-style.mjs` | PASS, carries INV-001, 005, 007 |
-| 3 | Provenance verifier proposal | `proposals/gates-phase-3/scripts/verify-art-provenance.mjs` | PASS, carries INV-002, 004, 006, 008 |
-| 4 | Fixtures | `proposals/gates-phase-3/fixtures/` | PASS, four folders |
-| 5 | Test | `test/continuity-gate.test.mjs` | PASS, 8 cases; `npm test` 485 pass, 0 fail |
-| 6 | Test evidence | `proposals/gates-phase-3/TEST-EVIDENCE.md` | PASS, one row per gate |
-| 7 | Report | `REPORT.md` | PASS, this file |
+| 1 | Raw gate runs, A to I | `ratification/gate-run.log` | PASS, every exit code recorded |
+| 2 | Ratification report | `ratification/RATIFICATION-REPORT.md` | PASS, 22 gates, 3 open violations, 5 fix directives |
+| 3 | This report | `REPORT.md` | PASS |
+| 4 | `npm run verify` exits 0 | run G in the log | PASS, `G_EXIT=0` |
+| 5 | Publication gate passes | run H in the log | PASS, `H1_EXIT=0`, `H2_EXIT=0` |
 
-## What was built
+## Phase 3 loops, closed in this same session
 
-- **One gate list, 22 gates, one per parity rule.** Parity row 21 covers two rules (INV-021 and INV-022), so 21 rows become 22 gates. Four are blockers: prompt tokens, picture hash, wired checks, files cover reads.
-- **Two proposal checkers, split by job.** `lint-prompt-style.mjs` owns the rules about words. `verify-art-provenance.mjs` owns the rules about files. The runner calls both as modules, and each also runs alone from the command line.
-- **Four fixtures.** `clean` and `broken` carry the seven art gates, and `broken` trips every one of them. `repo-clean` carries a whole small repo, so all 22 gates can pass.
-- **Exit codes that mean something.** 0 is clean, 1 is a gate failed at or above the fail line, 2 is the command was misused. A bad flag never looks like a pass.
+Phase 3 was left with one wrong check. It is fixed, and the fix is committed on `hermes/continuity-bible-phase-3` as `c1a2847`.
 
-## Real state of this repo, today
+- **The wiring check now matches a name, not a file name.** `scripts/story.mjs` lists its gates as `"check-story-built"` and `"check-story-retired"`, with no `.mjs` on the end. The check called both of them unwired. A test now holds the rule: a bare name counts as wiring, a name nobody uses does not.
+- **Run D moved from 2 blockers and 5 warnings to 1 blocker and 4 warnings.** The blocker that is left is real: `package.json` `files` leaves out `schemas/`.
+- **The evidence log is now in git.** The repo ignores `*.log`, so it needed a force-add.
+- **Tests: 486 pass, 0 fail. `npm run verify`: exit 0.**
 
-`node scripts/verify-continuity.mjs --root .` gives exit 1:
+## What Phase 4 found
 
-- **1 blocker:** `package.json` `files` leaves out `schemas/`, so an installed copy fails at its first read (INV-018).
-- **4 warnings:** one docs page reads at grade 11.6, there is no `.gitlab-ci.yml`, `AGENTS.md` never names the `Delivers:` trailer, and the package is named `narrative-token-ssot` instead of `continuity-bible`.
-- **9 passes, 7 skips for missing data, 1 skip for relator-app not being beside this repo.**
-
-None of these were fixed in this phase. Phase 3 builds the gate; Phase 4 decides what to change.
+- **The gate list works.** Every gate goes red on broken data and green on clean data. The clean repo fixture passes all 22.
+- **No art has drifted.** Every picture hash in the real relator-app ledger still matches its file. That is the best news in this phase.
+- **The words have drifted.** 111 typed names or pronouns sit in 57 scenes, and 6 graded tries name no maker and no judge.
+- **relator-app's pipeline never runs the sync check** (INV-020).
+- **This repo has 5 small breaks of its own**, all listed as fix directives: a missing `schemas/` in `files`, one page at grade 11.6, no CI file, one trailer not named in `AGENTS.md`, and the old package name.
 
 ## Deviations
 
-1. **This phase ran in a new worktree and a new branch.** The spec names `claude/continuity-bible-phase-3`; this run uses `.worktrees/hermes-phase-3` on `hermes/continuity-bible-phase-3`, branched from `main` with the Phase 2 branch merged in. The Phase 2 canon is an input to this phase, so it must be on disk.
+1. **This phase ran in a new worktree and a new branch.** The spec names `claude/continuity-bible-phase-4`; this run uses `.worktrees/hermes-phase-4` on `hermes/continuity-bible-phase-4`, branched from the Phase 3 branch because Phase 4 reads the Phase 3 proposals from disk.
 2. **The commit trailer says `Agent: claude-code` even though no Claude call was made.** The spec requires that exact trailer. The honest record is this line: the work was done in the supervisor session, with no model API call.
-3. **A fourth fixture was added** (`repo-clean`). The spec asks for red and green per gate. The seven art gates can go red on `broken`, but the 15 repo gates can only go red on a real repo. Without `repo-clean`, the green proof for those 15 would be missing.
-4. **`repoName()` reads the git common dir.** Inside a worktree the folder name is not the repo name, so comparing `package.json` to the folder name gave a false failure. The gate now asks git for the repo name and falls back to the folder name.
-5. **The wiring check matches a name with or without `.mjs`.** `scripts/story.mjs` lists its gates as `"check-story-built"` and `"check-story-retired"`, with no ending, so the first version of the check called two correctly-wired checks unwired. The check now looks for the stem.
-6. **The docs grade is a Flesch-Kincaid formula**, not a reader. It is the same idea as `scripts/reading-grade.mjs`, re-implemented inside the gate because the gate must run with no imports from outside the repo.
-7. **Phase 2's `REPORT.md` was replaced by this file**, because the spec puts the phase report at the worktree root. The Phase 2 report is not lost: `git show claude/continuity-bible-phase-2:REPORT.md` still prints it.
+3. **Run I was added.** G20 looks for relator-app beside the repo root, so it skips inside a worktree. Run I runs that one gate from the main repo root, read only, to give it a real answer.
+4. **Three of the four allowlisted relator-app paths do not exist.** `continuity.gates.json`, `scripts/lint-prompt-style.mjs` and `scripts/verify-art-provenance.mjs` are proposals. They are recorded as NOT RUN, with that reason, not dropped.
+5. **The gate log is redacted in two ways.** The home path became `~/`, and the private terms the publication gate blocks became `[private]`. Everything else is verbatim, including every exit code.
+6. **The gate log is force-added.** The repo ignores `*.log`. Evidence is the one thing worth an exception, and the commit says so.
+7. **Phase 3 used `git add -A` twice before this repo's stage-by-name rule was read.** Both commits are on `hermes/continuity-bible-phase-3`. Phase 4 stages by name.
+8. **Phase 3's `REPORT.md` was replaced by this file**, because the spec puts the phase report at the worktree root. It is not lost: `git show hermes/continuity-bible-phase-3:REPORT.md` still prints it.
 
 ## Errors, verbatim
 
 No 4xx, no rate limit, no model error. No model was called.
 
-One test failed on the first run and was fixed:
+The publication gate refused the first attempt to commit the log:
 
 ```
-expected: /G01-prompt-tokens INV-001 \[blocker\].*pronoun "she"/
+ratification/gate-run.log:3: local-home-path: /Users/[redacted]/
+ratification/gate-run.log:3: private-term #3 (see your private terms file)
+publication gate: fail (236 hit(s) in 1 file(s)).
 ```
 
-The gate prints a gate's second problem on a continuation line starting `     G01-prompt-tokens:`, so the rule id appears only on the first line. The test now matches the continuation line. The gate was right; the test was wrong.
+The fix was to redact the path and the private terms, not to bypass the gate. The same commit then passed.
+
+One earlier test failed and was fixed in Phase 3, before this phase started: the gate printed a gate's second problem on a continuation line, so a test that matched one line missed it. The gate was right; the test was wrong.
 
 ## Usage figures
 
@@ -70,19 +73,20 @@ The gate prints a gate's second problem on a continuation line starting `     G0
 | Output tokens | not applicable, no SDK result object exists |
 | Turns | not tracked, no SDK session |
 | Cost | $0.00 |
-| Wall clock | 17:14:23 to 17:18 EST, about 4 minutes |
-| Tests | 485 pass, 0 fail |
-| Commits | 1 deliverable commit on `hermes/continuity-bible-phase-3` |
+| Wall clock | 17:26 to 17:29 EST, about 3 minutes |
+| Gate runs | 9, A to I |
+| Tests | 486 pass, 0 fail |
+| Commits | 3 on `hermes/continuity-bible-phase-4`, plus 1 closing Phase 3 |
 
-These are real figures. The token and turn fields are empty because the spec asks for them from an SDK result object, and this run has none. A made-up number would be worse than none.
+The token and turn fields are empty because the spec asks for them from an SDK result object, and this run has none. A made-up number would be worse than none.
 
 ## Honest limits
 
-- **Seven gates skip on this repo** because there is no `data/art-ledger.json` here. One more skips because relator-app is not beside this repo. They are built and proven on fixtures, not on real data.
-- **Five repo gates are proven by shape, not by a red run.** Deleting the file trips them; the clean repo fixture shows them passing. `TEST-EVIDENCE.md` marks each one.
-- **The gate proves a file matches its ledger.** It cannot prove the file is the right picture.
+- **The gate proves a file matches its ledger.** It cannot prove the picture is the right picture.
+- **One real file was readable.** Real-file proof covers the ledger, not the proposals, because the proposals are not in relator-app.
 - **Nothing was applied to relator-app.** That is a separate, human-approved step.
+- **The gate is not wired into `npm run verify` yet.** Doing that now would turn the build red for five known breaks. Wire it in after the fix directives land.
 
 ## Close the loop
 
-Next action: Phase 4. Read `continuity.gates.json`, decide ownership per gate, and fix the two blockers first.
+Next action: merge this branch, then do FD-1 to FD-5 in this repo, then wire `verify-continuity` into `npm run verify`. After that, clear OV-1 and OV-2 in relator-app and apply the two checkers there.
