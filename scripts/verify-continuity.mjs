@@ -232,9 +232,14 @@ async function buildChecks(root, ledgers, config) {
       // The pipeline that decides what CI runs is the one on the default branch. A working
       // folder can be sitting on another agent's branch, and its copy of this file says
       // nothing about what main runs.
+      // Read main only when the sibling is its own repo. A fixture folder sits inside some
+      // other repo, and git would answer for that parent instead of for relator-app.
       let onMain = "";
       try {
-        onMain = execFileSync("git", ["-C", sibling, "show", "origin/main:.gitlab-ci.yml"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+        const top = execFileSync("git", ["-C", sibling, "rev-parse", "--show-toplevel"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+        if (fs.realpathSync(top) === fs.realpathSync(sibling)) {
+          onMain = execFileSync("git", ["-C", sibling, "show", "origin/main:.gitlab-ci.yml"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+        }
       } catch {
         onMain = "";
       }
