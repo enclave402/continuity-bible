@@ -140,14 +140,17 @@
               "type": "string",
               "description": "Defect category tag.",
               "enum": [
-                "missing_art",
-                "text_mismatch",
-                "continuity_break",
-                "character_defect",
                 "prohibitive_text",
+                "missing_art",
+                "continuity_break",
+                "wardrobe_mismatch",
+                "character_drift",
                 "legacy_naming",
-                "layout_defect",
-                "other"
+                "pacing_drag",
+                "other",
+                "text_mismatch",
+                "character_defect",
+                "layout_defect"
               ]
             }
           },

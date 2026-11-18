@@ -47,12 +47,13 @@ A rule at the top of the chat ("always keep her hair red") makes this rarer. It 
 
 AI stories without AI slop, the generic pictures that change from page to page. Unique art that stays yours. Characters steady enough to make a book.
 
-This is a small, free tool: a folder of scripts that run on your own computer. It does four things.
+This is a small, free tool: a folder of scripts that run on your own computer. It does five things.
 
 1. **Writes each character down once.** Name, full name, how they look. That file is the *registry*.
 2. **Replaces names in your pages with tokens.** You write `{{june-okafor}}` instead of *June*. A *token* is a placeholder in double curly braces that the tool swaps for the real words. Because the words live in one place, the checker can tell you the moment a name or a look was typed by hand somewhere else, and a rename is one edit.
 3. **Picks the reference picture after the AI has already drifted.** It asks you two questions: what about this character must never change, and, for everything else, do you want the fewest redraws, the first look or the last look. It shows what each answer costs, and writes your choice down so nobody has to remember it.
 4. **Carries everything else from one picture to the next.** What each character wears, has on and holds, where they are and what time it is: written once per story day, carried forward shot by shot, with every change recorded with its reason. One block to paste per picture.
+5. **Audits your finished story in five minutes.** A dual-view review console loads your story art and scene text offline in your browser. You review spreads with 8 standard checkboxes, export a JSON receipt, and copy clean remediation prompts for any AI chatbot. See [How to audit a story](docs/2-how-to/HOW-TO-RUN-A-STORY-AUDIT.md).
 
 It works with whatever AI you already use. A browser chatbot that makes pictures is enough. Every script in this guide only reads and writes files on your computer and never goes on the internet. Nothing is installed beyond Node, and there is no account.
 
@@ -391,6 +392,7 @@ The same engine runs the name build of a published 82-scene graphic novel. Plain
 | A story folder: `scenes.json` (one record per scene, `scripts/scene.v1.schema.json`), `editions/<id>.json` (`order`, `retired`; `scripts/edition.v1.schema.json`), `art/`, `parked-art.json`, `built/` | `scripts/story.mjs` derives every spread number from position and refuses an unknown slug, a slug listed twice, a scene neither placed nor retired; renders each edition as a reader meets it; `check-story-built.mjs` fails built output that differs from the source, `check-story-art.mjs` fails a missing or unparked picture (`--park --reason` writes the manifest), `check-story-retired.mjs` fails a retired scene's missing picture or a git deletion without the author's note |
 | `variants.json` in a story folder (`scripts/variants.v1.schema.json`: named steps `replace`/`with`/`in`, `drop`, `banner`, `add`/`after`/`draft`), an optional `banner` on an edition, `new-*` slot records | `scripts/story-variants.mjs` renders an edition with a variant applied to the text and never to the records (`render`, `diff`), and `apply` writes the winner back: parser checked against every record, only differing fields written with names put back as tokens and verified, dropped spreads retired and parked, an added spread made a slot (notes only; the loader refuses a slot with words or fields), `built/` rebuilt, the written records rendered equal to the tested text spread for spread and the names gate green, else every file restored; `variants-applied.json` records what was done and left |
 | `render_surfaces` (where a picture will be used: name, `style_lock`, `must_keep`, `exclude`, `size`, `no_text`, `hands_rule`, `why`) and `render_templates` globs | every shot names its surface; the block ends with KEEP and AVOID compiled from it; a template, prompt or token source that retypes a rule phrase verbatim fails with the file, the phrase and "read it from the surface" |
+| A story folder and registry for review | `scripts/build-story-audit.mjs` compiles a standalone HTML review console (`examples/story-audit/index.html`); reviewers inspect spreads in Split View or Gallery Grid View with 8 defect categories, export schema-valid JSON receipts, and copy LLM-agnostic remediation prompts |
 
 From the repository root:
 
@@ -399,6 +401,7 @@ node scripts/anchor.mjs examples/anchor/embeddings.jsonl --prefer fewest-redraws
 node scripts/anchor.mjs examples/anchor/embeddings.jsonl --keep "hair=copper red" --prefer first-look
 node scripts/anchor.mjs examples/anchor/embeddings.jsonl --ask
 node scripts/sheet.mjs examples/anchor/embeddings.jsonl --out sheet.html   # every picture on one page: anchor, redraws, replaced, cannot tell
+node scripts/build-story-audit.mjs                                        # builds offline HTML review console in examples/story-audit/
 node scripts/research/ask.mjs "how do I keep a prop consistent across panels"
 ```
 
