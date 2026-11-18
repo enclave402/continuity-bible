@@ -1,0 +1,95 @@
+{
+  "$schema": "../../schemas/story-audit.v1.schema.json",
+  "_about": {
+    "what": "A sample story review receipt with checkbox checks for each spread.",
+    "why": "It shows the shape of an exported audit file that agents can read.",
+    "how": "Read this file or compare it with your own exported receipts.",
+    "next": "Run node scripts/build-story-audit.mjs to build a fresh review console."
+  },
+  "schema_version": "1.0.0",
+  "audit_id": "audit-sample-six-hours-20261117",
+  "story_id": "main-story",
+  "story_title": "Six Hours",
+  "auditor": "Human Reviewer",
+  "created_at": "2026-11-17T20:30:00Z",
+  "summary": {
+    "total_spreads": 5,
+    "flagged_spreads": 2,
+    "clean_spreads": 3,
+    "by_category": {
+      "prohibitive_text": 0,
+      "missing_art": 0,
+      "continuity_break": 1,
+      "wardrobe_mismatch": 1,
+      "character_drift": 0,
+      "legacy_naming": 0,
+      "pacing_drag": 0,
+      "other": 0
+    }
+  },
+  "spreads": [
+    {
+      "spread_num": 1,
+      "scene_slug": "the-porch",
+      "title": "The porch",
+      "act": "Part one: six hours",
+      "art_path": "examples/story/art/main_the-porch.png",
+      "flagged": false,
+      "categories": [],
+      "affected_characters": [],
+      "notes": "Night lighting, porch bulb, phone glow, and both coats match continuity."
+    },
+    {
+      "spread_num": 2,
+      "scene_slug": "read-at-1152",
+      "title": "Read at 11:52",
+      "act": "Part one: six hours",
+      "art_path": "examples/story/art/main_read-at-1152.png",
+      "flagged": true,
+      "categories": [
+        "wardrobe_mismatch"
+      ],
+      "affected_characters": [
+        "sam-hayes"
+      ],
+      "notes": "Samantha is still wearing her outdoor coat inside at the kitchen table. Change prompt to cream knit sweater."
+    },
+    {
+      "spread_num": 3,
+      "scene_slug": "across-town",
+      "title": "Across town",
+      "act": "Part one: six hours",
+      "art_path": "examples/story/art/main_across-town.png",
+      "flagged": false,
+      "categories": [],
+      "affected_characters": [],
+      "notes": "Carpentry workshop, plane tool, brass key on wall nail, and solo framing look good."
+    },
+    {
+      "spread_num": 4,
+      "scene_slug": "morning-at-the-workbench",
+      "title": "Morning at the workbench",
+      "act": "Part two: morning",
+      "art_path": "examples/story/art/main_morning-at-the-workbench.png",
+      "flagged": true,
+      "categories": [
+        "continuity_break"
+      ],
+      "affected_characters": [
+        "theo-vance"
+      ],
+      "notes": "Light through the doorway looks like late afternoon sun instead of grey dawn light at 6:10 AM."
+    },
+    {
+      "spread_num": 5,
+      "scene_slug": "the-text-sent",
+      "title": "The text, sent",
+      "act": "Part two: morning",
+      "art_path": "examples/story/art/main_the-text-sent-1.png",
+      "flagged": false,
+      "categories": [],
+      "affected_characters": [],
+      "notes": "Triptych panels render cleanly in order."
+    }
+  ]
+}

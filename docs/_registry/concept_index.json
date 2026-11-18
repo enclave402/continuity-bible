@@ -197,6 +197,13 @@
       "page": "docs/4-explanation/concepts/PANEL-CONTRACT.md",
       "also_called": ["panel schema", "comic panel fields", "word and picture split", "anti-ekphrasis rule", "script format for comics"],
       "match": ["panel contract"]
+    },
+    {
+      "id": "story-audit",
+      "term": "Story audit",
+      "page": "docs/4-explanation/concepts/STORY-AUDIT.md",
+      "also_called": ["story review", "spread audit", "continuity review", "panel audit"],
+      "match": ["story audit", "story review", "spread audit", "continuity review", "panel audit"]
     }
   ]
 }

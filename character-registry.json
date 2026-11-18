@@ -181,7 +181,8 @@
       "scripts/**",
       ".context/**",
       "examples/anchor/**",
-      "examples/story/built/**"
+      "examples/story/built/**",
+      "examples/story-audit/**"
     ],
     "strict": false
   },

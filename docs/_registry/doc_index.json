@@ -690,6 +690,30 @@
       "diataxis_mode": "understand",
       "canonical_path": "docs/4-explanation/concepts/PANEL-CONTRACT.md",
       "status": "active"
+    },
+    {
+      "doc_id": "ref-story-audit-framework",
+      "title": "Universal Story Audit Framework: Console Architecture, Defect Taxonomy, and Receipt Specification",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "reference",
+      "canonical_path": "docs/3-reference/STORY-AUDIT-FRAMEWORK.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "how-to-run-a-story-audit",
+      "title": "How to run a story audit",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "solve",
+      "canonical_path": "docs/2-how-to/HOW-TO-RUN-A-STORY-AUDIT.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "concept-story-audit",
+      "title": "Story audit",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/concepts/STORY-AUDIT.md",
+      "status": "active"
     }
   ]
 }
