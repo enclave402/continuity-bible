@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-252 parts. 168 explain themselves. The rest are in the baseline and get their header when next changed.
+253 parts. 169 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -40,6 +40,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [package.json](../../package.json) | The package file. It names this project and lists the commands you can run with npm. |
 | [PRODUCT.md](../../PRODUCT.md) | the list of what this repo ships, who it is for, and when each piece is done. |
 | [README.md](../../README.md) | a free tool that keeps the people in an AI story the same from the first picture to the last. One file says who they are; a checker catches the slip. |
+| [REPORT.md](../../REPORT.md) | the final report for Phase 2: what was delivered, what went off-spec, errors seen, and usage. |
 | [SECURITY.md](../../SECURITY.md) | *no header yet (in the baseline)* |
 | [TASK_SPEC.md](../../TASK_SPEC.md) | A task sheet for writing the story rules canon. > |
 
