@@ -36,32 +36,32 @@
     "schema_version": {
       "type": "string",
       "const": "1.0.0",
-      "description": "Semantic version of this audit schema."
+      "description": "The version number of this audit file."
     },
     "audit_id": {
       "type": "string",
-      "description": "Unique identifier for this review session."
+      "description": "A unique id for this review run."
     },
     "story_id": {
       "type": "string",
-      "description": "Canonical story identifier being reviewed."
+      "description": "The story id from the registry."
     },
     "story_title": {
       "type": "string",
-      "description": "Display title of the story."
+      "description": "The title of the story."
     },
     "auditor": {
       "type": "string",
-      "description": "Name or identifier of the reviewer."
+      "description": "The name of the reviewer."
     },
     "created_at": {
       "type": "string",
       "format": "date-time",
-      "description": "ISO-8601 timestamp when this audit receipt was generated."
+      "description": "The date and time this receipt was saved, in ISO format."
     },
     "summary": {
       "type": "object",
-      "description": "High-level aggregate metrics of the audit pass.",
+      "description": "Summary counts for this review pass.",
       "additionalProperties": false,
       "required": ["total_spreads", "flagged_spreads", "clean_spreads", "by_category"],
       "properties": {
@@ -86,14 +86,14 @@
           "additionalProperties": {
             "type": "integer",
             "minimum": 0,
-            "description": "Count of occurrences for this defect category."
+            "description": "How many times this defect was found."
           }
         }
       }
     },
     "spreads": {
       "type": "array",
-      "description": "List of spread evaluation entries.",
+      "description": "List of spread check results.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -111,11 +111,11 @@
           "spread_num": {
             "type": "integer",
             "minimum": 1,
-            "description": "1-based index in the reading edition."
+            "description": "The spread number in the reading order, starting at 1."
           },
           "scene_slug": {
             "type": "string",
-            "description": "Canonical slug from scene registry."
+            "description": "The scene slug from the scene file."
           },
           "title": {
             "type": "string",
@@ -123,11 +123,11 @@
           },
           "act": {
             "type": "string",
-            "description": "Narrative act (e.g. prologue, act1, act2, act3, epilogue)."
+            "description": "The part or act of the story."
           },
           "art_path": {
             "type": "string",
-            "description": "Relative file path of the current panel art."
+            "description": "Relative file path to the panel art."
           },
           "flagged": {
             "type": "boolean",
@@ -135,10 +135,10 @@
           },
           "categories": {
             "type": "array",
-            "description": "Checklist categories checked on this spread.",
+            "description": "Tags checked on this spread.",
             "items": {
               "type": "string",
-              "description": "Defect category tag.",
+              "description": "The tag for this defect.",
               "enum": [
                 "prohibitive_text",
                 "missing_art",
@@ -156,7 +156,7 @@
           },
           "affected_characters": {
             "type": "array",
-            "description": "List of character IDs from character registry flagged for issues on this spread.",
+            "description": "Character ids flagged for slips on this spread.",
             "items": {
               "type": "string",
               "description": "Character registry ID."
@@ -164,7 +164,7 @@
           },
           "notes": {
             "type": "string",
-            "description": "Reviewer notes or instructions for the fix."
+            "description": "Notes on what to fix on this spread."
           }
         }
       }
