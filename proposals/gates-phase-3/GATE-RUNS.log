@@ -1,0 +1,128 @@
+=== A. seven art gates, clean fixture (must pass)
+ok   G01-prompt-tokens INV-001 [blocker]
+ok   G02-picture-hash INV-002 [blocker]
+ok   G04-maker-judge INV-004 [warn]
+ok   G05-prompt-placeholder INV-005 [warn]
+ok   G06-path-hash-pair INV-006 [info]
+ok   G07-banned-words INV-007 [info]
+ok   G08-one-place INV-008 [warn]
+continuity gate: pass (0 blocker, 0 warn, 0 info; failing on blocker and above)
+A_EXIT=0
+
+=== B. seven art gates, broken fixture (must fail)
+FAIL G01-prompt-tokens INV-001 [blocker]: A ledger prompt types a name or a pronoun. Names and pronouns must be tokens. data/art-ledger.json: plate-one try 2: the bare name "ava stone" is typed. Names must be {{tokens}} so one swap changes every prompt. Fix: replace "ava stone" with its {{token}} in the prompt.
+     G01-prompt-tokens: data/art-ledger.json: plate-one try 2: the pronoun "she" is typed. A pronoun points at nothing once the prompt leaves this file. Fix: replace "she" with the {{token}} of the person it means.
+FAIL G02-picture-hash INV-002 [blocker]: A picture file does not match the hash the ledger recorded. data/art-ledger.json: plate-two try 1: "pictures/plate-two.png" hashes to 9be224805e3d…, but the ledger says 000000000000…. The file changed after it was approved. Fix: put the approved file back, or record a new try with the new hash and a new grade.
+FAIL G04-maker-judge INV-004 [warn]: A graded try has no maker or judge, or the maker judged its own work. data/art-ledger.json: plate-one try 1: "same-tool" made and judged this try. A tool that grades its own work passes everything. Fix: a different tool or model must judge it.
+FAIL G05-prompt-placeholder INV-005 [warn]: A prompt is placeholder text, and the try is not marked legacy with a reason. data/art-ledger.json: plate-three try 1: the prompt holds placeholder text "tbd" and the try is not marked legacy. Fix: write the real prompt, or set legacy and legacy_reason with the reason it cannot be recovered.
+FAIL G06-path-hash-pair INV-006 [info]: A try has a picture path with no hash, or a hash with no path. data/art-ledger.json: plate-four try 1: the picture path and the sha256 must both be set, or both be empty. Fix: save the file and record its sha256.
+FAIL G07-banned-words INV-007 [info]: A prompt holds a word from the ban list in the ledger schema. data/art-ledger.json: plate-two try 1: the prompt holds the banned word "comic book". Fix: name the real cloth and the soft edge, then drop "comic book".
+FAIL G08-one-place INV-008 [warn]: One picture file is placed on more than one plate. data/art-ledger.json: pictures/plate-one.png: one picture is placed on 2 plates (plate-one, plate-three). Two plates that share a file cannot change apart. Fix: save a separate file for each plate, or name the plate this file really belongs to.
+continuity gate: fail (2 blocker, 0 warn, 0 info; failing on blocker and above; 5 more below the line)
+B_EXIT=1
+
+=== C. all 22 gates, clean repo fixture (must pass)
+ok   G01-prompt-tokens INV-001 [blocker]
+ok   G02-picture-hash INV-002 [blocker]
+ok   G03-real-ledger-run INV-003 [warn]
+ok   G04-maker-judge INV-004 [warn]
+ok   G05-prompt-placeholder INV-005 [warn]
+ok   G06-path-hash-pair INV-006 [info]
+ok   G07-banned-words INV-007 [info]
+ok   G08-one-place INV-008 [warn]
+ok   G09-wired-checks INV-009 [blocker]
+ok   G10-docs-grade INV-010 [warn]
+ok   G11-server-pipeline INV-011 [warn]
+ok   G12-publish-guard INV-012 [info]
+ok   G13-trailers-documented INV-013 [warn]
+ok   G14-scratch-guard INV-014 [info]
+ok   G15-private-gate INV-015 [info]
+ok   G16-header-gate INV-016 [info]
+ok   G17-no-dependencies INV-017 [info]
+ok   G18-files-cover-reads INV-018 [blocker]
+ok   G19-package-identity INV-019 [warn]
+ok   G20-relator-sync-ci INV-020 [warn]
+ok   G21-stories-covered INV-021 [warn]
+ok   G22-retired-guard INV-022 [warn]
+continuity gate: pass (0 blocker, 0 warn, 0 info; failing on blocker and above)
+C_EXIT=0
+
+=== D. all 22 gates, this repo (real state)
+SKIP G01-prompt-tokens INV-001 [blocker]: no ledger here. This gate needs real data: data/art-ledger.json is not in this repo.
+SKIP G02-picture-hash INV-002 [blocker]: no ledger here. This gate needs real data: data/art-ledger.json is not in this repo.
+ok   G03-real-ledger-run INV-003 [warn]
+SKIP G04-maker-judge INV-004 [warn]: no ledger here. This gate needs real data: data/art-ledger.json is not in this repo.
+SKIP G05-prompt-placeholder INV-005 [warn]: no ledger here. This gate needs real data: data/art-ledger.json is not in this repo.
+SKIP G06-path-hash-pair INV-006 [info]: no ledger here. This gate needs real data: data/art-ledger.json is not in this repo.
+SKIP G07-banned-words INV-007 [info]: no ledger here. This gate needs real data: data/art-ledger.json is not in this repo.
+SKIP G08-one-place INV-008 [warn]: no ledger here. This gate needs real data: data/art-ledger.json is not in this repo.
+ok   G09-wired-checks INV-009 [blocker]
+FAIL G10-docs-grade INV-010 [warn]: A doc page reads above the grade limit. docs/2-how-to/HOW-TO-EMULATE-ART-STYLES-ACROSS-MODELS.md reads at grade 11.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-ENFORCE-STORY-INVARIANTS-AND-AFFORDANCES.md reads at grade 11.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-INGEST-RESEARCH.md reads at grade 9.3, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md reads at grade 9.8, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-PLAN-A-DIORAMA-FILM.md reads at grade 10.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md reads at grade 8.1, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-RESOLVE-CHARACTER-DRIFT.md reads at grade 11.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md reads at grade 8.2, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md reads at grade 9.1, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md reads at grade 13.8, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md reads at grade 9.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md reads at grade 8.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/CONTINUITY-ISSUE-CLASSES.md reads at grade 10.9, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/CROSS-MODAL-SEMANTIC-CONCORDANCE.md reads at grade 10.8, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md reads at grade 9.7, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md reads at grade 10.1, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md reads at grade 13.4, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md reads at grade 8.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md reads at grade 13.9, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/NAMING.md reads at grade 9.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/RESEARCH-LAYERS.md reads at grade 10.2, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/SCENE-AND-EDITION-FIELDS.md reads at grade 13.3, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md reads at grade 9.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/WARDROBE-EXCLUSIVITY-INVARIANT.md reads at grade 9.8, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/3-reference/operator/CONTINUITY-ISSUE-CLASSES.md reads at grade 11.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/REPOSITORY-NORMS.md reads at grade 9.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/SEO-AND-DISCOVERY.md reads at grade 9.5, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/APPROVAL-STEPS.md reads at grade 9.5, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/ASSET-LIBRARY.md reads at grade 9.1, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/BACKSLIDE.md reads at grade 8.7, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/CHARACTER-ART-LOG.md reads at grade 8.5, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/DONE-WHEN-LIST.md reads at grade 8.7, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md reads at grade 8.9, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/GOLDEN-SET.md reads at grade 8.9, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/MADE-BY-RECORD.md reads at grade 9.7, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/MISTAKE-PROOFING.md reads at grade 10.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md reads at grade 10.1, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/ON-MODEL-CHECK.md reads at grade 10.1, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/REQUIRED-REVIEWERS.md reads at grade 9.4, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/ROOT-CAUSE-AND-LASTING-FIX.md reads at grade 8.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/SECOND-CHECKER.md reads at grade 8.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/SELF-EXPLAINING-PART.md reads at grade 8.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/concepts/TWO-MASTERS.md reads at grade 9.3, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-001-public-repository-norms.md reads at grade 15.2, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-002-research-process-in-repo.md reads at grade 17.2, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-003-continuity-gate-extensions.md reads at grade 15.5, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-004-retrospective-anchor-policy.md reads at grade 10.8, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-005-continuity-card-and-shot-sheet.md reads at grade 14.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-006-story-as-records-and-editions.md reads at grade 18.0, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md reads at grade 15.9, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-008-simulated-panel-checks.md reads at grade 9.6, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/4-explanation/decisions/ADR-010-film-fields-explain-themselves.md reads at grade 8.4, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/LESSONS.md reads at grade 8.8, above 8. Cut long sentences and plain-word the jargon.
+     G10-docs-grade: docs/README.md reads at grade 8.1, above 8. Cut long sentences and plain-word the jargon.
+FAIL G11-server-pipeline INV-011 [warn]: No server-side pipeline runs npm run verify, so a push that skips the hooks is never checked. .gitlab-ci.yml is not in the repo, so a push that skips the local hooks is never checked.
+ok   G12-publish-guard INV-012 [info]
+FAIL G13-trailers-documented INV-013 [warn]: A commit trailer the guards require is not written in AGENTS.md. AGENTS.md never names the "Delivers:" trailer, so a commit can omit it and still look correct.
+     G13-trailers-documented: AGENTS.md never names the "Requested:" trailer, so a commit can omit it and still look correct.
+ok   G14-scratch-guard INV-014 [info]
+ok   G15-private-gate INV-015 [info]
+ok   G16-header-gate INV-016 [info]
+ok   G17-no-dependencies INV-017 [info]
+FAIL G18-files-cover-reads INV-018 [blocker]: A shipped script reads a folder that the package files list leaves out. scripts read schemas/ but package.json files does not ship schemas/, so an installed copy fails at its first read.
+FAIL G19-package-identity INV-019 [warn]: The package name, its links or a schema $id name another repo. package.json name is "narrative-token-ssot" but this repo is "continuity-bible". A name that points elsewhere makes every link wrong.
+SKIP G20-relator-sync-ci INV-020 [warn]: relator-app is not beside this repo. This gate needs real data and a human approval.
+ok   G21-stories-covered INV-021 [warn]
+ok   G22-retired-guard INV-022 [warn]
+continuity gate: fail (1 blocker, 0 warn, 0 info; failing on blocker and above; 4 more below the line)
+D_EXIT=1

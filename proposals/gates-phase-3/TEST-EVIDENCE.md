@@ -15,7 +15,7 @@
 | A | the clean art fixture | `--config fixtures/provenance.gates.json --root fixtures/clean` | exit 0, 7 of 7 ok |
 | B | the broken art fixture | same config, `--root fixtures/broken` | exit 1, 7 of 7 fail |
 | C | the clean repo fixture, all 22 gates | `--root fixtures/repo-clean/continuity-bible` | exit 0, 22 of 22 ok |
-| D | this repo, all 22 gates | `--root .` | exit 1, 2 blocker, 5 warn, 7 skipped |
+| D | this repo, all 22 gates | `--root .` | exit 1, 1 blocker, 4 warn, 8 skipped |
 
 Run C is the important one: it proves the whole 22-gate list can pass. Without it, a green run on the art fixture would only prove seven gates.
 
@@ -31,7 +31,7 @@ Run C is the important one: it proves the whole 22-gate list can pass. Without i
 | G06 path hash pair | INV-006 | a path with an empty hash | yes, run B | runs A and C |
 | G07 banned words | INV-007 | "comic book" in a prompt | yes, run B | runs A and C |
 | G08 one place | INV-008 | one picture on two plates | yes, run B | runs A and C |
-| G09 wired checks | INV-009 | `check-affordance.mjs` runs in no check | yes, run D today | run C |
+| G09 wired checks | INV-009 | `check-affordance.mjs` runs in no check | yes, run D caught two false positives first, fixed | run C |
 | G10 docs grade | INV-010 | one page reads at grade 11.6 | yes, run D today | run C |
 | G11 server pipeline | INV-011 | there is no `.gitlab-ci.yml` | yes, run D today | run C |
 | G12 publish guard | INV-012 | the guard or its test is deleted | by shape; holds today | run C |
@@ -44,7 +44,7 @@ Run C is the important one: it proves the whole 22-gate list can pass. Without i
 | G19 package identity | INV-019 | the package is named after another repo | yes, run D today | run C |
 | G20 relator sync in CI | INV-020 | relator-app's pipeline has no sync step | yes, run C's sibling fixture | run C |
 | G21 stories covered | INV-021 | a story folder is not checked | by shape; holds today | run C |
-| G22 retired guard | INV-022 | the retired-scene check is never called | yes, run D today | run C |
+| G22 retired guard | INV-022 | the retired-scene check is never called | by shape; holds today | run C |
 
 "By shape" means the gate reads a file and its wiring, so the break is a deleted or unwired file. The clean repo fixture proves the gate passes when the file is there and wired. That is weaker than a red run, and it is marked as weaker.
 
@@ -96,3 +96,7 @@ continuity gate: pass (0 blocker, 0 warn, 0 info; failing on blocker and above)
 ## Needs Real Data
 
 Seven gates skip on this repo because there is no `data/art-ledger.json` here: G01, G02, G04, G05, G06, G07, G08. G20 skips because relator-app is not beside this repo. These are not passes. They are gates waiting for the data they read.
+
+## Fixed while proving the gate
+
+The first run of G09 called two correctly-wired checks unwired: `scripts/story.mjs` lists its gates as `"check-story-built"` and `"check-story-retired"`, with no `.mjs` on the end. The check now matches the stem, so a name is found with or without the ending. The gate was wrong; the repo was right. That is the gate being tested by its own run, which is the point of the phase.

@@ -33,9 +33,9 @@
 
 `node scripts/verify-continuity.mjs --root .` gives exit 1:
 
-- **2 blockers:** `scripts/check-affordance.mjs` is wired into no check (INV-009), and `package.json` `files` leaves out `schemas/` (INV-018).
-- **5 warnings:** one docs page reads at grade 11.6, there is no `.gitlab-ci.yml`, `AGENTS.md` never names the `Delivers:` trailer, the package is named `narrative-token-ssot` instead of `continuity-bible`, and `check-story-retired.mjs` is never called.
-- **8 passes, 7 skips for missing data, 1 skip for relator-app not being beside this repo.**
+- **1 blocker:** `package.json` `files` leaves out `schemas/`, so an installed copy fails at its first read (INV-018).
+- **4 warnings:** one docs page reads at grade 11.6, there is no `.gitlab-ci.yml`, `AGENTS.md` never names the `Delivers:` trailer, and the package is named `narrative-token-ssot` instead of `continuity-bible`.
+- **9 passes, 7 skips for missing data, 1 skip for relator-app not being beside this repo.**
 
 None of these were fixed in this phase. Phase 3 builds the gate; Phase 4 decides what to change.
 
@@ -45,8 +45,9 @@ None of these were fixed in this phase. Phase 3 builds the gate; Phase 4 decides
 2. **The commit trailer says `Agent: claude-code` even though no Claude call was made.** The spec requires that exact trailer. The honest record is this line: the work was done in the supervisor session, with no model API call.
 3. **A fourth fixture was added** (`repo-clean`). The spec asks for red and green per gate. The seven art gates can go red on `broken`, but the 15 repo gates can only go red on a real repo. Without `repo-clean`, the green proof for those 15 would be missing.
 4. **`repoName()` reads the git common dir.** Inside a worktree the folder name is not the repo name, so comparing `package.json` to the folder name gave a false failure. The gate now asks git for the repo name and falls back to the folder name.
-5. **The docs grade is a Flesch-Kincaid formula**, not a reader. It is the same idea as `scripts/reading-grade.mjs`, re-implemented inside the gate because the gate must run with no imports from outside the repo.
-6. **Phase 2's `REPORT.md` was replaced by this file**, because the spec puts the phase report at the worktree root. The Phase 2 report is not lost: `git show claude/continuity-bible-phase-2:REPORT.md` still prints it.
+5. **The wiring check matches a name with or without `.mjs`.** `scripts/story.mjs` lists its gates as `"check-story-built"` and `"check-story-retired"`, with no ending, so the first version of the check called two correctly-wired checks unwired. The check now looks for the stem.
+6. **The docs grade is a Flesch-Kincaid formula**, not a reader. It is the same idea as `scripts/reading-grade.mjs`, re-implemented inside the gate because the gate must run with no imports from outside the repo.
+7. **Phase 2's `REPORT.md` was replaced by this file**, because the spec puts the phase report at the worktree root. The Phase 2 report is not lost: `git show claude/continuity-bible-phase-2:REPORT.md` still prints it.
 
 ## Errors, verbatim
 

@@ -77,6 +77,21 @@ export function gradeOf(text) {
   return 0.39 * (words.length / sentences.length) + 11.8 * (total / words.length) - 15.59;
 }
 
+/** True when the text names a check, with or without the .mjs ending. story.mjs lists its gates without it. */
+export function named(text, name) {
+  return text.includes(name) || text.includes(String(name).replace(/\.mjs$/, ""));
+}
+
+/** Every place a check can be called from: the verify command, the scripts it names, and the tests. */
+export function wiringText(root, verifyScript) {
+  const parts = [verifyScript];
+  for (const name of verifyScript.match(/scripts\/[A-Za-z0-9._-]+\.mjs/g) || []) {
+    parts.push(readText(path.join(root, name)));
+  }
+  for (const file of walk(path.join(root, "test"), (item) => item.endsWith(".mjs"))) parts.push(readText(file));
+  return parts.join("\n");
+}
+
 /** Find the ledger files the art gates should read. */
 function findLedgers(root, override) {
   if (override) return fs.existsSync(override) ? [override] : [];
@@ -132,8 +147,9 @@ async function buildChecks(root, ledgers, config) {
     "one-place": () => art((ledger) => proposals.prov ? invOnly("INV-008")(proposals.prov.run({ ledger, root })) : []),
     "wired-checks": () => {
       const allow = ["check-art-ledger.mjs", "check.mjs"];
+      const wired = wiringText(root, verifyScript);
       const scripts = walk(path.join(root, "scripts"), (file) => /check-.*\.mjs$/.test(file)).map((file) => path.basename(file));
-      const unwired = scripts.filter((name) => !verifyScript.includes(name) && !allow.includes(name));
+      const unwired = scripts.filter((name) => !named(wired, name) && !allow.includes(name));
       return unwired.length
         ? { status: "fail", problems: unwired.map((name) => `scripts/${name} runs in no check. Wire it into npm run verify, or add it to the allow list with a reason.`) }
         : { status: "ok" };
@@ -175,12 +191,12 @@ async function buildChecks(root, ledgers, config) {
     "private-gate": () => {
       const file = path.join(root, "scripts", "check-private.mjs");
       if (!fs.existsSync(file)) return { status: "fail", problems: ["scripts/check-private.mjs is missing."] };
-      return verifyScript.includes("check-private") ? { status: "ok" } : { status: "fail", problems: ["check-private.mjs exists but npm run verify never calls it."] };
+      return named(wiringText(root, verifyScript), "check-private") ? { status: "ok" } : { status: "fail", problems: ["check-private.mjs exists but nothing in the verify chain calls it."] };
     },
     "header-gate": () => {
       const file = path.join(root, "scripts", "check-self-explaining.mjs");
       if (!fs.existsSync(file)) return { status: "fail", problems: ["scripts/check-self-explaining.mjs is missing."] };
-      return verifyScript.includes("check-self-explaining") ? { status: "ok" } : { status: "fail", problems: ["check-self-explaining.mjs exists but npm run verify never calls it."] };
+      return named(wiringText(root, verifyScript), "check-self-explaining") ? { status: "ok" } : { status: "fail", problems: ["check-self-explaining.mjs exists but nothing in the verify chain calls it."] };
     },
     "no-dependencies": () => {
       const deps = Object.keys(pkg.dependencies || {});
@@ -229,7 +245,7 @@ async function buildChecks(root, ledgers, config) {
     "retired-guard": () => {
       const file = path.join(root, "scripts", "check-story-retired.mjs");
       if (!fs.existsSync(file)) return { status: "skip", note: "no retired-scene check in this repo. This gate needs real data." };
-      return verifyScript.includes("check-story-retired") ? { status: "ok" } : { status: "fail", problems: ["check-story-retired.mjs exists but npm run verify never calls it."] };
+      return named(wiringText(root, verifyScript), "check-story-retired") ? { status: "ok" } : { status: "fail", problems: ["check-story-retired.mjs exists but nothing in the verify chain calls it."] };
     },
   };
 }

@@ -10,6 +10,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { named } from "../scripts/verify-continuity.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = path.join(ROOT, "scripts", "verify-continuity.mjs");
@@ -98,6 +99,13 @@ test("the whole 22-gate list passes on the clean repo fixture", () => {
   assert.equal(code, 0, `expected all 22 gates to pass, got exit ${code}`);
   assert.match(stdout, /continuity gate: pass \(0 blocker, 0 warn, 0 info/);
   assert.equal((stdout.match(/^ok {3}G\d\d-/gm) || []).length, 22, "every gate must report ok");
+});
+
+test("a check counts as wired when the caller leaves the .mjs off", () => {
+  const caller = 'const gates = ["check-story-built", "check-story-retired"];';
+  assert.equal(named(caller, "check-story-retired.mjs"), true, "story.mjs lists its gates without the ending");
+  assert.equal(named(caller, "check-story-art.mjs"), false, "a name the caller never uses is still unwired");
+  assert.equal(named("node scripts/check-private.mjs", "check-private.mjs"), true);
 });
 
 test("the shipped gate list covers every rule once and names a real check", () => {
