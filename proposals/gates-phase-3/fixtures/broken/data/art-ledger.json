@@ -1,0 +1,119 @@
+{
+  "_about": {
+    "what": "A broken copy of the clean ledger. Each break trips one rule on purpose.",
+    "why": "A gate that never fails is decoration.",
+    "how": "Run verify-continuity.mjs --root on this folder.",
+    "next": "Compare the FAIL lines to TEST-EVIDENCE.md."
+  },
+  "schema_version": "art-ledger.v1",
+  "plate-one": {
+    "plate_id": "plate-one",
+    "scene_slug": "window-light",
+    "aspect_ratio": "3:2",
+    "refs": {
+      "atmosphere": "refs/light.png",
+      "subject_a": "refs/ava.png",
+      "subject_b": "refs/coat.png"
+    },
+    "model": "maker-a",
+    "attempts_count": 2,
+    "status": "verified",
+    "history": [
+      {
+        "attempt": 1,
+        "prompt": "{{ava-stone}} stands at the window, hard side light",
+        "candidate_path": "",
+        "sha256": "",
+        "grade": "fail",
+        "failure_reason": "the wrist is wrong and the coat is flat",
+        "maker": "same-tool",
+        "judge": "same-tool"
+      },
+      {
+        "attempt": 2,
+        "prompt": "wide shot, Ava Stone stands at the window, she holds a coat",
+        "candidate_path": "pictures/plate-one.png",
+        "sha256": "dd2a4d821ca263c57240de1c9837703b5cb7277ede3a0eb2afd5a7aaa5cba0ca",
+        "grade": "pass",
+        "failure_reason": "",
+        "maker": "maker-a",
+        "judge": "judge-b"
+      }
+    ]
+  },
+  "plate-two": {
+    "plate_id": "plate-two",
+    "scene_slug": "hall-door",
+    "aspect_ratio": "3:2",
+    "refs": {
+      "atmosphere": "refs/light.png",
+      "subject_a": "refs/ava.png",
+      "subject_b": "refs/coat.png"
+    },
+    "model": "maker-a",
+    "attempts_count": 1,
+    "status": "verified",
+    "history": [
+      {
+        "attempt": 1,
+        "prompt": "{{ava-stone}} reaches for the door, comic book shading",
+        "candidate_path": "pictures/plate-two.png",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "grade": "pass",
+        "failure_reason": "",
+        "maker": "maker-c",
+        "judge": "judge-b"
+      }
+    ]
+  },
+  "plate-three": {
+    "plate_id": "plate-three",
+    "scene_slug": "kitchen-table",
+    "aspect_ratio": "3:2",
+    "refs": {
+      "atmosphere": "refs/light.png",
+      "subject_a": "refs/ava.png",
+      "subject_b": "refs/coat.png"
+    },
+    "model": "maker-a",
+    "attempts_count": 1,
+    "status": "verified",
+    "history": [
+      {
+        "attempt": 1,
+        "prompt": "TBD",
+        "candidate_path": "pictures/plate-one.png",
+        "sha256": "dd2a4d821ca263c57240de1c9837703b5cb7277ede3a0eb2afd5a7aaa5cba0ca",
+        "grade": "pass",
+        "failure_reason": "",
+        "maker": "maker-a",
+        "judge": "judge-b"
+      }
+    ]
+  },
+  "plate-four": {
+    "plate_id": "plate-four",
+    "scene_slug": "street-corner",
+    "aspect_ratio": "3:2",
+    "refs": {
+      "atmosphere": "refs/light.png",
+      "subject_a": "refs/ava.png",
+      "subject_b": "refs/coat.png"
+    },
+    "model": "maker-a",
+    "attempts_count": 1,
+    "status": "candidate",
+    "history": [
+      {
+        "attempt": 1,
+        "prompt": "{{ava-stone}} waits at the corner, {{her-coat}} open",
+        "candidate_path": "pictures/plate-two.png",
+        "sha256": "",
+        "grade": "pending",
+        "failure_reason": "",
+        "maker": "",
+        "judge": ""
+      }
+    ]
+  }
+}

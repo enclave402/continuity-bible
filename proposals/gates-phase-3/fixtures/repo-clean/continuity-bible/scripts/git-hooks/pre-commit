@@ -1,0 +1,3 @@
+#!/bin/sh
+# Block a scratch file from being committed.
+case "$1" in *scratch*) exit 1;; esac

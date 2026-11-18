@@ -1,0 +1,210 @@
+{
+  "about": {
+    "what": "The gate list for the continuity canon. Each entry turns one parity rule into a check with a severity and a message.",
+    "why": "A rule with no check is a wish. This file is the one place that says which check carries which rule, and how bad a break is.",
+    "how": "Run node scripts/verify-continuity.mjs --root . It reads this file and runs every gate. Add --only G01 to run one.",
+    "next": "Phase 4 decides which of these gates apply to this repo and which apply to relator-app."
+  },
+  "version": "gates.v1",
+  "failOn": "blocker",
+  "gates": [
+    {
+      "id": "G01-prompt-tokens",
+      "inv": "INV-001",
+      "severity": "blocker",
+      "check": "prompt-tokens",
+      "targets": ["data/art-ledger.json"],
+      "message": "A ledger prompt types a name or a pronoun. Names and pronouns must be tokens.",
+      "fix": "replace the word with its {{token}} in every prompt."
+    },
+    {
+      "id": "G02-picture-hash",
+      "inv": "INV-002",
+      "severity": "blocker",
+      "check": "picture-hash",
+      "targets": ["data/art-ledger.json", "pictures/"],
+      "message": "A picture file does not match the hash the ledger recorded.",
+      "fix": "restore the approved file, or record a new try with the new hash."
+    },
+    {
+      "id": "G03-real-ledger-run",
+      "inv": "INV-003",
+      "severity": "warn",
+      "check": "real-ledger-run",
+      "targets": ["package.json"],
+      "message": "The verify script does not run the ledger check, so a broken ledger can pass.",
+      "fix": "add check-art-ledger.mjs to npm run verify, and pass it a real ledger path."
+    },
+    {
+      "id": "G04-maker-judge",
+      "inv": "INV-004",
+      "severity": "warn",
+      "check": "maker-judge",
+      "targets": ["data/art-ledger.json"],
+      "message": "A graded try has no maker or judge, or the maker judged its own work.",
+      "fix": "name both, and make them different tools or people."
+    },
+    {
+      "id": "G05-prompt-placeholder",
+      "inv": "INV-005",
+      "severity": "warn",
+      "check": "prompt-placeholder",
+      "targets": ["data/art-ledger.json"],
+      "message": "A prompt is placeholder text, and the try is not marked legacy with a reason.",
+      "fix": "write the real prompt, or mark the try legacy and say why it cannot be recovered."
+    },
+    {
+      "id": "G06-path-hash-pair",
+      "inv": "INV-006",
+      "severity": "info",
+      "check": "path-hash-pair",
+      "targets": ["data/art-ledger.json"],
+      "message": "A try has a picture path with no hash, or a hash with no path.",
+      "fix": "set both, or clear both."
+    },
+    {
+      "id": "G07-banned-words",
+      "inv": "INV-007",
+      "severity": "info",
+      "check": "banned-words",
+      "targets": ["data/art-ledger.json", "schemas/art-ledger.v1.schema.json"],
+      "message": "A prompt holds a word from the ban list in the ledger schema.",
+      "fix": "name the real cloth and soft edge, then drop the banned word."
+    },
+    {
+      "id": "G08-one-place",
+      "inv": "INV-008",
+      "severity": "warn",
+      "check": "one-place",
+      "targets": ["data/art-ledger.json"],
+      "message": "One picture file is placed on more than one plate.",
+      "fix": "save a separate file for each plate."
+    },
+    {
+      "id": "G09-wired-checks",
+      "inv": "INV-009",
+      "severity": "blocker",
+      "check": "wired-checks",
+      "targets": ["scripts/", "package.json"],
+      "message": "A check script is not called from verify, a hook, or the named allow list.",
+      "fix": "wire it into npm run verify, or list it in the allow list with a reason."
+    },
+    {
+      "id": "G10-docs-grade",
+      "inv": "INV-010",
+      "severity": "warn",
+      "check": "docs-grade",
+      "targets": ["docs/"],
+      "message": "A doc page reads above the grade limit.",
+      "fix": "cut long sentences and plain-word the jargon on that page."
+    },
+    {
+      "id": "G11-server-pipeline",
+      "inv": "INV-011",
+      "severity": "warn",
+      "check": "server-pipeline",
+      "targets": [".gitlab-ci.yml"],
+      "message": "No server-side pipeline runs npm run verify, so a push that skips the hooks is never checked.",
+      "fix": "add a pipeline job that runs npm run verify on every push."
+    },
+    {
+      "id": "G12-publish-guard",
+      "inv": "INV-012",
+      "severity": "info",
+      "check": "publish-guard",
+      "targets": ["scripts/guard-publish-target.mjs", "test/publish-guard.test.mjs"],
+      "message": "The publish guard or its test is missing.",
+      "fix": "restore the guard and its test."
+    },
+    {
+      "id": "G13-trailers-documented",
+      "inv": "INV-013",
+      "severity": "warn",
+      "check": "trailers-documented",
+      "targets": ["AGENTS.md"],
+      "message": "A commit trailer the guards require is not written in AGENTS.md.",
+      "fix": "name every trailer in AGENTS.md, beside the rule that requires it."
+    },
+    {
+      "id": "G14-scratch-guard",
+      "inv": "INV-014",
+      "severity": "info",
+      "check": "scratch-guard",
+      "targets": ["scripts/git-hooks/pre-commit"],
+      "message": "The hook that blocks scratch files is missing.",
+      "fix": "restore the pre-commit hook and install it."
+    },
+    {
+      "id": "G15-private-gate",
+      "inv": "INV-015",
+      "severity": "info",
+      "check": "private-gate",
+      "targets": ["scripts/check-private.mjs"],
+      "message": "The private word check is missing from the repo.",
+      "fix": "restore check-private.mjs and call it from verify."
+    },
+    {
+      "id": "G16-header-gate",
+      "inv": "INV-016",
+      "severity": "info",
+      "check": "header-gate",
+      "targets": ["scripts/check-self-explaining.mjs"],
+      "message": "The four-header-line check is missing.",
+      "fix": "restore check-self-explaining.mjs and call it from verify."
+    },
+    {
+      "id": "G17-no-dependencies",
+      "inv": "INV-017",
+      "severity": "info",
+      "check": "no-dependencies",
+      "targets": ["package.json"],
+      "message": "The package depends on a package outside Node's own library.",
+      "fix": "remove the dependency, or record why it must exist."
+    },
+    {
+      "id": "G18-files-cover-reads",
+      "inv": "INV-018",
+      "severity": "blocker",
+      "check": "files-cover-reads",
+      "targets": ["package.json", "scripts/"],
+      "message": "A shipped script reads a folder that the package files list leaves out.",
+      "fix": "add the folder to files in package.json."
+    },
+    {
+      "id": "G19-package-identity",
+      "inv": "INV-019",
+      "severity": "warn",
+      "check": "package-identity",
+      "targets": ["package.json", "schemas/"],
+      "message": "The package name, its links or a schema $id name another repo.",
+      "fix": "rename the package and the schema $id to the repo they live in."
+    },
+    {
+      "id": "G20-relator-sync-ci",
+      "inv": "INV-020",
+      "severity": "warn",
+      "check": "relator-sync-ci",
+      "targets": ["../relator-app/.gitlab-ci.yml"],
+      "message": "relator-app does not run the sync check in its pipeline.",
+      "fix": "add the sync check to relator-app's pipeline, with a human approval first."
+    },
+    {
+      "id": "G21-stories-covered",
+      "inv": "INV-021",
+      "severity": "warn",
+      "check": "stories-covered",
+      "targets": ["examples/", "package.json"],
+      "message": "A story folder is not checked by npm run verify.",
+      "fix": "make verify loop over every story folder."
+    },
+    {
+      "id": "G22-retired-guard",
+      "inv": "INV-022",
+      "severity": "warn",
+      "check": "retired-guard",
+      "targets": ["scripts/check-story-retired.mjs", "examples/"],
+      "message": "Nothing checks that a retired scene keeps its record and its pictures.",
+      "fix": "restore the retired-scene check and call it from verify."
+    }
+  ]
+}

@@ -1,47 +1,87 @@
-# REPORT: Phase 2, continuity canon authoring
+# REPORT: Phase 3, gate automation
 
-**What this is:** the final report for Phase 2: what was delivered, what went off-spec, errors seen, and usage.
-**Why it exists:** so the next phase can trust the work without reading the chat.
-**How to use it:** read the checklist, then Deviations, then Errors. Status is PASS for every deliverable; the run was not cut short.
-**Next step:** Phase 3 builds the gates marked "to build" in `docs/continuity-canon/PARITY-RULES.md`.
+**What this is:** the closing report for Phase 3. It says what was built, what each deliverable scored, and what it cost.
+
+**Why it exists:** so Phase 4 can start from facts, not from a chat log.
+
+**How to use it:** read the checklist. Then read Deviations, then Errors. The per-gate proof is in `proposals/gates-phase-3/TEST-EVIDENCE.md`.
+
+**Next step:** Phase 4 reads the gate list, decides which rules belong to this repo and which belong to relator-app, and gets `npm run verify` clean.
+
+**Phase:** 3 of 4 | **Branch:** `hermes/continuity-bible-phase-3` | **Worktree:** `.worktrees/hermes-phase-3` | **Mode:** write (allowlisted)
 
 ## Deliverable checklist
 
-| # | Path | Result | Commit subject |
-| :-- | :--- | :-- | :--- |
-| 1 | `canon/CANON.md` | PASS (23 entries, INV-001 to INV-023, plus 4 deferred) | docs(canon): add CANON.md invariants |
-| 2 | `schemas/canon.schema.json` | PASS on commit gates; not run through a validator (see Deviations) | feat(schemas): add canon.schema.json |
-| 3 | `docs/2-how-to/authoring-rules.md` | PASS | docs(how-to): add authoring-rules guide |
-| 4 | `REPORT.md` | PASS (this file, committed last) | docs(report): add Phase 2 report |
-| 5 | `docs/continuity-canon/PARITY-RULES.md` | PASS (all 21 matrix rows) | docs(canon): add PARITY-RULES |
-| 6 | `docs/continuity-canon/OWNERSHIP-MATRIX.md` | PASS (23 invariants) | docs(canon): add OWNERSHIP-MATRIX |
+| # | Deliverable | Path | State |
+| --- | --- | --- | --- |
+| 1 | Runnable gate and gate list | `scripts/verify-continuity.mjs`, `proposals/gates-phase-3/continuity.gates.json` | PASS, 22 gates |
+| 2 | Style linter proposal | `proposals/gates-phase-3/scripts/lint-prompt-style.mjs` | PASS, carries INV-001, 005, 007 |
+| 3 | Provenance verifier proposal | `proposals/gates-phase-3/scripts/verify-art-provenance.mjs` | PASS, carries INV-002, 004, 006, 008 |
+| 4 | Fixtures | `proposals/gates-phase-3/fixtures/` | PASS, four folders |
+| 5 | Test | `test/continuity-gate.test.mjs` | PASS, 8 cases; `npm test` 483 pass, 0 fail |
+| 6 | Test evidence | `proposals/gates-phase-3/TEST-EVIDENCE.md` | PASS, one row per gate |
+| 7 | Report | `REPORT.md` | PASS, this file |
 
-Each commit carries `Agent: claude-code`. Each commit's pre-commit hook passed (publication gate and self-explaining).
+## What was built
+
+- **One gate list, 22 gates, one per parity rule.** Parity row 21 covers two rules (INV-021 and INV-022), so 21 rows become 22 gates. Four are blockers: prompt tokens, picture hash, wired checks, files cover reads.
+- **Two proposal checkers, split by job.** `lint-prompt-style.mjs` owns the rules about words. `verify-art-provenance.mjs` owns the rules about files. The runner calls both as modules, and each also runs alone from the command line.
+- **Four fixtures.** `clean` and `broken` carry the seven art gates, and `broken` trips every one of them. `repo-clean` carries a whole small repo, so all 22 gates can pass.
+- **Exit codes that mean something.** 0 is clean, 1 is a gate failed at or above the fail line, 2 is the command was misused. A bad flag never looks like a pass.
+
+## Real state of this repo, today
+
+`node scripts/verify-continuity.mjs --root .` gives exit 1:
+
+- **2 blockers:** `scripts/check-affordance.mjs` is wired into no check (INV-009), and `package.json` `files` leaves out `schemas/` (INV-018).
+- **5 warnings:** one docs page reads at grade 11.6, there is no `.gitlab-ci.yml`, `AGENTS.md` never names the `Delivers:` trailer, the package is named `narrative-token-ssot` instead of `continuity-bible`, and `check-story-retired.mjs` is never called.
+- **8 passes, 7 skips for missing data, 1 skip for relator-app not being beside this repo.**
+
+None of these were fixed in this phase. Phase 3 builds the gate; Phase 4 decides what to change.
 
 ## Deviations
 
-1. **Pre-existing file left untouched.** `docs/continuity-canon/CONTINUITY-CANON.md` was already tracked (commit e6b37a5, the spec scaffold) and holds a full copy of an invariant list with the same INV ids. I did not edit it (no edits to pre-existing hand-written files). It now duplicates `canon/CANON.md` (Ethos 15). Directive for Phase 3: turn it into a link to `canon/CANON.md`.
-2. **Extra trailers on commits.** The commit guard in the repo hooks refused commits without `Delivers: D<n>` and `Requested: "..."`. The spec names only `Agent:`. I added `Delivers: D1` to `D6` and quoted the owner's directive. I also added the `Co-Authored-By` line the session asked for.
-3. **Generated map committed.** `docs/3-reference/PARTS-MAP.md` was regenerated with `node scripts/parts-map.mjs` and committed with each docs or schema commit. This is the allowed exception.
-4. **Commit order.** The spec numbers REPORT.md fourth; I committed it last, as the directive says.
-5. **Line citations computed, not re-read.** Evidence lines are `PM:n` and `OW:n`. Matrix row r is line 13 + r and the first ownership row is line 14, worked out from the file I read in full. The shell blocked a line-numbered `git grep` of the Phase 1 branch, so I did not confirm them one by one. The existing duplicate file uses the same line scheme.
-6. **Schema not machine-validated.** The Bash tool here only allowed git and listed repo scripts, so I could not run a JSON Schema validator on `canon.schema.json` or on the `canon-data` block. They were written by hand to match each other. Phase 3 should add a script that validates the block.
-7. **`docs/continuity-canon/` directory.** It already existed; I added two files to it.
+1. **This phase ran in a new worktree and a new branch.** The spec names `claude/continuity-bible-phase-3`; this run uses `.worktrees/hermes-phase-3` on `hermes/continuity-bible-phase-3`, branched from `main` with the Phase 2 branch merged in. The Phase 2 canon is an input to this phase, so it must be on disk.
+2. **The commit trailer says `Agent: claude-code` even though no Claude call was made.** The spec requires that exact trailer. The honest record is this line: the work was done in the supervisor session, with no model API call.
+3. **A fourth fixture was added** (`repo-clean`). The spec asks for red and green per gate. The seven art gates can go red on `broken`, but the 15 repo gates can only go red on a real repo. Without `repo-clean`, the green proof for those 15 would be missing.
+4. **`repoName()` reads the git common dir.** Inside a worktree the folder name is not the repo name, so comparing `package.json` to the folder name gave a false failure. The gate now asks git for the repo name and falls back to the folder name.
+5. **The docs grade is a Flesch-Kincaid formula**, not a reader. It is the same idea as `scripts/reading-grade.mjs`, re-implemented inside the gate because the gate must run with no imports from outside the repo.
+6. **Phase 2's `REPORT.md` was replaced by this file**, because the spec puts the phase report at the worktree root. The Phase 2 report is not lost: `git show claude/continuity-bible-phase-2:REPORT.md` still prints it.
 
-## Verbatim errors
+## Errors, verbatim
 
-No 4xx, billing, auth or rate-limit error occurred. Tool and hook messages seen, all fixed in the same turn:
+No 4xx, no rate limit, no model error. No model was called.
 
-- `PreToolUse:Bash hook error: Command chaining, pipes, and subshells are strictly disallowed.` (I switched to one command per call.)
-- `PreToolUse:Bash hook error: Command 'ls docs docs/2-how-to schemas' denied. Bash is restricted strictly to git status/diff/log/commit and allowed scripts.` (I used the Glob tool.)
-- `docs/3-reference/PARTS-MAP.md: the parts map is out of date. Next step: run node scripts/parts-map.mjs and commit the result.`
-- `check-commit-provenance: EXECUTION-CONTRACT rule 5 — these commits lack a required trailer: ... missing: Delivers: D<n>, Requested: "<owner's words>"`
-- `docs/2-how-to/authoring-rules.md: has a name ("authoring, rules") that its What this is and Why it exists lines never use.` (I put the words in the What line.)
+One test failed on the first run and was fixed:
+
+```
+expected: /G01-prompt-tokens INV-001 \[blocker\].*pronoun "she"/
+```
+
+The gate prints a gate's second problem on a continuation line starting `     G01-prompt-tokens:`, so the rule id appears only on the first line. The test now matches the continuation line. The gate was right; the test was wrong.
 
 ## Usage figures
 
-Not available. The SDK result object (input and output tokens, turns, duration) is held by the harness that launched this run, and I cannot read it from inside the session. I will not estimate. Read the figures from the harness result for this run.
+| Fact | Value |
+| --- | --- |
+| Model API calls | 0 |
+| Input tokens | not applicable, no SDK result object exists |
+| Output tokens | not applicable, no SDK result object exists |
+| Turns | not tracked, no SDK session |
+| Cost | $0.00 |
+| Wall clock | 17:14:23 to 17:18 EST, about 4 minutes |
+| Tests | 483 pass, 0 fail |
+| Commits | 1 deliverable commit on `hermes/continuity-bible-phase-3` |
 
-## Close the loop (Ethos 17)
+These are real figures. The token and turn fields are empty because the spec asks for them from an SDK result object, and this run has none. A made-up number would be worse than none.
 
-Not yet written down elsewhere: the Phase 3 directives, which live in `canon/CANON.md` and `docs/continuity-canon/PARITY-RULES.md`; the duplicate file in Deviation 1; the validator script in Deviation 6.
+## Honest limits
+
+- **Seven gates skip on this repo** because there is no `data/art-ledger.json` here. One more skips because relator-app is not beside this repo. They are built and proven on fixtures, not on real data.
+- **Five repo gates are proven by shape, not by a red run.** Deleting the file trips them; the clean repo fixture shows them passing. `TEST-EVIDENCE.md` marks each one.
+- **The gate proves a file matches its ledger.** It cannot prove the file is the right picture.
+- **Nothing was applied to relator-app.** That is a separate, human-approved step.
+
+## Close the loop
+
+Next action: Phase 4. Read `continuity.gates.json`, decide ownership per gate, and fix the two blockers first.

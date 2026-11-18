@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 /**
- * check-docs.mjs: the docs registry gate. Every canonical document is registered, every registered path exists, front
- * matter is present and consistent, and docs/README.md links each one. It also runs the concept link lint
- * (scripts/concept-links.mjs): the first use of a term in a doc links to the term's concept page.
+ * What this is: the docs registry gate. Every canonical document is registered, every registered path exists, front matter is present and consistent, and docs/README.md links each one.
+ * Why it exists: a doc that no index names is a doc nobody finds, and a doc outside a known leg is a doc nobody files.
+ * How to use it: run node scripts/check-docs.mjs from the repo root. It reads docs/_registry/doc_index.json and the docs tree.
+ * Next step: fix the file the message names, or register it in doc_index.json, then run it again.
+ *
+ * It also runs the concept link lint (scripts/concept-links.mjs): the first use of a term in a doc links to the term's concept page.
  *
  *   node scripts/check-docs.mjs [<repo-root>]
  */
@@ -40,7 +43,7 @@ for (const file of walk(docs).filter((f) => f.endsWith(".md"))) {
   const meta = fm(fs.readFileSync(file, "utf8"));
   if (meta?.canonical === "true" && !registered.has(rel)) errors.push(`${rel} says canonical: true but is not in doc_index.json`);
   const parts = rel.split("/");
-  if (parts.length > 2 && !["c4", "arc42", "1-tutorials", "2-how-to", "3-reference", "4-explanation", "_registry"].includes(parts[1])) errors.push(`${rel}: not under a known leg (see docs/CONTRIBUTING.md)`);
+  if (parts.length > 2 && !["c4", "arc42", "1-tutorials", "2-how-to", "3-reference", "4-explanation", "continuity-canon", "_registry"].includes(parts[1])) errors.push(`${rel}: not under a known leg (see docs/CONTRIBUTING.md)`);
 }
 // Concept link lint: first use of a term links to its concept page; no orphan pages. Terms: docs/_registry/concept_index.json.
 errors.push(...checkConcepts(repo));

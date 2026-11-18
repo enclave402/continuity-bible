@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-253 parts. 169 explain themselves. The rest are in the baseline and get their header when next changed.
+255 parts. 172 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -40,7 +40,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [package.json](../../package.json) | The package file. It names this project and lists the commands you can run with npm. |
 | [PRODUCT.md](../../PRODUCT.md) | the list of what this repo ships, who it is for, and when each piece is done. |
 | [README.md](../../README.md) | a free tool that keeps the people in an AI story the same from the first picture to the last. One file says who they are; a checker catches the slip. |
-| [REPORT.md](../../REPORT.md) | the final report for Phase 2: what was delivered, what went off-spec, errors seen, and usage. |
+| [REPORT.md](../../REPORT.md) | the closing report for Phase 3. It says what was built, what each deliverable scored, and what it cost. |
 | [SECURITY.md](../../SECURITY.md) | *no header yet (in the baseline)* |
 | [TASK_SPEC.md](../../TASK_SPEC.md) | A task sheet for writing the story rules canon. > |
 
@@ -171,7 +171,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | the shape of the character registry, the one file that holds every name. |
 | [scripts/check-affordance.mjs](../../scripts/check-affordance.mjs) | an affordance checker (an "affordance" is what a tool lets a person do, such as reading a screen) that stops phones, screens and writing from facing the camera instead of the character. |
 | [scripts/check-art-ledger.mjs](../../scripts/check-art-ledger.mjs) | The art ledger check. It reads a ledger file and says if each plate row is valid. |
-| [scripts/check-docs.mjs](../../scripts/check-docs.mjs) | *no header yet (in the baseline)* |
+| [scripts/check-docs.mjs](../../scripts/check-docs.mjs) | the docs registry gate. Every canonical document is registered, every registered path exists, front matter is present and consistent, and docs/README.md links each one. |
 | [scripts/check-panel-contract.mjs](../../scripts/check-panel-contract.mjs) | The panel contract check. It reads one chapter file and says which panels pass the rules. |
 | [scripts/check-pixel-readings.mjs](../../scripts/check-pixel-readings.mjs) | the pixel check for worn props, such as a watch that must sit on one wrist. It compares what models saw in the finished pictures with the character's prop record. |
 | [scripts/check-private.config.json](../../scripts/check-private.config.json) | the config for check-private.mjs, listing regex patterns for private data. |
@@ -251,6 +251,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/tag.mjs](../../scripts/tag.mjs) | *no header yet (in the baseline)* |
 | [scripts/tokenize.mjs](../../scripts/tokenize.mjs) | the tool that turns typed names in a file into {{id}} tokens, once, so the file holds no names. |
 | [scripts/variants.v1.schema.json](../../scripts/variants.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/verify-continuity.mjs](../../scripts/verify-continuity.mjs) | the continuity gate runner. It reads one gate list and runs every check, then prints one line per gate. |
 | [scripts/visual-continuity.v1.schema.json](../../scripts/visual-continuity.v1.schema.json) | the shape of the visual continuity list. It says where the scenes, clothes and pictures of each story live. |
 | [scripts/wardrobe-and-props.v1.schema.json](../../scripts/wardrobe-and-props.v1.schema.json) | the shape of the wardrobe and props file. It holds each character's clothes in layers, how cloth falls, and where each prop sits. |
 
@@ -269,6 +270,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/coherence.test.mjs](../../test/coherence.test.mjs) | *no header yet (in the baseline)* |
 | [test/compile-prop-index.test.mjs](../../test/compile-prop-index.test.mjs) | *no header yet (in the baseline)* |
 | [test/concept-links.test.mjs](../../test/concept-links.test.mjs) | *no header yet (in the baseline)* |
+| [test/continuity-gate.test.mjs](../../test/continuity-gate.test.mjs) | the test for the continuity gate. It runs the real command on a clean folder and a broken folder, then checks the gate list itself. |
 | [test/continuity.test.mjs](../../test/continuity.test.mjs) | *no header yet (in the baseline)* |
 | [test/customer-simulation-schema.test.mjs](../../test/customer-simulation-schema.test.mjs) | tests for schemas/customer-simulation.v1.schema.json, the shape of one simulated reader run. |
 | [test/design-canon.test.mjs](../../test/design-canon.test.mjs) | tests for the design canon schema and its sample file. |
