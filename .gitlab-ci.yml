@@ -5,7 +5,9 @@
 # Next step: read the job log when it is red. It prints the same lines the local run prints.
 verify:
   image: node:22-bookworm
+  # This repo has no dependencies, so nothing is installed. An install would write a
+  # package-lock.json the repo does not track, and the self-explaining gate would then fail
+  # the very job that created it.
   script:
     - node --version
-    - npm install --no-audit --no-fund
     - npm run verify
