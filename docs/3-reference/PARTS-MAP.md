@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-255 parts. 172 explain themselves. The rest are in the baseline and get their header when next changed.
+255 parts. 173 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -192,7 +192,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/compile-shot.mjs](../../scripts/compile-shot.mjs) | the tool that turns one shot of a shot sheet into the block of words you paste into a picture tool. |
 | [scripts/concept-links.mjs](../../scripts/concept-links.mjs) | a check that ties every doc to the concept pages. A concept page explains one term in plain words. |
 | [scripts/continuity-cards.v1.schema.json](../../scripts/continuity-cards.v1.schema.json) | *no header yet (in the baseline)* |
-| [scripts/edition.v1.schema.json](../../scripts/edition.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/edition.v1.schema.json](../../scripts/edition.v1.schema.json) | the shape of one edition of a story. |
 | [scripts/film-glossary.mjs](../../scripts/film-glossary.mjs) | the tool that turns scripts/film-terms.v1.json into the glossary page and one small sketch per term. |
 | [scripts/film-presets.v1.json](../../scripts/film-presets.v1.json) | Film presets: named looks a beginner can pick for a shot, such as toy town, instead of typing camera numbers. |
 | [scripts/film-presets.v1.schema.json](../../scripts/film-presets.v1.schema.json) | the shape of the film presets file, scripts/film-presets.v1.json. |

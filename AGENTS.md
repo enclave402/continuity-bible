@@ -87,7 +87,7 @@ One line each. Plain words lead; the trade terms are in the *Also called* list b
 1. Work on a branch named `<agent>/<task>`. Make it in a worktree at `.worktrees/<agent>-<task>` from `origin/main` (`git fetch origin main` first). The root tree stays on `main`.
 2. Two remotes, two jobs. `origin` = GitLab `coachhype/continuity-bible` is the private source of record: every branch, merge request and merge happens there. `github` = `github.com/enclave402/continuity-bible` is the publish target: it receives finished `main` from `bash scripts/publish-to-github.sh` (which runs `scripts/check-private.mjs` and `npm run verify` first, then pushes `main` fast-forward only) and nothing else; no branch is pushed there and no pull request is opened there. The pre-push hook (`scripts/guard-publish-target.mjs`) refuses any other push to `github`. Both remotes are named in `scripts/remotes.config.json`. It is private until the owner opens it (Owner, 2026-11-02: "I'm not ready to make the repo public yet. So we should be using GitLab."). On 2026-11-01 work was merged on GitHub directly and the two diverged; that was reconciled on 2026-11-02 and is not repeated.
 3. Never push to `main`. Push your branch to `origin` and open a merge request with `glab mr create`. A maintainer merges. `scripts/check-private.mjs` and `npm run verify` must pass first.
-4. Stage files by name, never `git add .`. Use Conventional Commits with an `Agent: <name>` trailer.
+4. Stage files by name, never `git add .`. Use Conventional Commits with three trailers: `Agent: <name>`, `Delivers: <what this lands>` and `Requested: "<the owner's words>"`. A guard reads all three, so a commit that leaves one out is refused.
 
 ## Before you finish
 

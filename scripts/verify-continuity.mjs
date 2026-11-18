@@ -226,9 +226,21 @@ async function buildChecks(root, ledgers, config) {
       return { status: problems.length ? "fail" : "ok", problems };
     },
     "relator-sync-ci": () => {
-      const file = path.join(root, "..", "relator-app", ".gitlab-ci.yml");
-      if (!fs.existsSync(file)) return { status: "skip", note: "relator-app is not beside this repo. This gate needs real data and a human approval." };
-      return /sync-continuity/.test(readText(file))
+      const sibling = path.join(root, "..", "relator-app");
+      const file = path.join(sibling, ".gitlab-ci.yml");
+      if (!fs.existsSync(sibling)) return { status: "skip", note: "relator-app is not beside this repo. This gate needs real data and a human approval." };
+      // The pipeline that decides what CI runs is the one on the default branch. A working
+      // folder can be sitting on another agent's branch, and its copy of this file says
+      // nothing about what main runs.
+      let onMain = "";
+      try {
+        onMain = execFileSync("git", ["-C", sibling, "show", "origin/main:.gitlab-ci.yml"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+      } catch {
+        onMain = "";
+      }
+      const pipeline = onMain || (fs.existsSync(file) ? readText(file) : "");
+      if (!pipeline) return { status: "skip", note: "relator-app has no .gitlab-ci.yml on main and none in the folder, so there is no pipeline to check." };
+      return /sync-continuity/.test(pipeline)
         ? { status: "ok" }
         : { status: "fail", problems: ["relator-app's pipeline never runs the sync check."] };
     },
