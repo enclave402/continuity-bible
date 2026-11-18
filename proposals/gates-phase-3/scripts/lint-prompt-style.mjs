@@ -53,7 +53,9 @@ export function bareWords(prompt) {
 /** Report every place a prompt types a name or a pronoun instead of a token. */
 export function nameProblems(rowKey, item, names) {
   const problems = [];
-  const bare = bareWords(item.prompt);
+  // A file path is not a reference to a person: plate ids carry names, and
+  // "drf_the_roommate_bob_barker_and_chloe.png" is a file, not a typed name.
+  const bare = bareWords(item.prompt).replace(/\S+\.(png|jpe?g|webp|json|md|txt)\b/gi, " ");
   const low = bare.toLowerCase();
   for (const name of names) {
     const pattern = new RegExp(`(^|[^a-z])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`, "i");

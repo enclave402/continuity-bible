@@ -19,6 +19,7 @@ const CLEAN = path.join(ROOT, "proposals", "gates-phase-3", "fixtures", "clean")
 const BROKEN = path.join(ROOT, "proposals", "gates-phase-3", "fixtures", "broken");
 const SHIPPED = path.join(ROOT, "proposals", "gates-phase-3", "continuity.gates.json");
 const STYLE = path.join(ROOT, "proposals", "gates-phase-3", "scripts", "lint-prompt-style.mjs");
+const { nameProblems } = await import("../proposals/gates-phase-3/scripts/lint-prompt-style.mjs");
 const PROV = path.join(ROOT, "proposals", "gates-phase-3", "scripts", "verify-art-provenance.mjs");
 
 /** Run a node script and return its exit code, stdout and stderr. */
@@ -127,4 +128,10 @@ test("the shipped gate list covers every rule once and names a real check", () =
     assert.ok(gateText.includes(`"${gate.check}":`), `gate ${gate.id} names the check "${gate.check}", which is not implemented`);
   }
   assert.equal(config.gates.filter((gate) => gate.severity === "blocker").length, 4, "four rules can stop a merge");
+});
+
+test("a file path is not a typed character name", () => {
+  const item = { attempt: 1, prompt: "Wide shot. The picture on disk is assets/panels/drf_the_roommate_bob_barker_and_chloe.png. {{sam-hayes}} sits." };
+  const problems = nameProblems("plate", item, ["chloe-jenkins"]);
+  assert.equal(problems.filter((p) => p.message.includes("bare name")).length, 0, "a plate id inside a file path must not read as a typed name");
 });
