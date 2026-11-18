@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/continuity-bible/blob/main/schemas/canon.schema.json",
+  "title": "Continuity canon entries, version 1",
+  "description": "What this is: The shape of the canon entries in canon/CANON.md, written as data. Why it exists: A rule with no owner, proof or check is a wish, so the shape demands all three. How to use it: Copy the json block under 'Entries as data' in canon/CANON.md and validate it against this file. Next step: Read docs/2-how-to/authoring-rules.md to add or change an entry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["entries"],
+  "properties": {
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Every invariant. Ids must not repeat.",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "line"],
+      "description": "One cited line in a Phase 1 file or a repo file.",
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Repo-relative path of the cited file, for example inventory/PARITY-MATRIX.md."
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Line number in that file."
+        }
+      }
+    },
+    "enforcement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "mechanism"],
+      "description": "What checks the rule, and how far it reaches.",
+      "properties": {
+        "status": {
+          "enum": ["existing", "missing", "proposed"],
+          "description": "existing = a script runs it now. proposed = a check is named for Phase 3. missing = no check exists or is named."
+        },
+        "coverage": {
+          "enum": ["full", "partial"],
+          "description": "Only for existing checks: how much of the rule the check covers."
+        },
+        "mechanism": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The file, hook or test that checks the rule, or the check proposed."
+        }
+      },
+      "if": { "properties": { "status": { "const": "existing" } }, "required": ["status"] },
+      "then": { "required": ["coverage"] },
+      "else": { "not": { "required": ["coverage"] } }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "statement", "evidence", "owning_repo", "enforcement"],
+      "description": "One invariant.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^INV-[0-9]{3}$",
+          "description": "The rule number, for example INV-001. Never reused."
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 10,
+          "description": "The rule in one testable sentence."
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/evidence" },
+          "description": "At least one cited line that shows the rule or its gap."
+        },
+        "owning_repo": {
+          "enum": ["continuity-bible", "relator-app"],
+          "description": "The repo responsible for the rule."
+        },
+        "enforcement": { "$ref": "#/$defs/enforcement" },
+        "directive": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What Phase 3 must change so the rule is fully checked."
+        }
+      },
+      "if": {
+        "anyOf": [
+          { "properties": { "enforcement": { "properties": { "status": { "enum": ["missing", "proposed"] } } } } },
+          { "properties": { "enforcement": { "properties": { "coverage": { "const": "partial" } } }, "required": ["enforcement"] } }
+        ]
+      },
+      "then": { "required": ["directive"] }
+    }
+  }
+}
