@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-249 parts. 165 explain themselves. The rest are in the baseline and get their header when next changed.
+250 parts. 166 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -51,6 +51,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/_registry/doc_index.json](../_registry/doc_index.json) | The list of every canonical doc: its id, title, kind and path. |
 | [docs/_registry/open_loops.md](../_registry/open_loops.md) | the list of open loops: doc questions nobody has settled yet. |
 | [docs/1-tutorials/START-HERE.md](../1-tutorials/START-HERE.md) | *no header yet (in the baseline)* |
+| [docs/2-how-to/authoring-rules.md](../2-how-to/authoring-rules.md) | the steps for authoring rules: how a writer adds or changes an invariant (a rule that must stay true) in `canon/CANON.md`. |
 | [docs/2-how-to/HOW-TO-ADOPT-THE-REGISTRY.md](../2-how-to/HOW-TO-ADOPT-THE-REGISTRY.md) | The steps to set up the bible's engine and character list in your own story repo. |
 | [docs/2-how-to/HOW-TO-CHECK-A-SIMULATED-PANEL.md](../2-how-to/HOW-TO-CHECK-A-SIMULATED-PANEL.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-EMULATE-ART-STYLES-ACROSS-MODELS.md](../2-how-to/HOW-TO-EMULATE-ART-STYLES-ACROSS-MODELS.md) | A five-step guide to match an art style on any new picture tool. |
