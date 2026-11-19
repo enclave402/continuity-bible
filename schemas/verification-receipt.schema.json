@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ssot.rel8r.me/schemas/verification-receipt.schema.json",
+  "title": "VerificationReceipt",
+  "description": "What this is: The verification receipt shape. Why it exists: A verification receipt proves a picture was checked by machine. How to use it: Use it to check a receipt file. Next step: Run the chain lint tool.",
+  "type": "object",
+  "required": [
+    "receipt_version",
+    "receipt_id",
+    "chain",
+    "provenance",
+    "artifact",
+    "ssot_refs",
+    "checks",
+    "verdict",
+    "toolchain",
+    "created_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "_about": {
+      "type": "object",
+      "description": "Explains what this file is, why it exists, how to use it, and the next step.",
+      "properties": {
+        "what": { "type": "string", "description": "What this file is." },
+        "why": { "type": "string", "description": "Why this file exists." },
+        "how": { "type": "string", "description": "How to use this file." },
+        "next": { "type": "string", "description": "Next step after this file." }
+      }
+    },
+    "receipt_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Semantic version of this receipt shape."
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "sha256 of canonical JSON of this receipt MINUS receipt_id and chain fields. Computed by the verifier, not the agent."
+    },
+    "chain": {
+      "type": "object",
+      "required": ["genesis", "prev_receipt_hash"],
+      "additionalProperties": false,
+      "description": "Chain linking block binding this receipt to previous receipt in audit log.",
+      "properties": {
+        "genesis": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "sha256 of the registry file at framework bootstrap; fixed constant per repo."
+        },
+        "prev_receipt_hash": {
+          "anyOf": [
+            { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            { "type": "null" }
+          ],
+          "description": "receipt_id of previous receipt in log, or null for genesis receipt."
+        }
+      }
+    },
+    "provenance": {
+      "type": "string",
+      "enum": ["gate-verified", "calibration-human-rated"],
+      "description": "calibration-human-rated permitted ONLY under scripts/characters/story-faces/calibration/ and MUST carry calibration_event_id."
+    },
+    "calibration_event_id": {
+      "anyOf": [
+        { "type": "string" },
+        { "type": "null" }
+      ],
+      "description": "e.g. COA-979. Required iff provenance=calibration-human-rated. Once sync-golden.mjs bakes embeddings, these receipts are archived and successors must be gate-verified."
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["path", "sha256", "width", "height", "format"],
+      "additionalProperties": false,
+      "description": "The target picture file that was verified.",
+      "properties": {
+        "path": { "type": "string", "description": "Repository-relative path of the verified image." },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the image file." },
+        "width": { "type": "integer", "minimum": 1, "description": "Image width in pixels." },
+        "height": { "type": "integer", "minimum": 1, "description": "Image height in pixels." },
+        "format": { "enum": ["png", "jpg", "webp"], "description": "Image file format." }
+      }
+    },
+    "ssot_refs": {
+      "type": "object",
+      "required": ["registry_path", "registry_sha256", "character_id", "model_sheet_sha256", "anchor_panel"],
+      "additionalProperties": false,
+      "description": "The exact single sources of truth this picture was verified against.",
+      "properties": {
+        "registry_path": { "type": "string", "description": "Relative path to character-registry.json." },
+        "registry_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the full registry file." },
+        "character_id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Character token id." },
+        "model_sheet_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Hash of THIS character's model_sheet block exactly as verified."
+        },
+        "anchor_panel": {
+          "type": "object",
+          "required": ["path", "sha256", "embedding_id"],
+          "additionalProperties": false,
+          "description": "Anchor panel reference image and embedding key.",
+          "properties": {
+            "path": { "type": "string", "description": "Relative path to anchor panel image." },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of anchor image." },
+            "embedding_id": { "type": "string", "description": "Key in golden embeddings store." }
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "description": "List of individual machine checks run on the picture.",
+      "items": {
+        "type": "object",
+        "required": ["check_id", "method", "attribute", "expected", "measured", "passed"],
+        "additionalProperties": false,
+        "description": "Single attribute check evaluation result.",
+        "properties": {
+          "check_id": { "type": "string", "description": "e.g. tyler.eye_color, desmond.facial_hair, chloe.anchor_similarity" },
+          "method": {
+            "type": "string",
+            "enum": [
+              "enum_attribute",
+              "color_metric",
+              "presence_detect",
+              "landmark_geometry",
+              "embedding_cosine",
+              "never_violation",
+              "schema"
+            ],
+            "description": "Measurement method used."
+          },
+          "attribute": { "type": "string", "description": "dotted path into model_sheet, e.g. face.eye_color" },
+          "expected": { "description": "value or range from model_sheet" },
+          "measured": { "description": "machine-measured value; null if check errored" },
+          "threshold": { "description": "numeric bound applied to measured; e.g. cosine_distance <= 0.32" },
+          "passed": { "type": "boolean", "description": "Whether this specific check passed." }
+        }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": ["passed", "gate", "exit_code"],
+      "additionalProperties": false,
+      "description": "Overall pass or fail decision of the gate.",
+      "properties": {
+        "passed": { "type": "boolean", "description": "Whether the image overall passed all checks." },
+        "gate": { "type": "string", "description": "Name of gate run, e.g. portrait-vision-gate." },
+        "exit_code": { "type": "integer", "enum": [0], "description": "Must be 0 for a valid receipt." }
+      }
+    },
+    "toolchain": {
+      "type": "object",
+      "required": ["verifier", "verifier_version", "vision_model", "thresholds_source"],
+      "additionalProperties": false,
+      "description": "Tools and models used to perform the check.",
+      "properties": {
+        "verifier": { "type": "string", "description": "Identifier of the verifier tool." },
+        "verifier_version": { "type": "string", "description": "Version string of verifier tool." },
+        "vision_model": { "type": "string", "description": "e.g. arcface@r100; recorded so threshold drift is attributable." },
+        "thresholds_source": { "type": "string", "description": "path + sha256 of thresholds file; thresholds are DATA, versioned, never inline." }
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time", "description": "ISO-8601 timestamp." }
+  }
+}

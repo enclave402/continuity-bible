@@ -1,0 +1,57 @@
+{
+  "_about": {
+    "what": "A test receipt for honey-toned Chloe.",
+    "why": "It proves the check catches honey-toned skin drift on Chloe.",
+    "how": "Run the test suite to check this fixture.",
+    "next": "Fix the check if this ever passes."
+  },
+  "receipt_version": "1.0.0",
+  "receipt_id": "0000000000000000000000000000000000000000000000000000000000000003",
+  "chain": {
+    "genesis": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prev_receipt_hash": null
+  },
+  "provenance": "gate-verified",
+  "calibration_event_id": null,
+  "artifact": {
+    "path": "scripts/characters/sheets/dating-red-flags/chloe-jenkins/chloe-jenkins-portrait-front-v1.png",
+    "sha256": "3459754aabf8f8032fa92bc2d3a7621615ddcd4c2b4dda4b2c1e36171d1a5883",
+    "width": 1024,
+    "height": 1024,
+    "format": "png"
+  },
+  "ssot_refs": {
+    "registry_path": "character-registry.json",
+    "registry_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "character_id": "chloe-jenkins",
+    "model_sheet_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+    "anchor_panel": {
+      "path": "products/rel8r/assets/panels/drf_the_peer_tribunal.png",
+      "sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "embedding_id": "chloe-peer-tribunal-anchor"
+    }
+  },
+  "checks": [
+    {
+      "check_id": "chloe.skin_tone",
+      "method": "color_metric",
+      "attribute": "skin.tone",
+      "expected": "chocolate",
+      "measured": "honey_golden_brown",
+      "threshold": 12.0,
+      "passed": false
+    }
+  ],
+  "verdict": {
+    "passed": false,
+    "gate": "portrait-vision-gate",
+    "exit_code": 0
+  },
+  "toolchain": {
+    "verifier": "portrait-vision-gate",
+    "verifier_version": "1.0.0",
+    "vision_model": "arcface@r100",
+    "thresholds_source": "scripts/characters/thresholds.json"
+  },
+  "created_at": "2026-11-19T12:00:00Z"
+}

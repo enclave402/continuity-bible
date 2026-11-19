@@ -1,5 +1,7 @@
 # Continuity Bible
 
+This framework makes sure a character looks like the SAME person in every picture of a story. There is one file that says what each person looks like — their eye color, hair, skin, and what they never look like. Every new picture of that person is measured against that one file by a computer program. If the picture doesn't match, it gets thrown out automatically and redrawn until it does. Nobody has to remember the rules, and nobody gets asked 'does this look right?' — the program says yes or no, and the computer stops anyone from using a picture the program rejected. The rules live in exactly one place: if a fact about a character changes, you change it there, and everywhere else updates on its own.
+
 **What this is:** a free tool that keeps the people in an AI story the same from the first picture to the last. One file says who they are; a checker catches the slip.
 **Why it exists:** AI drifts. A face, a name or a coat changes from page to page, and nothing tells you until a reader does.
 **How to use it:** write each character once in the registry, put `{{tokens}}` where their names go, and run one command before you paste a prompt. Start with [Start here](docs/1-tutorials/START-HERE.md).
