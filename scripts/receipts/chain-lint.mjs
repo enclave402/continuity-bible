@@ -19,7 +19,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { computeReceiptId } from "./mint-receipt.mjs";
-import { validate } from "../lib.mjs";
+
+let validate = null;
+try {
+  const lib = await import("../continuity-bible/lib.mjs");
+  validate = lib.validate;
+} catch {
+  const lib = await import("../lib.mjs");
+  validate = lib.validate;
+}
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_SCHEMA_PATH = path.join(HERE, "..", "..", "schemas", "verification-receipt.schema.json");
