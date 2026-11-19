@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-269 parts. 219 explain themselves. The rest are in the baseline and get their header when next changed.
+280 parts. 230 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -153,15 +153,18 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 |---|---|
 | [schemas/art-ledger.v1.schema.json](../../schemas/art-ledger.v1.schema.json) | The shape of an art run ledger, one row per plate. |
 | [schemas/art-origin.v1.schema.json](../../schemas/art-origin.v1.schema.json) | The art origin contract for an image run. |
+| [schemas/candidate.schema.json](../../schemas/candidate.schema.json) | The candidate manifest shape for portrait pictures. |
 | [schemas/canon.schema.json](../../schemas/canon.schema.json) | The shape of the canon entries in canon/CANON.md, written as data. |
 | [schemas/character-art-log.v1.schema.json](../../schemas/character-art-log.v1.schema.json) | The shape of a character art log, one file per character with one row for each picture of them. |
 | [schemas/climax-index.schema.json](../../schemas/climax-index.schema.json) | The climax index schema for lead climax plates. |
 | [schemas/customer-simulation.v1.schema.json](../../schemas/customer-simulation.v1.schema.json) | the shape of one simulated reader run. It holds the reader cards, the run settings and, once the run is done, the findings. |
 | [schemas/design-canon.v1.schema.json](../../schemas/design-canon.v1.schema.json) | The shape of a design canon, one entry for each design rule of a site. |
+| [schemas/model-sheet.schema.json](../../schemas/model-sheet.schema.json) | The character model sheet shape. |
 | [schemas/narrative-semantic-contract.v1.schema.json](../../schemas/narrative-semantic-contract.v1.schema.json) | The narrative semantic contract schema for story scenes. |
 | [schemas/panel-contract.v1.schema.json](../../schemas/panel-contract.v1.schema.json) | The shape of one story chapter as panels, with one field for each job a panel does. |
 | [schemas/panel-prompt-spec.v1.schema.json](../../schemas/panel-prompt-spec.v1.schema.json) | The compiled panel prompt specification for an image run. |
 | [schemas/story-audit.v1.schema.json](../../schemas/story-audit.v1.schema.json) | A story review receipt with checkbox checks for each spread. |
+| [schemas/verification-receipt.schema.json](../../schemas/verification-receipt.schema.json) | The verification receipt shape. |
 
 ## scripts/
 
@@ -233,6 +236,8 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/prop-index.v1.schema.json](../../scripts/prop-index.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/publish-to-github.sh](../../scripts/publish-to-github.sh) | the one script that sends finished main to GitHub. Nothing else pushes there. |
 | [scripts/reading-grade.mjs](../../scripts/reading-grade.mjs) | the shared reading grade tool. It gives a school grade for a piece of text. |
+| [scripts/receipts/chain-lint.mjs](../../scripts/receipts/chain-lint.mjs) | The chain lint check. It reads the receipt chain and says if every link is sound. |
+| [scripts/receipts/mint-receipt.mjs](../../scripts/receipts/mint-receipt.mjs) | The mint receipt tool. It writes a receipt for a picture and adds it to the chain. |
 | [scripts/remotes.config.json](../../scripts/remotes.config.json) | The two remotes of this repo and the job each one has. The record is GitLab origin. The publish target is GitHub. |
 | [scripts/render.mjs](../../scripts/render.mjs) | *no header yet (in the baseline)* |
 | [scripts/research/ask.mjs](../../scripts/research/ask.mjs) | *no header yet (in the baseline)* |
@@ -291,6 +296,10 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/film-sketches.test.mjs](../../test/film-sketches.test.mjs) | the proof that every film word in the glossary has one sketch, that each sketch is safe, plain SVG, and that the lens, easing and distortion math behind the drawings is right. |
 | [test/film-terms.test.mjs](../../test/film-terms.test.mjs) | tests that every film field explains itself: in the schema, in the guided questions and in each error. |
 | [test/film-timing-match.test.mjs](../../test/film-timing-match.test.mjs) | the proof that the reference timing for the time, editing and scale dry run is sound, that the scorer catches each kind of miss, and that the saved runs score the way the record page says. |
+| [test/fixtures/regression/bearded-desmond.json](../../test/fixtures/regression/bearded-desmond.json) | A test receipt for bearded Desmond. |
+| [test/fixtures/regression/hardcoded-story-title.json](../../test/fixtures/regression/hardcoded-story-title.json) | A test file with a hardcoded story title. |
+| [test/fixtures/regression/honey-toned-chloe.json](../../test/fixtures/regression/honey-toned-chloe.json) | A test receipt for honey-toned Chloe. |
+| [test/fixtures/regression/pale-skin-tyler.json](../../test/fixtures/regression/pale-skin-tyler.json) | A test receipt for pale skin Tyler. |
 | [test/gate.test.mjs](../../test/gate.test.mjs) | tests for the gate script that guards narrative tokens and schemas. |
 | [test/invariants.test.mjs](../../test/invariants.test.mjs) | tests for the story invariants gate and semantic contract validator. |
 | [test/jev-narrative-linter.test.mjs](../../test/jev-narrative-linter.test.mjs) | *no header yet (in the baseline)* |
@@ -310,6 +319,8 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/prop-index.test.mjs](../../test/prop-index.test.mjs) | tests for the prop index schema and chirality checks. |
 | [test/publish-guard.test.mjs](../../test/publish-guard.test.mjs) | tests for the publish guard. Each case makes a tiny git repo with a fake github remote and pushes to it. |
 | [test/reading-grade.test.mjs](../../test/reading-grade.test.mjs) | the test for the reading grade. It feeds known text to `gradeOf` and checks what the score does and does not include. |
+| [test/receipts.test.mjs](../../test/receipts.test.mjs) | The tests for the receipt tools. It checks the mint tool and the chain lint tool. |
+| [test/regression-fixtures.test.mjs](../../test/regression-fixtures.test.mjs) | The tests for the regression fixtures. It runs our past mistakes against the checks. |
 | [test/self-explaining.test.mjs](../../test/self-explaining.test.mjs) | tests for the self-explaining parts check. Each case builds a tiny repo in a temp folder and runs it. |
 | [test/showcase.test.mjs](../../test/showcase.test.mjs) | *no header yet (in the baseline)* |
 | [test/signature-lock.test.mjs](../../test/signature-lock.test.mjs) | *no header yet (in the baseline)* |

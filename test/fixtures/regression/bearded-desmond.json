@@ -1,0 +1,56 @@
+{
+  "_about": {
+    "what": "A test receipt for bearded Desmond.",
+    "why": "It proves the check catches bearded facial hair on Desmond.",
+    "how": "Run the test suite to check this fixture.",
+    "next": "Fix the check if this ever passes."
+  },
+  "receipt_version": "1.0.0",
+  "receipt_id": "0000000000000000000000000000000000000000000000000000000000000002",
+  "chain": {
+    "genesis": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prev_receipt_hash": null
+  },
+  "provenance": "gate-verified",
+  "calibration_event_id": null,
+  "artifact": {
+    "path": "scripts/characters/sheets/dating-red-flags/desmond/desmond-portrait-front-v1.png",
+    "sha256": "903d40e48277bf67ce449b24c15cc833f39a65cb8b6a586e5da9a694a7dd517a",
+    "width": 1024,
+    "height": 1024,
+    "format": "png"
+  },
+  "ssot_refs": {
+    "registry_path": "character-registry.json",
+    "registry_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "character_id": "desmond",
+    "model_sheet_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "anchor_panel": {
+      "path": "products/rel8r/assets/panels/drf_pinned_to_the_counter.png",
+      "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+      "embedding_id": "desmond-counter-anchor"
+    }
+  },
+  "checks": [
+    {
+      "check_id": "desmond.facial_hair",
+      "method": "presence_detect",
+      "attribute": "never.beard",
+      "expected": "none",
+      "measured": "beard_detected",
+      "passed": false
+    }
+  ],
+  "verdict": {
+    "passed": false,
+    "gate": "portrait-vision-gate",
+    "exit_code": 0
+  },
+  "toolchain": {
+    "verifier": "portrait-vision-gate",
+    "verifier_version": "1.0.0",
+    "vision_model": "arcface@r100",
+    "thresholds_source": "scripts/characters/thresholds.json"
+  },
+  "created_at": "2026-11-19T12:00:00Z"
+}

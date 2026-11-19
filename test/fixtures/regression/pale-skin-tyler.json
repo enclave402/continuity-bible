@@ -1,0 +1,57 @@
+{
+  "_about": {
+    "what": "A test receipt for pale skin Tyler.",
+    "why": "It proves the check catches light eye and pale skin drift on Tyler.",
+    "how": "Run the test suite to check this fixture.",
+    "next": "Fix the check if this ever passes."
+  },
+  "receipt_version": "1.0.0",
+  "receipt_id": "0000000000000000000000000000000000000000000000000000000000000001",
+  "chain": {
+    "genesis": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prev_receipt_hash": null
+  },
+  "provenance": "gate-verified",
+  "calibration_event_id": null,
+  "artifact": {
+    "path": "scripts/characters/sheets/dating-red-flags/tyler/tyler-portrait-front-v1.png",
+    "sha256": "4ff60ee0a6bbed6c1310497962118a3c3dbe6d04fd7c8f0fbb45f9e51034fdd5",
+    "width": 1024,
+    "height": 1024,
+    "format": "png"
+  },
+  "ssot_refs": {
+    "registry_path": "character-registry.json",
+    "registry_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "character_id": "tyler",
+    "model_sheet_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "anchor_panel": {
+      "path": "products/rel8r/assets/panels/drf_the_resuscitation_on_bleecker.png",
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "embedding_id": "tyler-bleecker-anchor"
+    }
+  },
+  "checks": [
+    {
+      "check_id": "tyler.eye_color",
+      "method": "color_metric",
+      "attribute": "face.eye_color",
+      "expected": "dark_brown",
+      "measured": "amber_hazel",
+      "threshold": 0.35,
+      "passed": false
+    }
+  ],
+  "verdict": {
+    "passed": false,
+    "gate": "portrait-vision-gate",
+    "exit_code": 0
+  },
+  "toolchain": {
+    "verifier": "portrait-vision-gate",
+    "verifier_version": "1.0.0",
+    "vision_model": "arcface@r100",
+    "thresholds_source": "scripts/characters/thresholds.json"
+  },
+  "created_at": "2026-11-19T12:00:00Z"
+}

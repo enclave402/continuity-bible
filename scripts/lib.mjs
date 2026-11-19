@@ -82,7 +82,7 @@ export function validate(schema, value, at = "$", root = schema) {
   }
   const type = schema.type;
   const kind = Array.isArray(value) ? "array" : value === null ? "null" : typeof value;
-  if (type && !(type === "integer" ? Number.isInteger(value) : kind === type)) {
+  if (type && !(Array.isArray(type) ? type.includes(kind) : type === "integer" ? Number.isInteger(value) : kind === type)) {
     problems.push(`${at}: expected ${type}, got ${kind}`);
     return problems;
   }

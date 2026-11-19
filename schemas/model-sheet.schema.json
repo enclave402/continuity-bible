@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ssot.rel8r.me/schemas/model-sheet.schema.json",
+  "title": "ModelSheet",
+  "description": "What this is: The character model sheet shape. Why it exists: A character model sheet says what each person looks like. How to use it: Use it to check a character card in the registry. Next step: Run the check on the model sheet.",
+  "type": "object",
+  "required": ["character_id", "anchors", "attributes", "never", "signature_items"],
+  "additionalProperties": false,
+  "properties": {
+    "_about": {
+      "type": "object",
+      "description": "Explains what this file is, why it exists, how to use it, and the next step.",
+      "properties": {
+        "what": { "type": "string", "description": "What this file is." },
+        "why": { "type": "string", "description": "Why this file exists." },
+        "how": { "type": "string", "description": "How to use this file." },
+        "next": { "type": "string", "description": "Next step after this file." }
+      }
+    },
+    "character_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Unique lowercase slug identifying the character in character-registry.json."
+    },
+    "anchors": {
+      "type": "array",
+      "minItems": 1,
+      "description": "List of anchor panel pictures or anchor specs used to verify this character.",
+      "items": {
+        "anyOf": [
+          { "type": "string", "description": "Relative path to an anchor panel image." },
+          {
+            "type": "object",
+            "required": ["path", "sha256"],
+            "additionalProperties": false,
+            "description": "Anchor panel reference with image path and hash.",
+            "properties": {
+              "path": { "type": "string", "description": "Relative path to an anchor panel image." },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 hash of the anchor image." },
+              "cheek_patch": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": { "type": "integer", "minimum": 0 },
+                "description": "[x, y, w, h] bounding box for sampling skin tone from the anchor."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "required": ["face", "skin", "hair", "body"],
+      "additionalProperties": false,
+      "description": "The visual physical traits of this character.",
+      "properties": {
+        "face": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Facial features such as eyes, brows, nose, and facial hair.",
+          "properties": {
+            "eye_color": {
+              "type": "string",
+              "enum": ["dark_brown", "brown", "amber", "hazel", "blue", "green", "grey"],
+              "description": "The eye color of the character."
+            },
+            "facial_hair": {
+              "type": "string",
+              "enum": ["none", "mustache", "goatee", "full_beard", "stubble"],
+              "description": "The facial hair style or none."
+            },
+            "brow": {
+              "type": "string",
+              "enum": ["thick_dark", "thin_dark", "thick_light", "thin_light"],
+              "description": "The eyebrow thickness and color."
+            },
+            "nose": {
+              "type": "string",
+              "enum": ["broad", "straight_narrow", "button", "aquiline"],
+              "description": "The shape of the nose."
+            },
+            "glasses": {
+              "type": "string",
+              "enum": ["none", "tortoiseshell_full", "reading_spectacles"],
+              "description": "The eyeglasses style or none."
+            },
+            "lips": {
+              "type": "string",
+              "enum": ["full_red_lipstick", "full_natural", "thin_natural"],
+              "description": "The shape and coloration of the lips."
+            }
+          }
+        },
+        "skin": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Skin tone and color sampling coordinates.",
+          "properties": {
+            "tone": {
+              "type": "string",
+              "enum": ["deep", "dark", "chocolate", "golden_brown", "warm_brown", "fair_light", "pale"],
+              "description": "The named skin tone category."
+            },
+            "tone_anchor_rgb": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": { "type": "integer", "minimum": 0, "maximum": 255 },
+              "description": "RGB values sampled from the anchor panel cheek region."
+            },
+            "cheek_patch": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": { "type": "integer", "minimum": 0 },
+              "description": "Default [x, y, w, h] pixel bounding box for skin tone sampling."
+            }
+          }
+        },
+        "hair": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Hair texture, length, color, and lifecycle changes.",
+          "properties": {
+            "texture": {
+              "type": "string",
+              "enum": [
+                "straight_1",
+                "wavy_2",
+                "curly_3a",
+                "curly_3b",
+                "curly_3c",
+                "coily_4a",
+                "coily_4b",
+                "coily_4c",
+                "bald_shaved"
+              ],
+              "description": "The hair curl or wave texture."
+            },
+            "color": {
+              "type": "string",
+              "enum": ["black", "dark_brown", "textured_blonde_dyed", "silver_grey", "rust_red"],
+              "description": "The color of the hair."
+            },
+            "length": {
+              "type": "string",
+              "enum": ["crop", "ear", "chin", "shoulder", "long"],
+              "description": "The hair length category."
+            },
+            "lifecycle": {
+              "type": "object",
+              "description": "Era-keyed variants; renders bind to exactly one era.",
+              "patternProperties": {
+                "^era:[0-9]{4}$": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Hair changes for a specific era year.",
+                  "properties": {
+                    "texture": {
+                      "type": "string",
+                      "enum": [
+                        "straight_1",
+                        "wavy_2",
+                        "curly_3a",
+                        "curly_3b",
+                        "curly_3c",
+                        "coily_4a",
+                        "coily_4b",
+                        "coily_4c",
+                        "bald_shaved"
+                      ],
+                      "description": "Hair texture for this era."
+                    },
+                    "length": {
+                      "type": "string",
+                      "enum": ["crop", "ear", "chin", "shoulder", "long"],
+                      "description": "Hair length for this era."
+                    },
+                    "color": {
+                      "type": "string",
+                      "enum": ["black", "dark_brown", "textured_blonde_dyed", "silver_grey", "rust_red"],
+                      "description": "Hair color for this era."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Body build and proportions.",
+          "properties": {
+            "build": {
+              "type": "string",
+              "enum": ["slim", "athletic", "full_figured", "statuesque"],
+              "description": "The body build type."
+            },
+            "bust": {
+              "type": "string",
+              "enum": ["full", "average", "flat"],
+              "description": "The chest shape category."
+            }
+          }
+        }
+      }
+    },
+    "never": {
+      "type": "array",
+      "description": "List of traits this character must never have, each bound to a detector.",
+      "items": {
+        "type": "object",
+        "required": ["violation", "detector"],
+        "additionalProperties": false,
+        "description": "Prohibited trait and the machine check that enforces it.",
+        "properties": {
+          "violation": {
+            "type": "string",
+            "description": "Trait or feature that must never appear on this character."
+          },
+          "detector": {
+            "type": "string",
+            "enum": ["enum_attribute", "presence_detect", "color_metric", "embedding_cosine"],
+            "description": "Automated machine check that enforces this rule. 'none' is forbidden."
+          }
+        }
+      }
+    },
+    "signature_items": {
+      "type": "array",
+      "description": "Signature clothing, props, accessories, and tattoos for this character.",
+      "items": {
+        "type": "object",
+        "required": ["item", "scope", "detector"],
+        "additionalProperties": false,
+        "description": "A signature item with scope and detector.",
+        "properties": {
+          "item": {
+            "type": "string",
+            "description": "Wardrobe, accessory, tattoo, or prop item."
+          },
+          "scope": {
+            "type": "string",
+            "enum": ["always", "at_home", "era:2026", "era:2060", "era:2061"],
+            "description": "When this signature item is worn or visible."
+          },
+          "detector": {
+            "type": "string",
+            "enum": ["presence_detect", "ocr", "none"],
+            "description": "Detector used. 'none' is allowed only for documented context, not enforcement."
+          }
+        }
+      }
+    }
+  }
+}

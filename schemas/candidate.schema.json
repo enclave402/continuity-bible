@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ssot.rel8r.me/schemas/candidate.schema.json",
+  "title": "CandidateManifestRow",
+  "description": "What this is: The candidate manifest shape for portrait pictures. Why it exists: It checks each candidate row before it is saved. How to use it: Use it to check a row in candidates.json. Next step: Run the manifest writer.",
+  "type": "object",
+  "required": [
+    "candidate_id",
+    "character_id",
+    "era",
+    "angle",
+    "artifact_sha256",
+    "receipt_id",
+    "provenance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "_about": {
+      "type": "object",
+      "description": "Explains what this file is, why it exists, how to use it, and the next step.",
+      "properties": {
+        "what": { "type": "string", "description": "What this file is." },
+        "why": { "type": "string", "description": "Why this file exists." },
+        "how": { "type": "string", "description": "How to use this file." },
+        "next": { "type": "string", "description": "Next step after this file." }
+      }
+    },
+    "candidate_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+-v[0-9]+$",
+      "description": "Unique identifier including character slug and version number, e.g. tyler-portrait-front-v1."
+    },
+    "character_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Character slug matching character-registry.json."
+    },
+    "era": {
+      "type": "string",
+      "pattern": "^[0-9]{4}$",
+      "description": "Story era year, e.g. 2026 or 2060."
+    },
+    "angle": {
+      "type": "string",
+      "enum": ["front", "left", "right"],
+      "description": "Head portrait angle."
+    },
+    "artifact_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "sha256 hash of the generated portrait file."
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "sha256 identifier of the verifier-minted receipt."
+    },
+    "provenance": {
+      "type": "string",
+      "enum": ["gate-verified", "calibration-human-rated"],
+      "description": "Verification provenance. calibration-human-rated is allowed only for bootstrap calibration sets."
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "_about": {
+    "what": "A test file with a hardcoded story title.",
+    "why": "It proves the hardcoded check catches a banned story title string.",
+    "how": "Run the hardcode check to see it fail.",
+    "next": "Drop the hardcoded title to make it pass."
+  },
+  "story_title": "Dating Red Flags",
+  "candidate_id": "test-portrait-v1",
+  "character_id": "chloe-jenkins",
+  "era": "2026",
+  "angle": "front",
+  "artifact_sha256": "3459754aabf8f8032fa92bc2d3a7621615ddcd4c2b4dda4b2c1e36171d1a5883",
+  "receipt_id": "0000000000000000000000000000000000000000000000000000000000000004",
+  "provenance": "gate-verified"
+}
