@@ -13,7 +13,10 @@
  *   one home for each fact: docs/4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md
  *
  * Spec fields read: scene_slug, scene_cast [ids], assembled_positive_prompt, assembled_negative_prompt,
- * reference_attachments [{ role: identity | style | prop, character?, path }], continuity.characters [{ id, wardrobe }], rules.no_text.
+ * reference_attachments [{ role: identity | style | prop, character?, path }], continuity.characters [{ id, wardrobe, wardrobe_layers? }],
+ * scene_extras [labels of walk-on roles with no character card, such as "Manager"], rules.no_text.
+ * When a character has wardrobe_layers ({ slot: text }), each slot is checked on its own: one slot that names two pieces
+ * of one kind ("black heels, then boots") is two outfits; a shirt in one slot and a tee in another is layering.
  * Word lists: scripts/panel-spec-rules.config.json, beside this file.
  */
 import fs from "node:fs";
@@ -66,8 +69,9 @@ export function checkSpec(spec, rules, root = process.cwd()) {
     if (!r.path || !fs.existsSync(path.resolve(root, r.path))) p.push(`${at}: ${r.role} picture ${r.path || "(no path)"} is not on disk. Fix: point to the real file.`);
   }
 
+  const extras = new Set(spec.scene_extras || []);
   const inSpec = new Set(chars.map((c) => c.id));
-  for (const id of inSpec) if (!cast.includes(id)) p.push(`${at}: ${id} is in the prompt but not in the scene's cast. Fix: draw only the scene's cast (${cast.join(", ")}).`);
+  for (const id of inSpec) if (!cast.includes(id) && !extras.has(id)) p.push(`${at}: ${id} is in the prompt but not in the scene's cast. Fix: draw only the scene's cast (${cast.join(", ")}).`);
   for (const id of cast) if (chars.length && !inSpec.has(id)) p.push(`${at}: ${id} is in the scene's cast but not in the prompt. Fix: add ${id}'s continuity to the spec.`);
 
   const noText = spec.rules?.no_text === true || rules.no_text_markers.some((m) => has(positive, m));
@@ -81,7 +85,11 @@ export function checkSpec(spec, rules, root = process.cwd()) {
       if (found.length > 1) p.push(`${at}: ${where} names two ${layer} pieces ("${found.join('", "')}"). Why: two outfits in one picture. Fix: the scene's wardrobe names one per layer.`);
     }
   };
-  for (const c of chars) if (c.wardrobe) twoInLayer(`${c.id}'s wardrobe`, String(c.wardrobe));
+  for (const c of chars) {
+    if (c.wardrobe_layers && typeof c.wardrobe_layers === "object") {
+      for (const [slot, text] of Object.entries(c.wardrobe_layers)) if (text) twoInLayer(`${c.id}'s ${slot}`, String(text));
+    } else if (c.wardrobe) twoInLayer(`${c.id}'s wardrobe`, String(c.wardrobe));
+  }
   if (cast.length === 1) twoInLayer("the prompt", asked);
 
   const shown = rules.shown_phrases.filter((s) => has(asked, s));

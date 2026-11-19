@@ -37,4 +37,25 @@ test("a prop that is worn but hidden is not a contradiction", () => {
   s.assembled_positive_prompt = s.assembled_positive_prompt.replace("Her watch is hidden under her sleeve.", "A vintage watch is worn on the left wrist, hidden under her sleeve.");
   assert.deepEqual(checkSpec(s, rules), []);
 });
+test("a walk-on role listed as an extra is allowed in the prompt", () => {
+  const s = spec("good");
+  s.scene_extras = ["Manager"];
+  s.continuity.characters.push({ id: "Manager", wardrobe: "grey suit" });
+  assert.deepEqual(checkSpec(s, rules), []);
+});
+test("a walk-on role not listed as an extra still fails", () => {
+  const s = spec("good");
+  s.continuity.characters.push({ id: "Manager", wardrobe: "grey suit" });
+  assert.match(checkSpec(s, rules).join(), /Manager is in the prompt but not in the scene's cast/);
+});
+test("two pieces in two clothing slots are layering", () => {
+  const s = spec("good");
+  s.continuity.characters[0].wardrobe_layers = { mid: "charcoal knit lounge shirt", base: "white tee" };
+  assert.deepEqual(checkSpec(s, rules), []);
+});
+test("two shoes in one clothing slot fail", () => {
+  const s = spec("good");
+  s.continuity.characters[0].wardrobe_layers = { footwear: "black heels, then boots in the rain" };
+  assert.match(checkSpec(s, rules).join(), /sam-hayes's footwear names two shoes pieces/);
+});
 test("a longer garment name is not counted twice", () => assert.deepEqual(layersOf("an ivory slip dress", rules), { dress: ["slip dress"] }));
