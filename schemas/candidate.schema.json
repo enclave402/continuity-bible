@@ -59,6 +59,23 @@
       "type": "string",
       "enum": ["gate-verified", "calibration-human-rated"],
       "description": "Verification provenance. calibration-human-rated is allowed only for bootstrap calibration sets."
+    },
+    "path": {
+      "type": "string",
+      "description": "Path to the portrait image file on disk."
+    },
+    "prompt": {
+      "type": "string",
+      "description": "Generation prompt used for this picture."
+    },
+    "chat_url": {
+      "type": "string",
+      "description": "Chat URL where this image was created."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["candidate", "approved", "rejected", "retired"],
+      "description": "Lifecycle status of this candidate."
     }
   }
 }
