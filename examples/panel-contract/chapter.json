@@ -19,15 +19,15 @@
       "status": "ready",
       "art": "main_the-porch",
       "art_notes": "Two women on a narrow front porch at night, one bent over a glowing phone, one at the door with her keys out.",
-      "balloon": { "speaker": "{{sam-hayes}}", "text": "He read it. Look, it says read." },
+      "balloon": { "speaker": "{{alex-rivera}}", "text": "He read it. Look, it says read." },
       "source": { "scene": "the-porch", "panel": "single" }
     },
     {
       "id": "read-at-1152",
       "status": "ready",
       "art": "main_read-at-1152",
-      "art_notes": "{{sam-hayes:full}} at a kitchen table under lamplight, {{cracked-phone}} glowing between two mugs, {{chloe-jenkins}} across from her.",
-      "balloon": { "speaker": "{{sam-hayes}}", "text": "{{chloe-jenkins:nickname}}, is this a red flag?" },
+      "art_notes": "{{alex-rivera:full}} at a kitchen table under lamplight, {{cracked-phone}} glowing between two mugs, {{jordan-lee}} across from her.",
+      "balloon": { "speaker": "{{alex-rivera}}", "text": "{{jordan-lee:nickname}}, is this a red flag?" },
       "source": { "scene": "read-at-1152", "panel": "single" }
     },
     {
@@ -50,7 +50,7 @@
       "id": "morning-at-the-workbench",
       "status": "draft",
       "art": "main_morning-at-the-workbench",
-      "art_notes": "{{theo-vance}} in the workshop doorway at dawn, {{brass-key}} in his hand, grey light on the sawdust.",
+      "art_notes": "{{morgan-chen}} in the workshop doorway at dawn, {{brass-key}} in his hand, grey light on the sawdust.",
       "source": { "scene": "morning-at-the-workbench", "panel": "single" },
       "open_items": ["the only inner-voice line, the margin note, has 16 words, more than 12"]
     },

@@ -12,9 +12,9 @@
   "registry_version": 1,
   "invariants": [
     {
-      "pattern": "approved of (Theo|\\{\\{theo-vance\\}\\})",
-      "name": "Bob Barker approved of Theo",
-      "why": "Bob Barker was not alive when Sam met Theo; Bob Barker never met Theo on their date."
+      "pattern": "approved of (Morgan|\\{\\{morgan-chen\\}\\})",
+      "name": "Bob Barker approved of Morgan",
+      "why": "Bob Barker was not alive when Alex met Morgan; Bob Barker never met Morgan on their date."
     }
   ],
   "surfaces": [
@@ -241,20 +241,20 @@
     "examples/templates/**"
   ],
   "characters": {
-    "chloe-jenkins": {
-      "name": "Chloe",
-      "full_name": "Chloe Jenkins",
+    "jordan-lee": {
+      "name": "Jordan",
+      "full_name": "Jordan Lee",
       "kind": "person",
       "story": "main-story",
       "role": "Lead protagonist, mental health clinician and narrator",
       "aliases": [
-        "Chloe Jenkins",
-        "Chloe, LMHC",
-        "Narrator (Chloe)"
+        "Jordan Lee",
+        "Jordan, LMHC",
+        "Narrator (Jordan)"
       ],
       "forms": {
-        "formal": "Ms. Jenkins",
-        "nickname": "Chlo",
+        "formal": "Mx. Lee",
+        "nickname": "Jordy",
         "look": "a Black woman in her late thirties with deep brown skin and a close-cropped natural cut",
         "face": "sculpted high cheekbones, refined jawline, deep rich warm brown skin, warm observant dark brown eyes, close-cropped textured natural cut"
       },
@@ -264,23 +264,27 @@
         "eyes_and_brows": "Warm observant dark brown eyes, gently arched defined brows",
         "nose_and_mouth": "Straight refined nose bridge, full natural lips",
         "rooted_hair": "Close-cropped textured natural cut",
-        "negative_drift_tokens": ["straight hair", "pale skin", "long hair", "angular scowl"]
+        "negative_drift_tokens": [
+          "straight hair",
+          "pale skin",
+          "long hair",
+          "angular scowl"
+        ]
       },
       "retired": []
     },
-    "sam-hayes": {
-      "name": "Sam",
-      "full_name": "Samantha Hayes",
+    "alex-rivera": {
+      "name": "Alex",
+      "full_name": "Alex Rivera",
       "kind": "person",
       "story": "main-story",
       "role": "Anxious-preoccupied architectural designer",
       "aliases": [
-        "Sam Hayes",
-        "Samantha Hayes"
+        "Alex Rivera"
       ],
       "forms": {
-        "formal": "Samantha",
-        "short": "Sam",
+        "formal": "Alexandra",
+        "short": "Alex",
         "look": "a mixed-race woman in her early thirties with warm brown skin, dark curly hair and a small scar through her left eyebrow",
         "face": "delicate heart-shaped face, soft rounded jawline, warm golden-brown mixed-race skin, large dark brown eyes, scar through left eyebrow, shoulder-length dark curls"
       },
@@ -290,23 +294,27 @@
         "eyes_and_brows": "Large expressive dark brown eyes, small distinct scar through left eyebrow",
         "nose_and_mouth": "Soft rounded nose bridge, expressive natural rose lips",
         "rooted_hair": "Shoulder-length voluminous dark brown curls with dimensional texture",
-        "negative_drift_tokens": ["straight blonde hair", "pale skin", "chiseled jaw", "missing eyebrow scar"]
+        "negative_drift_tokens": [
+          "straight blonde hair",
+          "pale skin",
+          "chiseled jaw",
+          "missing eyebrow scar"
+        ]
       },
       "retired": []
     },
-    "theo-vance": {
-      "name": "Theo",
-      "full_name": "Theodore Vance",
+    "morgan-chen": {
+      "name": "Morgan",
+      "full_name": "Morgan Chen",
       "kind": "person",
       "story": "main-story",
       "role": "Dismissive-avoidant audio engineer and carpenter",
       "aliases": [
-        "Theo Vance",
-        "Theodore Vance"
+        "Morgan Chen"
       ],
       "forms": {
-        "formal": "Theodore",
-        "short": "Theo",
+        "formal": "Morgan",
+        "short": "Morgan",
         "look": "a tall white man in his thirties with sandy hair, a short beard and a chipped front tooth",
         "face": "rugged square jawline, masculine planes, fair sun-weathered skin, hazel-green eyes, chipped front tooth, short sandy beard and disheveled sandy hair"
       },
@@ -316,7 +324,12 @@
         "eyes_and_brows": "Intense observant hazel-green eyes under straight thick brows",
         "nose_and_mouth": "Straight nose with slight bridge character, chipped upper left front tooth visible when speaking, trimmed sandy beard",
         "rooted_hair": "Slightly disheveled textured sandy-brown hair",
-        "negative_drift_tokens": ["clean-shaven chin", "jet black hair", "dark skin", "sharp gaunt cheeks"]
+        "negative_drift_tokens": [
+          "clean-shaven chin",
+          "jet black hair",
+          "dark skin",
+          "sharp gaunt cheeks"
+        ]
       },
       "retired": []
     },
@@ -324,7 +337,7 @@
       "name": "the brass key",
       "kind": "prop",
       "story": "main-story",
-      "role": "The workshop key Theo carries; a tracked object a scene lists by id, never by matching its name in prose",
+      "role": "The workshop key Morgan carries; a tracked object a scene lists by id, never by matching its name in prose",
       "prompt_tokens": "a small tarnished brass key on a frayed red thread",
       "negative_tokens": [
         "shiny gold key",
@@ -345,7 +358,7 @@
       "name": "the cracked phone",
       "kind": "prop",
       "story": "main-story",
-      "role": "Sam's phone, the object the kitchen scene turns on; listed by id on scenes and cards, held by whoever the shot sheet says",
+      "role": "Alex's phone, the object the kitchen scene turns on; listed by id on scenes and cards, held by whoever the shot sheet says",
       "prompt_tokens": "a black phone with a cracked corner in a clear case",
       "negative_tokens": [
         "pristine phone",

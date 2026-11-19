@@ -38,8 +38,8 @@ test("parseAffordanceResult accurately identifies PASS and FAIL verdicts", () =>
 });
 
 test("checkPromptAffordanceGuards validates orientation tokens", () => {
-  const unguardedPrompt = "Front medium shot of Sam looking down at her phone in the kitchen.";
-  const guardedPrompt = "Front medium shot of Sam looking down at her phone in the kitchen, back chassis facing camera, screen angled inward toward her face.";
+  const unguardedPrompt = "Front medium shot of Alex looking down at her phone in the kitchen.";
+  const guardedPrompt = "Front medium shot of Alex looking down at her phone in the kitchen, back chassis facing camera, screen angled inward toward her face.";
 
   const unguardedResult = checkPromptAffordanceGuards(unguardedPrompt);
   assert.equal(unguardedResult.relevant, true);

@@ -55,7 +55,7 @@
           },
           "timing": { "duration_s": 5, "motion_cadence": "twos", "time_scale": 1, "transition_in": "fade", "transition_out": "cut", "transition_s": 0.5 },
           "characters": [
-            { "who": "{{sam-hayes}}", "action": "sits at the table with the phone face up", "eyeline": "at the phone", "position": "seated, left", "holding": ["cracked-phone"] }
+            { "who": "{{alex-rivera}}", "action": "sits at the table with the phone face up", "eyeline": "at the phone", "position": "seated, left", "holding": ["cracked-phone"] }
           ],
           "overlays": [
             { "id": "14a-1", "type": "caption", "in_s": 0.5, "out_s": 3.5, "anchor": { "offset": "lower-third" }, "text_ref": "examples/motion/copy/film.json#s14-caption-1" }
@@ -68,10 +68,10 @@
           "timing": { "duration_s": 7, "motion_cadence": "twos", "transition_in": "cut", "transition_out": "dissolve", "transition_s": 1 },
           "scale": { "min_subject_px": 400 },
           "characters": [
-            { "who": "{{sam-hayes}}", "action": "reads the message again", "eyeline": "at the phone", "position": "center", "holding": ["cracked-phone"] }
+            { "who": "{{alex-rivera}}", "action": "reads the message again", "eyeline": "at the phone", "position": "center", "holding": ["cracked-phone"] }
           ],
           "overlays": [
-            { "id": "14b-1", "type": "bubble", "speaker": "{{sam-hayes}}", "anchor": { "who": "{{sam-hayes}}", "offset": "above-left" }, "in_s": 1, "out_s": 5, "text_ref": "examples/motion/copy/film.json#s14-bubble-1" }
+            { "id": "14b-1", "type": "bubble", "speaker": "{{alex-rivera}}", "anchor": { "who": "{{alex-rivera}}", "offset": "above-left" }, "in_s": 1, "out_s": 5, "text_ref": "examples/motion/copy/film.json#s14-bubble-1" }
           ]
         }
       ]

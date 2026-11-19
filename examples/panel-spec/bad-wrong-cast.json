@@ -9,13 +9,13 @@
   "story": "example",
   "scene_slug": "the-corner-in-the-rain",
   "scene_cast": [
-    "sam-hayes"
+    "alex-rivera"
   ],
   "assembled_negative_prompt": "smartwatch, round dial, words, letters, street signs",
   "reference_attachments": [
     {
       "role": "identity",
-      "character": "sam-hayes",
+      "character": "alex-rivera",
       "path": "docs/4-explanation/assets/before-after/sam-face-review.jpg"
     },
     {
@@ -34,14 +34,14 @@
   "continuity": {
     "characters": [
       {
-        "id": "sam-hayes",
+        "id": "alex-rivera",
         "wardrobe": "black jacket clutched closed at the collar over a grey top, soaked through"
       },
       {
-        "id": "theo-vance",
+        "id": "morgan-chen",
         "wardrobe": "charcoal coat over a cable-knit sweater"
       }
     ]
   },
-  "assembled_positive_prompt": "Night, heavy rain. {{sam-hayes}} stands alone on a street corner, curls plastered to her cheeks, a cracked phone pressed to her ear, her other hand clutching her black jacket closed at the collar. Her watch is hidden under her sleeve. Draw no words, letters, numerals or signs."
+  "assembled_positive_prompt": "Night, heavy rain. {{alex-rivera}} stands alone on a street corner, curls plastered to her cheeks, a cracked phone pressed to her ear, her other hand clutching her black jacket closed at the collar. Her watch is hidden under her sleeve. Draw no words, letters, numerals or signs."
 }

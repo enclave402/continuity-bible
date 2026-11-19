@@ -5,8 +5,8 @@
     "rule": "Decomposing outer layers from inner garments prevents AI diffusion models from generating bare legs or omitting connected hoods."
   },
   "characters": {
-    "sam-hayes": {
-      "hair_and_makeup": "dark textured curls pinned up with tendrils, warm amber-brown eyes, light olive skin",
+    "alex-rivera": {
+      "hair_and_makeup": "dark textured curls pinned up with tendrils",
       "outfits": {
         "evening-entrance": {
           "name": "Silk Cowl Overcoat and Palazzo Ensemble",
@@ -60,19 +60,19 @@
       "turnaround": {
         "notes": "The face, the pinned curls, and the scar through the character's own left eyebrow hold on every view. Outfits change by story day; this sheet is the body, not one costume.",
         "front": {
-          "path": "examples/continuity/turnarounds/sam-hayes-front.png",
+          "path": "examples/continuity/turnarounds/alex-rivera-front.png",
           "description": "Facing the camera. Warm brown skin, dark curls pinned up with loose strands at the temples, scar through the character's own left eyebrow. Both arms down so the left wrist is free for the watch."
         },
         "back": {
-          "path": "examples/continuity/turnarounds/sam-hayes-back.png",
+          "path": "examples/continuity/turnarounds/alex-rivera-back.png",
           "description": "Back to the camera. The pinned curls and the nape show. No hood unless the outfit's hood_or_cowl says there is one. The coat hem and the trouser hem are both visible."
         },
         "profile_left": {
-          "path": "examples/continuity/turnarounds/sam-hayes-profile-left.png",
+          "path": "examples/continuity/turnarounds/alex-rivera-profile-left.png",
           "description": "The character's own left side toward the camera. The scar through the left eyebrow is visible. The left wrist is the near wrist."
         },
         "profile_right": {
-          "path": "examples/continuity/turnarounds/sam-hayes-profile-right.png",
+          "path": "examples/continuity/turnarounds/alex-rivera-profile-right.png",
           "description": "The character's own right side toward the camera. The left-eyebrow scar is on the far side. The left wrist is the far wrist and may be partly hidden."
         }
       },
@@ -81,7 +81,7 @@
           "_comment": "CONTINUITY STRUCTURE: Intrinsic Anatomical Laterality & Chirality Invariant (Andrej Karpathy Self-Announcing Standard)",
           "_engineering_purpose": "Prevents Diffusion Laterality Inversion by enforcing Intrinsic Coordinates over Deictic Screen Coordinates",
           "_projection_rule": "When the character faces the camera, their Intrinsic Left hand projects to Screen Right. When their back is to the camera, their Intrinsic Left hand projects to Screen Left. All prompts compile through this projection matrix.",
-          "item_id": "sam-tonneau-watch",
+          "item_id": "alex-tonneau-watch",
           "name": "Art Deco tonneau watch",
           "worn_on": "LEFT_WRIST_ONLY",
           "intrinsic_laterality": "ANATOMICAL_LEFT_WRIST",
@@ -103,8 +103,8 @@
         }
       ]
     },
-    "theo-vance": {
-      "hair_and_makeup": "clean taper cut, razor-sharp jawline, dark slate eyes, fair olive complexion",
+    "morgan-chen": {
+      "hair_and_makeup": "clean taper cut",
       "outfits": {
         "evening-entrance": {
           "name": "Charcoal Overcoat and Dark Layering",
@@ -154,19 +154,19 @@
       "turnaround": {
         "notes": "Sandy hair, short beard, and the chipped front tooth hold on every view. The left wrist stays clear for the tank watch. Outfits change by story day.",
         "front": {
-          "path": "examples/continuity/turnarounds/theo-vance-front.png",
+          "path": "examples/continuity/turnarounds/morgan-chen-front.png",
           "description": "Facing the camera. Tall build, sandy hair, short beard, chipped front tooth. Arms relaxed so the character's own left wrist can show a watch."
         },
         "back": {
-          "path": "examples/continuity/turnarounds/theo-vance-back.png",
+          "path": "examples/continuity/turnarounds/morgan-chen-back.png",
           "description": "Back to the camera. Hair flattened at the crown where a cap sat. No hood unless that outfit's hood_or_cowl names one. Coat hem and boot tops both readable."
         },
         "profile_left": {
-          "path": "examples/continuity/turnarounds/theo-vance-profile-left.png",
+          "path": "examples/continuity/turnarounds/morgan-chen-profile-left.png",
           "description": "The character's own left side toward the camera. Beard line and left wrist are the near side. The chipped tooth shows in the profile of the mouth."
         },
         "profile_right": {
-          "path": "examples/continuity/turnarounds/theo-vance-profile-right.png",
+          "path": "examples/continuity/turnarounds/morgan-chen-profile-right.png",
           "description": "The character's own right side toward the camera. The left wrist is the far wrist. Same beard, same hair, same tooth."
         }
       },
@@ -175,7 +175,7 @@
           "_comment": "CONTINUITY STRUCTURE: Intrinsic Anatomical Laterality & Chirality Invariant (Andrej Karpathy Self-Announcing Standard)",
           "_engineering_purpose": "Prevents Diffusion Laterality Inversion by enforcing Intrinsic Coordinates over Deictic Screen Coordinates",
           "_projection_rule": "When the character faces the camera, their Intrinsic Left hand projects to Screen Right. When their back is to the camera, their Intrinsic Left hand projects to Screen Left. All prompts compile through this projection matrix.",
-          "item_id": "theo-tank-watch",
+          "item_id": "morgan-tank-watch",
           "name": "Stepped-tank architectural watch",
           "worn_on": "LEFT_WRIST_ONLY",
           "intrinsic_laterality": "ANATOMICAL_LEFT_WRIST",
@@ -197,8 +197,8 @@
         }
       ]
     },
-    "chloe-jenkins": {
-      "hair_and_makeup": "close-cropped natural cut, deep brown skin, no jewelry on the face",
+    "jordan-lee": {
+      "hair_and_makeup": "close-cropped natural cut, no jewelry on the face",
       "outfits": {
         "night-on-the-porch": {
           "name": "Turtleneck and dark jeans",
@@ -252,19 +252,19 @@
       "turnaround": {
         "notes": "Deep brown skin and the close-cropped natural cut hold on every view. There is no wrist prop. Glasses move between the head and the nose; the sheet draws them on the head.",
         "front": {
-          "path": "examples/continuity/turnarounds/chloe-jenkins-front.png",
+          "path": "examples/continuity/turnarounds/jordan-lee-front.png",
           "description": "Facing the camera. Deep brown skin, close-cropped natural hair, glasses pushed up on the head, arms at the sides."
         },
         "back": {
-          "path": "examples/continuity/turnarounds/chloe-jenkins-back.png",
+          "path": "examples/continuity/turnarounds/jordan-lee-back.png",
           "description": "Back to the camera. The shape of the cropped hair at the nape is clear. No hood. The cardigan or turtleneck hem is readable."
         },
         "profile_left": {
-          "path": "examples/continuity/turnarounds/chloe-jenkins-profile-left.png",
+          "path": "examples/continuity/turnarounds/jordan-lee-profile-left.png",
           "description": "The character's own left side toward the camera. The cropped hairline, the ear, and the glasses on the head stay the same."
         },
         "profile_right": {
-          "path": "examples/continuity/turnarounds/chloe-jenkins-profile-right.png",
+          "path": "examples/continuity/turnarounds/jordan-lee-profile-right.png",
           "description": "The character's own right side toward the camera. Same hair, same glasses, same build as the left profile."
         }
       },

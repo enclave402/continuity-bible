@@ -24,7 +24,7 @@ const row = (i, extra = {}) => ({
   status: "ready",
   art: `slot-${i}`,
   art_notes: `A wide shot of an empty room, picture ${i}.`,
-  balloon: { speaker: "{{sam-hayes}}", text: "I keep waiting for the other shoe." },
+  balloon: { speaker: "{{alex-rivera}}", text: "I keep waiting for the other shoe." },
   ...extra,
 });
 const readyChapter = (n = 6) => {
@@ -107,10 +107,10 @@ test("the word limits are read from the schema, not the check", () => {
 
 test("a typed name and an unknown token are refused", () => {
   const c = readyChapter();
-  c.panels[0].balloon.text = "Sam keeps waiting.";
+  c.panels[0].balloon.text = "Alex keeps waiting.";
   c.panels[1].balloon.speaker = "{{no-such-person}}";
   const fails = check(c).fails;
-  assert.ok(fails.some((f) => f.includes('types the name "Sam"')));
+  assert.ok(fails.some((f) => f.includes('types the name "Alex"')));
   assert.ok(fails.some((f) => f.includes("{{no-such-person}}, which is not in the registry")));
 });
 
@@ -146,5 +146,5 @@ test("one picture is used in one panel only", () => {
 });
 
 test("word count counts a name token as one word", () => {
-  assert.equal(wordCount("{{chloe-jenkins:nickname}}, is this a red flag?"), 6);
+  assert.equal(wordCount("{{jordan-lee:nickname}}, is this a red flag?"), 6);
 });

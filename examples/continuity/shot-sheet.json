@@ -24,7 +24,7 @@
           "size": "wide two-shot",
           "characters": [
             {
-              "who": "{{sam-hayes}}",
+              "who": "{{alex-rivera}}",
               "action": "reads the message again under the bulb",
               "eyeline": "down at the phone",
               "position": "left, one step back from the door",
@@ -33,7 +33,7 @@
               ]
             },
             {
-              "who": "{{chloe-jenkins}}",
+              "who": "{{jordan-lee}}",
               "action": "digs through her bag for her keys",
               "eyeline": "at the lock",
               "position": "right, at the door"
@@ -54,7 +54,7 @@
           "size": "medium two-shot",
           "changes": [
             {
-              "who": "{{sam-hayes}}",
+              "who": "{{alex-rivera}}",
               "wardrobe": {
                 "outer": "none"
               },
@@ -63,7 +63,7 @@
           ],
           "characters": [
             {
-              "who": "{{sam-hayes}}",
+              "who": "{{alex-rivera}}",
               "action": "sits at the table with the phone face up in front of her",
               "eyeline": "at the phone",
               "position": "seated, left",
@@ -72,7 +72,7 @@
               ]
             },
             {
-              "who": "{{chloe-jenkins}}",
+              "who": "{{jordan-lee}}",
               "action": "fills the kettle at the sink",
               "eyeline": "half turned toward the table",
               "position": "standing, right, behind"
@@ -84,7 +84,7 @@
           "size": "close-up",
           "characters": [
             {
-              "who": "{{sam-hayes}}",
+              "who": "{{alex-rivera}}",
               "action": "reads the message one more time, thumb hovering over the keyboard",
               "eyeline": "down at the phone",
               "holding": [
@@ -98,15 +98,15 @@
           "size": "medium two-shot",
           "changes": [
             {
-              "who": "{{sam-hayes}}",
+              "who": "{{alex-rivera}}",
               "hands": "cracked-phone",
-              "to": "{{chloe-jenkins}}",
-              "reason": "\"Send it and see.\" {{chloe-jenkins:first}} takes the phone to type the reply herself"
+              "to": "{{jordan-lee}}",
+              "reason": "\"Send it and see.\" {{jordan-lee:first}} takes the phone to type the reply herself"
             }
           ],
           "characters": [
             {
-              "who": "{{chloe-jenkins}}",
+              "who": "{{jordan-lee}}",
               "action": "types with both thumbs, glasses pulled down onto her nose",
               "eyeline": "at the phone",
               "position": "seated, right",
@@ -115,7 +115,7 @@
               ]
             },
             {
-              "who": "{{sam-hayes}}",
+              "who": "{{alex-rivera}}",
               "action": "watches with both hands flat on the table",
               "eyeline": "at the other woman's face",
               "position": "seated, left"
@@ -136,7 +136,7 @@
           "size": "medium",
           "characters": [
             {
-              "who": "{{theo-vance}}",
+              "who": "{{morgan-chen}}",
               "action": "turns his phone face down on the workbench and goes back to sanding",
               "eyeline": "down at the work",
               "position": "centre, side on"

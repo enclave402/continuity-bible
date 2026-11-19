@@ -1,4 +1,7 @@
-// Run from the repo root: npm test. Plants one problem at a time in a temp copy of the repo and expects the gate to name it.
+// What this is: tests for the gate script that guards narrative tokens and schemas.
+// Why it exists: gate checks stop broken data from reaching the repository.
+// How to use it: run node --test test/gate.test.mjs.
+// Next step: add test cases when a new gate rule is added.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -71,26 +74,26 @@ test("exclusive_markers: a scene's text may not use another value's vocabulary",
 test("coverage: a file that is nobody's surface and names a character is reported; strict makes it a failure", () => {
   const dir = copyRepo();
   fs.mkdirSync(path.join(dir, "notes"), { recursive: true });
-  fs.writeFileSync(path.join(dir, "notes/run-notes.md"), "Session 3: Sam waited by the phone.\n");
+  fs.writeFileSync(path.join(dir, "notes/run-notes.md"), "Session 3: Alex waited by the phone.\n");
   let r = check(dir);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /gap: notes\/run-notes\.md:1: names "Sam" but is no surface, token source or record/);
+  assert.match(r.stdout, /gap: notes\/run-notes\.md:1: names "Alex" but is no surface, token source or record/);
   editJson(dir, "character-registry.json", (reg) => { reg.coverage.strict = true; });
   r = check(dir);
   fs.rmSync(dir, { recursive: true, force: true });
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /notes\/run-notes\.md:1: names "Sam"/);
+  assert.match(r.stderr, /notes\/run-notes\.md:1: names "Alex"/);
 });
 
 test("render writes built output with names and contextual variants, never a token", () => {
   const r = spawnSync(process.execPath, ["scripts/render.mjs", "examples/scenes.json"], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /the brass key stayed kept in a drawer/);
-  assert.match(r.stdout, /Theodore Vance signed contracts/);
+  assert.match(r.stdout, /Morgan Chen signed contracts/);
   assert.doesNotMatch(r.stdout, /\{\{/);
   const t = spawnSync(process.execPath, ["scripts/render.mjs", "examples/sample-scene.md"], { encoding: "utf8" });
   assert.equal(t.status, 0, t.stderr);
-  assert.match(t.stdout, /Chloe picked up the phone/);
+  assert.match(t.stdout, /Jordan picked up the phone/);
 });
 
 // A token source must not reach a chatbot with a broken token in it: the gate fails it and render refuses it.
@@ -99,12 +102,12 @@ test("the gate fails an unknown id, an unknown form and a token lookalike in a t
   const scene = path.join(dir, "examples/sample-scene.md");
   const original = fs.readFileSync(scene, "utf8");
   for (const [typed, want] of [
-    ["{{chloe-jenkinz}}", /\{\{chloe-jenkinz\}\} is not a character in the registry\. Fix: check the spelling: did you mean \{\{chloe-jenkins\}\}\?/],
-    ["{{chloe-jenkins:nickame}}", /chloe-jenkins has no form "nickame"\. Fix: use one of .*\{\{chloe-jenkins:nickname\}\}/],
-    ["{{Chloe-jenkins}}", /\{\{Chloe-jenkins\}\} looks like a token but is not one: ids use only lower-case letters, digits and hyphens, with no spaces\. Fix: write \{\{chloe-jenkins\}\}/],
-    ["{{ chloe-jenkins }}", /\{\{ chloe-jenkins \}\} looks like a token but is not one.* Fix: write \{\{chloe-jenkins\}\}/],
+    ["{{jordan-leee}}", /\{\{jordan-leee\}\} is not a character in the registry\. Fix: check the spelling: did you mean \{\{jordan-lee\}\}\?/],
+    ["{{jordan-lee:nickame}}", /jordan-lee has no form "nickame"\. Fix: use one of .*\{\{jordan-lee:nickname\}\}/],
+    ["{{Jordan-lee}}", /\{\{Jordan-lee\}\} looks like a token but is not one: ids use only lower-case letters, digits and hyphens, with no spaces\. Fix: write \{\{jordan-lee\}\}/],
+    ["{{ jordan-lee }}", /\{\{ jordan-lee \}\} looks like a token but is not one.* Fix: write \{\{jordan-lee\}\}/],
   ]) {
-    fs.writeFileSync(scene, original.replace("{{chloe-jenkins}} picked up", `${typed} picked up`));
+    fs.writeFileSync(scene, original.replace("{{jordan-lee}} picked up", `${typed} picked up`));
     const r = check(dir);
     assert.equal(r.status, 1, `${typed} must fail the gate\n${r.stdout}${r.stderr}`);
     assert.match(r.stderr, want);
@@ -114,27 +117,27 @@ test("the gate fails an unknown id, an unknown form and a token lookalike in a t
     assert.match(rd.stderr, /render: nothing written/);
   }
   // a file that also feeds another template tool may say so; its typed names are still checked
-  fs.writeFileSync(scene, original.replace("{{chloe-jenkins}} picked up", "{{#each pages}} picked up"));
+  fs.writeFileSync(scene, original.replace("{{jordan-lee}} picked up", "{{#each pages}} picked up"));
   assert.equal(check(dir).status, 1, "a lookalike fails until the file says it holds other placeholders");
   editJson(dir, "character-registry.json", (j) => { j.token_sources[0].other_placeholders = true; });
   assert.equal(check(dir).status, 0, check(dir).stderr);
-  fs.writeFileSync(scene, original.replace("{{chloe-jenkins}} picked up", "Chloe picked up"));
-  assert.match(check(dir).stderr, /names "Chloe" in a token source/);
+  fs.writeFileSync(scene, original.replace("{{jordan-lee}} picked up", "Jordan picked up"));
+  assert.match(check(dir).stderr, /names "Jordan" in a token source/);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test("render refuses a typed name in a token source, finds the file by its real name, and checks a mis-capitalised one", () => {
   const dir = copyRepo();
   const scene = path.join(dir, "examples/sample-scene.md");
-  fs.writeFileSync(scene, fs.readFileSync(scene, "utf8").replace("{{chloe-jenkins}} picked up", "Chloe picked up"));
+  fs.writeFileSync(scene, fs.readFileSync(scene, "utf8").replace("{{jordan-lee}} picked up", "Jordan picked up"));
   const r = spawnSync(process.execPath, [path.join(dir, "scripts/render.mjs"), "examples/sample-scene.md"], { cwd: dir, encoding: "utf8" });
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /names "Chloe" in a token source\. Fix: write \{\{chloe-jenkins\}\}/);
+  assert.match(r.stderr, /names "Jordan" in a token source\. Fix: write \{\{jordan-lee\}\}/);
   const moved = path.join(dir, "examples/Sample-scene.md");
   fs.renameSync(scene, moved);
   const m = spawnSync(process.execPath, [path.join(dir, "scripts/render.mjs"), "examples/Sample-scene.md"], { cwd: dir, encoding: "utf8" });
   assert.equal(m.status, 1, "a mis-capitalised token source is still checked");
-  assert.match(m.stderr, /its name does not match token_sources "examples\/\*\.md" exactly|names "Chloe" in a token source/);
+  assert.match(m.stderr, /its name does not match token_sources "examples\/\*\.md" exactly|names "Jordan" in a token source/);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -173,12 +176,12 @@ test("near-tokens fail too: single braces around an id, a missing or extra brace
   const scene = path.join(dir, "examples/sample-scene.md");
   const original = fs.readFileSync(scene, "utf8");
   for (const [typed, want] of [
-    ["{chloe-jenkins}", /\{chloe-jenkins\} has single braces, so it is not a token\. Fix: write \{\{chloe-jenkins\}\}/],
-    ["{chloe-jenkins:nickname}", /has single braces.* Fix: write \{\{chloe-jenkins:nickname\}\}/],
-    ["{{chloe-jenkins}", /has a \{\{ without a matching \}\}, or the other way round/],
-    ["{{chloe-jenkins}}}", /has three braces in a row/],
+    ["{jordan-lee}", /\{jordan-lee\} has single braces, so it is not a token\. Fix: write \{\{jordan-lee\}\}/],
+    ["{jordan-lee:nickname}", /has single braces.* Fix: write \{\{jordan-lee:nickname\}\}/],
+    ["{{jordan-lee}", /has a \{\{ without a matching \}\}, or the other way round/],
+    ["{{jordan-lee}}}", /has three braces in a row/],
   ]) {
-    fs.writeFileSync(scene, original.replace("{{chloe-jenkins}} picked up", `${typed} picked up`));
+    fs.writeFileSync(scene, original.replace("{{jordan-lee}} picked up", `${typed} picked up`));
     const r = check(dir);
     assert.equal(r.status, 1, `${typed}\n${r.stdout}${r.stderr}`);
     assert.match(r.stderr, want, typed);
@@ -210,10 +213,10 @@ test("a scene saved with .txt on the end is named by the gate and by render; the
 
 test("a registry field with the wrong value is said in plain words, with what most characters use", () => {
   const dir = copyRepo();
-  editJson(dir, "character-registry.json", (j) => { j.characters["sam-hayes"].kind = "robot"; });
+  editJson(dir, "character-registry.json", (j) => { j.characters["alex-rivera"].kind = "robot"; });
   const r = check(dir);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /character "sam-hayes", field "kind": must be one of person, companion, voice, group, prop\. Most characters are "person", animals and robots included/);
+  assert.match(r.stderr, /character "alex-rivera", field "kind": must be one of person, companion, voice, group, prop\. Most characters are "person", animals and robots included/);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -221,14 +224,14 @@ test("a name in capital letters, an empty scene and a scene holding the paste co
   const dir = copyRepo();
   const scene = path.join(dir, "examples/sample-scene.md");
   const original = fs.readFileSync(scene, "utf8");
-  fs.writeFileSync(scene, original.replace("{{chloe-jenkins}} picked up", "CHLOE picked up"));
-  assert.match(check(dir).stderr, /names "CHLOE" in a token source\. Fix: write \{\{chloe-jenkins\}\}; the name is printed the way the registry spells it/);
+  fs.writeFileSync(scene, original.replace("{{jordan-lee}} picked up", "JORDAN picked up"));
+  assert.match(check(dir).stderr, /names "JORDAN" in a token source\. Fix: write \{\{jordan-lee\}\}; the name is printed the way the registry spells it/);
   fs.writeFileSync(scene, "");
   assert.match(check(dir).stderr, /examples\/sample-scene\.md: is empty\. Fix: copy the grey box/);
   fs.writeFileSync(scene, "pbpaste > sample-scene.md\n");
   assert.match(check(dir).stderr, /examples\/sample-scene\.md: holds a command instead of the scene's text/);
   fs.writeFileSync(scene, original);
-  editJson(dir, "character-registry.json", (j) => { j.characters["Mika Tanaka"] = j.characters["sam-hayes"]; delete j.characters["sam-hayes"]; });
+  editJson(dir, "character-registry.json", (j) => { j.characters["Mika Tanaka"] = j.characters["alex-rivera"]; delete j.characters["alex-rivera"]; });
   const r = check(dir);
   assert.match(r.stderr, /character id "Mika Tanaka" is not allowed: an id uses only lower-case letters, digits and hyphens\. Fix: change it to "mika-tanaka" in the registry, and write \{\{mika-tanaka\}\} in your scenes/);
   assert.doesNotMatch(r.stderr, /use one of [^\n]*Mika Tanaka/, "an invalid id is never suggested as a fix");

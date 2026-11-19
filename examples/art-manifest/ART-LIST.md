@@ -9,7 +9,7 @@
 
 | Slot | Status | Purpose | Section | Layout | Cast | Current file | Record |
 |---|---|---|---|---|---|---|---|
-| `cover-hero` | live | the first picture a reader sees; sets the mood | cover | full width, text on the left third | {{sam-hayes}} | `img/cover-hero-v2.png` | `examples/art.json` |
+| `cover-hero` | live | the first picture a reader sees; sets the mood | cover | full width, text on the left third | {{alex-rivera}} | `img/cover-hero-v2.png` | `examples/art.json` |
 | `key-closeup` | placeholder: Brass key close-up | shows the key before it matters | chapter 2 | small inset beside the text |  |  |  |
 
 2 slots.

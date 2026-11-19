@@ -44,14 +44,14 @@ test("checkStoryInvariants passes when no invariants are violated", () => {
     _root: process.cwd(),
     invariants: [
       {
-        pattern: "approved of (Theo|\\{\\{theo-vance\\}\\})",
-        name: "Bob Barker approved of Theo",
-        why: "Bob Barker never met Theo."
+        pattern: "approved of (Morgan|\\{\\{morgan-chen\\}\\})",
+        name: "Bob Barker approved of Morgan",
+        why: "Bob Barker never met Morgan."
       }
     ]
   };
 
-  const cleanText = "Sam called Chloe from the porch.";
+  const cleanText = "Alex called Jordan from the porch.";
   const result = checkStoryInvariants({
     registry: fakeRegistry,
     files: ["examples/scenes.json"]
@@ -68,15 +68,15 @@ test("checkStoryInvariants detects banned assertion and reports exact file and l
       import("node:os").then((os) => {
         const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "invariant-test-"));
         const testFile = path.join(tmpDir, "scene.md");
-        fs.writeFileSync(testFile, "Line 1: Sam was pacing.\nLine 2: Bob Barker approved of Theo.\nLine 3: The end.\n");
+        fs.writeFileSync(testFile, "Line 1: Alex was pacing.\nLine 2: Bob Barker approved of Morgan.\nLine 3: The end.\n");
 
         const fakeRegistry = {
           _root: tmpDir,
           invariants: [
             {
-              pattern: "approved of (Theo|\\{\\{theo-vance\\}\\})",
-              name: "Bob Barker approved of Theo",
-              why: "Bob Barker was not alive when Sam met Theo."
+              pattern: "approved of (Morgan|\\{\\{morgan-chen\\}\\})",
+              name: "Bob Barker approved of Morgan",
+              why: "Bob Barker was not alive when Alex met Morgan."
             }
           ]
         };
@@ -90,7 +90,7 @@ test("checkStoryInvariants detects banned assertion and reports exact file and l
         assert.equal(result.pass, false);
         assert.equal(result.hits.length, 1);
         assert.equal(result.hits[0].line, 2);
-        assert.equal(result.hits[0].name, "Bob Barker approved of Theo");
+        assert.equal(result.hits[0].name, "Bob Barker approved of Morgan");
         assert.match(result.hits[0].why, /Bob Barker was not alive/);
 
         // Cleanup

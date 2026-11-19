@@ -1,4 +1,7 @@
-// The public example compiles to a prop index, and --check fails when that file drifts.
+// What this is: tests for compile-prop-index.mjs, checking prop index compilation.
+// Why it exists: the prop index must match the cards and shot sheet.
+// How to use it: run node --test test/compile-prop-index.test.mjs.
+// Next step: add test cases when prop index rules change.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -17,13 +20,13 @@ test("the public example compiles to a schema-valid prop index", () => {
   const index = compilePropIndex(root);
   assert.deepEqual(validate(schema, index), []);
   assert.deepEqual(propIndexProblems(index), []);
-  const watch = index.props["sam-tonneau-watch"];
-  assert.equal(watch.character, "sam-hayes");
+  const watch = index.props["alex-tonneau-watch"];
+  assert.equal(watch.character, "alex-rivera");
   assert.deepEqual(watch.timeline.map((e) => e.slug), ["the-porch", "read-at-1152", "the-text-sent"]);
   assert.ok(watch.timeline.every((e) => e.presence === "worn" && e.side === "left"));
   assert.equal(index.props["brass-key"].timeline[0].presence, "exempt");
-  assert.match(index.props["brass-key"].timeline[1].reason, /theo-vance's hand/);
-  assert.match(index.props["cracked-phone"].timeline[1].reason, /chloe-jenkins/);
+  assert.match(index.props["brass-key"].timeline[1].reason, /morgan-chen's hand/);
+  assert.match(index.props["cracked-phone"].timeline[1].reason, /jordan-lee/);
   assert.equal(index.props["cracked-phone"].timeline[1].side, "unspecified");
   assert.doesNotMatch(JSON.stringify(index), /malik|barnaby-bear|mochi|windsor|bob-barker|The Five/i);
 });
@@ -40,8 +43,8 @@ test("--check passes the saved file and fails when a page is dropped", () => {
     "character-registry.json",
     "scripts/prop-index.v1.schema.json",
     "examples/story/scenes.json",
-    "examples/story/editions/sam-first.json",
-    "examples/story/editions/theo-first.json",
+    "examples/story/editions/alex-first.json",
+    "examples/story/editions/morgan-first.json",
     "examples/continuity/wardrobe-and-props.json",
     "examples/continuity/cards.json",
     "examples/continuity/shot-sheet.json",
@@ -60,7 +63,7 @@ test("--check passes the saved file and fails when a page is dropped", () => {
 
 test("the three leads have two layered outfits and a four-view turnaround", () => {
   const wardrobe = JSON.parse(fs.readFileSync(path.join(root, "examples/continuity/wardrobe-and-props.json"), "utf8"));
-  for (const id of ["chloe-jenkins", "sam-hayes", "theo-vance"]) {
+  for (const id of ["jordan-lee", "alex-rivera", "morgan-chen"]) {
     const person = wardrobe.characters[id];
     const outfits = Object.values(person.outfits);
     assert.ok(outfits.length >= 2, id);
@@ -73,7 +76,7 @@ test("the three leads have two layered outfits and a four-view turnaround", () =
       assert.ok(person.turnaround[view].description.length > 20, `${id} ${view}`);
     }
   }
-  assert.ok(wardrobe.characters["sam-hayes"].outfits["evening-entrance"]);
+  assert.ok(wardrobe.characters["alex-rivera"].outfits["evening-entrance"]);
   const pet = JSON.parse(fs.readFileSync(path.join(root, "examples/continuity/archie-terrier.json"), "utf8"));
   assert.equal(pet.id, "archie-terrier");
   assert.equal(pet.prop.item_id, "archie-terrier");

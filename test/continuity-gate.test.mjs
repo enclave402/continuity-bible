@@ -131,7 +131,7 @@ test("the shipped gate list covers every rule once and names a real check", () =
 });
 
 test("a file path is not a typed character name", () => {
-  const item = { attempt: 1, prompt: "Wide shot. The picture on disk is assets/panels/drf_the_roommate_bob_barker_and_chloe.png. {{sam-hayes}} sits." };
-  const problems = nameProblems("plate", item, ["chloe-jenkins"]);
+  const item = { attempt: 1, prompt: "Wide shot. The picture on disk is assets/panels/drf_the_roommate_bob_barker_and_chloe.png. {{alex-rivera}} sits." };
+  const problems = nameProblems("plate", item, ["jordan-lee"]);
   assert.equal(problems.filter((p) => p.message.includes("bare name")).length, 0, "a plate id inside a file path must not read as a typed name");
 });
