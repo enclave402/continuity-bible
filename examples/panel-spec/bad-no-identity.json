@@ -1,0 +1,38 @@
+{
+  "_about": {
+    "what": "A clean spec with the face (identity) picture taken out.",
+    "why": "Text alone cannot hold a face. The check must fail a spec with no identity picture.",
+    "how": "test/check-panel-spec.test.mjs feeds this file to scripts/check-panel-spec.mjs and checks its exit code.",
+    "next": "Never edit this file to make a check pass. Fix the check or the scene data."
+  },
+  "schema_version": "panel-prompt-spec.v1",
+  "story": "example",
+  "scene_slug": "the-corner-in-the-rain",
+  "scene_cast": [
+    "sam-hayes"
+  ],
+  "assembled_negative_prompt": "smartwatch, round dial, words, letters, street signs",
+  "reference_attachments": [
+    {
+      "role": "style",
+      "path": "examples/story/art/main_the-porch.png"
+    },
+    {
+      "role": "prop",
+      "prop": "cracked-phone",
+      "path": "examples/story/art/main_the-text-sent-1.png"
+    }
+  ],
+  "rules": {
+    "no_text": true
+  },
+  "continuity": {
+    "characters": [
+      {
+        "id": "sam-hayes",
+        "wardrobe": "black jacket clutched closed at the collar over a grey top, soaked through"
+      }
+    ]
+  },
+  "assembled_positive_prompt": "Night, heavy rain. {{sam-hayes}} stands alone on a street corner, curls plastered to her cheeks, a cracked phone pressed to her ear, her other hand clutching her black jacket closed at the collar. Her watch is hidden under her sleeve. Draw no words, letters, numerals or signs."
+}

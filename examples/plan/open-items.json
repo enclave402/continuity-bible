@@ -1,0 +1,11 @@
+{
+  "_about": {
+    "what": "The open items of a plan. The plan gate (check-plan.mjs) lets only these fail.",
+    "why": "Each open item stays on view until its check passes. A new failure, or a fixed item still on this list, fails the gate.",
+    "how": "Shrink it with check-plan.mjs --plan <plan.json> --write-baseline. It never adds an item. Never edit it by hand.",
+    "next": "See what is open: check-plan.mjs --plan <plan.json> --strict"
+  },
+  "open": {
+    "p1.example-build": 1
+  }
+}

@@ -3,6 +3,8 @@
  * What this is: The art ledger check. It reads a ledger file and says if each plate row is valid.
  * Why it exists: Picture tries get lost in chat. This check keeps the prompt, the hash, and the fail reason.
  * How to use it: Run node scripts/check-art-ledger.mjs path/to/ledger.json, or pass --test to run the built-in fixtures.
+ *   Append-only mode: --base <old ledger> --head <new ledger> fails when a past try is changed or a plate is removed,
+ *   or when a new try reuses an earlier try's sha256 (the same picture logged as a new try).
  * Next step: Fix the line it prints, then run the check again.
  *
  * Terms, each with its concept page in the continuity bible:
@@ -280,8 +282,39 @@ export function selfTest(schema = loadSchema()) {
   return { ok, lines };
 }
 
+const plateRows = (ledger) => Object.entries(ledger || {}).filter(([k, v]) => k !== "_about" && k !== "schema_version" && v && Array.isArray(v.history));
+
+/** Append-only problems between an old and a new ledger. An empty list is a pass. */
+export function appendProblems(base, head) {
+  const problems = [];
+  const now = Object.fromEntries(plateRows(head));
+  for (const [key, row] of plateRows(base)) {
+    if (!now[key]) { problems.push(`art ledger: plate ${key} was removed. Why: the ledger only grows. Fix: put the plate back.`); continue; }
+    row.history.forEach((item, i) => {
+      if (JSON.stringify(item) !== JSON.stringify(now[key].history[i])) problems.push(`art ledger: plate ${key}, try ${i + 1} was changed. Why: a past try is a record, not a draft. Fix: restore it and log a new try instead.`);
+    });
+  }
+  for (const [key, row] of plateRows(head)) {
+    const seen = new Set();
+    for (const item of row.history) {
+      if (item.sha256 && seen.has(item.sha256)) problems.push(`art ledger: plate ${key}, try ${item.attempt} reuses sha256 ${item.sha256.slice(0, 12)} from an earlier try. Why: a new try must be a new picture. Fix: log only a fresh render.`);
+      if (item.sha256) seen.add(item.sha256);
+    }
+  }
+  return problems;
+}
+
 function main() {
   const args = process.argv.slice(2);
+  const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
+  if (flag("--base") || flag("--head")) {
+    const [b, h] = [flag("--base"), flag("--head")];
+    if (!b || !h) { console.error("art ledger: append-only mode needs both files. Fix: --base <old.json> --head <new.json>"); process.exit(2); }
+    const problems = appendProblems(JSON.parse(fs.readFileSync(b, "utf8")), JSON.parse(fs.readFileSync(h, "utf8")));
+    if (problems.length) { for (const line of problems) console.error(line); console.error(`art ledger append-only: fail (${problems.length})`); process.exit(1); }
+    console.log("art ledger append-only: pass");
+    return;
+  }
   if (args.includes("--test")) {
     const result = selfTest();
     for (const line of result.lines) console.log(line);
