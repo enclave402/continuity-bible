@@ -7,7 +7,7 @@
   },
   "schema_version": 1,
   "repository": "continuity-bible",
-  "updated_at": "2026-11-08",
+  "updated_at": "2026-11-19",
   "docs": [
     {
       "doc_id": "tutorial-start-here",
@@ -657,6 +657,14 @@
       "triadic_leg": "diataxis",
       "diataxis_mode": "solve",
       "canonical_path": "docs/2-how-to/HOW-TO-RUN-AN-ART-LEDGER.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "how-to-gate-a-plan",
+      "title": "How to gate a plan",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "solve",
+      "canonical_path": "docs/2-how-to/HOW-TO-GATE-A-PLAN.md",
       "status": "active"
     },
     {

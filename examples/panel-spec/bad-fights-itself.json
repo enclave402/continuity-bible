@@ -1,0 +1,43 @@
+{
+  "_about": {
+    "what": "A spec that asks for signs and no text, two outfits, and a watch both worn and hidden.",
+    "why": "This is the shape of a real prompt that made drifted art. The check must fail it.",
+    "how": "test/check-panel-spec.test.mjs feeds this file to scripts/check-panel-spec.mjs and checks its exit code.",
+    "next": "Never edit this file to make a check pass. Fix the check or the scene data."
+  },
+  "schema_version": "panel-prompt-spec.v1",
+  "story": "example",
+  "scene_slug": "the-corner-in-the-rain",
+  "scene_cast": [
+    "sam-hayes"
+  ],
+  "assembled_negative_prompt": "smartwatch, round dial, words, letters, street signs",
+  "reference_attachments": [
+    {
+      "role": "identity",
+      "character": "sam-hayes",
+      "path": "docs/4-explanation/assets/before-after/sam-face-review.jpg"
+    },
+    {
+      "role": "style",
+      "path": "examples/story/art/main_the-porch.png"
+    },
+    {
+      "role": "prop",
+      "prop": "cracked-phone",
+      "path": "examples/story/art/main_the-text-sent-1.png"
+    }
+  ],
+  "rules": {
+    "no_text": true
+  },
+  "continuity": {
+    "characters": [
+      {
+        "id": "sam-hayes",
+        "wardrobe": "tailored wool coat, silk blouse, black heels, then boots in the rain"
+      }
+    ]
+  },
+  "assembled_positive_prompt": "Night, heavy rain. {{sam-hayes}} stands soaked on a street corner, the green street signs for both streets in frame above her, clutching her black jacket closed. {{sam-hayes}}: tailored wool coat, silk blouse, black heels, then boots in the rain. Vintage watch clearly visible on the left wrist. Watch on the left wrist, hidden. Draw no words, letters, numerals or timestamps."
+}

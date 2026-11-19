@@ -43,10 +43,20 @@ function walk(dir, filter = () => true) {
   return out;
 }
 
+/**
+ * The environment for a git call about another folder. A commit hook sets GIT_DIR and GIT_INDEX_FILE, and git then
+ * answers for the repo being committed instead of the folder named with -C or cwd. Dropping them asks the right repo.
+ */
+export function gitEnvFor() {
+  const env = { ...process.env };
+  for (const k of ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE", "GIT_PREFIX", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY"]) delete env[k];
+  return env;
+}
+
 /** The name of the repo a folder belongs to, even inside a worktree. */
 export function repoName(root) {
   try {
-    const common = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: root, encoding: "utf8" }).trim();
+    const common = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: root, encoding: "utf8", env: gitEnvFor() }).trim();
     return path.basename(path.dirname(common));
   } catch (error) {
     return path.basename(root);
@@ -263,9 +273,9 @@ async function buildChecks(root, ledgers, config) {
       // other repo, and git would answer for that parent instead of for relator-app.
       let onMain = "";
       try {
-        const top = execFileSync("git", ["-C", sibling, "rev-parse", "--show-toplevel"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+        const top = execFileSync("git", ["-C", sibling, "rev-parse", "--show-toplevel"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: gitEnvFor() }).trim();
         if (fs.realpathSync(top) === fs.realpathSync(sibling)) {
-          onMain = execFileSync("git", ["-C", sibling, "show", "origin/main:.gitlab-ci.yml"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+          onMain = execFileSync("git", ["-C", sibling, "show", "origin/main:.gitlab-ci.yml"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: gitEnvFor() });
         }
       } catch {
         onMain = "";

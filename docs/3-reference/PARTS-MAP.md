@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-256 parts. 195 explain themselves. The rest are in the baseline and get their header when next changed.
+264 parts. 203 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -57,6 +57,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/2-how-to/HOW-TO-CHECK-A-SIMULATED-PANEL.md](../2-how-to/HOW-TO-CHECK-A-SIMULATED-PANEL.md) | *no header yet (in the baseline)* |
 | [docs/2-how-to/HOW-TO-EMULATE-ART-STYLES-ACROSS-MODELS.md](../2-how-to/HOW-TO-EMULATE-ART-STYLES-ACROSS-MODELS.md) | A five-step guide to match an art style on any new picture tool. |
 | [docs/2-how-to/HOW-TO-ENFORCE-STORY-INVARIANTS-AND-AFFORDANCES.md](../2-how-to/HOW-TO-ENFORCE-STORY-INVARIANTS-AND-AFFORDANCES.md) | A guide to stopping four common AI story and art mistakes with rules. |
+| [docs/2-how-to/HOW-TO-GATE-A-PLAN.md](../2-how-to/HOW-TO-GATE-A-PLAN.md) | A short guide to turn a written plan into checks that fail until the work is real. |
 | [docs/2-how-to/HOW-TO-INGEST-RESEARCH.md](../2-how-to/HOW-TO-INGEST-RESEARCH.md) | The steps that turn a document you were handed into a card, a pack and checked findings. |
 | [docs/2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md](../2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md) | How to keep each character's clothes, props and marks the same from one picture to the next, with cards and a shot sheet. |
 | [docs/2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md](../2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md) | A guide to locking each lead's signature wardrobe so other characters stop wearing it. |
@@ -173,7 +174,9 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/check-art-ledger.mjs](../../scripts/check-art-ledger.mjs) | The art ledger check. It reads a ledger file and says if each plate row is valid. |
 | [scripts/check-docs.mjs](../../scripts/check-docs.mjs) | the docs registry gate. Every canonical document is registered, every registered path exists, front matter is present and consistent, and docs/README.md links each one. |
 | [scripts/check-panel-contract.mjs](../../scripts/check-panel-contract.mjs) | The panel contract check. It reads one chapter file and says which panels pass the rules. |
+| [scripts/check-panel-spec.mjs](../../scripts/check-panel-spec.mjs) | a check for one panel spec: the prompt, the cast, and the pictures sent with it. |
 | [scripts/check-pixel-readings.mjs](../../scripts/check-pixel-readings.mjs) | the pixel check for worn props, such as a watch that must sit on one wrist. It compares what models saw in the finished pictures with the character's prop record. |
+| [scripts/check-plan.mjs](../../scripts/check-plan.mjs) | a gate that runs each phase check of a plan, holds a shrink-only list of open items, and enforces done. |
 | [scripts/check-private.config.json](../../scripts/check-private.config.json) | the config for check-private.mjs, listing regex patterns for private data. |
 | [scripts/check-private.mjs](../../scripts/check-private.mjs) | A check that makes sure no private words or names appear in public files. |
 | [scripts/check-prop-continuity.mjs](../../scripts/check-prop-continuity.mjs) | *no header yet (in the baseline)* |
@@ -218,6 +221,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/mutate.mjs](../../scripts/mutate.mjs) | the gate that makes every change (a mutate) to a story: its scenes, its reading orders and its parked art. |
 | [scripts/names.mjs](../../scripts/names.mjs) | the code that turns name tokens like {{sam-hayes}} into the names in the registry. |
 | [scripts/new-character.mjs](../../scripts/new-character.mjs) | *no header yet (in the baseline)* |
+| [scripts/panel-spec-rules.config.json](../../scripts/panel-spec-rules.config.json) | The word lists the panel spec check (check-panel-spec.mjs) reads: text words, clothing layers, shown and hidden phrases, and negation sentences. |
 | [scripts/panel.mjs](../../scripts/panel.mjs) | *no header yet (in the baseline)* |
 | [scripts/parts-map.mjs](../../scripts/parts-map.mjs) | the tool that writes the parts map. The map lists every script, schema, data file and doc, each with its own "What this is" line. |
 | [scripts/plan-film.mjs](../../scripts/plan-film.mjs) | the guided way to fill the film fields of a shot sheet. Before each question it shows what the word means and a safe answer. |
@@ -261,15 +265,19 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 |---|---|
 | [test/affordance.test.mjs](../../test/affordance.test.mjs) | tests for the affordance gate, which checks that phones, screens and writing face the character. |
 | [test/anchor.test.mjs](../../test/anchor.test.mjs) | *no header yet (in the baseline)* |
+| [test/art-ledger-append.test.mjs](../../test/art-ledger-append.test.mjs) | the tests for the art ledger's append-only mode (check-art-ledger.mjs --base --head). |
 | [test/art-ledger.test.mjs](../../test/art-ledger.test.mjs) | Tests that a valid art ledger passes and a bad art ledger fails with a clear error. |
 | [test/art-manifest.test.mjs](../../test/art-manifest.test.mjs) | tests for scripts/art-manifest.mjs, the builder that writes an art list from an art manifest. |
 | [test/character-art-log.test.mjs](../../test/character-art-log.test.mjs) | tests for the character art log schema and its sample log. |
+| [test/check-panel-spec.test.mjs](../../test/check-panel-spec.test.mjs) | the tests for the panel spec check (scripts/check-panel-spec.mjs). |
+| [test/check-plan.test.mjs](../../test/check-plan.test.mjs) | the tests for the plan gate (scripts/check-plan.mjs). |
 | [test/check-private.test.mjs](../../test/check-private.test.mjs) | Tests for the private terms check and its linked worktree loader. |
 | [test/check-rules-on.test.mjs](../../test/check-rules-on.test.mjs) | the tests for scripts/check-rules-on.mjs, the check that keeps every story rule on. |
 | [test/climax-index.test.mjs](../../test/climax-index.test.mjs) | tests for the climax index schema and plates. |
 | [test/coherence.test.mjs](../../test/coherence.test.mjs) | *no header yet (in the baseline)* |
 | [test/compile-prop-index.test.mjs](../../test/compile-prop-index.test.mjs) | *no header yet (in the baseline)* |
 | [test/concept-links.test.mjs](../../test/concept-links.test.mjs) | *no header yet (in the baseline)* |
+| [test/continuity-gate-in-hook.test.mjs](../../test/continuity-gate-in-hook.test.mjs) | a test that the continuity gate gives the same answer inside a git commit hook as outside one. |
 | [test/continuity-gate.test.mjs](../../test/continuity-gate.test.mjs) | the test for the continuity gate. It runs the real command on a clean folder and a broken folder, then checks the gate list itself. |
 | [test/continuity.test.mjs](../../test/continuity.test.mjs) | *no header yet (in the baseline)* |
 | [test/customer-simulation-schema.test.mjs](../../test/customer-simulation-schema.test.mjs) | tests for schemas/customer-simulation.v1.schema.json, the shape of one simulated reader run. |

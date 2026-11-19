@@ -87,3 +87,11 @@ To see the built-in good and bad samples:
 ```bash
 node scripts/check-art-ledger.mjs --test
 ```
+
+To check that a change only adds tries, compare the old file with the new one:
+
+```bash
+node scripts/check-art-ledger.mjs --base old-ledger.json --head ledger.json
+```
+
+It fails when a past try is changed, a plate is removed, or a new try reuses an old picture's sha256. Run it in your commit hook with the last committed ledger as the base. A plan that gates its art work this way is in [How to gate a plan](HOW-TO-GATE-A-PLAN.md).

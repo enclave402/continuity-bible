@@ -1,0 +1,89 @@
+{
+  "_about": {
+    "what": "The word lists the panel spec check (check-panel-spec.mjs) reads: text words, clothing layers, shown and hidden phrases, and negation sentences.",
+    "why": "A prompt that asks for two things that cannot both be true makes drifted art. The lists live here, not in the code, so a story can extend them.",
+    "how": "Add a word to the right list. Layers are worn one over another (under, base, mid, outer), so one piece per layer is one outfit. Each entry is a plain word or phrase, matched as a whole word, case does not matter. \"Worn\" is not \"shown\": a worn prop may still be hidden.",
+    "next": "Run node --test test/check-panel-spec.test.mjs after a change."
+  },
+  "text_terms": [
+    "street sign",
+    "street signs",
+    "sign for",
+    "signs for",
+    "lettering",
+    "caption",
+    "logo",
+    "label",
+    "headline",
+    "written words"
+  ],
+  "no_text_markers": [
+    "draw no words",
+    "no words",
+    "no text",
+    "no lettering"
+  ],
+  "negation_sentence": "\\b(draw|show|render|include|add)\\s+no\\b|\\bwithout\\b|\\bnever\\b|\\bno (words|text|letters|lettering|signs)\\b",
+  "garment_layers": {
+    "outer": [
+      "jacket",
+      "coat",
+      "overcoat",
+      "blazer",
+      "parka",
+      "trench",
+      "raincoat"
+    ],
+    "mid": [
+      "sweater",
+      "cardigan",
+      "hoodie",
+      "pullover",
+      "jumper",
+      "vest"
+    ],
+    "base": [
+      "blouse",
+      "shirt",
+      "t-shirt",
+      "tee",
+      "top",
+      "turtleneck"
+    ],
+    "under": [
+      "camisole",
+      "tank top",
+      "undershirt"
+    ],
+    "dress": [
+      "dress",
+      "slip dress",
+      "gown"
+    ],
+    "shoes": [
+      "heels",
+      "boots",
+      "sneakers",
+      "flats",
+      "loafers",
+      "sandals",
+      "trainers",
+      "pumps"
+    ]
+  },
+  "shown_phrases": [
+    "visible on",
+    "on display",
+    "clearly visible",
+    "in plain view",
+    "catches the light on"
+  ],
+  "hidden_phrases": [
+    "hidden",
+    "out of sight",
+    "covered by",
+    "under her sleeve",
+    "under his sleeve",
+    "under their sleeve"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "_about": {
+    "what": "An example plan for the plan gate: two phases, each with a check command.",
+    "why": "It shows the plan file shape. One phase passes, one is open, so the gate has something to hold.",
+    "how": "node scripts/check-plan.mjs --plan examples/plan/plan.json --strict lists the open item. The open-items list is examples/plan/open-items.json.",
+    "next": "Copy this file into your repo and point each phase at a real check."
+  },
+  "baseline": "examples/plan/open-items.json",
+  "phases": {
+    "0": { "title": "Guards that hold now", "status": "open", "check": ["node", "examples/plan/phase-guards.mjs"] },
+    "1": { "title": "The tool is built", "status": "open", "check": ["node", "examples/plan/phase-build.mjs"] }
+  }
+}
