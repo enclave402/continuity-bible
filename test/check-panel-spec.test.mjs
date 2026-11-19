@@ -31,4 +31,10 @@ test("a missing picture file fails", () => {
   assert.match(checkSpec(s, rules).join("\n"), /not on disk/);
 });
 test("a ban sentence is not read as a request", () => assert.equal(withoutNegations("Rain. Draw no words or signs.", rules), "Rain."));
+test("layers worn one over another are one outfit, not two", () => assert.deepEqual(layersOf("camel wool coat, cream cashmere sweater, ivory camisole, ankle boots", rules), { outer: ["coat"], mid: ["sweater"], under: ["camisole"], shoes: ["boots"] }));
+test("a prop that is worn but hidden is not a contradiction", () => {
+  const s = spec("good");
+  s.assembled_positive_prompt = s.assembled_positive_prompt.replace("Her watch is hidden under her sleeve.", "A vintage watch is worn on the left wrist, hidden under her sleeve.");
+  assert.deepEqual(checkSpec(s, rules), []);
+});
 test("a longer garment name is not counted twice", () => assert.deepEqual(layersOf("an ivory slip dress", rules), { dress: ["slip dress"] }));
