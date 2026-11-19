@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/continuity-bible/blob/main/schemas/art-origin.v1.schema.json",
+  "title": "Art origin contract, version 1",
+  "description": "What this is: The art origin contract for an image run. Why it exists: When art engines swap or use forbidden cutouts, the look drifts. How to use it: Put this block in each story file and check it before a run. Next step: Add the forbidden redo paths for your tool.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_about", "schema_version", "engine", "forbidden_redo_paths"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The link or path to this schema."
+    },
+    "_about": {
+      "type": "object",
+      "description": "Four plain lines so a new reader knows what this file is.",
+      "additionalProperties": false,
+      "required": ["what", "why", "how", "next"],
+      "properties": {
+        "what": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What this file is, in one plain sentence."
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The problem this file fixes."
+        },
+        "how": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How a person or a script uses this file."
+        },
+        "next": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The one next step for a new reader."
+        }
+      }
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": ["art-origin.v1"],
+      "description": "The schema version name. Must be art-origin.v1."
+    },
+    "record": {
+      "type": "string",
+      "description": "The path to the story file that sets this origin."
+    },
+    "engine": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The name of the image tool, such as ChatGPT."
+    },
+    "engine_surface": {
+      "type": "string",
+      "description": "The web link or CLI where the tool runs."
+    },
+    "skill": {
+      "type": "string",
+      "description": "The skill folder or tool name used to make the art."
+    },
+    "skill_path": {
+      "type": "string",
+      "description": "The path to the skill file on disk."
+    },
+    "process": {
+      "type": "array",
+      "description": "The steps followed to make or redo a picture.",
+      "items": {
+        "type": "string",
+        "description": "One step in the picture run."
+      }
+    },
+    "forbidden_redo_paths": {
+      "type": "array",
+      "description": "The tools and paths that may not be used to fix art.",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "description": "One forbidden tool or edit path."
+      }
+    },
+    "acceptance_gate": {
+      "type": "string",
+      "description": "The command that tests whether a new picture passes."
+    }
+  }
+}

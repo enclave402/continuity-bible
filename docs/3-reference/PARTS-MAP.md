@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-264 parts. 214 explain themselves. The rest are in the baseline and get their header when next changed.
+269 parts. 219 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -138,6 +138,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md) | The decision to add film fields to the shot sheet and the registry. They cover the camera, timing, scale, color, light and timed text. |
 | [docs/4-explanation/decisions/ADR-010-film-fields-explain-themselves.md](../4-explanation/decisions/ADR-010-film-fields-explain-themselves.md) | Every film field explains itself. The help sits in the schema, in a guided mode, in every error and in a glossary with a sketch per word. |
 | [docs/4-explanation/decisions/ADR-011-no-off-switch-for-rules.md](../4-explanation/decisions/ADR-011-no-off-switch-for-rules.md) | The decision that three story rules are always on, and that an old miss is kept in a dated list whose count can only go down. |
+| [docs/4-explanation/OPERATING-CONSTITUTION.md](../4-explanation/OPERATING-CONSTITUTION.md) | The binding rules for code tools in this project. |
 | [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | The principles and rules that govern this public repository. |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | The SEO plan for this repo. It names one search term and the pages that must show it. |
 | [docs/continuity-canon/CONTINUITY-CANON.md](../continuity-canon/CONTINUITY-CANON.md) | the list of rules (invariants) that must stay true in continuity-bible and relator-app. |
@@ -151,6 +152,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | Part | What this is |
 |---|---|
 | [schemas/art-ledger.v1.schema.json](../../schemas/art-ledger.v1.schema.json) | The shape of an art run ledger, one row per plate. |
+| [schemas/art-origin.v1.schema.json](../../schemas/art-origin.v1.schema.json) | The art origin contract for an image run. |
 | [schemas/canon.schema.json](../../schemas/canon.schema.json) | The shape of the canon entries in canon/CANON.md, written as data. |
 | [schemas/character-art-log.v1.schema.json](../../schemas/character-art-log.v1.schema.json) | The shape of a character art log, one file per character with one row for each picture of them. |
 | [schemas/climax-index.schema.json](../../schemas/climax-index.schema.json) | The climax index schema for lead climax plates. |
@@ -158,6 +160,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [schemas/design-canon.v1.schema.json](../../schemas/design-canon.v1.schema.json) | The shape of a design canon, one entry for each design rule of a site. |
 | [schemas/narrative-semantic-contract.v1.schema.json](../../schemas/narrative-semantic-contract.v1.schema.json) | The narrative semantic contract schema for story scenes. |
 | [schemas/panel-contract.v1.schema.json](../../schemas/panel-contract.v1.schema.json) | The shape of one story chapter as panels, with one field for each job a panel does. |
+| [schemas/panel-prompt-spec.v1.schema.json](../../schemas/panel-prompt-spec.v1.schema.json) | The compiled panel prompt specification for an image run. |
 | [schemas/story-audit.v1.schema.json](../../schemas/story-audit.v1.schema.json) | A story review receipt with checkbox checks for each spread. |
 
 ## scripts/
@@ -191,6 +194,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/check.mjs](../../scripts/check.mjs) | *no header yet (in the baseline)* |
 | [scripts/cleanup_scratch.sh](../../scripts/cleanup_scratch.sh) | *no header yet (in the baseline)* |
 | [scripts/cleanup-context-scratch.mjs](../../scripts/cleanup-context-scratch.mjs) | *no header yet (in the baseline)* |
+| [scripts/compile-panel.mjs](../../scripts/compile-panel.mjs) | the tool that turns one story panel into a clear prompt for an art tool. |
 | [scripts/compile-prop-index.mjs](../../scripts/compile-prop-index.mjs) | *no header yet (in the baseline)* |
 | [scripts/compile-shot.mjs](../../scripts/compile-shot.mjs) | the tool that turns one shot of a shot sheet into the block of words you paste into a picture tool. |
 | [scripts/concept-links.mjs](../../scripts/concept-links.mjs) | a check that ties every doc to the concept pages. A concept page explains one term in plain words. |
@@ -275,6 +279,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/check-rules-on.test.mjs](../../test/check-rules-on.test.mjs) | the tests for scripts/check-rules-on.mjs, the check that keeps every story rule on. |
 | [test/climax-index.test.mjs](../../test/climax-index.test.mjs) | tests for the climax index schema and plates. |
 | [test/coherence.test.mjs](../../test/coherence.test.mjs) | tests for check-story-coherence.mjs to check scene coherence and wardrobe. |
+| [test/compile-panel.test.mjs](../../test/compile-panel.test.mjs) | tests for the panel compiler, schemas, and CLI tool. |
 | [test/compile-prop-index.test.mjs](../../test/compile-prop-index.test.mjs) | tests for compile-prop-index.mjs, checking prop index compilation. |
 | [test/concept-links.test.mjs](../../test/concept-links.test.mjs) | *no header yet (in the baseline)* |
 | [test/continuity-gate-in-hook.test.mjs](../../test/continuity-gate-in-hook.test.mjs) | a test that the continuity gate gives the same answer inside a git commit hook as outside one. |

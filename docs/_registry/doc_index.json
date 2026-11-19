@@ -146,6 +146,14 @@
       "status": "active"
     },
     {
+      "doc_id": "explain-operating-constitution",
+      "title": "Operating constitution",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/OPERATING-CONSTITUTION.md",
+      "status": "active"
+    },
+    {
       "doc_id": "explain-repository-norms",
       "title": "Repository norms",
       "triadic_leg": "diataxis",
