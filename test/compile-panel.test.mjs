@@ -8,6 +8,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { checkSpec } from "../scripts/check-panel-spec.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -54,31 +55,16 @@ test("assembleNegativePrompt deduplicates negative tokens across props and outfi
   assert.equal(neg, "circular watch, smartwatch, bare leg, origami crane, comic book");
 });
 
-test("assembleReferenceAttachments formats 3-slot conditioning bundle", () => {
+test("assembleReferenceAttachments writes the roles the panel spec check reads", () => {
   const attachments = assembleReferenceAttachments({
-    identityAnchors: ["references/sam_identity.png"],
-    atmosphereAnchors: ["references/style_master.png"],
+    identityAnchors: [{ character: "sam-hayes", path: "references/sam_identity.png" }],
+    styleAnchors: ["references/style_master.png"],
     propAnchors: ["references/props/watch_iso.png"]
   });
   assert.equal(attachments.length, 3);
-  assert.deepEqual(attachments[0], {
-    slot: "identity",
-    kind: "face_and_turnaround",
-    path: "references/sam_identity.png",
-    description: "Subject identity anchor"
-  });
-  assert.deepEqual(attachments[1], {
-    slot: "atmosphere",
-    kind: "lighting_and_palette",
-    path: "references/style_master.png",
-    description: "Atmosphere and style anchor"
-  });
-  assert.deepEqual(attachments[2], {
-    slot: "prop",
-    kind: "hero_prop_turnaround",
-    path: "references/props/watch_iso.png",
-    description: "Hero prop detail anchor"
-  });
+  assert.deepEqual(attachments[0], { role: "identity", character: "sam-hayes", kind: "face_and_turnaround", path: "references/sam_identity.png", description: "Subject identity anchor" });
+  assert.deepEqual(attachments[1], { role: "style", kind: "lighting_and_palette", path: "references/style_master.png", description: "Style and atmosphere anchor" });
+  assert.deepEqual(attachments[2], { role: "prop", kind: "hero_prop_turnaround", path: "references/props/watch_iso.png", description: "Hero prop detail anchor" });
 });
 
 test("compilePanel produces a valid panel prompt specification matching schemas", () => {
@@ -92,7 +78,7 @@ test("compilePanel produces a valid panel prompt specification matching schemas"
     atmosphere_anchor: "references/atmosphere_mercer.png",
     characters: [
       {
-        name: "Sam",
+        name: "{{jordan-lee}}",
         wardrobe: {
           outer: "tailored wool coat",
           top: "wine-colored silk blouse",
@@ -114,7 +100,7 @@ test("compilePanel produces a valid panel prompt specification matching schemas"
     ]
   };
 
-  const payload = compilePanel({ sceneData, root: ROOT });
+  const payload = compilePanel({ sceneData, root: ROOT, registry: path.join(ROOT, "character-registry.json") });
 
   // Schema validations
   assert.deepEqual(validate(SPEC_SCHEMA, payload), []);
@@ -145,4 +131,38 @@ test("compile-panel.mjs CLI fails with exit code 2 when --scene is missing", () 
     () => execFileSync("node", [cli], { encoding: "utf8" }),
     (error) => error.status === 2
   );
+});
+
+// The compiler and the panel spec check state one contract. These tests run one through the other.
+const RULES = JSON.parse(fs.readFileSync(path.join(ROOT, "scripts", "panel-spec-rules.config.json"), "utf8"));
+const cornerScene = (extra = {}) => ({
+  slug: "the-corner-in-the-rain",
+  story: "example",
+  visualDescription: "Night, heavy rain. {{jordan-lee}} stands alone on a street corner, a cracked phone held up close.",
+  prompt_suffix: "Draw no words, letters, numerals, or timestamps.",
+  style_anchor: "examples/story/art/main_the-porch.png",
+  characters: [{ name: "{{jordan-lee}}", wardrobe: { outer: "black jacket", base: "grey top", footwear: "boots" }, identity_anchor: "docs/4-explanation/assets/before-after/sam-face-review.jpg" }],
+  ...extra
+});
+
+test("a scene with its cast and anchors compiles to a spec the panel spec check passes", () => {
+  const spec = compilePanel({ sceneData: cornerScene(), root: ROOT, registry: path.join(ROOT, "character-registry.json") });
+  assert.deepEqual(validate(SPEC_SCHEMA, spec), []);
+  assert.deepEqual(spec.scene_cast, ["jordan-lee"]);
+  assert.equal(spec.rules.no_text, true);
+  assert.deepEqual(checkSpec(spec, RULES, ROOT), []);
+});
+
+test("the same scene with no style picture compiles to a spec the check fails", () => {
+  const spec = compilePanel({ sceneData: cornerScene({ style_anchor: undefined }), root: ROOT, registry: path.join(ROOT, "character-registry.json") });
+  assert.match(checkSpec(spec, RULES, ROOT).join("\n"), /no style picture/);
+});
+
+test("a label with no character card is an extra, not cast, and needs no face picture", () => {
+  const scene = cornerScene();
+  scene.characters.push({ name: "Bystander" });
+  const spec = compilePanel({ sceneData: scene, root: ROOT, registry: path.join(ROOT, "character-registry.json") });
+  assert.deepEqual(spec.scene_cast, ["jordan-lee"]);
+  assert.deepEqual(spec.scene_extras, ["Bystander"]);
+  assert.deepEqual(checkSpec(spec, RULES, ROOT), []);
 });

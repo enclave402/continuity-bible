@@ -24,7 +24,12 @@
       "type": "object",
       "description": "Four plain lines so a new reader knows what this file is.",
       "additionalProperties": false,
-      "required": ["what", "why", "how", "next"],
+      "required": [
+        "what",
+        "why",
+        "how",
+        "next"
+      ],
       "properties": {
         "what": {
           "type": "string",
@@ -50,7 +55,9 @@
     },
     "schema_version": {
       "type": "string",
-      "enum": ["panel-prompt-spec.v1"],
+      "enum": [
+        "panel-prompt-spec.v1"
+      ],
       "description": "The schema version name. Must be panel-prompt-spec.v1."
     },
     "story": {
@@ -86,38 +93,42 @@
     },
     "reference_attachments": {
       "type": "array",
-      "description": "The attached reference images following the 3-slot reference architecture (identity, atmosphere, prop).",
+      "description": "The pictures sent with the prompt: one identity picture per cast member, one style picture, and prop pictures. scripts/check-panel-spec.mjs reads this shape.",
       "items": {
-        "anyOf": [
-          {
+        "type": "object",
+        "description": "One reference picture.",
+        "required": [
+          "role",
+          "path"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "role": {
             "type": "string",
-            "description": "File path to one attached reference picture."
+            "enum": [
+              "identity",
+              "style",
+              "prop"
+            ],
+            "description": "What the picture holds: a face (identity), the look (style), or a prop."
           },
-          {
-            "type": "object",
-            "description": "One structured reference attachment entry.",
-            "required": ["path", "slot"],
-            "properties": {
-              "slot": {
-                "type": "string",
-                "enum": ["identity", "atmosphere", "prop", "master"],
-                "description": "Which conditioning slot this attachment fills: identity, atmosphere, prop, or master."
-              },
-              "kind": {
-                "type": "string",
-                "description": "The kind of reference picture, such as face, palette, or hero prop."
-              },
-              "path": {
-                "type": "string",
-                "description": "Path to the attachment on disk."
-              },
-              "description": {
-                "type": "string",
-                "description": "Plain description of what the anchor shows."
-              }
-            }
+          "character": {
+            "type": "string",
+            "description": "The registry id of the face, for an identity picture."
+          },
+          "kind": {
+            "type": "string",
+            "description": "The kind of reference picture, such as face, palette, or hero prop."
+          },
+          "path": {
+            "type": "string",
+            "description": "Path to the picture on disk."
+          },
+          "description": {
+            "type": "string",
+            "description": "Plain description of what the picture shows."
           }
-        ]
+        }
       }
     },
     "continuity": {
@@ -190,6 +201,18 @@
               "eyeline": {
                 "type": "string",
                 "description": "Eyeline direction."
+              },
+              "id": {
+                "type": "string",
+                "description": "The registry id of the character, or the label of an extra."
+              },
+              "wardrobe_layers": {
+                "type": "object",
+                "description": "The clothes by slot (outer, mid, base, footwear and so on), one piece per slot.",
+                "additionalProperties": {
+                  "type": "string",
+                  "description": "The piece worn in that slot."
+                }
               }
             }
           }
@@ -199,7 +222,10 @@
     "art_origin": {
       "type": "object",
       "description": "The art origin contract setting the engine and forbidden redo paths.",
-      "required": ["engine", "forbidden_redo_paths"],
+      "required": [
+        "engine",
+        "forbidden_redo_paths"
+      ],
       "properties": {
         "record": {
           "type": "string",
@@ -274,6 +300,32 @@
             "type": "string",
             "description": "One file path to attach."
           }
+        }
+      }
+    },
+    "scene_cast": {
+      "type": "array",
+      "description": "The registry ids of the characters with a fixed face in this scene.",
+      "items": {
+        "type": "string",
+        "description": "One registry id."
+      }
+    },
+    "scene_extras": {
+      "type": "array",
+      "description": "Walk-on roles with no fixed face: generic cards and labels with no card.",
+      "items": {
+        "type": "string",
+        "description": "One id or label."
+      }
+    },
+    "rules": {
+      "type": "object",
+      "description": "Rules the spec check applies to this prompt.",
+      "properties": {
+        "no_text": {
+          "type": "boolean",
+          "description": "True when the picture must hold no words, letters or numbers."
         }
       }
     }
