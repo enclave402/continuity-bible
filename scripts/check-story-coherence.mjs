@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+// What this is: check scene coherence and wardrobe ownership across story panels.
+// Why it exists: AI image generators have no memory and drift between scenes.
+// How to use it: node scripts/check-story-coherence.mjs [--registry <path>] [--edition <path>].
+// Next step: read findings to fix wardrobe or scene polarity issues.
 /**
  * scripts/check-story-coherence.mjs — Visual Coherence Issue-Classes Linter.
  *
@@ -101,9 +105,9 @@ export function checkWardrobe(scenes, edition) {
 
   // Known garments to track (declared in character-registry wardrobe props)
   const GARMENTS = [
-    { name: 'coat', ownerPattern: /theo|{{theo-vance}}/i, pattern: /\b(coat|overcoat|charcoal wool)\b/i },
-    { name: 'sweater', ownerPattern: /sam|{{sam-hayes}}/i, pattern: /\b(sweater|knit)\b/i },
-    { name: 'headphones', ownerPattern: /theo|{{theo-vance}}/i, pattern: /\b(headphones?)\b/i },
+    { name: 'coat', ownerPattern: /theo|{{morgan-chen}}/i, pattern: /\b(coat|overcoat|charcoal wool)\b/i },
+    { name: 'sweater', ownerPattern: /sam|{{alex-rivera}}/i, pattern: /\b(sweater|knit)\b/i },
+    { name: 'headphones', ownerPattern: /theo|{{morgan-chen}}/i, pattern: /\b(headphones?)\b/i },
   ];
 
   for (const g of GARMENTS) garmentState[g.name] = 'owner';
@@ -120,8 +124,8 @@ export function checkWardrobe(scenes, edition) {
     for (const g of GARMENTS) {
       if (!g.pattern.test(text)) continue;
       // Simple check: is coat on Sam?
-      const onSam = /(her|{{sam-hayes}}[^.]{0,40}(coat|overcoat|sweater))|((coat|overcoat|sweater)[^.]{0,30}(her|{{sam-hayes}}))/i;
-      const onTheo = /\b(his|{{theo-vance}}[^.]{0,40}(coat|overcoat|headphones))|((coat|overcoat|headphones)[^.]{0,30}(his|{{theo-vance}}))\b/i;
+      const onSam = /(her|{{alex-rivera}}[^.]{0,40}(coat|overcoat|sweater))|((coat|overcoat|sweater)[^.]{0,30}(her|{{alex-rivera}}))/i;
+      const onTheo = /\b(his|{{morgan-chen}}[^.]{0,40}(coat|overcoat|headphones))|((coat|overcoat|headphones)[^.]{0,30}(his|{{morgan-chen}}))\b/i;
 
       if (g.name === 'coat' && onSam.test(text) && !/placed|set|gave|handed|draped/.test(text)) {
         findings.push({ level: 'warn', slug, class: 'wardrobe',

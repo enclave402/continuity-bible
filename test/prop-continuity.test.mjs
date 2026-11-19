@@ -1,3 +1,7 @@
+// What this is: tests for prop side checks and prompt continuity.
+// Why it exists: a prop must stay on the same side on screen.
+// How to use it: run node --test test/prop-continuity.test.mjs.
+// Next step: add tests when you add prop rules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -23,10 +27,10 @@ test('projectLaterality computes correct 2D screen projections across all camera
 test('validatePropLateralityRegistry validates compliant Karpathian prop schemas', () => {
   const validRegistry = {
     characters: {
-      "sam-hayes": {
+      "alex-rivera": {
         props: [
           {
-            item_id: "sam-watch",
+            item_id: "alex-watch",
             name: "Tonneau watch",
             worn_on: "LEFT_WRIST_ONLY",
             intrinsic_laterality: "ANATOMICAL_LEFT_WRIST",
@@ -50,10 +54,10 @@ test('validatePropLateralityRegistry validates compliant Karpathian prop schemas
 test('validatePropLateralityRegistry rejects missing intrinsic_laterality or inverted projection rules', () => {
   const invalidRegistry = {
     characters: {
-      "theo-vance": {
+      "morgan-chen": {
         props: [
           {
-            item_id: "theo-watch",
+            item_id: "morgan-watch",
             name: "Tank watch",
             worn_on: "LEFT_WRIST_ONLY"
             // Missing intrinsic_laterality and screen_projection_rules
@@ -82,13 +86,13 @@ test('validatePropLateralityRegistry rejects missing intrinsic_laterality or inv
 
 test('lintPromptLaterality detects unprojected ambiguous prompts and passes disambiguated prompts', () => {
   // Ambiguous prompt: mixes screen split "Left:" with anatomical "left wrist" without projection
-  const ambiguousPrompt = "Split macro plate. Left: Theo's left wrist checks the stepped tank watch. Right: Sam's phone glows.";
+  const ambiguousPrompt = "Split macro plate. Left: Morgan's left wrist checks the stepped tank watch. Right: Alex's phone glows.";
   const badResult = lintPromptLaterality(ambiguousPrompt);
   assert.equal(badResult.valid, false);
   assert.match(badResult.errors[0], /Ambiguous Laterality Conflation/i);
 
   // Disambiguated prompt: explicitly defines camera facing and screen side
-  const clearPrompt = "Split macro plate. Screen-left plate: Theo faces camera; his own left wrist appears on screen-right checking the watch.";
+  const clearPrompt = "Split macro plate. Screen-left plate: Morgan faces camera; his own left wrist appears on screen-right checking the watch.";
   const goodResult = lintPromptLaterality(clearPrompt);
   assert.equal(goodResult.valid, true);
 });

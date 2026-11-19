@@ -13,7 +13,7 @@ import path from "node:path";
 import { validate } from "../scripts/lib.mjs";
 
 const schema = JSON.parse(fs.readFileSync(path.resolve("schemas/character-art-log.v1.schema.json"), "utf8"));
-const samplePath = path.resolve("examples/character-art-log/theo-vance.json");
+const samplePath = path.resolve("examples/character-art-log/morgan-chen.json");
 const sample = () => JSON.parse(fs.readFileSync(samplePath, "utf8"));
 
 test("the sample art log fits the schema", () => {
@@ -76,6 +76,6 @@ test("a date not written as YYYY-MM-DD is refused", () => {
 
 test("a character key that is not a registry token is refused", () => {
   const log = sample();
-  log.character = "{{theo-vance}}";
+  log.character = "{{morgan-chen}}";
   assert.notDeepEqual(validate(schema, log), []);
 });

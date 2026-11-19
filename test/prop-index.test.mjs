@@ -1,7 +1,7 @@
-// Inverted prop index, version 1: the schema (scripts/prop-index.v1.schema.json) read through the
-// repository's own zero-dependency validator, then the two things a schema cannot say on its own:
-// chirality (the side a prop is worn on never flips) and the bijection between the scene matrix and
-// each prop's timeline (every scene counted once, the counts add up).
+// What this is: tests for the prop index schema and chirality checks.
+// Why it exists: prop wear side must never flip across scenes in the index.
+// How to use it: run node --test test/prop-index.test.mjs.
+// Next step: add test cases when adding prop index schema constraints.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -89,9 +89,9 @@ function fixture() {
     version: 1,
     generated_at: "2026-10-21T12:00:00-04:00",
     props: {
-      "sam-watch": {
-        item_id: "sam-watch",
-        character: "sam-hayes",
+      "alex-watch": {
+        item_id: "alex-watch",
+        character: "alex-rivera",
         geometry: "tonneau case, leather strap",
         worn_on: "LEFT_WRIST_ONLY",
         intrinsic_laterality: "ANATOMICAL_LEFT_WRIST",
@@ -120,7 +120,7 @@ test("schema: a representative inverted prop index is valid and holds its invari
 test("schema: an empty props map and a prop with no scenes are valid", () => {
   assert.deepEqual(validate(schema, { version: 1, props: {} }), []);
   const index = fixture();
-  Object.assign(index.props["sam-watch"], { total_scenes: 0, worn_count: 0, removed_count: 0, timeline: [] });
+  Object.assign(index.props["alex-watch"], { total_scenes: 0, worn_count: 0, removed_count: 0, timeline: [] });
   assert.deepEqual(validate(schema, index), []);
   assert.deepEqual(propIndexProblems(index), []);
 });
@@ -134,8 +134,8 @@ test("schema: the draft and the top-level contract are as specified", () => {
 for (const field of ["item_id", "timeline", "worn_count"]) {
   test(`schema: a prop missing ${field} fails`, () => {
     const index = fixture();
-    delete index.props["sam-watch"][field];
-    assert.deepEqual(validate(schema, index), [`$.props.sam-watch: missing ${field}`]);
+    delete index.props["alex-watch"][field];
+    assert.deepEqual(validate(schema, index), [`$.props.alex-watch: missing ${field}`]);
   });
 }
 
@@ -146,21 +146,21 @@ test("schema: an index missing version or props fails", () => {
 
 test("schema: a timeline entry missing presence fails", () => {
   const index = fixture();
-  delete index.props["sam-watch"].timeline[0].presence;
-  assert.deepEqual(validate(schema, index), ["$.props.sam-watch.timeline[0]: missing presence"]);
+  delete index.props["alex-watch"].timeline[0].presence;
+  assert.deepEqual(validate(schema, index), ["$.props.alex-watch.timeline[0]: missing presence"]);
 });
 
 test("schema: enum violations fail", () => {
   const cases = [
-    [(p) => { p.worn_on = "ANKLE"; }, "$.props.sam-watch.worn_on: must be one of"],
-    [(p) => { p.intrinsic_laterality = "LEFT"; }, "$.props.sam-watch.intrinsic_laterality: must be one of"],
-    [(p) => { p.screen_projection_rules.facing_camera = "SCREEN_CENTER"; }, "$.props.sam-watch.screen_projection_rules.facing_camera: must be one of"],
-    [(p) => { p.timeline[0].presence = "missing"; }, "$.props.sam-watch.timeline[0].presence: must be one of"],
-    [(p) => { p.timeline[0].side = "LEFT"; }, "$.props.sam-watch.timeline[0].side: must be one of"],
+    [(p) => { p.worn_on = "ANKLE"; }, "$.props.alex-watch.worn_on: must be one of"],
+    [(p) => { p.intrinsic_laterality = "LEFT"; }, "$.props.alex-watch.intrinsic_laterality: must be one of"],
+    [(p) => { p.screen_projection_rules.facing_camera = "SCREEN_CENTER"; }, "$.props.alex-watch.screen_projection_rules.facing_camera: must be one of"],
+    [(p) => { p.timeline[0].presence = "missing"; }, "$.props.alex-watch.timeline[0].presence: must be one of"],
+    [(p) => { p.timeline[0].side = "LEFT"; }, "$.props.alex-watch.timeline[0].side: must be one of"],
   ];
   for (const [mutate, prefix] of cases) {
     const index = fixture();
-    mutate(index.props["sam-watch"]);
+    mutate(index.props["alex-watch"]);
     const problems = validate(schema, index);
     assert.equal(problems.length, 1, problems.join("; "));
     assert.ok(problems[0].startsWith(prefix), problems[0]);
@@ -171,11 +171,11 @@ test("schema: types, minimums and unknown fields fail", () => {
   const cases = [
     [(i) => { i.version = 0; }, "$.version: below 1"],
     [(i) => { i.version = "1"; }, "$.version: expected integer, got string"],
-    [(i) => { i.props["sam-watch"].worn_count = -1; }, "$.props.sam-watch.worn_count: below 0"],
-    [(i) => { i.props["sam-watch"].timeline[0].spread_number = 0; }, "$.props.sam-watch.timeline[0].spread_number: below 1"],
-    [(i) => { i.props["sam-watch"].exempt_count = 1; }, "$.props.sam-watch: unknown field exempt_count"],
-    [(i) => { i.props["sam-watch"].timeline[0].colour = "red"; }, "$.props.sam-watch.timeline[0]: unknown field colour"],
-    [(i) => { i.props["sam-watch"].screen_projection_rules.profile = "SCREEN_LEFT"; }, "$.props.sam-watch.screen_projection_rules: unknown field profile"],
+    [(i) => { i.props["alex-watch"].worn_count = -1; }, "$.props.alex-watch.worn_count: below 0"],
+    [(i) => { i.props["alex-watch"].timeline[0].spread_number = 0; }, "$.props.alex-watch.timeline[0].spread_number: below 1"],
+    [(i) => { i.props["alex-watch"].exempt_count = 1; }, "$.props.alex-watch: unknown field exempt_count"],
+    [(i) => { i.props["alex-watch"].timeline[0].colour = "red"; }, "$.props.alex-watch.timeline[0]: unknown field colour"],
+    [(i) => { i.props["alex-watch"].screen_projection_rules.profile = "SCREEN_LEFT"; }, "$.props.alex-watch.screen_projection_rules: unknown field profile"],
     [(i) => { i.extra = true; }, "$: unknown field extra"],
   ];
   for (const [mutate, expected] of cases) {
@@ -187,42 +187,42 @@ test("schema: types, minimums and unknown fields fail", () => {
 
 test("chirality: a left-wrist prop worn on the right in a scene is rejected", () => {
   const index = fixture();
-  index.props["sam-watch"].timeline[0].side = "right";
+  index.props["alex-watch"].timeline[0].side = "right";
   assert.deepEqual(validate(schema, index), [], "the schema alone cannot see a flip");
   assert.deepEqual(propIndexProblems(index), [
-    "props.sam-watch.timeline[0] (the-porch): chirality flip, worn on the right but the prop is LEFT_WRIST_ONLY",
+    "props.alex-watch.timeline[0] (the-porch): chirality flip, worn on the right but the prop is LEFT_WRIST_ONLY",
   ]);
 });
 
 test("chirality: worn_on and intrinsic_laterality on opposite sides are rejected", () => {
   const index = fixture();
-  const prop = index.props["sam-watch"];
+  const prop = index.props["alex-watch"];
   prop.intrinsic_laterality = "ANATOMICAL_RIGHT_WRIST";
   prop.screen_projection_rules = { facing_camera: "SCREEN_LEFT", back_to_camera: "SCREEN_RIGHT" };
   const problems = propIndexProblems(index);
-  assert.ok(problems.includes("props.sam-watch: worn_on LEFT_WRIST_ONLY but intrinsic_laterality ANATOMICAL_RIGHT_WRIST"), problems.join("\n"));
+  assert.ok(problems.includes("props.alex-watch: worn_on LEFT_WRIST_ONLY but intrinsic_laterality ANATOMICAL_RIGHT_WRIST"), problems.join("\n"));
 });
 
 test("chirality: projection rules that mirror the wrong way are rejected", () => {
   const index = fixture();
-  index.props["sam-watch"].screen_projection_rules = { facing_camera: "SCREEN_LEFT", back_to_camera: "SCREEN_RIGHT" };
+  index.props["alex-watch"].screen_projection_rules = { facing_camera: "SCREEN_LEFT", back_to_camera: "SCREEN_RIGHT" };
   assert.deepEqual(propIndexProblems(index), [
-    "props.sam-watch.screen_projection_rules.facing_camera: SCREEN_LEFT, expected SCREEN_RIGHT",
-    "props.sam-watch.screen_projection_rules.back_to_camera: SCREEN_RIGHT, expected SCREEN_LEFT",
+    "props.alex-watch.screen_projection_rules.facing_camera: SCREEN_LEFT, expected SCREEN_RIGHT",
+    "props.alex-watch.screen_projection_rules.back_to_camera: SCREEN_RIGHT, expected SCREEN_LEFT",
   ]);
 });
 
 test("chirality: a scene's projected screen side must follow its camera facing", () => {
   const index = fixture();
-  index.props["sam-watch"].timeline[1].projected_screen_side = "SCREEN_RIGHT";
+  index.props["alex-watch"].timeline[1].projected_screen_side = "SCREEN_RIGHT";
   assert.deepEqual(propIndexProblems(index), [
-    "props.sam-watch.timeline[1] (read-at-1152): projected_screen_side SCREEN_RIGHT, expected SCREEN_LEFT for back_to_camera",
+    "props.alex-watch.timeline[1] (read-at-1152): projected_screen_side SCREEN_RIGHT, expected SCREEN_LEFT for back_to_camera",
   ]);
 });
 
 test("chirality: a right-wrist prop projects as the mirror of a left-wrist one", () => {
   const index = fixture();
-  const prop = index.props["sam-watch"];
+  const prop = index.props["alex-watch"];
   prop.worn_on = "RIGHT_WRIST_ONLY";
   prop.intrinsic_laterality = "ANATOMICAL_RIGHT_WRIST";
   prop.screen_projection_rules = { facing_camera: "SCREEN_LEFT", back_to_camera: "SCREEN_RIGHT" };
@@ -234,7 +234,7 @@ test("chirality: a right-wrist prop projects as the mirror of a left-wrist one",
 
 test("chirality: side is not checked for a prop with no laterality or a scene where it is not worn", () => {
   const index = fixture();
-  const prop = index.props["sam-watch"];
+  const prop = index.props["alex-watch"];
   prop.timeline[3].side = "right"; // removed: the side it was not worn on says nothing
   assert.deepEqual(propIndexProblems(index), []);
   Object.assign(prop, { worn_on: "NECK", intrinsic_laterality: "NONE" });
@@ -244,38 +244,38 @@ test("chirality: side is not checked for a prop with no laterality or a scene wh
 
 test("invariant: total_scenes === worn_count + removed_count + exempt count", () => {
   const index = fixture();
-  const prop = index.props["sam-watch"];
+  const prop = index.props["alex-watch"];
   const exempt = prop.timeline.filter((e) => e.presence === "exempt").length;
   assert.equal(prop.total_scenes, prop.worn_count + prop.removed_count + exempt);
 
   prop.total_scenes = 4;
   assert.deepEqual(propIndexProblems(index), [
-    "props.sam-watch: total_scenes 4 but the timeline holds 5",
-    "props.sam-watch: total_scenes 4 is not worn 3 + removed 1 + exempt 1",
+    "props.alex-watch: total_scenes 4 but the timeline holds 5",
+    "props.alex-watch: total_scenes 4 is not worn 3 + removed 1 + exempt 1",
   ]);
 });
 
 test("bijection: counts that disagree with the timeline are rejected", () => {
   const index = fixture();
-  index.props["sam-watch"].worn_count = 4;
-  index.props["sam-watch"].removed_count = 0;
+  index.props["alex-watch"].worn_count = 4;
+  index.props["alex-watch"].removed_count = 0;
   assert.deepEqual(propIndexProblems(index), [
-    "props.sam-watch: worn_count 4 but 3 worn",
-    "props.sam-watch: removed_count 0 but 1 removed",
+    "props.alex-watch: worn_count 4 but 3 worn",
+    "props.alex-watch: removed_count 0 but 1 removed",
   ]);
 });
 
 test("bijection: a scene listed twice in one prop's timeline is rejected", () => {
   const index = fixture();
-  const prop = index.props["sam-watch"];
+  const prop = index.props["alex-watch"];
   prop.timeline[4] = { ...prop.timeline[0], spread_number: 5 };
   const problems = propIndexProblems(index);
-  assert.ok(problems.includes("props.sam-watch.timeline[4] (the-porch): scene listed twice"), problems.join("\n"));
+  assert.ok(problems.includes("props.alex-watch.timeline[4] (the-porch): scene listed twice"), problems.join("\n"));
 });
 
 test("bijection: a prop keyed by an id other than its item_id is rejected", () => {
   const index = fixture();
-  index.props["other-watch"] = index.props["sam-watch"];
-  delete index.props["sam-watch"];
-  assert.deepEqual(propIndexProblems(index), ['props.other-watch: keyed by "other-watch" but item_id is "sam-watch"']);
+  index.props["other-watch"] = index.props["alex-watch"];
+  delete index.props["alex-watch"];
+  assert.deepEqual(propIndexProblems(index), ['props.other-watch: keyed by "other-watch" but item_id is "alex-watch"']);
 });

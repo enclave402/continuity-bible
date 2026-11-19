@@ -21,9 +21,9 @@ test("a spec that fights itself fails on text, outfits and the hidden prop", () 
   assert.match(p, /two outer pieces/);
   assert.match(p, /both shown .* and hidden/);
 });
-test("no identity picture fails", () => assert.match(problems("bad-no-identity").join("\n"), /no identity picture for sam-hayes/));
+test("no identity picture fails", () => assert.match(problems("bad-no-identity").join("\n"), /no identity picture for alex-rivera/));
 test("no style picture fails", () => assert.match(problems("bad-no-style").join("\n"), /no style picture/));
-test("a character outside the scene cast fails", () => assert.match(problems("bad-wrong-cast").join("\n"), /theo-vance is in the prompt but not in the scene's cast/));
+test("a character outside the scene cast fails", () => assert.match(problems("bad-wrong-cast").join("\n"), /morgan-chen is in the prompt but not in the scene's cast/));
 test("a banned word asked for fails", () => assert.match(problems("bad-banned-word-asked").join("\n"), /asks for words it also bans \("smartwatch"\)/));
 test("a missing picture file fails", () => {
   const s = spec("good");
@@ -56,6 +56,6 @@ test("two pieces in two clothing slots are layering", () => {
 test("two shoes in one clothing slot fail", () => {
   const s = spec("good");
   s.continuity.characters[0].wardrobe_layers = { footwear: "black heels, then boots in the rain" };
-  assert.match(checkSpec(s, rules).join(), /sam-hayes's footwear names two shoes pieces/);
+  assert.match(checkSpec(s, rules).join(), /alex-rivera's footwear names two shoes pieces/);
 });
 test("a longer garment name is not counted twice", () => assert.deepEqual(layersOf("an ivory slip dress", rules), { dress: ["slip dress"] }));

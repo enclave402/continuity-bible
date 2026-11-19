@@ -1,5 +1,5 @@
 /**
- * What this is: tests for pronoun tokens such as {{sam-hayes:subject}}, which names.mjs fills from the registry.
+ * What this is: tests for pronoun tokens such as {{alex-rivera:subject}}, which names.mjs fills from the registry.
  * Why it exists: a story must never guess a pronoun. The words come from the character's entry, or the build stops.
  * How to use it: node --test test/pronoun-tokens.test.mjs
  * Next step: if you add a pronoun slot to PRONOUN_SLOTS in scripts/names.mjs, add its case here first.

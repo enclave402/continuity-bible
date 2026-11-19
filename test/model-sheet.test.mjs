@@ -34,7 +34,7 @@ const sheet = () => ({
 const pronouns = { subject: "she", object: "her", possessive: "her", source: "examples/sample-scene.md" };
 function run(plant) {
   const dir = copyRepo();
-  editJson(dir, "character-registry.json", (r) => plant(r.characters["sam-hayes"], r));
+  editJson(dir, "character-registry.json", (r) => plant(r.characters["alex-rivera"], r));
   const r = check(dir);
   fs.rmSync(dir, { recursive: true, force: true });
   return r;
@@ -49,7 +49,7 @@ test("a full model sheet with sourced pronouns passes and is complete", () => {
 test("a model sheet missing a field fails the schema", () => {
   const r = run((e) => { e.model_sheet = sheet(); delete e.model_sheet.hair; e.pronouns = pronouns; });
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /sam-hayes.*model_sheet.*missing hair/);
+  assert.match(r.stderr, /alex-rivera.*model_sheet.*missing hair/);
 });
 
 test("an empty fact list fails: write the facts or the word unknown", () => {
@@ -61,14 +61,14 @@ test("an empty fact list fails: write the facts or the word unknown", () => {
 test("a mood word is not checkable and fails with the word named", () => {
   const r = run((e) => { e.model_sheet = { ...sheet(), face: ["oval face", "a confident smirk"] }; e.pronouns = pronouns; });
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /sam-hayes\.model_sheet\.face\[1\] says "confident", which a vision model cannot see/);
+  assert.match(r.stderr, /alex-rivera\.model_sheet\.face\[1\] says "confident", which a vision model cannot see/);
 });
 
 test("a written-out name fails; the {{id}} token passes", () => {
-  const bad = run((e) => { e.model_sheet = { ...sheet(), never: ["Theo's grey hoodie"] }; e.pronouns = pronouns; });
+  const bad = run((e) => { e.model_sheet = { ...sheet(), never: ["Morgan's grey hoodie"] }; e.pronouns = pronouns; });
   assert.equal(bad.status, 1);
-  assert.match(bad.stderr, /sam-hayes\.model_sheet\.never\[0\] names "Theo"\. Fix: write the \{\{id\}\} token/);
-  const good = run((e) => { e.model_sheet = { ...sheet(), never: ["{{theo-vance}}'s grey hoodie"] }; e.pronouns = pronouns; });
+  assert.match(bad.stderr, /alex-rivera\.model_sheet\.never\[0\] names "Morgan"\. Fix: write the \{\{id\}\} token/);
+  const good = run((e) => { e.model_sheet = { ...sheet(), never: ["{{morgan-chen}}'s grey hoodie"] }; e.pronouns = pronouns; });
   assert.equal(good.status, 0, good.stderr);
 });
 
@@ -89,7 +89,7 @@ test("pronouns: a missing slot or a missing source fails; a sheet without pronou
   assert.match(noObject.stderr, /pronouns/);
   const badSource = run((e) => { e.pronouns = { ...pronouns, source: "docs/no-such-file.md" }; });
   assert.equal(badSource.status, 1);
-  assert.match(badSource.stderr, /sam-hayes\.pronouns\.source docs\/no-such-file\.md does not exist/);
+  assert.match(badSource.stderr, /alex-rivera\.pronouns\.source docs\/no-such-file\.md does not exist/);
   const none = run((e) => { e.model_sheet = sheet(); });
   assert.equal(none.status, 1);
   assert.match(none.stderr, /has a model_sheet but no pronouns/);

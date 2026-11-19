@@ -1,6 +1,7 @@
-/**
- * test/coherence.test.mjs — Unit tests for check-story-coherence.mjs.
- */
+// What this is: tests for check-story-coherence.mjs to check scene coherence and wardrobe.
+// Why it exists: drift in story scenes must be caught fast.
+// How to use it: run node --test test/coherence.test.mjs.
+// Next step: add tests here when new coherence checks are added.
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { checkScene, checkWardrobe, checkStoryCoherence } from '../scripts/check-story-coherence.mjs';
@@ -10,7 +11,7 @@ describe('checkScene — environmental polarity', () => {
     const scene = {
       environment_polarity: 'indoor',
       visualDescription: 'A candlelit trattoria with wine glasses on a wooden table.',
-      visualGroundTruth: 'Theo and Sam at a candlelit table inside a restaurant.'
+      visualGroundTruth: 'Morgan and Alex at a candlelit table inside a restaurant.'
     };
     const findings = checkScene('test-scene', scene);
     const polarityFindings = findings.filter(f => f.class === 'polarity');
@@ -20,7 +21,7 @@ describe('checkScene — environmental polarity', () => {
   it('fails when indoor scene has outdoor visualDescription', () => {
     const scene = {
       environment_polarity: 'indoor',
-      visualDescription: 'Theo holding an umbrella on a wet sidewalk at night.',
+      visualDescription: 'Morgan holding an umbrella on a wet sidewalk at night.',
       visualGroundTruth: 'Interior of a restaurant.'
     };
     const findings = checkScene('rainy-indoor', scene);
@@ -31,7 +32,7 @@ describe('checkScene — environmental polarity', () => {
   it('fails when outdoor scene has indoor visualDescription', () => {
     const scene = {
       environment_polarity: 'outdoor',
-      visualDescription: 'Sam leaning against a booth in a candlelit café.',
+      visualDescription: 'Alex leaning against a booth in a candlelit café.',
     };
     const findings = checkScene('outdoor-cafe', scene);
     const fail = findings.find(f => f.class === 'polarity' && f.level === 'fail');
@@ -83,7 +84,7 @@ describe('checkScene — precipitation', () => {
 describe('checkScene — screen affordance', () => {
   it('warns when phone content exists without screen_affordance', () => {
     const scene = {
-      visualDescription: 'Sam staring at her glowing phone screen.',
+      visualDescription: 'Alex staring at her glowing phone screen.',
       paragraphs: ['She read the iMessage thread twice.']
     };
     const findings = checkScene('unguarded-phone', scene);
@@ -93,7 +94,7 @@ describe('checkScene — screen affordance', () => {
 
   it('passes when screen_affordance is declared', () => {
     const scene = {
-      visualDescription: 'Sam staring at her glowing phone screen.',
+      visualDescription: 'Alex staring at her glowing phone screen.',
       screen_affordance: {
         device: 'iPhone',
         sub_surface: 'matte screen protector',
@@ -118,15 +119,15 @@ describe('checkScene — screen affordance', () => {
 });
 
 describe('checkWardrobe — coat transfer', () => {
-  it('warns when coat appears on Sam without a transfer verb', () => {
+  it('warns when coat appears on Alex without a transfer verb', () => {
     const scenes = {
       'before': {
-        visualDescription: '{{theo-vance}} wearing his charcoal wool coat.',
-        visualGroundTruth: '{{theo-vance}} in a coat.'
+        visualDescription: '{{morgan-chen}} wearing his charcoal wool coat.',
+        visualGroundTruth: '{{morgan-chen}} in a coat.'
       },
       'after': {
-        visualDescription: '{{sam-hayes}} wearing the charcoal wool coat.',
-        visualGroundTruth: '{{sam-hayes}} in the coat.'
+        visualDescription: '{{alex-rivera}} wearing the charcoal wool coat.',
+        visualGroundTruth: '{{alex-rivera}} in the coat.'
       }
     };
     const edition = {
@@ -137,13 +138,13 @@ describe('checkWardrobe — coat transfer', () => {
     assert.ok(warn, 'should warn when coat moves to non-owner without transfer verb');
   });
 
-  it('passes when coat is placed on Sam with a transfer verb', () => {
+  it('passes when coat is placed on Alex with a transfer verb', () => {
     const scenes = {
       'before': {
-        visualDescription: 'Theo wearing his charcoal wool coat.',
+        visualDescription: 'Morgan wearing his charcoal wool coat.',
       },
       'after': {
-        visualDescription: 'Theo placed his coat on her shoulders.',
+        visualDescription: 'Morgan placed his coat on her shoulders.',
         paragraphs: ['He draped the heavy wool over her.']
       }
     };

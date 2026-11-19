@@ -1,4 +1,7 @@
-// Run from the repo root: npm test. Continuity cards and the shot sheet: the example compiles; every planted problem is named.
+// What this is: tests for visual continuity between shots and scene cards.
+// Why it exists: continuity problems must fail before rendering panels.
+// How to use it: run node --test test/continuity.test.mjs.
+// Next step: add test cases when new continuity checks are added.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -70,31 +73,31 @@ test("the block puts the character first, builds AVOID from props and the declar
 test("a wardrobe change without a reason fails", () => {
   const r = planted((dir) => editJson(dir, SHEET, (j) => { delete kitchen(j).shots[0].changes[0].reason; }));
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /shot-sheet\.json: 14-read-at-1152: shot 14a: changes\[0\]: the change for Sam has no reason\. Fix: add "reason"/);
+  assert.match(r.stderr, /shot-sheet\.json: 14-read-at-1152: shot 14a: changes\[0\]: the change for Alex has no reason\. Fix: add "reason"/);
 });
 
 test("a prop in a character's hand that the card does not give them fails", () => {
   const r = planted((dir) => editJson(dir, SHEET, (j) => { kitchen(j).shots[0].characters[1].holding = ["cracked-phone"]; }));
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /shot 14a: Chloe holds "cracked-phone", which the card for day-1 does not give Chloe and no earlier change handed over\. Fix: add "cracked-phone" to cards\.chloe-jenkins\.day-1\.carries/);
+  assert.match(r.stderr, /shot 14a: Jordan holds "cracked-phone", which the card for day-1 does not give Jordan and no earlier change handed over\. Fix: add "cracked-phone" to cards\.jordan-lee\.day-1\.carries/);
 });
 
 test("after a hand-over the giver no longer holds the prop, in the same shot", () => {
   const r = planted((dir) => editJson(dir, SHEET, (j) => { kitchen(j).shots[2].characters[1].holding = ["cracked-phone"]; }));
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /shot 14c: Sam holds "cracked-phone", which the card for day-1 does not give Sam and no earlier change handed over/);
+  assert.match(r.stderr, /shot 14c: Alex holds "cracked-phone", which the card for day-1 does not give Alex and no earlier change handed over/);
 });
 
 test("a character in a shot with no card for the story day fails: there is nothing to carry", () => {
-  const r = planted((dir) => editJson(dir, CARDS, (j) => { delete j.cards["chloe-jenkins"]; }));
+  const r = planted((dir) => editJson(dir, CARDS, (j) => { delete j.cards["jordan-lee"]; }));
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /13-the-porch: shot 13a: Chloe is in this shot but has no continuity card for day-1\. Fix: add cards\.chloe-jenkins\.day-1 to examples\/continuity\/cards\.json \(wardrobe, hair at least\)/);
+  assert.match(r.stderr, /13-the-porch: shot 13a: Jordan is in this shot but has no continuity card for day-1\. Fix: add cards\.jordan-lee\.day-1 to examples\/continuity\/cards\.json \(wardrobe, hair at least\)/);
 });
 
 test("a card missing a required field fails, naming it", () => {
-  const r = planted((dir) => editJson(dir, CARDS, (j) => { delete j.cards["theo-vance"]["day-1"].hair; }));
+  const r = planted((dir) => editJson(dir, CARDS, (j) => { delete j.cards["morgan-chen"]["day-1"].hair; }));
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /cards\.json: cards\.theo-vance\.day-1: missing hair\. Fix: write Theo's hair at the start of day-1/);
+  assert.match(r.stderr, /cards\.json: cards\.morgan-chen\.day-1: missing hair\. Fix: write Morgan's hair at the start of day-1/);
 });
 
 test("exclusive markers: a shot in the kitchen may not describe the workshop", () => {
@@ -116,19 +119,19 @@ test("a scene header missing a required field, or naming an unknown day or place
 });
 
 test("carries and holding take prop ids only", () => {
-  let r = planted((dir) => editJson(dir, CARDS, (j) => { j.cards["sam-hayes"]["day-1"].carries.push("theo-vance"); }));
+  let r = planted((dir) => editJson(dir, CARDS, (j) => { j.cards["alex-rivera"]["day-1"].carries.push("morgan-chen"); }));
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /cards\.sam-hayes\.day-1: carries "theo-vance" is Theo \(kind person\), not a prop/);
+  assert.match(r.stderr, /cards\.alex-rivera\.day-1: carries "morgan-chen" is Morgan \(kind person\), not a prop/);
   r = planted((dir) => editJson(dir, SHEET, (j) => { kitchen(j).shots[1].characters[0].holding = ["silver-locket"]; }));
   assert.equal(r.status, 1);
   assert.match(r.stderr, /shot 14b: holding "silver-locket" is not a registry id/);
 });
 
 test("a typed name in the shot sheet fails with the token to write; a change that changes nothing fails", () => {
-  let r = planted((dir) => editJson(dir, SHEET, (j) => { kitchen(j).shots[1].characters[0].action = "Sam reads the message one more time"; }));
+  let r = planted((dir) => editJson(dir, SHEET, (j) => { kitchen(j).shots[1].characters[0].action = "Alex reads the message one more time"; }));
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /shot-sheet\.json: [^\n]*names "Sam" in a token source\. Fix: write \{\{sam-hayes\}\}/);
-  r = planted((dir) => editJson(dir, SHEET, (j) => { kitchen(j).shots[0].changes[0] = { who: "{{sam-hayes}}", reason: "a reason with nothing to apply" }; }));
+  assert.match(r.stderr, /shot-sheet\.json: [^\n]*names "Alex" in a token source\. Fix: write \{\{alex-rivera\}\}/);
+  r = planted((dir) => editJson(dir, SHEET, (j) => { kitchen(j).shots[0].changes[0] = { who: "{{alex-rivera}}", reason: "a reason with nothing to apply" }; }));
   assert.equal(r.status, 1);
   assert.match(r.stderr, /shot 14a: changes\[0\]: changes nothing\. Fix: set one of wardrobe, hair, accessories, marks, carries, hands/);
 });
@@ -147,14 +150,14 @@ test("a shot sheet without continuity cards for its story fails", () => {
 
 test("marks that end a story day and vanish from the next day's card are a gap, not a failure", () => {
   const dir = copyRepo();
-  editJson(dir, CARDS, (j) => { j.story_days["day-2"] = { label: "The morning after" }; j.cards["theo-vance"]["day-2"] = { wardrobe: "the same work clothes", hair: "wet from the shower", marks: [] }; });
-  editJson(dir, SHEET, (j) => { j.scenes["16-next-morning"] = { surface: "story-scene", story_day: "day-2", time_of_day: "morning", location: "workshop", shots: [{ id: "16a", characters: [{ who: "{{theo-vance}}", action: "unlocks the shutter" }] }] }; });
-  editJson(dir, "examples/scenes.json", (j) => { j.scenes["16-next-morning"] = { title: "Next morning", time_of_day: "morning", characters: ["{{theo-vance}}"], narration: "{{theo-vance}} unlocked the shutter." }; });
+  editJson(dir, CARDS, (j) => { j.story_days["day-2"] = { label: "The morning after" }; j.cards["morgan-chen"]["day-2"] = { wardrobe: "the same work clothes", hair: "wet from the shower", marks: [] }; });
+  editJson(dir, SHEET, (j) => { j.scenes["16-next-morning"] = { surface: "story-scene", story_day: "day-2", time_of_day: "morning", location: "workshop", shots: [{ id: "16a", characters: [{ who: "{{morgan-chen}}", action: "unlocks the shutter" }] }] }; });
+  editJson(dir, "examples/scenes.json", (j) => { j.scenes["16-next-morning"] = { title: "Next morning", time_of_day: "morning", characters: ["{{morgan-chen}}"], narration: "{{morgan-chen}} unlocked the shutter." }; });
   const r = check(dir);
   const c = run(dir, "compile-shot.mjs", ["16-next-morning"]);
   fs.rmSync(dir, { recursive: true, force: true });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /gap: examples\/continuity\/cards\.json: cards\.theo-vance\.day-2: Theo ended day-1 with marks \[fresh scrape across the right knuckles\] that this card does not list/);
+  assert.match(r.stdout, /gap: examples\/continuity\/cards\.json: cards\.morgan-chen\.day-2: Morgan ended day-1 with marks \[fresh scrape across the right knuckles\] that this card does not list/);
   assert.equal(c.status, 0, c.stderr);
   assert.match(c.stdout, /WEARING: the same work clothes\. HAIR: wet from the shower/, "a one-line wardrobe prints as written; a new day starts from its card");
   assert.doesNotMatch(c.stdout, /MARKS/);
@@ -307,7 +310,7 @@ test("decomposed layers compile in visual order: coat with its hood over the top
   assert.equal(wardrobeLine(scrambled), "floor-length cream overcoat with cowl hood attached at the collar over crossover wrap bodice, wide-leg palazzo trousers, black kitten heels, fabric: matte silk crepe");
   assert.equal(wardrobeLine({ shoes: "boots", outfit: "a green dress", top: "a cardigan" }), "a cardigan, a green dress, boots", "top, outfit, shoes keep their order");
   assert.equal(wardrobeLine({ hood_or_cowl: "a loose hood", top: "a tunic", bottom: "leggings" }), "a loose hood, a tunic, leggings", "a hood with no coat is listed in its own place");
-  const outfits = JSON.parse(fs.readFileSync("examples/continuity/wardrobe-and-props.json", "utf8")).characters["sam-hayes"].outfits;
+  const outfits = JSON.parse(fs.readFileSync("examples/continuity/wardrobe-and-props.json", "utf8")).characters["alex-rivera"].outfits;
   const line = wardrobeLine("evening-entrance", outfits);
   assert.match(line, /^Floor-grazing cream silk-satin long overcoat.*? with Deep Renaissance cowl hood.*? over Plunging crossover wrap bodice/, "an outfit id string becomes that outfit's layers");
   assert.ok(line.indexOf("palazzo trousers") < line.indexOf("kitten heels") && line.indexOf("kitten heels") < line.indexOf("fabric: Heavyweight"), line);
@@ -317,7 +320,7 @@ test("decomposed layers compile in visual order: coat with its hood over the top
 test("a card that names an outfit id gets every layer, the outfit's negative tokens land in AVOID, and taking off the coat still works", () => {
   const dir = copyRepo();
   try {
-    editJson(dir, CARDS, (j) => { j.cards["sam-hayes"]["day-1"].wardrobe = "evening-entrance"; });
+    editJson(dir, CARDS, (j) => { j.cards["alex-rivera"]["day-1"].wardrobe = "evening-entrance"; });
     // the sheet takes off an "outer" layer in 14a; the outfit's coat is that layer, so the change still has something to take off
     assert.equal(check(dir).status, 0, check(dir).stderr);
     const porch = run(dir, "compile-shot.mjs", ["13-the-porch"]);
@@ -331,7 +334,7 @@ test("a card that names an outfit id gets every layer, the outfit's negative tok
     assert.doesNotMatch(kitchen.stdout, /WEARING: Floor-grazing/);
     assert.match(kitchen.stdout, /CHARACTER 1 has taken off the Floor-grazing cream silk-satin long overcoat[^\n]* with Deep Renaissance cowl hood/);
     const json = JSON.parse(run(dir, "compile-shot.mjs", ["13-the-porch", "--json"]).stdout);
-    const sam = json.shots[0].characters.find((c) => c.id === "sam-hayes");
+    const sam = json.shots[0].characters.find((c) => c.id === "alex-rivera");
     assert.equal(sam.outfit, "evening-entrance");
     assert.deepEqual(sam.outfit_avoid, ["bare leg", "exposed calf", "short coat", "detached hood", "casual hoodie"]);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
