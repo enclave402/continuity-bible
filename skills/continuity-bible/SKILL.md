@@ -6,7 +6,7 @@ description: "Master AI story continuity toolkit. Use when starting an illustrat
 # continuity-bible
 # ROLE: helm and navigator for all story continuity skills in this repository
 # READS LIKE: read the action table, pick the phase you are on, then invoke that sub-skill
-# COMPANION: character-lock, same-art-style, scene-continuity, fix-drift, reader-panel
+# COMPANION: character-lock, same-art-style, scene-continuity, fix-drift, reader-panel, plan-gate
 # DO NOT: do not invent character names or hardcode values without checking character-registry.json
 
 # Continuity Bible: Master Story Continuity Toolkit
@@ -32,6 +32,7 @@ Choose the plain action that matches your current goal:
 | **Direct Props & Shots** | `scene-continuity` | Track wardrobe days and held props. Stop flipped watches and backwards phones. |
 | **Fix Drifted Pictures** | `fix-drift` | Rescue your characters after 20+ images drifted, with the lowest redraw cost. |
 | **Test With Readers** | `reader-panel` | Reorder scenes without losing art, and test draft text changes on simulated readers. |
+| **Plan and Land Work** | `plan-gate` | Turn a plan into checks that fail until the work is real, and land work with proof. |
 
 ---
 

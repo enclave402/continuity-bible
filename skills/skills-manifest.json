@@ -123,6 +123,24 @@
       "engine_scripts": [
         "scripts/check-art-ledger.mjs"
       ]
+    },
+    "plan-gate": {
+      "path": "skills/plan-gate/SKILL.md",
+      "plain_title": "Plan Gate: Plans That Cannot Fake Progress",
+      "seo_primary": "definition of done checklist",
+      "seo_cluster": [
+        "executable plan",
+        "ai agent receipts",
+        "ratchet baseline",
+        "stop ai agents faking progress"
+      ],
+      "cli_command": "node scripts/check-plan.mjs --plan examples/plan/plan.json --strict",
+      "interactive_prompt": "What is the plan, and what check would prove each phase is done?",
+      "engine_scripts": [
+        "scripts/check-plan.mjs",
+        "scripts/check-panel-spec.mjs",
+        "scripts/check-art-ledger.mjs"
+      ]
     }
   }
 }

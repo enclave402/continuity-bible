@@ -6,7 +6,7 @@ description: "Directs scene blocking, carried props, wardrobe day schedules, and
 # scene-continuity
 # ROLE: shot director and physical continuity compiler (wardrobe, props, laterality)
 # READS LIKE: read continuity cards + shot sheet, compile the prompt block, run gates
-# COMPANION: character-consistency (cast cards), same-art-style (medium & lighting)
+# COMPANION: character-consistency (cast cards), same-art-style (medium & lighting), plan-gate (the order that holds)
 # DO NOT: never allow asymmetric props to flip wrists; obey intrinsic anatomical coordinates
 
 # Scene Continuity: Outfits, Props, and Camera Blocking
@@ -52,3 +52,15 @@ npm run check:props
 # Run gaze-affordance inspection on panel images
 npm run check:affordance
 ```
+
+## Check every compiled prompt before it renders
+
+Compile the scene, then run the panel spec check on the result:
+
+```bash
+node scripts/check-panel-spec.mjs <spec.json | ->
+```
+
+The spec names `scene_cast` (character ids), `scene_extras` (walk-on roles with no card), `reference_attachments` (one `identity` picture per cast member, one `style` picture, and `prop` pictures), and each character's clothes by slot in `wardrobe_layers`.
+
+The check fails a prompt that fights itself: text asked for under a no-text rule, two pieces in one clothing slot, a prop both shown and hidden, a word the ban list holds, a character outside the cast, or a missing face or style picture. Fix the scene data it names. A card that covers a whole day ("heels, then boots in the rain") needs each scene to say which part it shows.

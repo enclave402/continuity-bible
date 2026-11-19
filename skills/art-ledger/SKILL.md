@@ -6,7 +6,7 @@ description: "Tracks each picture try in an art run ledger: the prompt, three an
 # art-ledger
 # ROLE: art run ledger clerk and prompt audit
 # READS LIKE: start a ledger, log each try, record the physical miss, then let a different judge pass the picture
-# COMPANION: same-art-style (for the three anchors and the cloth words), scene-continuity (for props and wrists)
+# COMPANION: same-art-style (for the three anchors and the cloth words), scene-continuity (for props and wrists), plan-gate (for done and receipts)
 # DO NOT: never let the maker grade its own picture; never put a web address in the ledger; never delete an old try
 
 # Art Run Ledger: Track Picture Tries Without Amnesia
@@ -79,3 +79,15 @@ node scripts/check-art-ledger.mjs path/to/ledger.json
 ```
 
 The check fails with a line that names the row, why it failed, and the one fix. `node scripts/check-art-ledger.mjs --test` runs the built-in good and bad samples.
+
+## Append-only: a past try never changes
+
+Check that a change only adds tries:
+
+```bash
+node scripts/check-art-ledger.mjs --base <old ledger> --head <new ledger>
+```
+
+It fails when a past try is changed, a plate is removed, or a new try reuses an old picture's sha256. In a commit hook and in CI, use the ledger where the branch left main as the base, not the last commit. Then a hook that was skipped is still caught.
+
+A new try needs its maker, its judge and a gate result for its exact file. A plate marked `verified` needs a passing gate result from a judge that did not make it. A try whose prompt was written after the picture is not a record; leave the prompt `unknown` instead.
