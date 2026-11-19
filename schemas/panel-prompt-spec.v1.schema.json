@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/continuity-bible/blob/main/schemas/panel-prompt-spec.v1.schema.json",
+  "title": "Panel prompt specification, version 1",
+  "description": "What this is: The compiled panel prompt specification for an image run. Why it exists: When prompt text is typed by hand, clothes, negative tokens and anchors drift. How to use it: Run compile-panel.mjs to build this file and validate it with a JSON schema validator. Next step: Pass the positive prompt, negative prompt and attachments to the image tool.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_about",
+    "schema_version",
+    "story",
+    "scene_slug",
+    "assembled_positive_prompt",
+    "assembled_negative_prompt",
+    "reference_attachments",
+    "art_origin"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The link or path to this schema."
+    },
+    "_about": {
+      "type": "object",
+      "description": "Four plain lines so a new reader knows what this file is.",
+      "additionalProperties": false,
+      "required": ["what", "why", "how", "next"],
+      "properties": {
+        "what": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What this file is, in one plain sentence."
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The problem this file fixes."
+        },
+        "how": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How a person or a script uses this file."
+        },
+        "next": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The one next step for a new reader."
+        }
+      }
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": ["panel-prompt-spec.v1"],
+      "description": "The schema version name. Must be panel-prompt-spec.v1."
+    },
+    "story": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The story this panel belongs to."
+    },
+    "scene_slug": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The scene slug name."
+    },
+    "story_day": {
+      "type": "string",
+      "description": "The story day id."
+    },
+    "in_universe_time": {
+      "type": "string",
+      "description": "The in-universe clock time and date."
+    },
+    "stage": {
+      "type": "string",
+      "description": "The life stage for props and character look, such as adulthood or childhood."
+    },
+    "assembled_positive_prompt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The full positive prompt with clothes, hair, blocking and props."
+    },
+    "assembled_negative_prompt": {
+      "type": "string",
+      "description": "The full negative prompt with prop exclusions, outfit trap words and forbidden styles."
+    },
+    "reference_attachments": {
+      "type": "array",
+      "description": "The attached reference images following the 3-slot reference architecture (identity, atmosphere, prop).",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "File path to one attached reference picture."
+          },
+          {
+            "type": "object",
+            "description": "One structured reference attachment entry.",
+            "required": ["path", "slot"],
+            "properties": {
+              "slot": {
+                "type": "string",
+                "enum": ["identity", "atmosphere", "prop", "master"],
+                "description": "Which conditioning slot this attachment fills: identity, atmosphere, prop, or master."
+              },
+              "kind": {
+                "type": "string",
+                "description": "The kind of reference picture, such as face, palette, or hero prop."
+              },
+              "path": {
+                "type": "string",
+                "description": "Path to the attachment on disk."
+              },
+              "description": {
+                "type": "string",
+                "description": "Plain description of what the anchor shows."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "continuity": {
+      "type": "object",
+      "description": "The scene continuity metadata including story day, set, tone and characters.",
+      "properties": {
+        "scene": {
+          "type": "string",
+          "description": "The scene identifier."
+        },
+        "previous_scene": {
+          "type": "string",
+          "description": "The previous scene identifier."
+        },
+        "next_scene": {
+          "type": "string",
+          "description": "The next scene identifier."
+        },
+        "story_day": {
+          "type": "string",
+          "description": "The story day identifier."
+        },
+        "time_of_day": {
+          "type": "string",
+          "description": "The in-universe time of day."
+        },
+        "set": {
+          "type": "string",
+          "description": "The location set name."
+        },
+        "tone": {
+          "type": "string",
+          "description": "The emotional tone of the scene."
+        },
+        "temperature": {
+          "type": "string",
+          "description": "The dramatic intensity or temperature."
+        },
+        "characters": {
+          "type": "array",
+          "description": "The characters present in the scene.",
+          "items": {
+            "type": "object",
+            "description": "One character's continuity state in the scene.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The resolved character display name."
+              },
+              "wardrobe": {
+                "type": "string",
+                "description": "The wardrobe description in camera-reading layer order."
+              },
+              "props_in_hand": {
+                "type": "string",
+                "description": "Props held or worn by the character."
+              },
+              "action": {
+                "type": "string",
+                "description": "Action performed in the panel."
+              },
+              "hair_and_makeup": {
+                "type": "string",
+                "description": "Hair and makeup description."
+              },
+              "position": {
+                "type": "string",
+                "description": "Position in frame."
+              },
+              "eyeline": {
+                "type": "string",
+                "description": "Eyeline direction."
+              }
+            }
+          }
+        }
+      }
+    },
+    "art_origin": {
+      "type": "object",
+      "description": "The art origin contract setting the engine and forbidden redo paths.",
+      "required": ["engine", "forbidden_redo_paths"],
+      "properties": {
+        "record": {
+          "type": "string",
+          "description": "The story file that set this origin."
+        },
+        "engine": {
+          "type": "string",
+          "description": "The image generator tool name."
+        },
+        "engine_surface": {
+          "type": "string",
+          "description": "Web link or CLI surface where the tool runs."
+        },
+        "skill": {
+          "type": "string",
+          "description": "The skill folder name."
+        },
+        "skill_path": {
+          "type": "string",
+          "description": "Path to the skill instructions."
+        },
+        "process": {
+          "type": "array",
+          "description": "The execution steps.",
+          "items": {
+            "type": "string",
+            "description": "One process step."
+          }
+        },
+        "forbidden_redo_paths": {
+          "type": "array",
+          "description": "Banned tools and shortcuts.",
+          "items": {
+            "type": "string",
+            "description": "One banned path."
+          }
+        },
+        "acceptance_gate": {
+          "type": "string",
+          "description": "The command or gate that evaluates new renders."
+        }
+      }
+    },
+    "redo": {
+      "type": "object",
+      "description": "The redo instructions with edit prompt and attachment paths.",
+      "properties": {
+        "engine": {
+          "type": "string",
+          "description": "The authorized engine for redos."
+        },
+        "skill": {
+          "type": "string",
+          "description": "The skill to use."
+        },
+        "process": {
+          "type": "array",
+          "description": "The redo process steps.",
+          "items": {
+            "type": "string",
+            "description": "One redo step."
+          }
+        },
+        "edit_prompt": {
+          "type": "string",
+          "description": "The prompt to use when editing or re-running."
+        },
+        "attach": {
+          "type": "array",
+          "description": "The files to attach to the redo call.",
+          "items": {
+            "type": "string",
+            "description": "One file path to attach."
+          }
+        }
+      }
+    }
+  }
+}
