@@ -142,6 +142,34 @@ export function timingLine(timing) {
   return parts.length ? `TIMING: ${parts.join("; ")}.` : "";
 }
 
+export const REGIME_WORDS = {
+  "day-hard": "bright sun with sharp, dark shadows",
+  "day-soft": "daylight with soft shadows, like through a thin cloud",
+  "overcast": "a gray sky and almost no shadows",
+  "golden-hour": "low warm sun near sunrise or sunset, with long shadows",
+  "blue-hour": "the cool blue light just after sunset or before sunrise",
+  "night-moonlight": "dim, cool moonlight",
+  "night-practical": "night, lit by lamps and screens in the shot",
+  "interior-practical": "a room lit by its own lamps and windows",
+  "mixed": "two kinds of light about as strong as each other, like a bright lamp by a window at dusk",
+};
+
+/**
+ * The LIGHT line of a film shot: the lighting regime in plain words, the key light direction, and any practical lights
+ * seen in frame. Empty when the scene or shot has no lighting block.
+ */
+export function lightLine(lighting, propText = (p) => p) {
+  if (!lighting || typeof lighting !== "object") return "";
+  const l = lighting;
+  const regime = filled(l.regime) ? (REGIME_WORDS[l.regime] || l.regime) : "";
+  const key = filled(l.key_direction) ? `key ${l.key_direction}` : "";
+  const practicals = Array.isArray(l.practicals) && l.practicals.length
+    ? `practicals in frame: ${l.practicals.map(propText).join(", ")}`
+    : "";
+  const parts = [regime, key, practicals].filter(filled);
+  return parts.length ? `LIGHT: ${parts.join("; ")}.` : "";
+}
+
 export function formatShot(scene, shot, { names, story, surface, characters, lead = "look", renderSurfaces = {}, outfits = {} }) {
   const context = { ...scalarsOf(scene), ...scalarsOf(shot) };
   const r = (text, extra = {}) => names.resolveTokens(String(text), story, { context: { ...context, ...extra } });
@@ -195,6 +223,7 @@ export function formatShot(scene, shot, { names, story, surface, characters, lea
     sentence([filled(shot.size) && `SHOT: ${shot.size}`, setting && `SETTING: ${setting}`, filled(scene.time_of_day) && `TIME: ${scene.time_of_day}`, weather && `WEATHER: ${weather}`]),
     cameraLine(shot.camera, shot.scale),
     timingLine(shot.timing),
+    lightLine(scene.lighting || shot.lighting, propText),
     shot.props.length ? `ALSO IN FRAME: ${shot.props.map(propText).join("; ")}.` : "",
     filled(shot.action) ? `STAGING: ${r(shot.action)}.` : "",
     changes.length ? `CHANGED SINCE THE LAST SHOT: ${changes.join("; ")}.` : shot.first_of_day || !continuity ? "" : "CHANGED SINCE THE LAST SHOT: nothing.",
@@ -212,6 +241,8 @@ export function formatShot(scene, shot, { names, story, surface, characters, lea
     ...(shot.camera ? { camera: shot.camera } : {}),
     ...(shot.timing ? { timing: shot.timing } : {}),
     ...(shot.scale ? { scale: shot.scale } : {}),
+    ...(scene.lighting || shot.lighting ? { lighting: scene.lighting || shot.lighting } : {}),
+    ...(scene.grade || shot.grade ? { grade: scene.grade || shot.grade } : {}),
     ...(shot.overlays ? { overlays: shot.overlays.map((o) => (o.text === undefined ? o : { ...o, text: r(o.text) })) } : {}),
     block: lines.join("\n"),
   };

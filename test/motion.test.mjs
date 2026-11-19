@@ -10,7 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { carryContinuity, copyReader, loadRegistry, readJson, referenceOnlyWorks, timecodeFrames, validate, withoutNotes, wordCount } from "../scripts/lib.mjs";
-import { cameraLine, compileContinuity, surfaceRules, timingLine } from "../scripts/compile-shot.mjs";
+import { cameraLine, compileContinuity, lightLine, surfaceRules, timingLine } from "../scripts/compile-shot.mjs";
 
 const SHEET_SCHEMA = readJson("scripts/shot-sheet.v1.schema.json");
 const REGISTRY_SCHEMA = readJson("scripts/character-registry.v1.schema.json");
@@ -278,6 +278,9 @@ test("cameraLine and timingLine say each set field once, and say nothing for a s
   assert.equal(cameraLine({ camera_move: "pan", move_speed: 0.5, roll_deg: 10 }), "CAMERA: roll 10 deg; move pan, 0.5 m/s.");
   assert.equal(cameraLine(undefined), "");
   assert.equal(timingLine(undefined), "");
+  assert.equal(lightLine({ regime: "night-practical", key_direction: "top center, from the lamp over the table", practicals: ["cracked-phone"] }, (p) => p === "cracked-phone" ? "phone" : p), "LIGHT: night, lit by lamps and screens in the shot; key top center, from the lamp over the table; practicals in frame: phone.");
+  assert.equal(lightLine({ regime: "golden-hour" }), "LIGHT: low warm sun near sunrise or sunset, with long shadows.");
+  assert.equal(lightLine(undefined), "");
   assert.equal(surfaceRules({ name: "Film", aspect: "16:9", medium: "video", fps: 24 }).label, "Film, 16:9, 24 fps");
   assert.equal(surfaceRules({ name: "Film", size: "landscape", aspect: "16:9", medium: "video", fps: 25 }).label, "Film, landscape, 16:9, 25 fps");
   assert.equal(surfaceRules({ name: "Page", size: "3:2 landscape", aspect: "3:2", fps: 24 }).label, "Page, 3:2 landscape", "a still surface's label is as before");
@@ -305,5 +308,20 @@ test("regression: film blocks only add CAMERA and TIMING lines, and a still shot
     const stripped = after.map((s) => s.block.split("\n").filter((l) => !/^(CAMERA|TIMING):/.test(l)).join("\n"));
     assert.deepEqual(stripped, before.map((s) => s.block), "every other line is byte for byte the same");
     assert.equal(after[2].block, before[2].block, "the third shot, with no film blocks, is unchanged");
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("compile: a scene with lighting prints a LIGHT line in its shots", () => {
+  const dir = copyRepo();
+  try {
+    editJson(dir, STILL, (j) => {
+      j.scenes["14-read-at-1152"].lighting = {
+        regime: "night-practical",
+        key_direction: "top center, from the lamp over the table",
+        practicals: ["cracked-phone"]
+      };
+    });
+    const shots = compileContinuity(loadRegistry(path.join(dir, "character-registry.json")), { scene: "14-read-at-1152" }).shots;
+    assert.match(shots[0].block, /^LIGHT: night, lit by lamps and screens in the shot; key top center, from the lamp over the table; practicals in frame: .*\./m);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

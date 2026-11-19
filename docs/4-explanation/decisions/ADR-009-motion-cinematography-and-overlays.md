@@ -60,13 +60,14 @@ Every new field is optional. A still story sets none of them and reads exactly a
 
 COA-346 built them. They run in `carryContinuity` in `scripts/lib.mjs`, so `node scripts/check.mjs` reports them for every shot sheet, and `scripts/compile-shot.mjs` refuses to compile a sheet they fail. Each one has a test that plants the mistake in `test/motion.test.mjs`. The full list with each message is on [CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](../../3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md), section *What the gate checks*. How to use them: [HOW-TO-PLAN-A-SHORT-FILM.md](../../2-how-to/HOW-TO-PLAN-A-SHORT-FILM.md).
 
-Five choices were made while building them:
+Six choices were made while building them:
 
 1. **A `text_ref` path starts from the registry's folder**, like every other path the registry names. The copy file holds `lines.<id>.text`, the form the origin film already used.
 2. **The compiled block prints CAMERA and TIMING lines, not OVERLAY lines.** These two lines are the motion prompt for an image-to-video tool. The overlays and their words go in `--json` only. The picture carries no words, and naming a speech bubble in an image prompt invites the model to draw one, against the surface's `exclude` list.
 3. **Some checks are gaps, not failures:** the runtime against `target_runtime_s`, `min_subject_px` against the frame and the shot size, and a missing `reading_wps`. A target is an aim; a gap says the number and asks someone to look.
 4. **The reference-only check also reads the registry's own prompt fields:** each surface's rules and each entry's looks. `compile-shot.mjs` prints those into every block, so a work named there would reach every prompt.
 5. **Timecode counts at `edit.frame_rate`.** A timecode is a place in the cut, and the cut has one frame rate. A shot's own `timing.frame_rate` sets how it moves, not where it sits.
+6. **The compiled block prints a LIGHT line for a scene with lighting.** The line names the regime in the glossary's plain words, key direction, and any practical lights in frame. A grade's design-token names belong in `--json` only, because an image-generation model does not know arbitrary token names (like `warm-amber` or `sat-normal`), while human lighting descriptions guide the generation accurately.
 
 ## What it does not do yet
 
