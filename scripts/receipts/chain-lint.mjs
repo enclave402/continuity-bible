@@ -132,7 +132,7 @@ export function lintChain(options = {}) {
 
     // 5. Provenance scoping check: calibration-human-rated allowed ONLY under calibration
     if (receipt.provenance === "calibration-human-rated") {
-      const isUnderCalibration = receipt.artifact.path.includes("calibration") || (receipt.calibration_event_id && true);
+      const isUnderCalibration = receipt.artifact?.path?.includes("calibration") || (receipt.calibration_event_id && true);
       if (!receipt.calibration_event_id) {
         throw new Error(
           `BLOCKED: chain-lint ${receiptId} CALIBRATION_OUTSIDE_CALIBRATION_DIR\n` +
@@ -140,6 +140,28 @@ export function lintChain(options = {}) {
           `REQUIRED-STATE-CHANGE: Add calibration_event_id (e.g. COA-979) or re-verify via gate\n` +
           `HALT: pipeline stopped; exit 1`
         );
+      }
+    }
+
+    // 6. Permanent vision measurement rule: gate-verified image receipts MUST have machine-measured vision checks
+    if (receipt.provenance === "gate-verified") {
+      const format = receipt.artifact?.format?.toLowerCase();
+      const p = receipt.artifact?.path?.toLowerCase() || "";
+      const isImage = ["png", "jpg", "jpeg", "webp"].includes(format) || /\.(png|jpe?g|webp)$/i.test(p);
+      if (isImage) {
+        const checks = Array.isArray(receipt.checks) ? receipt.checks : [];
+        const visionMethods = ["color_metric", "embedding_cosine", "presence_detect", "landmark_geometry"];
+        const hasMeasuredVision = checks.some(
+          (c) => visionMethods.includes(c.method) && c.measured !== null && c.measured !== undefined && c.measured !== ""
+        );
+        if (!hasMeasuredVision) {
+          throw new Error(
+            `BLOCKED: chain-lint ${receiptId} REVOKED_UNVERIFIED_ATTESTATION\n` +
+            `EVIDENCE: receipts/${receiptId}.json#checks lacks machine-measured vision check (color_metric, embedding_cosine, presence_detect with non-null measured)\n` +
+            `REQUIRED-STATE-CHANGE: Re-run portrait vision gate to obtain machine-measured vision evidence before minting\n` +
+            `HALT: pipeline stopped; exit 1`
+          );
+        }
       }
     }
 
