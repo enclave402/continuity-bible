@@ -732,6 +732,10 @@
                   },
                   "description": "The canon files these facts were copied from, relative to the registry; a #fragment may follow."
                 },
+                "attributes": {
+                  "type": "object",
+                  "description": "Typed traits checked by machine against the model sheet schema."
+                },
                 "todo": {
                   "type": "array",
                   "items": {
