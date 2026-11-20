@@ -26,7 +26,7 @@
     "character_id": "chloe-jenkins",
     "model_sheet_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
     "anchor_panel": {
-      "path": "products/rel8r/assets/panels/drf_the_peer_tribunal.png",
+      "path": "assets/panels/drf_the_peer_tribunal.png",
       "sha256": "7777777777777777777777777777777777777777777777777777777777777777",
       "embedding_id": "chloe-peer-tribunal-anchor"
     }
