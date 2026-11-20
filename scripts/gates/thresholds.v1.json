@@ -8,18 +8,36 @@
   "thresholds_version": "1.0.0",
   "toolchain": {
     "verifier": "portrait-vision-gate",
-    "verifier_version": "1.0.0",
-    "vision_model": "arcface@r100",
-    "mesh_model": "mediapipe-face-mesh@v0.10",
+    "verifier_version": "1.1.0",
+    "vision_model": "bible-vision@1.0.0 (in-process pixel measurement)",
+    "mesh_model": "none (pixel region heuristic; no external model)",
     "thresholds_source": "scripts/gates/thresholds.v1.json"
   },
   "delta_e_skin_max": 12.0,
   "arcface_cosine_max": 0.32,
+  "perceptual_cosine_max": 0.32,
   "face_mesh_confidence_min": 0.75,
+  "face_skin_fraction_min": 0.1,
+  "face_texture_stddev_min": 3.0,
   "hair_gradient_variance_min": 14.5,
   "facial_hair_gradient_density_max_clean": 0.08,
   "facial_hair_gradient_density_min_beard": 0.25,
   "signature_presence_confidence_min": 0.70,
+  "signature_detectors": {
+    "gold_hoops": {
+      "centroid": [212, 175, 55],
+      "tolerance": 70,
+      "min_fraction": 0.002,
+      "region": [0, 0, 1, 1]
+    }
+  },
+  "never_detectors": {
+    "beard": {
+      "kind": "gradient_density_max",
+      "region": [0.34, 0.62, 0.32, 0.18],
+      "max": 0.08
+    }
+  },
   "centroids": {
     "eye_color": {
       "dark_brown": [45, 28, 18],

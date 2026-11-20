@@ -1,0 +1,60 @@
+{
+  "_about": {
+    "what": "What this is: the rules file for picture receipt checks.",
+    "why": "Why it exists: limits must live in one data file, not inside code.",
+    "how": "How to use it: scripts read it. Edit a limit here, then run npm test.",
+    "next": "Next step: run npm run receipts:verify."
+  },
+  "rules_version": 1,
+  "replay_tolerance": 1e-06,
+  "min_distinct_numeric_values": 3,
+  "max_checks_per_receipt": 64,
+  "allowed_provenance_prefix": "scripts/gates/vision-measure.mjs#",
+  "required_toolchain_fields": [
+    "verifier",
+    "verifier_version",
+    "vision_model",
+    "thresholds_source",
+    "measurement_engine"
+  ],
+  "required_measurement_fields": [
+    "engine",
+    "mode",
+    "sidecar_used",
+    "thresholds_sha256"
+  ],
+  "forbidden_measurement_modes": [
+    "sidecar",
+    "imported",
+    "asserted",
+    "manual",
+    "agent"
+  ],
+  "required_verdict_fields": [
+    "passed",
+    "gate",
+    "exit_code"
+  ],
+  "locked_thresholds": {
+    "scripts/gates/thresholds.v1.json": "53681568a3a7424b7a6c8882852f743609910134c969375763e91c929623e66d"
+  },
+  "receipts_dir": "receipts",
+  "exit_codes": {
+    "pass": 0,
+    "mismatch": 1,
+    "usage": 2
+  },
+  "codes": {
+    "replay_mismatch": "PROVENANCE_REPLAY_MISMATCH",
+    "missing_provenance": "MISSING_PROVENANCE",
+    "echo": "SYNTHETIC_ECHO",
+    "thresholds_tampered": "THRESHOLDS_TAMPERED",
+    "artifact_changed": "ARTIFACT_CHANGED",
+    "registry_changed": "REGISTRY_CHANGED",
+    "check_inflation": "CHECK_INFLATION",
+    "bad_function": "PROVENANCE_FUNCTION_UNKNOWN",
+    "bad_region": "PROVENANCE_REGION_INVALID",
+    "sidecar": "SIDECAR_NOT_ACCEPTED",
+    "no_measurement": "NO_VISION_MEASUREMENTS"
+  }
+}
