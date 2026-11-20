@@ -46,7 +46,7 @@ test("receipt minting and chain linting", async (t) => {
       character_id: "tyler",
       model_sheet_sha256: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
       anchor_panel: {
-        path: "products/rel8r/assets/panels/anchor.png",
+        path: "assets/panels/anchor.png",
         sha256: "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
         embedding_id: "tyler-anchor"
       }

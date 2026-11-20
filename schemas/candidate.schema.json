@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ssot.rel8r.me/schemas/candidate.schema.json",
+  "$id": "https://github.com/enclave402/continuity-bible/schemas/candidate.schema.json",
   "title": "CandidateManifestRow",
   "description": "What this is: The candidate manifest shape for portrait pictures. Why it exists: It checks each candidate row before it is saved. How to use it: Use it to check a row in candidates.json. Next step: Run the manifest writer.",
   "type": "object",

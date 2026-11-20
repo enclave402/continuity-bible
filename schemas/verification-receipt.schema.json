@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ssot.rel8r.me/schemas/verification-receipt.schema.json",
+  "$id": "https://github.com/enclave402/continuity-bible/schemas/verification-receipt.schema.json",
   "title": "VerificationReceipt",
   "description": "What this is: The verification receipt shape. Why it exists: A verification receipt proves a picture was checked by machine. How to use it: Use it to check a receipt file. Next step: Run the chain lint tool.",
   "type": "object",

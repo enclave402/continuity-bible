@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ssot.rel8r.me/schemas/model-sheet.schema.json",
+  "$id": "https://github.com/enclave402/continuity-bible/schemas/model-sheet.schema.json",
   "title": "ModelSheet",
   "description": "What this is: The character model sheet shape. Why it exists: A character model sheet says what each person looks like. How to use it: Use it to check a character card in the registry. Next step: Run the check on the model sheet.",
   "type": "object",
