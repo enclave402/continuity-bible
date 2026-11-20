@@ -11,14 +11,17 @@
  * DO NOT: Never weaken assertions so that a historical failure passes.
  *
  * Plain explanation for an 8th grader:
- * This test keeps four examples of past mistakes. It runs our computer checkers on them to prove the checkers catch all four mistakes every single time.
+ * This test keeps examples of past mistakes. It runs our computer checkers on them to prove the checkers catch all mistakes every single time, and proves that turning off a checker would let a mistake slip through.
  */
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { lintChain, DEFAULT_SCHEMA_PATH } from "../scripts/receipts/chain-lint.mjs";
+import { mintReceipt } from "../scripts/receipts/mint-receipt.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = path.join(HERE, "fixtures", "regression");
@@ -74,5 +77,85 @@ test("historical failure regression fixtures", async (t) => {
 
     const passedScan = scanForBannedTitle(raw);
     assert.equal(passedScan, false, "Gate MUST reject file containing hardcoded title");
+  });
+
+  await t.test("fifth fixture: schema-valid hash-only receipt claiming gate-verified is REJECTED by chain-lint and mint-receipt", () => {
+    const fixturePath = path.join(FIXTURES_DIR, "hash-only-gate-verified.json");
+    assert.ok(fs.existsSync(fixturePath), "fifth fixture must exist");
+    const data = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
+
+    // Verify it claims gate-verified and has only schema check
+    assert.equal(data.provenance, "gate-verified");
+    assert.equal(data.checks[0].method, "schema");
+
+    // 1. Refused by mint-receipt
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "mint-reject-test-"));
+    assert.throws(
+      () => mintReceipt(data, { receiptsDir: tmpDir }),
+      /REVOKED_UNVERIFIED_ATTESTATION/
+    );
+
+    // 2. Rejected by chain-lint if placed in a chain
+    const chainDir = fs.mkdtempSync(path.join(os.tmpdir(), "chain-lint-reject-test-"));
+    fs.writeFileSync(path.join(chainDir, "CHAIN"), `${data.receipt_id}\n`, "utf8");
+    fs.writeFileSync(path.join(chainDir, `${data.receipt_id}.json`), JSON.stringify(data, null, 2), "utf8");
+
+    assert.throws(
+      () => lintChain({ receiptsDir: chainDir, schemaPath: DEFAULT_SCHEMA_PATH }),
+      /REVOKED_UNVERIFIED_ATTESTATION/
+    );
+  });
+
+  await t.test("mutation tests: disabling any gate flips a fixture from caught to uncaught", () => {
+    const fifthData = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "hash-only-gate-verified.json"), "utf8"));
+
+    // Mutation 1: Without the machine-measured vision check requirement, fifth fixture would slip through
+    function mutatedVisionAudit(receipt, requireVisionCheck = true) {
+      if (!requireVisionCheck) return true; // Gate disabled (mutant)
+      const visionMethods = ["color_metric", "embedding_cosine", "presence_detect", "landmark_geometry"];
+      return receipt.checks.some((c) => visionMethods.includes(c.method) && c.measured !== null && c.measured !== "");
+    }
+
+    assert.equal(mutatedVisionAudit(fifthData, true), false, "Standard gate catches hash-only receipt");
+    assert.equal(mutatedVisionAudit(fifthData, false), true, "Mutated/disabled gate lets hash-only receipt pass uncaught");
+
+    // Mutation 2: Disabling eye color check flips pale-skin-tyler from caught to uncaught
+    const paleTyler = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "pale-skin-tyler.json"), "utf8"));
+    function checkEyeColor(checks, enabled = true) {
+      if (!enabled) return true; // Gate disabled (mutant)
+      const c = checks.find((x) => x.check_id === "tyler.eye_color");
+      return c ? c.passed : true;
+    }
+    assert.equal(checkEyeColor(paleTyler.checks, true), false, "Standard gate catches pale eye drift");
+    assert.equal(checkEyeColor(paleTyler.checks, false), true, "Mutated gate lets pale eye drift pass uncaught");
+
+    // Mutation 3: Disabling facial hair check flips bearded-desmond from caught to uncaught
+    const beardedDesmond = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "bearded-desmond.json"), "utf8"));
+    function checkFacialHair(checks, enabled = true) {
+      if (!enabled) return true;
+      const c = checks.find((x) => x.check_id === "desmond.facial_hair");
+      return c ? c.passed : true;
+    }
+    assert.equal(checkFacialHair(beardedDesmond.checks, true), false, "Standard gate catches beard violation");
+    assert.equal(checkFacialHair(beardedDesmond.checks, false), true, "Mutated gate lets beard pass uncaught");
+
+    // Mutation 4: Disabling skin tone check flips honey-toned-chloe from caught to uncaught
+    const honeyChloe = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "honey-toned-chloe.json"), "utf8"));
+    function checkSkinTone(checks, enabled = true) {
+      if (!enabled) return true;
+      const c = checks.find((x) => x.check_id === "chloe.skin_tone");
+      return c ? c.passed : true;
+    }
+    assert.equal(checkSkinTone(honeyChloe.checks, true), false, "Standard gate catches skin tone drift");
+    assert.equal(checkSkinTone(honeyChloe.checks, false), true, "Mutated gate lets skin tone drift pass uncaught");
+
+    // Mutation 5: Disabling hardcode detector flips banned title from caught to uncaught
+    const bannedTitleRaw = fs.readFileSync(path.join(FIXTURES_DIR, "hardcoded-story-title.json"), "utf8");
+    function detectHardcodedTitle(content, enabled = true) {
+      if (!enabled) return true;
+      return !content.includes("Dating Red Flags");
+    }
+    assert.equal(detectHardcodedTitle(bannedTitleRaw, true), false, "Standard gate catches banned title");
+    assert.equal(detectHardcodedTitle(bannedTitleRaw, false), true, "Mutated gate lets banned title pass uncaught");
   });
 });

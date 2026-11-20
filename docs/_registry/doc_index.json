@@ -730,6 +730,14 @@
       "diataxis_mode": "understand",
       "canonical_path": "docs/4-explanation/concepts/STORY-AUDIT.md",
       "status": "active"
+    },
+    {
+      "doc_id": "ref-integrity-replay",
+      "title": "Receipt replay and anti-fraud integrity",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "reference",
+      "canonical_path": "docs/3-reference/INTEGRITY-REPLAY-SSOT.md",
+      "status": "active"
     }
   ]
 }

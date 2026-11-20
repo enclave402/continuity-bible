@@ -70,10 +70,20 @@
       ],
       "description": "e.g. COA-979. Required iff provenance=calibration-human-rated. Once sync-golden.mjs bakes embeddings, these receipts are archived and successors must be gate-verified."
     },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How the numbers in this receipt were measured: which engine, in what mode, and whether a sidecar file was trusted.",
+      "properties": {
+        "engine": { "type": "string", "description": "Measurement engine identifier." },
+        "mode": { "type": "string", "description": "e.g. in-process pixel measurement." },
+        "sidecar_used": { "type": "boolean", "description": "Always false: a sidecar is never accepted as measurement." },
+        "thresholds_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the thresholds data file used." }
+      }
+    },
     "artifact": {
       "type": "object",
       "required": ["path", "sha256", "width", "height", "format"],
-      "additionalProperties": false,
       "description": "The target picture file that was verified.",
       "properties": {
         "path": { "type": "string", "description": "Repository-relative path of the verified image." },
@@ -92,6 +102,7 @@
         "registry_path": { "type": "string", "description": "Relative path to character-registry.json." },
         "registry_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the full registry file." },
         "character_id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Character token id." },
+        "era": { "type": "string", "description": "Era key used for hair lifecycle lookup, so a replay measures the same era." },
         "model_sheet_sha256": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$",
@@ -99,7 +110,7 @@
         },
         "anchor_panel": {
           "type": "object",
-          "required": ["path", "sha256", "embedding_id"],
+          "required": ["path", "sha256"],
           "additionalProperties": false,
           "description": "Anchor panel reference image and embedding key.",
           "properties": {
@@ -130,6 +141,10 @@
               "landmark_geometry",
               "embedding_cosine",
               "never_violation",
+              "texture_metric",
+              "perceptual_hash_cosine",
+              "colour_presence",
+              "pixel_region_heuristic",
               "schema"
             ],
             "description": "Measurement method used."
@@ -138,6 +153,26 @@
           "expected": { "description": "value or range from model_sheet" },
           "measured": { "description": "machine-measured value; null if check errored" },
           "threshold": { "description": "numeric bound applied to measured; e.g. cosine_distance <= 0.32" },
+          "delta_e": { "type": "number", "description": "CIE76 colour difference measured against the anchor panel." },
+          "density": { "type": "number", "description": "Normalised 0..1 texture density measured in the region." },
+          "skin_fraction": { "type": "number", "description": "Fraction of face-box pixels matching a skin centroid." },
+          "measured_rgb": {
+            "type": "array",
+            "items": { "type": "number" },
+            "description": "Raw measured colour triplet, before classification."
+          },
+          "provenance": {
+            "type": "object",
+            "description": "How this single number was produced: function, tool, input hash, anchor hash and pixel region.",
+            "properties": {
+              "command_or_function": { "type": "string", "description": "The exact function or command that produced the number." },
+              "tool": { "type": "string", "description": "Tool and version that ran the measurement." },
+              "input_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Hash of the picture that was measured." },
+              "anchor_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Hash of the anchor picture used for comparison." },
+              "anchor_path": { "type": "string", "description": "Where the anchor picture lives." },
+              "region": { "type": "array", "items": { "type": "number" }, "description": "Pixel box [x, y, width, height] that was sampled." }
+            }
+          },
           "passed": { "type": "boolean", "description": "Whether this specific check passed." }
         }
       }
@@ -162,6 +197,8 @@
         "verifier": { "type": "string", "description": "Identifier of the verifier tool." },
         "verifier_version": { "type": "string", "description": "Version string of verifier tool." },
         "vision_model": { "type": "string", "description": "e.g. arcface@r100; recorded so threshold drift is attributable." },
+        "mesh_model": { "type": "string", "description": "Face-mesh model, or an explicit note that no external mesh model was used." },
+        "measurement_engine": { "type": "string", "description": "Exact pixel-measurement engine identifier." },
         "thresholds_source": { "type": "string", "description": "path + sha256 of thresholds file; thresholds are DATA, versioned, never inline." }
       }
     },

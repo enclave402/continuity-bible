@@ -1,0 +1,280 @@
+#!/usr/bin/env node
+/**
+ * What this is: The image measuring engine the portrait gate uses. It reads real pixels.
+ * Why it exists: The gate must never report a value it did not measure. This file is the only source of numbers.
+ * How to use it: import { measureImage, regionStats } from "./vision-measure.mjs".
+ * Next step: Run the gate; it records this file, its version and the hashes in every measured check.
+ * Governance: continuity-bible framework SSOT.
+ *
+ * ROLE: Pixel measurement engine (PNG decode, region statistics, colour classification).
+ * READS LIKE: A measuring instrument with a serial number.
+ * COMPANION: check-portrait-vision.mjs, thresholds.v1.json.
+ * DO NOT: Never invent a default, a fallback or an "assume on-model" value here. If pixels cannot be read, throw.
+ *
+ * Plain explanation for an 8th grader:
+ * This file opens a picture and measures the real colour of real pixels. If it cannot open the picture,
+ * it says so and stops. It never guesses a colour.
+ */
+
+import crypto from "node:crypto";
+import fs from "node:fs";
+import zlib from "node:zlib";
+
+export const ENGINE = "bible-vision@1.0.0 (node:zlib png decoder)";
+
+/** Thrown when a measurement cannot be taken. The gate turns this into NO_VISION_MEASUREMENTS. */
+export class NoMeasurementError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "NoMeasurementError";
+  }
+}
+
+function paeth(a, b, c) {
+  const p = a + b - c;
+  const pa = Math.abs(p - a);
+  const pb = Math.abs(p - b);
+  const pc = Math.abs(p - c);
+  if (pa <= pb && pa <= pc) return a;
+  if (pb <= pc) return b;
+  return c;
+}
+
+/**
+ * Decodes an 8-bit, non-interlaced PNG into RGB pixels. True pixels only: no header trust.
+ * Supports colour types 0 (grey), 2 (RGB), 4 (grey+alpha), 6 (RGBA).
+ */
+export function decodePng(buffer) {
+  if (buffer.length < 24 || buffer[0] !== 0x89 || buffer.subarray(1, 4).toString("latin1") !== "PNG") {
+    throw new NoMeasurementError("input is not a PNG file; no pixel decoder is configured for this format");
+  }
+  let off = 8;
+  let width = 0;
+  let height = 0;
+  let bitDepth = 0;
+  let colorType = 0;
+  let interlace = 0;
+  const idat = [];
+  while (off + 8 <= buffer.length) {
+    const len = buffer.readUInt32BE(off);
+    const type = buffer.subarray(off + 4, off + 8).toString("latin1");
+    const body = buffer.subarray(off + 8, off + 8 + len);
+    off += 12 + len;
+    if (type === "IHDR") {
+      width = body.readUInt32BE(0);
+      height = body.readUInt32BE(4);
+      bitDepth = body[8];
+      colorType = body[9];
+      interlace = body[12];
+    } else if (type === "IDAT") {
+      idat.push(body);
+    } else if (type === "IEND") {
+      break;
+    }
+  }
+  if (!width || !height) throw new NoMeasurementError("PNG has no readable header");
+  if (bitDepth !== 8) throw new NoMeasurementError(`PNG bit depth ${bitDepth} is not supported; re-save as 8-bit`);
+  if (interlace !== 0) throw new NoMeasurementError("interlaced PNG is not supported; re-save without interlacing");
+  const channels = { 0: 1, 2: 3, 4: 2, 6: 4 }[colorType];
+  if (!channels) throw new NoMeasurementError(`PNG colour type ${colorType} is not supported`);
+
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const stride = width * channels;
+  const out = Buffer.alloc(width * height * 3);
+  const prior = Buffer.alloc(stride);
+  const line = Buffer.alloc(stride);
+  let pos = 0;
+  for (let y = 0; y < height; y++) {
+    const filter = raw[pos++];
+    raw.copy(line, 0, pos, pos + stride);
+    pos += stride;
+    for (let i = 0; i < stride; i++) {
+      const a = i >= channels ? line[i - channels] : 0;
+      const b = prior[i];
+      const c = i >= channels ? prior[i - channels] : 0;
+      let v = line[i];
+      if (filter === 1) v = (v + a) & 0xff;
+      else if (filter === 2) v = (v + b) & 0xff;
+      else if (filter === 3) v = (v + ((a + b) >> 1)) & 0xff;
+      else if (filter === 4) v = (v + paeth(a, b, c)) & 0xff;
+      else if (filter !== 0) throw new NoMeasurementError(`PNG filter ${filter} is not valid`);
+      line[i] = v;
+    }
+    for (let x = 0; x < width; x++) {
+      const s = x * channels;
+      const d = (y * width + x) * 3;
+      if (channels >= 3) {
+        out[d] = line[s];
+        out[d + 1] = line[s + 1];
+        out[d + 2] = line[s + 2];
+      } else {
+        out[d] = out[d + 1] = out[d + 2] = line[s];
+      }
+    }
+    line.copy(prior);
+  }
+  return { width, height, data: out };
+}
+
+export function sha256File(filePath) {
+  return crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
+}
+
+/** Reads an image from disk. Anything the decoder cannot read is a hard failure, never a guess. */
+export function measureImage(imagePath) {
+  if (!fs.existsSync(imagePath)) throw new NoMeasurementError(`image not found: ${imagePath}`);
+  const buffer = fs.readFileSync(imagePath);
+  const { width, height, data } = decodePng(buffer);
+  if (width < 32 || height < 32) {
+    throw new NoMeasurementError(`image is ${width}x${height}; the pixel engine needs at least 32x32 to measure`);
+  }
+  return {
+    width,
+    height,
+    data,
+    sha256: crypto.createHash("sha256").update(buffer).digest("hex"),
+    byteLength: buffer.length
+  };
+}
+
+function clampRegion(region, width, height) {
+  if (!Array.isArray(region) || region.length !== 4) {
+    throw new NoMeasurementError(`region must be [x, y, width, height]; got ${JSON.stringify(region)}`);
+  }
+  const [x, y, w, h] = region.map((v) => Math.round(Number(v)));
+  if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) {
+    throw new NoMeasurementError(`region is not usable: ${JSON.stringify(region)}`);
+  }
+  const x0 = Math.max(0, Math.min(width - 1, x));
+  const y0 = Math.max(0, Math.min(height - 1, y));
+  const x1 = Math.max(x0 + 1, Math.min(width, x + w));
+  const y1 = Math.max(y0 + 1, Math.min(height, y + h));
+  return [x0, y0, x1 - x0, y1 - y0];
+}
+
+/** Measures one rectangle of the image: mean colour, luminance spread and gradient energy. */
+export function regionStats(image, region) {
+  const [x, y, w, h] = clampRegion(region, image.width, image.height);
+  let sr = 0, sg = 0, sb = 0, n = 0;
+  let sumL = 0, sumL2 = 0, grad = 0, gradN = 0;
+  const buckets = new Map();
+  for (let yy = y; yy < y + h; yy++) {
+    for (let xx = x; xx < x + w; xx++) {
+      const i = (yy * image.width + xx) * 3;
+      const r = image.data[i], g = image.data[i + 1], b = image.data[i + 2];
+      sr += r; sg += g; sb += b; n++;
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      sumL += lum; sumL2 += lum * lum;
+      if (xx > x) {
+        const j = i - 3;
+        grad += Math.abs(lum - (0.2126 * image.data[j] + 0.7152 * image.data[j + 1] + 0.0722 * image.data[j + 2]));
+        gradN++;
+      }
+      const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+      const bk = buckets.get(key) || { n: 0, r: 0, g: 0, b: 0 };
+      bk.n++; bk.r += r; bk.g += g; bk.b += b;
+      buckets.set(key, bk);
+    }
+  }
+  if (!n) throw new NoMeasurementError("region has no pixels");
+  const meanL = sumL / n;
+  const sd = Math.sqrt(Math.max(0, sumL2 / n - meanL * meanL));
+  let top = null;
+  for (const bk of buckets.values()) if (!top || bk.n > top.n) top = bk;
+  const mean_rgb = [sr / n, sg / n, sb / n].map((v) => Math.round(v * 100) / 100);
+  return {
+    region: [x, y, w, h],
+    pixels: n,
+    mean_rgb,
+    dominant_rgb: [top.r / top.n, top.g / top.n, top.b / top.n].map((v) => Math.round(v)),
+    luminance_stddev: Math.round(sd * 1000) / 1000,
+    gradient_variance: Math.round((grad / Math.max(1, gradN)) * 1000) / 1000
+  };
+}
+
+/**
+ * Builds a 16x16 difference-free perceptual hash: box-average the image to grayscale squares,
+ * then mark each square above or below the average. Deterministic and reproducible from pixels.
+ */
+export function perceptualHash(image, size = 16) {
+  const cells = [];
+  for (let gy = 0; gy < size; gy++) {
+    for (let gx = 0; gx < size; gx++) {
+      const x0 = Math.floor((gx * image.width) / size);
+      const x1 = Math.max(x0 + 1, Math.floor(((gx + 1) * image.width) / size));
+      const y0 = Math.floor((gy * image.height) / size);
+      const y1 = Math.max(y0 + 1, Math.floor(((gy + 1) * image.height) / size));
+      let sum = 0, n = 0;
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const i = (y * image.width + x) * 3;
+          sum += 0.2126 * image.data[i] + 0.7152 * image.data[i + 1] + 0.0722 * image.data[i + 2];
+          n++;
+        }
+      }
+      cells.push(sum / Math.max(1, n));
+    }
+  }
+  const mean = cells.reduce((a, b) => a + b, 0) / cells.length;
+  return cells.map((v) => (v >= mean ? 1 : 0));
+}
+
+/** Cosine similarity of two perceptual hashes, mapped to [-1, 1]. 1 means identical structure. */
+export function hashCosine(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) {
+    throw new NoMeasurementError("perceptual hashes are not comparable");
+  }
+  let dot = 0, na = 0, nb = 0;
+  for (let i = 0; i < a.length; i++) {
+    const x = a[i] ? 1 : -1;
+    const y = b[i] ? 1 : -1;
+    dot += x * y;
+    na += x * x;
+    nb += y * y;
+  }
+  return dot / (Math.sqrt(na) * Math.sqrt(nb));
+}
+
+/** Mean RGB of the darkest `fraction` of pixels in a region: the honest way to read eyes. */
+export function darkestClusterMean(image, region, fraction = 0.1) {
+  const [x, y, w, h] = clampRegion(region, image.width, image.height);
+  const pixels = [];
+  for (let yy = y; yy < y + h; yy++) {
+    for (let xx = x; xx < x + w; xx++) {
+      const i = (yy * image.width + xx) * 3;
+      const lum = 0.2126 * image.data[i] + 0.7152 * image.data[i + 1] + 0.0722 * image.data[i + 2];
+      pixels.push([lum, image.data[i], image.data[i + 1], image.data[i + 2]]);
+    }
+  }
+  if (!pixels.length) throw new NoMeasurementError("region has no pixels");
+  pixels.sort((a, b) => a[0] - b[0]);
+  const take = Math.max(1, Math.round(pixels.length * fraction));
+  let r = 0, g = 0, b = 0;
+  for (let i = 0; i < take; i++) {
+    r += pixels[i][1];
+    g += pixels[i][2];
+    b += pixels[i][3];
+  }
+  return [r / take, g / take, b / take].map((v) => Math.round(v * 100) / 100);
+}
+
+/** Fraction of pixels in a region that sit near any supplied skin centroid. A real statistic, not a guess. */
+export function colourFraction(image, region, centroids, maxDistance = 70) {
+  const [x, y, w, h] = clampRegion(region, image.width, image.height);
+  const list = Object.values(centroids || {});
+  if (!list.length) throw new NoMeasurementError("no colour centroids configured");
+  let hits = 0, n = 0;
+  for (let yy = y; yy < y + h; yy++) {
+    for (let xx = x; xx < x + w; xx++) {
+      const i = (yy * image.width + xx) * 3;
+      n++;
+      for (const c of list) {
+        if (Math.hypot(image.data[i] - c[0], image.data[i + 1] - c[1], image.data[i + 2] - c[2]) <= maxDistance) {
+          hits++;
+          break;
+        }
+      }
+    }
+  }
+  return Math.round((hits / Math.max(1, n)) * 10000) / 10000;
+}
