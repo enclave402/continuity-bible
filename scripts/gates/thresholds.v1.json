@@ -267,5 +267,38 @@
       "face_hash_hamming_max = midpoint between worst same-person and best different-person score",
       "probe pictures are not committed; their sha256 values are recorded here"
     ]
+  },
+  "identity_scope": {
+    "_about": {
+      "what": "The face scope rules and panel count bounds.",
+      "why": "Only cast who show up in enough panels need face checks. Props and extras are skipped.",
+      "how": "The face scope gate reads min_panels from this block.",
+      "next": "Tune min_panels for your story needs."
+    },
+    "min_panels": 2,
+    "eligible_kinds": [
+      "person"
+    ],
+    "excluded_kinds": [
+      "prop",
+      "object",
+      "setting",
+      "vehicle",
+      "generic",
+      "stand-in"
+    ],
+    "excluded_roles": [
+      "generic",
+      "stand-in",
+      "crowd",
+      "extra",
+      "background"
+    ],
+    "stand_in_flags": [
+      "stand_in",
+      "generic",
+      "is_generic",
+      "is_stand_in"
+    ]
   }
 }
