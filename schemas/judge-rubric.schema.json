@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ssot.rel8r.me/schemas/judge-rubric.schema.json",
+  "$id": "https://github.com/enclave402/continuity-bible/schemas/judge-rubric.schema.json",
   "title": "JudgeRubricContract",
   "description": "What this is: the judge rubric schema for single questions. Why it exists: it checks questions, answers and rules so rubric checks stay sound. How to use it: use it to check rubric files and judge data. Next step: run the judge rubric evaluator in scripts/gates/judge-rubric.mjs.",
   "type": "object",
