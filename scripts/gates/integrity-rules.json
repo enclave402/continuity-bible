@@ -36,7 +36,8 @@
     "exit_code"
   ],
   "locked_thresholds": {
-    "scripts/gates/thresholds.v1.json": "53681568a3a7424b7a6c8882852f743609910134c969375763e91c929623e66d"
+    "scripts/gates/thresholds.v1.json": "d03cfb7dd8e5e1799d2f22e054a018835cd6b25714ee3783329b483ad2b18195",
+    "test/fixtures/vision/thresholds.test.json": "02c90dbbae5505d810e4e9226c6bc4a2fa1bc28f88d106c384ccfbb3ebd39493"
   },
   "receipts_dir": "receipts",
   "exit_codes": {

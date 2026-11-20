@@ -29,6 +29,9 @@ import { mintReceipt } from "../scripts/receipts/mint-receipt.mjs";
 import { lintChain, DEFAULT_SCHEMA_PATH } from "../scripts/receipts/chain-lint.mjs";
 import { writePng, portrait } from "./fixtures/vision/png.mjs";
 
+// Tests use the same limits as production with a deterministic face locator (no OpenCV needed).
+const TEST_THRESHOLDS = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures", "vision", "thresholds.test.json");
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const GATE = path.join(HERE, "..", "scripts", "gates", "check-portrait-vision.mjs");
 
@@ -77,7 +80,7 @@ test("portrait vision gate measures real pixels", async (t) => {
       registryPath: fx.registryPath,
       characterId: "hero",
       era: "2026",
-      thresholdsPath: DEFAULT_THRESHOLDS_PATH
+      thresholdsPath: TEST_THRESHOLDS
     });
 
     assert.equal(allPassed, true, `expected pass, first failing: ${JSON.stringify(firstFailing)}`);
@@ -117,7 +120,7 @@ test("portrait vision gate measures real pixels", async (t) => {
         registryPath: fx.registryPath,
         characterId: "hero",
         era: "2026",
-        thresholdsPath: DEFAULT_THRESHOLDS_PATH
+        thresholdsPath: TEST_THRESHOLDS
       }).verifierResults.checks.map((c) => [c.check_id, c.measured, c.delta_e]);
 
     assert.deepEqual(run(), run());
@@ -132,6 +135,7 @@ test("portrait vision gate measures real pixels", async (t) => {
           imagePath: blank,
           registryPath: fx.registryPath,
           characterId: "hero",
+      thresholdsPath: TEST_THRESHOLDS,
           era: "2026"
         }),
       /NO_VISION_MEASUREMENTS/
@@ -147,6 +151,7 @@ test("portrait vision gate measures real pixels", async (t) => {
           imagePath: tiny,
           registryPath: fx.registryPath,
           characterId: "hero",
+      thresholdsPath: TEST_THRESHOLDS,
           era: "2026"
         }),
       /NO_VISION_MEASUREMENTS/
@@ -162,6 +167,7 @@ test("portrait vision gate measures real pixels", async (t) => {
           imagePath: fx.candidate,
           registryPath: fx.registryPath,
           characterId: "hero",
+      thresholdsPath: TEST_THRESHOLDS,
           era: "2026",
           sidecarPath: sidecar
         }),
@@ -180,6 +186,7 @@ test("portrait vision gate measures real pixels", async (t) => {
           imagePath: fx.candidate,
           registryPath: noAnchor,
           characterId: "hero",
+      thresholdsPath: TEST_THRESHOLDS,
           era: "2026"
         }),
       /NO_VISION_MEASUREMENTS/
@@ -193,6 +200,7 @@ test("portrait vision gate measures real pixels", async (t) => {
       imagePath: drifted,
       registryPath: fx.registryPath,
       characterId: "hero",
+      thresholdsPath: TEST_THRESHOLDS,
       era: "2026"
     });
     assert.equal(allPassed, false);
@@ -207,6 +215,7 @@ test("portrait vision gate measures real pixels", async (t) => {
       imagePath: bearded,
       registryPath: fx.registryPath,
       characterId: "hero",
+      thresholdsPath: TEST_THRESHOLDS,
       era: "2026"
     });
     assert.equal(allPassed, false);
@@ -228,6 +237,7 @@ test("portrait vision gate measures real pixels", async (t) => {
           imagePath: fx.candidate,
           registryPath: sameRegistry,
           characterId: "hero",
+      thresholdsPath: TEST_THRESHOLDS,
           era: "2026"
         }),
       /SYNTHETIC_ECHO/
@@ -260,6 +270,7 @@ test("portrait vision gate measures real pixels", async (t) => {
       imagePath: fx.candidate,
       registryPath: fx.registryPath,
       characterId: "hero",
+      thresholdsPath: TEST_THRESHOLDS,
       era: "2026"
     });
     const receiptsDir = path.join(fx.dir, "receipts");
@@ -280,6 +291,7 @@ test("portrait vision gate measures real pixels", async (t) => {
           imagePath: "non-existent-image.png",
           registryPath: fx.registryPath,
           characterId: "hero",
+      thresholdsPath: TEST_THRESHOLDS,
           era: "2026"
         }),
       /UNRECEIPTED_ARTIFACT/

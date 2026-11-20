@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-292 parts. 242 explain themselves. The rest are in the baseline and get their header when next changed.
+299 parts. 249 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -99,6 +99,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/STORY-AUDIT-FRAMEWORK.md](STORY-AUDIT-FRAMEWORK.md) | A guide to the story audit framework for visual reviews. |
 | [docs/3-reference/TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md](TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md) | The record of how the 19 film words for time, editing, scale and staging were researched, read-checked and dry-run, with a link to each entry. |
 | [docs/3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md](VARIANTS-AND-THE-APPLIED-RECORD.md) | Every field of a variants file and the applied record that a win leaves. |
+| [docs/3-reference/VISION-CALIBRATION-SSOT.md](VISION-CALIBRATION-SSOT.md) | The rulebook for how the portrait vision gate finds a face, where it measures, and where its limits come from. |
 | [docs/3-reference/WARDROBE-EXCLUSIVITY-INVARIANT.md](WARDROBE-EXCLUSIVITY-INVARIANT.md) | The wardrobe rule. Each signature item has one owner. No one else may wear it. |
 | [docs/4-explanation/BEFORE-AND-AFTER-A-DRIFTED-LEAD.md](../4-explanation/BEFORE-AND-AFTER-A-DRIFTED-LEAD.md) | *no header yet (in the baseline)* |
 | [docs/4-explanation/concepts/APPROVAL-STEPS.md](../4-explanation/concepts/APPROVAL-STEPS.md) | The steps a picture moves through. They are draft, approved and rejected. Each step has a rule. Meet the rule to move on. |
@@ -213,9 +214,14 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/film-terms.v1.json](../../scripts/film-terms.v1.json) | The film terms glossary as data: one entry per camera, timing, light, color and caption word, in plain words. |
 | [scripts/film-terms.v1.schema.json](../../scripts/film-terms.v1.schema.json) | the shape of the film terms glossary, scripts/film-terms.v1.json. |
 | [scripts/film-timing-match.mjs](../../scripts/film-timing-match.mjs) | the scorer for a timing dry run. It compares the frame rate, model scale, shot lengths, time scales and joins a beginner chose with a reference file that was written before the run. |
+| [scripts/gates/calibrate-thresholds.mjs](../../scripts/gates/calibrate-thresholds.mjs) | The calibrate tool for the gate thresholds. It computes every limit from real pictures. |
+| [scripts/gates/calibration/real-probes-2026-11-19.json](../../scripts/gates/calibration/real-probes-2026-11-19.json) | This is the calibration receipt. It lists each probe picture by hash and each limit we set. |
 | [scripts/gates/check-portrait-vision.mjs](../../scripts/gates/check-portrait-vision.mjs) | The portrait vision gate checks a picture by reading its pixels. |
+| [scripts/gates/face-box.py](../../scripts/gates/face-box.py) | A small face finder. It reads a picture and prints where the biggest face is. |
+| [scripts/gates/face-locate.mjs](../../scripts/gates/face-locate.mjs) | Finds the face box by running the detector the settings name. |
 | [scripts/gates/integrity-rules.json](../../scripts/gates/integrity-rules.json) | What this is: the rules file for picture receipt checks. |
 | [scripts/gates/integrity.mjs](../../scripts/gates/integrity.mjs) | The integrity rules checks for a picture receipt. |
+| [scripts/gates/prepare-image.mjs](../../scripts/gates/prepare-image.mjs) | The prepare image step. It turns any delivery into a PNG the engine can read. |
 | [scripts/gates/thresholds.v1.json](../../scripts/gates/thresholds.v1.json) | The vision gate thresholds data file. |
 | [scripts/gates/verify-receipt.mjs](../../scripts/gates/verify-receipt.mjs) | The receipt replay checker. It measures a picture again. |
 | [scripts/gates/vision-measure.mjs](../../scripts/gates/vision-measure.mjs) | The image measuring engine the portrait gate uses. It reads real pixels. |
@@ -311,6 +317,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/fixtures/regression/honey-toned-chloe.json](../../test/fixtures/regression/honey-toned-chloe.json) | A test receipt for honey-toned Chloe. |
 | [test/fixtures/regression/pale-skin-tyler.json](../../test/fixtures/regression/pale-skin-tyler.json) | A test receipt for pale skin Tyler. |
 | [test/fixtures/vision/png.mjs](../../test/fixtures/vision/png.mjs) | Builds real PNG files for the vision gate tests, pixel by pixel. |
+| [test/fixtures/vision/thresholds.test.json](../../test/fixtures/vision/thresholds.test.json) | The vision gate thresholds data file. |
 | [test/gate.test.mjs](../../test/gate.test.mjs) | tests for the gate script that guards narrative tokens and schemas. |
 | [test/invariants.test.mjs](../../test/invariants.test.mjs) | tests for the story invariants gate and semantic contract validator. |
 | [test/jev-narrative-linter.test.mjs](../../test/jev-narrative-linter.test.mjs) | *no header yet (in the baseline)* |

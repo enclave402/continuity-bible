@@ -292,7 +292,7 @@
     },
     {
       "doc_id": "exp-seo",
-      "title": "SEO and discovery — one primary term, and where it is planted",
+      "title": "SEO and discovery \u2014 one primary term, and where it is planted",
       "triadic_leg": "diataxis",
       "diataxis_mode": "understand",
       "canonical_path": "docs/4-explanation/SEO-AND-DISCOVERY.md",
@@ -737,6 +737,14 @@
       "triadic_leg": "diataxis",
       "diataxis_mode": "reference",
       "canonical_path": "docs/3-reference/INTEGRITY-REPLAY-SSOT.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "ref-vision-calibration",
+      "title": "Vision calibration: how the gate learns its numbers",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "lookup",
+      "canonical_path": "docs/3-reference/VISION-CALIBRATION-SSOT.md",
       "status": "active"
     }
   ]
