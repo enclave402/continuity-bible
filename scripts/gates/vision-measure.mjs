@@ -20,7 +20,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import zlib from "node:zlib";
 
-export const ENGINE = "bible-vision@1.0.0 (node:zlib png decoder)";
+export const ENGINE = "bible-vision@1.1.0 (node:zlib png decoder)";
 
 /** Thrown when a measurement cannot be taken. The gate turns this into NO_VISION_MEASUREMENTS. */
 export class NoMeasurementError extends Error {
@@ -277,4 +277,181 @@ export function colourFraction(image, region, centroids, maxDistance = 70) {
     }
   }
   return Math.round((hits / Math.max(1, n)) * 10000) / 10000;
+}
+
+/**
+ * Finds the face box by measuring the picture.
+ *
+ * Why this exists: a fixed fraction of the frame only works on a tall portrait crop. On a wide
+ * marketing shot the same fractions land on the background. This function asks the pixels.
+ *
+ * Method: cut the picture into a grid. A cell can hold a face only if enough of its pixels are skin
+ * coloured AND its brightness varies (faces have eyes, brows, lips; flat walls do not). The largest
+ * connected group of such cells is the face. Every limit comes from thresholds data.
+ */
+export function skinBox(image, centroids, options = {}) {
+  const maxDistance = options.maxDistance ?? 70;
+  const grid = options.grid ?? 24;
+  const cellSkinMin = options.cellSkinMin ?? 0.15;
+  const cellTextureMin = options.cellTextureMin ?? 4;
+  const excludeLuminanceAbove = options.excludeLuminanceAbove ?? Infinity;
+  const minPixelsFraction = options.minPixelsFraction ?? 0.005;
+  const list = Object.values(centroids || {});
+  if (!list.length) throw new NoMeasurementError("no skin centroids configured");
+
+  const cw = image.width / grid;
+  const ch = image.height / grid;
+  const skinShare = new Array(grid * grid).fill(0);
+  const texture = new Array(grid * grid).fill(0);
+
+  for (let gy = 0; gy < grid; gy++) {
+    const y0 = Math.floor(gy * ch);
+    const y1 = Math.max(y0 + 1, Math.floor((gy + 1) * ch));
+    for (let gx = 0; gx < grid; gx++) {
+      const x0 = Math.floor(gx * cw);
+      const x1 = Math.max(x0 + 1, Math.floor((gx + 1) * cw));
+      let hits = 0;
+      let n = 0;
+      let sumL = 0;
+      let sumL2 = 0;
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const i = (y * image.width + x) * 3;
+          const r = image.data[i];
+          const g = image.data[i + 1];
+          const b = image.data[i + 2];
+          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          n++;
+          sumL += lum;
+          sumL2 += lum * lum;
+          if ((r + g + b) / 3 > excludeLuminanceAbove) continue;
+          for (const c of list) {
+            if (Math.hypot(r - c[0], g - c[1], b - c[2]) <= maxDistance) {
+              hits++;
+              break;
+            }
+          }
+        }
+      }
+      skinShare[gy * grid + gx] = hits / Math.max(1, n);
+      const meanL = sumL / Math.max(1, n);
+      texture[gy * grid + gx] = Math.sqrt(Math.max(0, sumL2 / Math.max(1, n) - meanL * meanL));
+    }
+  }
+
+  const eligible = new Array(grid * grid).fill(false);
+  for (let i = 0; i < eligible.length; i++) {
+    eligible[i] = skinShare[i] >= cellSkinMin && texture[i] >= cellTextureMin;
+  }
+  if (!eligible.some(Boolean)) {
+    throw new NoMeasurementError(
+      `no face-like cells found (best skin share ${Math.max(...skinShare).toFixed(3)}, best texture ${Math.max(...texture).toFixed(1)})`
+    );
+  }
+
+  // Largest connected group of eligible cells (4-neighbour flood fill).
+  const seen = new Array(eligible.length).fill(false);
+  let best = null;
+  for (let start = 0; start < eligible.length; start++) {
+    if (!eligible[start] || seen[start]) continue;
+    const stack = [start];
+    const group = [];
+    seen[start] = true;
+    while (stack.length) {
+      const i = stack.pop();
+      group.push(i);
+      const gy = Math.floor(i / grid);
+      const gx = i % grid;
+      for (const [dy, dx] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        const ny = gy + dy;
+        const nx = gx + dx;
+        if (ny < 0 || nx < 0 || ny >= grid || nx >= grid) continue;
+        const j = ny * grid + nx;
+        if (eligible[j] && !seen[j]) {
+          seen[j] = true;
+          stack.push(j);
+        }
+      }
+    }
+    if (!best || group.length > best.length) best = group;
+  }
+
+  let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+  let hitsSum = 0;
+  for (const i of best) {
+    const gy = Math.floor(i / grid);
+    const gx = i % grid;
+    x0 = Math.min(x0, Math.floor(gx * cw));
+    x1 = Math.max(x1, Math.max(Math.floor(gx * cw) + 1, Math.floor((gx + 1) * cw)));
+    y0 = Math.min(y0, Math.floor(gy * ch));
+    y1 = Math.max(y1, Math.max(Math.floor(gy * ch) + 1, Math.floor((gy + 1) * ch)));
+    hitsSum += skinShare[i] * (Math.floor((gx + 1) * cw) - Math.floor(gx * cw)) * (Math.floor((gy + 1) * ch) - Math.floor(gy * ch));
+  }
+  const w = x1 - x0;
+  const h = y1 - y0;
+  if (!(w > 0 && h > 0)) throw new NoMeasurementError("face cells were found but they do not form a box");
+  const fraction = hitsSum / Math.max(1, w * h);
+  if (fraction < minPixelsFraction) {
+    throw new NoMeasurementError(`skin pixels are too sparse to call a face (density ${fraction})`);
+  }
+  return {
+    region: [x0, y0, w, h],
+    skin_fraction: Math.round(fraction * 10000) / 10000,
+    cells: best.length,
+    grid
+  };
+}
+
+/**
+ * Maps a fractional box inside the face box to pixel coordinates.
+ * Fractions are relative to the face: 0 is its left/top edge, 1 is its right/bottom edge.
+ * Values outside 0..1 are allowed so a hair band can sit above the forehead.
+ */
+export function boxInside(faceRegion, fractionBox) {
+  const [fx, fy, fw, fh] = faceRegion;
+  const [x, y, w, h] = fractionBox.map(Number);
+  return [Math.round(fx + x * fw), Math.round(fy + y * fh), Math.round(w * fw), Math.round(h * fh)];
+}
+
+
+/** Fraction of bits that differ between two perceptual hashes. 0 means identical, 1 means opposite. */
+export function hammingDistance(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length || a.length === 0) {
+    throw new NoMeasurementError("perceptual hashes are not comparable");
+  }
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (Boolean(a[i]) !== Boolean(b[i])) diff++;
+  }
+  return Math.round((diff / a.length) * 10000) / 10000;
+}
+
+/**
+ * Perceptual hash of one box inside a picture.
+ *
+ * Why this exists: hashing the whole frame compares backgrounds and crops, not faces. Two pictures of
+ * one person in different frames score as strangers. Hashing the face box compares the face.
+ */
+export function perceptualHashRegion(image, region, size = 16) {
+  const [x, y, w, h] = clampRegion(region, image.width, image.height);
+  const cells = [];
+  for (let gy = 0; gy < size; gy++) {
+    const y0 = y + Math.floor((gy * h) / size);
+    const y1 = y + Math.max(Math.floor((gy * h) / size) + 1, Math.floor(((gy + 1) * h) / size));
+    for (let gx = 0; gx < size; gx++) {
+      const x0 = x + Math.floor((gx * w) / size);
+      const x1 = x + Math.max(Math.floor((gx * w) / size) + 1, Math.floor(((gx + 1) * w) / size));
+      let sum = 0, n = 0;
+      for (let yy = y0; yy < y1; yy++) {
+        for (let xx = x0; xx < x1; xx++) {
+          const i = (yy * image.width + xx) * 3;
+          sum += 0.2126 * image.data[i] + 0.7152 * image.data[i + 1] + 0.0722 * image.data[i + 2];
+          n++;
+        }
+      }
+      cells.push(sum / Math.max(1, n));
+    }
+  }
+  const mean = cells.reduce((a, b) => a + b, 0) / cells.length;
+  return cells.map((v) => (v >= mean ? 1 : 0));
 }

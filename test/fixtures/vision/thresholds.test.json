@@ -1,0 +1,265 @@
+{
+  "_about": {
+    "what": "The vision gate thresholds data file.",
+    "why": "Vision thresholds are data, not code.",
+    "how": "The vision gate reads this file for each test bound.",
+    "next": "Keep this file current when tuning models."
+  },
+  "thresholds_version": "1.1.0",
+  "toolchain": {
+    "verifier": "portrait-vision-gate",
+    "verifier_version": "1.1.0",
+    "vision_model": "bible-vision@1.0.0 (in-process pixel measurement)",
+    "mesh_model": "none (pixel region heuristic; no external model)",
+    "thresholds_source": "scripts/gates/thresholds.v1.json"
+  },
+  "delta_e_skin_max": 17.4,
+  "arcface_cosine_max": 0.32,
+  "perceptual_cosine_max": 0.32,
+  "face_mesh_confidence_min": 0.75,
+  "face_skin_fraction_min": 0.1,
+  "face_texture_stddev_min": 3.0,
+  "hair_gradient_variance_min": 14.5,
+  "facial_hair_gradient_density_max_clean": 0.08,
+  "facial_hair_gradient_density_min_beard": 0.25,
+  "signature_presence_confidence_min": 0.7,
+  "signature_detectors": {
+    "gold_hoops": {
+      "centroid": [
+        212,
+        175,
+        55
+      ],
+      "tolerance": 70,
+      "min_fraction": 0.002,
+      "region": [
+        0,
+        0,
+        1,
+        1
+      ]
+    }
+  },
+  "never_detectors": {
+    "beard": {
+      "kind": "gradient_density_max",
+      "region": [
+        0.34,
+        0.62,
+        0.32,
+        0.18
+      ],
+      "max": 0.08
+    }
+  },
+  "centroids": {
+    "eye_color": {
+      "dark_brown": [
+        45,
+        28,
+        18
+      ],
+      "brown": [
+        89,
+        56,
+        32
+      ],
+      "amber": [
+        180,
+        115,
+        35
+      ],
+      "hazel": [
+        120,
+        110,
+        60
+      ],
+      "blue": [
+        65,
+        115,
+        170
+      ],
+      "green": [
+        55,
+        125,
+        70
+      ],
+      "grey": [
+        130,
+        135,
+        140
+      ]
+    },
+    "skin_tone": {
+      "deep": [
+        50,
+        32,
+        22
+      ],
+      "dark": [
+        75,
+        48,
+        35
+      ],
+      "chocolate": [
+        90,
+        58,
+        42
+      ],
+      "golden_brown": [
+        140,
+        95,
+        65
+      ],
+      "warm_brown": [
+        165,
+        115,
+        80
+      ],
+      "fair_light": [
+        215,
+        180,
+        155
+      ],
+      "pale": [
+        240,
+        215,
+        200
+      ]
+    },
+    "hair_color": {
+      "black": [
+        20,
+        20,
+        20
+      ],
+      "dark_brown": [
+        55,
+        38,
+        28
+      ],
+      "textured_blonde_dyed": [
+        195,
+        170,
+        115
+      ],
+      "silver_grey": [
+        170,
+        170,
+        175
+      ],
+      "rust_red": [
+        145,
+        60,
+        40
+      ]
+    }
+  },
+  "face_detection": {
+    "provider": "fixed_fraction",
+    "face_fraction": [
+      0.28,
+      0.2,
+      0.44,
+      0.56
+    ],
+    "min_face_share": 0.001
+  },
+  "regions_from_face": {
+    "cheek": [
+      0.08,
+      0.53,
+      0.3,
+      0.2
+    ],
+    "eye_band": [
+      0.1,
+      0.33,
+      0.8,
+      0.16
+    ],
+    "hair": [
+      0.02,
+      -0.34,
+      0.96,
+      0.34
+    ],
+    "lower_face": [
+      0.2,
+      0.72,
+      0.6,
+      0.26
+    ]
+  },
+  "input_formats": {
+    "png": {
+      "reader": "builtin"
+    },
+    "jpeg": {
+      "reader": "external",
+      "command": [
+        "sips",
+        "-s",
+        "format",
+        "png",
+        "{in}",
+        "--out",
+        "{out}"
+      ]
+    },
+    "webp": {
+      "reader": "external",
+      "command": [
+        "sips",
+        "-s",
+        "format",
+        "png",
+        "{in}",
+        "--out",
+        "{out}"
+      ]
+    },
+    "heic": {
+      "reader": "external",
+      "command": [
+        "sips",
+        "-s",
+        "format",
+        "png",
+        "{in}",
+        "--out",
+        "{out}"
+      ]
+    },
+    "tiff": {
+      "reader": "external",
+      "command": [
+        "sips",
+        "-s",
+        "format",
+        "png",
+        "{in}",
+        "--out",
+        "{out}"
+      ]
+    }
+  },
+  "hair_texture_stddev_min": 12.5,
+  "face_hash_hamming_max": 0.4512,
+  "calibration": {
+    "calibration_version": "1.0.0",
+    "method": "limits computed by scripts/gates/calibrate-thresholds.mjs from real photographs of one person plus one different person",
+    "probe_sha256": [
+      "3ec6ec3a777554605ddb86ae0a6186235e8ae405e4d2235953fb4c8ba4d03216",
+      "e4138876e320afc7c91724f08a374a1368df89dc07486dab44f7d931c8a1b240",
+      "b4b01d0a51501a92705c07bfb087cc2b216b6781268e49c7e480b2d8860d4b06"
+    ],
+    "notes": [
+      "delta_e_skin_max = worst same-person value x 1.3",
+      "hair_texture_stddev_min = best-behaved same-person value x 0.75",
+      "face_hash_hamming_max = midpoint between worst same-person and best different-person score",
+      "probe pictures are not committed; their sha256 values are recorded here"
+    ]
+  },
+  "_role": "TEST ONLY: same limits as production, with a deterministic pixel face locator so tests run without OpenCV."
+}

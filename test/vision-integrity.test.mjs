@@ -29,6 +29,9 @@ import { mintReceipt } from "../scripts/receipts/mint-receipt.mjs";
 import { loadRules, replayReceipt, DEFAULT_RULES_PATH } from "../scripts/gates/integrity.mjs";
 import { writePng, portrait } from "./fixtures/vision/png.mjs";
 
+// Tests use the same limits as production with a deterministic face locator (no OpenCV needed).
+const TEST_THRESHOLDS = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures", "vision", "thresholds.test.json");
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.join(HERE, "..", "scripts", "gates", "verify-receipt.mjs");
 const RULES = loadRules(DEFAULT_RULES_PATH);
@@ -68,6 +71,7 @@ function fixture() {
     imagePath: candidate,
     registryPath,
     characterId: "hero",
+      thresholdsPath: TEST_THRESHOLDS,
     era: "2026"
   });
 
@@ -91,7 +95,7 @@ function codes(errors) {
 test("receipt replay blocks fraud", async (t) => {
   await t.test("a real receipt replays clean", () => {
     const fx = fixture();
-    const result = replayReceipt({ receipt: fx.saved });
+    const result = replayReceipt({ receipt: fx.saved, thresholdsPath: TEST_THRESHOLDS });
     assert.equal(result.ok, true, codes(result.errors));
     assert.ok(result.errors.length === 0);
   });
@@ -101,7 +105,7 @@ test("receipt replay blocks fraud", async (t) => {
     const tampered = clone(fx.saved);
     const skin = tampered.checks.find((c) => c.check_id.endsWith(".skin_tone"));
     skin.delta_e = skin.delta_e + 0.4;
-    const result = replayReceipt({ receipt: tampered });
+    const result = replayReceipt({ receipt: tampered, thresholdsPath: TEST_THRESHOLDS });
     assert.equal(result.ok, false);
     assert.match(codes(result.errors), /PROVENANCE_REPLAY_MISMATCH/);
   });
@@ -110,7 +114,7 @@ test("receipt replay blocks fraud", async (t) => {
     const fx = fixture();
     const tampered = clone(fx.saved);
     tampered.checks.find((c) => c.check_id.endsWith(".skin_tone")).measured = "fair_light";
-    const result = replayReceipt({ receipt: tampered });
+    const result = replayReceipt({ receipt: tampered, thresholdsPath: TEST_THRESHOLDS });
     assert.equal(result.ok, false);
     assert.match(codes(result.errors), /PROVENANCE_REPLAY_MISMATCH/);
   });
@@ -121,7 +125,7 @@ test("receipt replay blocks fraud", async (t) => {
     const skin = tampered.checks.find((c) => c.check_id.endsWith(".skin_tone"));
     const [x, y, w, h] = skin.provenance.region;
     skin.provenance.region = [x + 1, y, w, h];
-    const result = replayReceipt({ receipt: tampered });
+    const result = replayReceipt({ receipt: tampered, thresholdsPath: TEST_THRESHOLDS });
     assert.equal(result.ok, false);
     assert.match(codes(result.errors), /PROVENANCE_REPLAY_MISMATCH/);
   });
@@ -130,7 +134,7 @@ test("receipt replay blocks fraud", async (t) => {
     const fx = fixture();
     const tampered = clone(fx.saved);
     delete tampered.checks[1].provenance;
-    const result = replayReceipt({ receipt: tampered });
+    const result = replayReceipt({ receipt: tampered, thresholdsPath: TEST_THRESHOLDS });
     assert.equal(result.ok, false);
     assert.match(codes(result.errors), /MISSING_PROVENANCE/);
   });
@@ -138,7 +142,7 @@ test("receipt replay blocks fraud", async (t) => {
   await t.test("a picture changed after minting fails", () => {
     const fx = fixture();
     writePng(fx.candidate, 256, 256, portrait({ skin: [240, 215, 200], hoop: true }));
-    const result = replayReceipt({ receipt: fx.saved });
+    const result = replayReceipt({ receipt: fx.saved, thresholdsPath: TEST_THRESHOLDS });
     assert.equal(result.ok, false);
     assert.match(codes(result.errors), /ARTIFACT_CHANGED/);
   });
@@ -148,7 +152,7 @@ test("receipt replay blocks fraud", async (t) => {
     const registry = JSON.parse(fs.readFileSync(fx.registryPath, "utf8"));
     registry.characters.hero.attributes.skin.tone = "fair_light";
     fs.writeFileSync(fx.registryPath, JSON.stringify(registry, null, 2), "utf8");
-    const result = replayReceipt({ receipt: fx.saved });
+    const result = replayReceipt({ receipt: fx.saved, thresholdsPath: TEST_THRESHOLDS });
     assert.equal(result.ok, false);
     assert.match(codes(result.errors), /REGISTRY_CHANGED/);
   });
@@ -169,7 +173,7 @@ test("receipt replay blocks fraud", async (t) => {
     const tampered = clone(fx.saved);
     tampered.measurement.mode = "sidecar import";
     tampered.measurement.sidecar_used = true;
-    const result = replayReceipt({ receipt: tampered });
+    const result = replayReceipt({ receipt: tampered, thresholdsPath: TEST_THRESHOLDS });
     assert.equal(result.ok, false);
     assert.match(codes(result.errors), /SIDECAR_NOT_ACCEPTED/);
   });
@@ -178,7 +182,7 @@ test("receipt replay blocks fraud", async (t) => {
     const fx = fixture();
     const tampered = clone(fx.saved);
     tampered.ssot_refs.anchor_panel.sha256 = tampered.artifact.sha256;
-    const result = replayReceipt({ receipt: tampered });
+    const result = replayReceipt({ receipt: tampered, thresholdsPath: TEST_THRESHOLDS });
     assert.equal(result.ok, false);
     assert.match(codes(result.errors), /SYNTHETIC_ECHO/);
   });
@@ -191,7 +195,7 @@ test("receipt replay blocks fraud", async (t) => {
     }
     const numeric = tampered.checks.filter((c) => typeof c.delta_e === "number").length;
     if (numeric >= RULES.min_distinct_numeric_values) {
-      const result = replayReceipt({ receipt: tampered });
+      const result = replayReceipt({ receipt: tampered, thresholdsPath: TEST_THRESHOLDS });
       assert.equal(result.ok, false);
       assert.match(codes(result.errors), /SYNTHETIC_ECHO/);
     }
@@ -199,7 +203,7 @@ test("receipt replay blocks fraud", async (t) => {
 
   await t.test("CLI exits 0 on a real receipt and 1 on a tampered one", () => {
     const fx = fixture();
-    const pass = execFileSync(process.execPath, [CLI, fx.receiptPath], { encoding: "utf8" });
+    const pass = execFileSync(process.execPath, [CLI, fx.receiptPath, "--thresholds", TEST_THRESHOLDS], { encoding: "utf8" });
     assert.match(pass, /receipt-replay: pass/);
 
     const tamperedPath = path.join(fx.dir, "tampered.json");
@@ -207,7 +211,7 @@ test("receipt replay blocks fraud", async (t) => {
     tampered.checks[1].delta_e = (tampered.checks[1].delta_e || 0) + 1;
     fs.writeFileSync(tamperedPath, JSON.stringify(tampered, null, 2), "utf8");
     assert.throws(
-      () => execFileSync(process.execPath, [CLI, tamperedPath], { encoding: "utf8", stdio: "pipe" }),
+      () => execFileSync(process.execPath, [CLI, tamperedPath, "--thresholds", TEST_THRESHOLDS], { encoding: "utf8", stdio: "pipe" }),
       (err) => err.status === 1 && /PROVENANCE_REPLAY_MISMATCH/.test(String(err.stderr))
     );
   });

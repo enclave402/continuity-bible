@@ -22,15 +22,21 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { assertUsableFace, locateFace } from "./face-locate.mjs";
+import { prepareImage } from "./prepare-image.mjs";
 import {
   ENGINE,
   NoMeasurementError,
+  boxInside,
   colourFraction,
   darkestClusterMean,
+  hammingDistance,
   hashCosine,
   measureImage,
   perceptualHash,
-  regionStats
+  perceptualHashRegion,
+  regionStats,
+  skinBox
 } from "./vision-measure.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -122,7 +128,7 @@ function blockNoMeasurements(imagePath, reason) {
   return blocked(
     `${imagePath} NO_VISION_MEASUREMENTS`,
     reason,
-    "Provide a readable PNG and a real anchor image, then re-run the gate; the gate does not guess values"
+    "Provide a readable picture with a visible face and a real anchor image, then re-run the gate; the gate does not guess values"
   );
 }
 
@@ -140,25 +146,25 @@ function pixels(region, image) {
   ];
 }
 
-const DEFAULT_REGIONS = {
-  face_box: [0.25, 0.12, 0.5, 0.72],
-  cheek: [0.3, 0.46, 0.14, 0.1],
-  eye_band: [0.32, 0.36, 0.36, 0.08],
-  hair: [0.25, 0.02, 0.5, 0.18],
-  lower_face: [0.34, 0.62, 0.32, 0.18]
-};
-
-function resolveRegions(modelSheet) {
-  const configured = modelSheet.regions || {};
+/**
+ * Resolves the boxes the gate measures inside the face box.
+ *
+ * The face box is measured from pixels first (skinBox). Every other box is a fraction of that face box,
+ * so the same numbers work on a tall portrait and on a wide marketing shot. Fractions come from
+ * thresholds.v1.json (`regions_from_face`); a model sheet may override them for one character.
+ */
+function resolveFaceRegions(modelSheet, thresholdsData) {
+  const configured = (modelSheet && modelSheet.regions) || {};
+  const base = thresholdsData.regions_from_face || {};
   const out = {};
-  for (const key of Object.keys(DEFAULT_REGIONS)) {
-    out[key] = Array.isArray(configured[key]) ? configured[key] : DEFAULT_REGIONS[key];
+  for (const key of Object.keys(base)) {
+    out[key] = Array.isArray(configured[key]) ? configured[key] : base[key];
   }
   return out;
 }
 
 /** Resolves the anchor image from the model sheet. No anchor means no measurement, never a default. */
-function resolveAnchor(modelSheet, registryPath, characterId) {
+function resolveAnchor(modelSheet, registryPath, characterId, thresholdsData) {
   const anchors = modelSheet.anchors;
   if (!Array.isArray(anchors) || anchors.length === 0) {
     throw blockNoMeasurements(
@@ -182,7 +188,8 @@ function resolveAnchor(modelSheet, registryPath, characterId) {
   }
   let measured;
   try {
-    measured = measureImage(abs);
+    const prep = prepareImage(abs, thresholdsData);
+    measured = measureImage(prep.path);
   } catch (err) {
     if (err instanceof NoMeasurementError) {
       throw blockNoMeasurements(
@@ -273,37 +280,71 @@ export function verifyPortraitVision(options) {
   }
   const modelSheetSha256 = crypto.createHash("sha256").update(canonicalJson(modelSheet), "utf8").digest("hex");
 
+  // Real deliveries arrive as JPEG, WebP, HEIC or TIFF. Convert with the reader named in thresholds.
+  let prepared;
+  try {
+    prepared = prepareImage(imagePath, thresholdsData, { workDir: options.workDir });
+  } catch (err) {
+    throw blockNoMeasurements(imagePath, err.message, `Add a reader for this format in thresholds input_formats`);
+  }
+
   let candidate;
   try {
-    candidate = measureImage(imagePath);
+    candidate = measureImage(prepared.path);
   } catch (err) {
     if (err instanceof NoMeasurementError) throw blockNoMeasurements(imagePath, err.message);
     throw err;
   }
 
-  const anchor = resolveAnchor(modelSheet, registryPath, characterId);
-  const regions = resolveRegions(modelSheet);
+  const anchor = resolveAnchor(modelSheet, registryPath, characterId, thresholdsData);
+  const regions = resolveFaceRegions(modelSheet, thresholdsData);
   const centroids = thresholdsData.centroids || {};
   if (!centroids.skin_tone || !centroids.eye_color || !centroids.hair_color) {
     throw blockNoMeasurements(characterId, "thresholds file has no colour centroids", "Restore centroids in thresholds.v1.json");
   }
 
+  const faceCfg = thresholdsData.face_detection || {};
+  const miniShare = faceCfg.min_face_share ?? 0.001;
+  const findFace = (image, preparedPath, label) => {
+    try {
+      const box = locateFace(preparedPath, image, thresholdsData);
+      assertUsableFace(box, image, miniShare);
+      return box;
+    } catch (err) {
+      if (err instanceof NoMeasurementError) {
+        throw blockNoMeasurements(
+          imagePath,
+          `${label}: ${err.message}`,
+          "Provide a picture with a visible face, or install the detector named in face_detection.command"
+        );
+      }
+      throw err;
+    }
+  };
+
+  const candidateFace = findFace(candidate, prepared.path, "candidate");
+  const anchorFace = findFace(anchor.image, anchor.path, "anchor");
+
   const cand = {};
   const anch = {};
   for (const [key, frac] of Object.entries(regions)) {
-    cand[key] = regionStats(candidate, pixels(frac, candidate));
-    anch[key] = regionStats(anchor.image, pixels(frac, anchor.image));
+    cand[key] = regionStats(candidate, boxInside(candidateFace.region, frac));
+    anch[key] = regionStats(anchor.image, boxInside(anchorFace.region, frac));
   }
+  const candFaceStats = regionStats(candidate, candidateFace.region);
 
-  // Face presence is a real pixel statistic: skin-coloured coverage plus luminance spread.
-  const skinFraction = colourFraction(candidate, cand.face_box.region, centroids.skin_tone);
+  // Face presence is a real pixel statistic: skin-coloured coverage inside the found box, plus texture.
+  const skinFraction =
+    typeof candidateFace.skin_fraction === "number"
+      ? candidateFace.skin_fraction
+      : colourFraction(candidate, candidateFace.region, centroids.skin_tone);
   const faceDetected =
     skinFraction >= (thresholdsData.face_skin_fraction_min ?? 0.1) &&
-    cand.face_box.luminance_stddev >= (thresholdsData.face_texture_stddev_min ?? 3);
+    candFaceStats.luminance_stddev >= (thresholdsData.face_texture_stddev_min ?? 3);
   if (!faceDetected) {
     throw blockNoMeasurements(
       imagePath,
-      `no face-like region measured (skin fraction ${skinFraction}, luminance spread ${cand.face_box.luminance_stddev})`,
+      `no face-like region measured (skin fraction ${skinFraction}, luminance spread ${candFaceStats.luminance_stddev})`,
       "Provide a portrait that contains a measurable face region"
     );
   }
@@ -336,7 +377,7 @@ export function verifyPortraitVision(options) {
     threshold: thresholdsData.face_skin_fraction_min ?? 0.1,
     skin_fraction: skinFraction,
     passed: true,
-    provenance: prov("colourFraction(face_box)", cand.face_box.region)
+    provenance: prov("skinBox(face) -> colourFraction(density)", candidateFace.region)
   });
 
   // Skin tone: real delta-E between the candidate cheek pixels and the anchor cheek pixels.
@@ -369,28 +410,37 @@ export function verifyPortraitVision(options) {
     provenance: prov("darkestClusterMean(eye_band) -> classifyRgbCentroid", cand.eye_band.region)
   });
 
-  const measuredHairColor = classifyRgbCentroid(cand.hair.mean_rgb, centroids.hair_color);
+  // Hair colour is the DARKEST part of the hair band, not the average: highlights and rim light sit on top
+  // of the base colour and pull an average towards brown. The quantile comes from thresholds data.
+  const hairBaseRgb = darkestClusterMean(
+    candidate,
+    cand.hair.region,
+    thresholdsData.hair_color_quantile ?? 0.25
+  );
+  const measuredHairColor = classifyRgbCentroid(hairBaseRgb, centroids.hair_color);
   checks.push({
     check_id: `${characterId}.hair_color`,
     method: "color_metric",
     attribute: "hair.color",
     expected: expectedHairColor,
     measured: measuredHairColor,
-    measured_rgb: cand.hair.mean_rgb.map((v) => Math.round(v)),
+    measured_rgb: hairBaseRgb.map((v) => Math.round(v)),
     passed: measuredHairColor === expectedHairColor,
-    provenance: prov("regionStats(hair).mean_rgb -> classifyRgbCentroid", cand.hair.region)
+    provenance: prov("darkestClusterMean(hair) -> classifyRgbCentroid", cand.hair.region)
   });
 
-  const hairVariance = cand.hair.gradient_variance;
+  // Hair texture is measured as brightness spread inside the hair band. Smooth paint and flat fills score low;
+  // real hair, drawn strands and textured crops score high. A stable statistic on photographs.
+  const hairTexture = cand.hair.luminance_stddev;
   checks.push({
     check_id: `${characterId}.hair_texture`,
     method: "texture_metric",
     attribute: "hair.texture",
-    expected: `gradient_variance >= ${thresholdsData.hair_gradient_variance_min}`,
-    measured: hairVariance,
-    threshold: thresholdsData.hair_gradient_variance_min,
-    passed: hairVariance >= thresholdsData.hair_gradient_variance_min,
-    provenance: prov("regionStats(hair).gradient_variance", cand.hair.region)
+    expected: `luminance_stddev >= ${thresholdsData.hair_texture_stddev_min}`,
+    measured: hairTexture,
+    threshold: thresholdsData.hair_texture_stddev_min,
+    passed: hairTexture >= thresholdsData.hair_texture_stddev_min,
+    provenance: prov("regionStats(hair).luminance_stddev", cand.hair.region)
   });
 
   // Facial-hair density is measured gradient energy, normalised to 0..1.
@@ -412,19 +462,22 @@ export function verifyPortraitVision(options) {
     provenance: prov("regionStats(lower_face).gradient_variance -> density", cand.lower_face.region)
   });
 
-  // Anchor similarity: a real perceptual-hash distance between the two decoded images.
-  const hashDistance =
-    Math.round((1 - hashCosine(perceptualHash(candidate), perceptualHash(anchor.image))) * 10000) / 10000;
-  const similarityMax = thresholdsData.perceptual_cosine_max ?? thresholdsData.arcface_cosine_max;
+  // Anchor similarity: share of differing bits between the two FACE crops. 0 = identical, 1 = unrelated.
+  // Comparing the face box, not the frame, stops crops and backgrounds from deciding the score.
+  const faceHashDistance = hammingDistance(
+    perceptualHashRegion(candidate, candidateFace.region),
+    perceptualHashRegion(anchor.image, anchorFace.region)
+  );
+  const similarityMax = thresholdsData.face_hash_hamming_max ?? thresholdsData.perceptual_cosine_max;
   checks.push({
     check_id: `${characterId}.anchor_similarity`,
-    method: "perceptual_hash_cosine",
+    method: "perceptual_hash_hamming",
     attribute: "face.embedding",
     expected: `<= ${similarityMax}`,
-    measured: hashDistance,
+    measured: faceHashDistance,
     threshold: similarityMax,
-    passed: hashDistance <= similarityMax,
-    provenance: prov("perceptualHash -> hashCosine", [0, 0, candidate.width, candidate.height])
+    passed: faceHashDistance <= similarityMax,
+    provenance: prov("perceptualHashRegion(face) -> hammingDistance", candidateFace.region)
   });
 
   // Signature items and never-rules need a configured detector. No detector means no measurement.
@@ -466,7 +519,7 @@ export function verifyPortraitVision(options) {
         `Add a never_detectors.${violationKey} rule to thresholds.v1.json, or remove the rule`
       );
     }
-    const region = pixels(detector.region || DEFAULT_REGIONS.lower_face, candidate);
+    const region = pixels(detector.region || regions.lower_face, candidate);
     const stats = regionStats(candidate, region);
     const value =
       detector.kind === "colour_fraction"
@@ -505,16 +558,21 @@ export function verifyPortraitVision(options) {
     calibration_event_id: null,
     artifact: {
       path: imagePath,
-      sha256: candidate.sha256,
+      sha256: prepared.original.sha256,
       width: candidate.width,
       height: candidate.height,
-      format: "png"
+      format: prepared.original.format,
+      prepared_sha256: candidate.sha256,
+      conversion: prepared.conversion
     },
     measurement: {
       engine: ENGINE,
       mode: "in-process pixel measurement",
       sidecar_used: false,
-      thresholds_sha256: thresholdsSha256
+      thresholds_sha256: thresholdsSha256,
+      face_box: candidateFace.region,
+      anchor_face_box: anchorFace.region,
+      regions_from_face: regions
     },
     ssot_refs: {
       registry_path: registryPath,
