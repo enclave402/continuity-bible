@@ -1,0 +1,53 @@
+{
+  "_about": {
+    "what": "The framework surface sync manifest file.",
+    "why": "It lists every file that consumers must vendor.",
+    "how": "Tools read this list to copy the framework files.",
+    "next": "Update this list whenever a framework tool is added."
+  },
+  "manifest_version": "1.0.0",
+  "framework_surface": {
+    "schemas": [
+      "schemas/candidate.schema.json",
+      "schemas/model-sheet.schema.json",
+      "schemas/verification-receipt.schema.json"
+    ],
+    "gates": [
+      "scripts/gates/check-portrait-vision.mjs"
+    ],
+    "thresholds": [
+      "scripts/gates/thresholds.v1.json"
+    ],
+    "receipts_tooling": [
+      "scripts/receipts/mint-receipt.mjs",
+      "scripts/receipts/chain-lint.mjs"
+    ],
+    "fixtures_and_runner": [
+      "test/regression-fixtures.test.mjs",
+      "test/receipts.test.mjs",
+      "test/check-portrait-vision.test.mjs",
+      "test/fixtures/regression/pale-skin-tyler.json",
+      "test/fixtures/regression/bearded-desmond.json",
+      "test/fixtures/regression/honey-toned-chloe.json",
+      "test/fixtures/regression/hardcoded-story-title.json",
+      "test/fixtures/regression/hash-only-gate-verified.json"
+    ]
+  },
+  "files": [
+    "schemas/candidate.schema.json",
+    "schemas/model-sheet.schema.json",
+    "schemas/verification-receipt.schema.json",
+    "scripts/gates/check-portrait-vision.mjs",
+    "scripts/gates/thresholds.v1.json",
+    "scripts/receipts/mint-receipt.mjs",
+    "scripts/receipts/chain-lint.mjs",
+    "test/regression-fixtures.test.mjs",
+    "test/receipts.test.mjs",
+    "test/check-portrait-vision.test.mjs",
+    "test/fixtures/regression/pale-skin-tyler.json",
+    "test/fixtures/regression/bearded-desmond.json",
+    "test/fixtures/regression/honey-toned-chloe.json",
+    "test/fixtures/regression/hardcoded-story-title.json",
+    "test/fixtures/regression/hash-only-gate-verified.json"
+  ]
+}

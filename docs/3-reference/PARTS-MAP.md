@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-280 parts. 230 explain themselves. The rest are in the baseline and get their header when next changed.
+285 parts. 235 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -212,6 +212,8 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/film-terms.v1.json](../../scripts/film-terms.v1.json) | The film terms glossary as data: one entry per camera, timing, light, color and caption word, in plain words. |
 | [scripts/film-terms.v1.schema.json](../../scripts/film-terms.v1.schema.json) | the shape of the film terms glossary, scripts/film-terms.v1.json. |
 | [scripts/film-timing-match.mjs](../../scripts/film-timing-match.mjs) | the scorer for a timing dry run. It compares the frame rate, model scale, shot lengths, time scales and joins a beginner chose with a reference file that was written before the run. |
+| [scripts/gates/check-portrait-vision.mjs](../../scripts/gates/check-portrait-vision.mjs) | The generic portrait vision gate. It checks a picture against a model sheet. |
+| [scripts/gates/thresholds.v1.json](../../scripts/gates/thresholds.v1.json) | The vision gate thresholds data file. |
 | [scripts/git-hooks/commit-msg](../../scripts/git-hooks/commit-msg) | the hook git runs on each commit message. It hands the message to the machine's own guard, when there is one. |
 | [scripts/git-hooks/pre-commit](../../scripts/git-hooks/pre-commit) | the checks git runs on your machine before each commit. |
 | [scripts/git-hooks/pre-merge-commit](../../scripts/git-hooks/pre-merge-commit) | the hook git runs before it records a merge commit. It refuses a merge into main or master on this machine. |
@@ -261,6 +263,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/story.mjs](../../scripts/story.mjs) | *no header yet (in the baseline)* |
 | [scripts/sync-continuity-ssot.config.json](../../scripts/sync-continuity-ssot.config.json) | The settings for the sync check: where the bible lists its whole engine, and how the check tells a forked copy from a file that only shares a name. |
 | [scripts/sync-continuity-ssot.mjs](../../scripts/sync-continuity-ssot.mjs) | the sync check. It keeps a product repo's copies of bible files the same as one pinned bible version. |
+| [scripts/sync-manifest.json](../../scripts/sync-manifest.json) | The framework surface sync manifest file. |
 | [scripts/tag.mjs](../../scripts/tag.mjs) | *no header yet (in the baseline)* |
 | [scripts/tokenize.mjs](../../scripts/tokenize.mjs) | the tool that turns typed names in a file into {{id}} tokens, once, so the file holds no names. |
 | [scripts/variants.v1.schema.json](../../scripts/variants.v1.schema.json) | *no header yet (in the baseline)* |
@@ -280,6 +283,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/character-art-log.test.mjs](../../test/character-art-log.test.mjs) | tests for the character art log schema and its sample log. |
 | [test/check-panel-spec.test.mjs](../../test/check-panel-spec.test.mjs) | the tests for the panel spec check (scripts/check-panel-spec.mjs). |
 | [test/check-plan.test.mjs](../../test/check-plan.test.mjs) | the tests for the plan gate (scripts/check-plan.mjs). |
+| [test/check-portrait-vision.test.mjs](../../test/check-portrait-vision.test.mjs) | Tests for the portrait vision gate. It checks that vision measurements run and report properly. |
 | [test/check-private.test.mjs](../../test/check-private.test.mjs) | Tests for the private terms check and its linked worktree loader. |
 | [test/check-rules-on.test.mjs](../../test/check-rules-on.test.mjs) | the tests for scripts/check-rules-on.mjs, the check that keeps every story rule on. |
 | [test/climax-index.test.mjs](../../test/climax-index.test.mjs) | tests for the climax index schema and plates. |
@@ -298,6 +302,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/film-timing-match.test.mjs](../../test/film-timing-match.test.mjs) | the proof that the reference timing for the time, editing and scale dry run is sound, that the scorer catches each kind of miss, and that the saved runs score the way the record page says. |
 | [test/fixtures/regression/bearded-desmond.json](../../test/fixtures/regression/bearded-desmond.json) | A test receipt for bearded Desmond. |
 | [test/fixtures/regression/hardcoded-story-title.json](../../test/fixtures/regression/hardcoded-story-title.json) | A test file with a hardcoded story title. |
+| [test/fixtures/regression/hash-only-gate-verified.json](../../test/fixtures/regression/hash-only-gate-verified.json) | A test receipt with hash checks only. |
 | [test/fixtures/regression/honey-toned-chloe.json](../../test/fixtures/regression/honey-toned-chloe.json) | A test receipt for honey-toned Chloe. |
 | [test/fixtures/regression/pale-skin-tyler.json](../../test/fixtures/regression/pale-skin-tyler.json) | A test receipt for pale skin Tyler. |
 | [test/gate.test.mjs](../../test/gate.test.mjs) | tests for the gate script that guards narrative tokens and schemas. |

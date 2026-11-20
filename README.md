@@ -30,6 +30,70 @@ The tool is free and complete under the MIT license: no account, no email, nothi
 
 ---
 
+## One-Page Tour
+
+### What it is for
+This tool keeps each person in a story looking like the same person from start to finish. When an AI draws pictures, faces and clothes drift from page to page. Human eyes get tired of checking pictures by hand. This tool uses exact machine tests so each picture matches the model.
+
+### The one-file rule
+Every fact about a character lives in one place: the character registry file (`character-registry.json`). That file sets their eye color, skin tone, hair texture, body build, and what they must never have. If you rename a character or change their look, you edit that one file. The rest of the system reads from there and updates on its own.
+
+### How a picture is checked and redrawn
+When a new picture is made, the vision gate measures it against the model sheet:
+1. **Landmarks:** A face mesh finds the eyes, cheeks, hairline, and jaw. If no face is found, the picture fails.
+2. **Skin tone:** The program measures the color difference (Delta-E) between the cheek patch and the anchor picture.
+3. **Eye color:** It groups the iris pixel colors and matches them to the official color list.
+4. **Hair color and texture:** It measures hair color clusters and gradient lines to verify curl type.
+5. **Facial hair:** It measures shading on the lower face to check for a beard, mustache, or clean shave.
+6. **Signature items:** It looks for key items like gold hoop earrings or glasses.
+7. **Face embedding:** It measures facial similarity against the anchor picture using a face model.
+8. **Never rules:** It verifies that banned traits (like an unwanted beard) are absent.
+
+If any check fails, the computer throws the picture away and redraws it. Nobody asks "does this look close enough?" — the picture must pass every test before anyone can use it.
+
+### What is a receipt
+A receipt is proof that a machine tested the picture before anyone may use it.
+
+### What BLOCKED means
+When a picture fails a measurement, the gate stops the entire pipeline and prints `BLOCKED`. It reports the exact numbers: what was measured, what was expected, and what must change to fix it. Work cannot proceed until the picture is fixed and passes.
+
+### How to add a character
+To add a character, open `character-registry.json` and add an entry under `characters`:
+1. Give them a short slug name like `alex-rivera`.
+2. Add their display name and pronoun tokens.
+3. Add their model sheet with facial traits, skin tone, hair, and body build.
+4. List their anchor reference pictures.
+5. List any signature items they wear and traits they must never have.
+Run `npm run check` to verify your new entry.
+
+### ELI8 Framework Directory and Tool Guide
+
+| Directory | Plain explanation (ELI8) |
+| :--- | :--- |
+| `schemas/` | Rules for how all data files must look so no fields are missing. |
+| `scripts/` | Code tools that check rules, test pictures, and write files. |
+| `scripts/gates/` | Checks that stop bad pictures from getting through. |
+| `scripts/receipts/` | Tools that stamp verified pictures and keep the chain. |
+| `test/` | Automated tests that prove our tools catch all mistakes. |
+| `examples/` | Sample files that show how to use the framework. |
+| `research/` | Scientific study cards backing every rule we follow. |
+
+| Schema | Plain explanation (ELI8) |
+| :--- | :--- |
+| `schemas/model-sheet.schema.json` | Sets the shape for what each character looks like. |
+| `schemas/candidate.schema.json` | Checks candidate picture records before they are saved. |
+| `schemas/verification-receipt.schema.json` | Rules for digital receipts that prove a picture passed machine checks. |
+
+| Tool | Plain explanation (ELI8) |
+| :--- | :--- |
+| `scripts/gates/check-portrait-vision.mjs` | Measures real face traits in a picture against the character model sheet. |
+| `scripts/gates/thresholds.v1.json` | Data file with limits for skin, eyes, hair, and face similarity. |
+| `scripts/receipts/mint-receipt.mjs` | Stamps an approved picture with a digital receipt and adds it to the chain. |
+| `scripts/receipts/chain-lint.mjs` | Audits the chain of receipts to ensure no check was skipped or faked. |
+| `scripts/sync-manifest.json` | Lists the core framework files that other projects must copy. |
+
+---
+
 ## The problem
 
 You ask an AI for a picture of your hero. It is wonderful. On page 3 her hair is different. On page 7 she is a different child. By the end of the book you are pasting the same long description every time, and the AI still forgets.

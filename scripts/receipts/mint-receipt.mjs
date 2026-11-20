@@ -65,6 +65,17 @@ export function computeReceiptId(payload) {
 }
 
 /**
+ * Helper to identify if a receipt targets an image artifact.
+ */
+export function isImageReceipt(receipt) {
+  const format = receipt?.artifact?.format?.toLowerCase();
+  const p = receipt?.artifact?.path?.toLowerCase() || "";
+  const isImageExt = /\.(png|jpe?g|webp|gif|svg)$/i.test(p);
+  const isImageFmt = ["png", "jpg", "jpeg", "webp"].includes(format);
+  return isImageExt || isImageFmt || receipt?.verdict?.gate === "portrait-vision-gate";
+}
+
+/**
  * Mints a verified receipt and appends it to the chain ledger.
  */
 export function mintReceipt(rawReceiptData, options = {}) {
@@ -81,14 +92,79 @@ export function mintReceipt(rawReceiptData, options = {}) {
   receipt.receipt_version = receipt.receipt_version || "1.0.0";
   receipt.created_at = receipt.created_at || new Date().toISOString();
 
+  // Validate IMAGE receipt requirements (Task A2)
+  if (isImageReceipt(receipt)) {
+    // 1. Toolchain evidence required
+    if (!receipt.toolchain || typeof receipt.toolchain !== "object") {
+      throw new Error(
+        `BLOCKED: mint-receipt ${receipt.artifact?.path || "image"} REVOKED_UNVERIFIED_ATTESTATION\n` +
+        `EVIDENCE: receipt input lacks complete toolchain evidence\n` +
+        `REQUIRED-STATE-CHANGE: Run check-portrait-vision.mjs to generate verifier-results with toolchain metadata\n` +
+        `HALT: pipeline stopped; exit 1`
+      );
+    }
+    const requiredToolchain = ["verifier", "verifier_version", "vision_model", "thresholds_source"];
+    for (const f of requiredToolchain) {
+      if (!receipt.toolchain[f] || typeof receipt.toolchain[f] !== "string" || !receipt.toolchain[f].trim()) {
+        throw new Error(
+          `BLOCKED: mint-receipt ${receipt.artifact?.path || "image"} REVOKED_UNVERIFIED_ATTESTATION\n` +
+          `EVIDENCE: receipt input lacks complete toolchain evidence: missing ${f}\n` +
+          `REQUIRED-STATE-CHANGE: Run check-portrait-vision.mjs to generate verifier-results with toolchain metadata\n` +
+          `HALT: pipeline stopped; exit 1`
+        );
+      }
+    }
+
+    // 2. Machine-measured vision check required (refuses hash/schema-only)
+    if (!Array.isArray(receipt.checks) || receipt.checks.length === 0) {
+      throw new Error(
+        `BLOCKED: mint-receipt ${receipt.artifact?.path || "image"} REVOKED_UNVERIFIED_ATTESTATION\n` +
+        `EVIDENCE: receipt input contains no checks\n` +
+        `REQUIRED-STATE-CHANGE: Run check-portrait-vision.mjs to generate measured checks\n` +
+        `HALT: pipeline stopped; exit 1`
+      );
+    }
+
+    const visionMethods = ["color_metric", "embedding_cosine", "presence_detect", "landmark_geometry"];
+    const hasMeasuredVision = receipt.checks.some(
+      (c) => visionMethods.includes(c.method) && c.measured !== null && c.measured !== undefined && c.measured !== ""
+    );
+
+    if (!hasMeasuredVision) {
+      throw new Error(
+        `BLOCKED: mint-receipt ${receipt.artifact?.path || "image"} REVOKED_UNVERIFIED_ATTESTATION\n` +
+        `EVIDENCE: receipts/${receipt.artifact?.path || "image"}#checks contains hash/schema checks only with no machine-measured vision evidence\n` +
+        `REQUIRED-STATE-CHANGE: Run check-portrait-vision.mjs to obtain real machine-measured vision evidence before minting\n` +
+        `HALT: pipeline stopped; exit 1`
+      );
+    }
+
+    // 3. If provenance is gate-verified, overall verdict must be passed
+    if (receipt.provenance === "gate-verified" && receipt.verdict?.passed !== true) {
+      throw new Error(
+        `BLOCKED: mint-receipt ${receipt.artifact?.path || "image"} DRIFT_AFTER_MAX_RETRIES\n` +
+        `EVIDENCE: receipt verdict has passed=false\n` +
+        `REQUIRED-STATE-CHANGE: Only passing verifier-results can be minted as gate-verified receipts\n` +
+        `HALT: pipeline stopped; exit 1`
+      );
+    }
+  }
+
   // Validate or construct chain block
   if (!receipt.chain) {
-    throw new Error(
-      `BLOCKED: mint-receipt receipt chain-block-missing\n` +
-      `EVIDENCE: receipt input lacks 'chain' field\n` +
-      `REQUIRED-STATE-CHANGE: Provide chain.genesis in receipt data\n` +
-      `HALT: pipeline stopped; exit 1`
-    );
+    if (options.genesis) {
+      receipt.chain = {
+        genesis: options.genesis,
+        prev_receipt_hash: currentTip
+      };
+    } else {
+      throw new Error(
+        `BLOCKED: mint-receipt receipt chain-block-missing\n` +
+        `EVIDENCE: receipt input lacks 'chain' field\n` +
+        `REQUIRED-STATE-CHANGE: Provide chain.genesis in receipt data\n` +
+        `HALT: pipeline stopped; exit 1`
+      );
+    }
   }
 
   // Chain tip verification: prev_receipt_hash must equal the current tip
@@ -131,23 +207,26 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const args = process.argv.slice(2);
   let inputFile = null;
   let receiptsDir = path.join(process.cwd(), "receipts");
+  let genesis = null;
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--receipts-dir" && args[i + 1]) {
       receiptsDir = path.resolve(args[++i]);
+    } else if (args[i] === "--genesis" && args[i + 1]) {
+      genesis = args[++i];
     } else if (!args[i].startsWith("--")) {
       inputFile = args[i];
     }
   }
 
   if (!inputFile) {
-    console.error("Usage: node mint-receipt.mjs <receipt-input.json> [--receipts-dir <dir>]");
+    console.error("Usage: node mint-receipt.mjs <receipt-input.json> [--receipts-dir <dir>] [--genesis <hash>]");
     process.exit(2);
   }
 
   try {
     const raw = JSON.parse(fs.readFileSync(inputFile, "utf8"));
-    const { receiptId, receiptFilePath } = mintReceipt(raw, { receiptsDir });
+    const { receiptId, receiptFilePath } = mintReceipt(raw, { receiptsDir, genesis });
     console.log(`MINTED: ${receiptId} -> ${receiptFilePath}`);
     process.exit(0);
   } catch (err) {

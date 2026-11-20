@@ -1,0 +1,56 @@
+{
+  "_about": {
+    "what": "A test receipt with hash checks only.",
+    "why": "It proves the check catches receipts with no picture test.",
+    "how": "Run the test to see the check fail.",
+    "next": "Fix the check if this ever passes."
+  },
+  "receipt_version": "1.0.0",
+  "receipt_id": "eabc46a2e789a32b27862466ba5c356649d99d6bc040078d25c4d84d18d77fe7",
+  "chain": {
+    "genesis": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prev_receipt_hash": null
+  },
+  "provenance": "gate-verified",
+  "calibration_event_id": null,
+  "artifact": {
+    "path": "test/fixtures/synthetic/sample-face.png",
+    "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+    "width": 1024,
+    "height": 1024,
+    "format": "png"
+  },
+  "ssot_refs": {
+    "registry_path": "character-registry.json",
+    "registry_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "character_id": "synthetic-lead",
+    "model_sheet_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "anchor_panel": {
+      "path": "test/fixtures/synthetic/anchor.png",
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "embedding_id": "synthetic-lead-anchor"
+    }
+  },
+  "checks": [
+    {
+      "check_id": "synthetic-lead.schema_valid",
+      "method": "schema",
+      "attribute": "candidate.schema",
+      "expected": "valid",
+      "measured": "valid",
+      "passed": true
+    }
+  ],
+  "verdict": {
+    "passed": true,
+    "gate": "portrait-vision-gate",
+    "exit_code": 0
+  },
+  "toolchain": {
+    "verifier": "portrait-vision-gate",
+    "verifier_version": "1.0.0",
+    "vision_model": "arcface@r100",
+    "thresholds_source": "scripts/gates/thresholds.v1.json"
+  },
+  "created_at": "2026-11-19T12:00:00Z"
+}
