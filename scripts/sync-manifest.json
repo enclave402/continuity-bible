@@ -13,7 +13,8 @@
       "schemas/verification-receipt.schema.json"
     ],
     "gates": [
-      "scripts/gates/check-portrait-vision.mjs"
+      "scripts/gates/check-portrait-vision.mjs",
+      "scripts/gates/face-scope.mjs"
     ],
     "thresholds": [
       "scripts/gates/thresholds.v1.json"
@@ -38,6 +39,7 @@
     "schemas/model-sheet.schema.json",
     "schemas/verification-receipt.schema.json",
     "scripts/gates/check-portrait-vision.mjs",
+    "scripts/gates/face-scope.mjs",
     "scripts/gates/thresholds.v1.json",
     "scripts/receipts/mint-receipt.mjs",
     "scripts/receipts/chain-lint.mjs",
