@@ -1,0 +1,325 @@
+/**
+ * judge-rubric.test.mjs: unit tests for the generic judge rubric contract.
+ *
+ * What this is: tests for the judge rubric and foreign item questions builder.
+ * Why it exists: judge evaluations and atomic item questions must stay sound across repos.
+ * How to use it: run node --test test/judge-rubric.test.mjs.
+ * Next step: add a case here when the rubric contract gains a new rule.
+ */
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  ALLOWED_ANSWERS,
+  buildForeignItemQuestions,
+  evaluateRubric,
+} from "../scripts/gates/judge-rubric.mjs";
+import { validate } from "../scripts/lib.mjs";
+
+const schema = JSON.parse(
+  fs.readFileSync(path.resolve("schemas/judge-rubric.schema.json"), "utf8")
+);
+
+const sampleConfig = {
+  id: "foreign_item",
+  layer: "signature_locks",
+  expect: "no",
+  allow_not_visible: true,
+  text: "Does the image show foreign item: {item}?",
+  generic_nouns: ["boots", "plain belt", "scarf"],
+  generic_max_words: 2,
+};
+
+test("schema validates a compliant judge rubric document", () => {
+  const sampleDoc = {
+    _about: {
+      what: "A sample judge rubric file.",
+      why: "It shows how to structure rubric questions and rules.",
+      how: "Pass it to the rubric evaluator.",
+      next: "Run the judge checks.",
+    },
+    questions: [
+      {
+        id: "q_lead_presence",
+        layer: "identity",
+        expect: "yes",
+        allow_not_visible: false,
+        text: "Is the character present in the frame?",
+      },
+      {
+        id: "q_foreign_item_1",
+        layer: "signature_locks",
+        expect: "no",
+        allow_not_visible: true,
+        parent: "q_lead_presence",
+        text: "Does the frame contain foreign item: silver locket?",
+      },
+    ],
+    answers: {
+      q_lead_presence: "yes",
+      q_foreign_item_1: "no",
+    },
+    policy: {
+      identity: "hard",
+      signature_locks: "hard",
+    },
+    foreign_items: sampleConfig,
+  };
+
+  const problems = validate(schema, sampleDoc);
+  assert.deepEqual(problems, []);
+});
+
+test("allowed answer vocabulary covers standard choices", () => {
+  assert.deepEqual(ALLOWED_ANSWERS, ["yes", "no", "unsure", "not_visible"]);
+});
+
+// (1) atomic 1-item-per-question emission for distinct lock items
+test("buildForeignItemQuestions emits one atomic question per lock item", () => {
+  const owners = ["lead_alpha"];
+  const itemsByOwner = {
+    lead_alpha: ["bronze medallion"],
+    lead_beta: ["emerald signet ring", "sapphire brooch"],
+  };
+
+  const { questions, skipped } = buildForeignItemQuestions({
+    owners,
+    itemsByOwner,
+    foreignConfig: sampleConfig,
+  });
+
+  assert.equal(questions.length, 2);
+  assert.equal(questions[0].id, "foreign_item_emerald-signet-ring");
+  assert.equal(questions[0].text, "Does the image show foreign item: emerald signet ring?");
+  assert.equal(questions[0].layer, "signature_locks");
+  assert.equal(questions[0].expect, "no");
+  assert.equal(questions[0].allow_not_visible, true);
+
+  assert.equal(questions[1].id, "foreign_item_sapphire-brooch");
+  assert.equal(questions[1].text, "Does the image show foreign item: sapphire brooch?");
+  assert.equal(questions[1].layer, "signature_locks");
+  assert.equal(questions[1].expect, "no");
+
+  assert.equal(skipped.length, 0);
+});
+
+// (2) plain/generic items matching config generic_nouns within generic_max_words are excluded from questions AND explicitly reported in skipped
+test("plain generic items within generic_max_words are excluded from questions and reported in skipped", () => {
+  const owners = ["lead_one"];
+  const itemsByOwner = {
+    lead_two: [
+      "boots",
+      "plain belt",
+      "dragon crest signet ring",
+      "scarf",
+      "ancient silver key",
+    ],
+  };
+
+  const { questions, skipped } = buildForeignItemQuestions({
+    owners,
+    itemsByOwner,
+    foreignConfig: sampleConfig,
+  });
+
+  assert.equal(questions.length, 2);
+  assert.equal(questions[0].item, "dragon crest signet ring");
+  assert.equal(questions[1].item, "ancient silver key");
+
+  assert.equal(skipped.length, 3);
+  assert.equal(skipped[0].item, "boots");
+  assert.match(skipped[0].why, /matches generic noun "boots"/);
+  assert.equal(skipped[1].item, "plain belt");
+  assert.match(skipped[1].why, /matches generic noun "plain belt"/);
+  assert.equal(skipped[2].item, "scarf");
+  assert.match(skipped[2].why, /matches generic noun "scarf"/);
+});
+
+// (3) parent-question failure marks dependent child questions skipped (no cascading failure)
+test("parent-question failure marks dependent child questions skipped", () => {
+  const questions = [
+    {
+      id: "q_person_visible",
+      layer: "presence",
+      expect: "yes",
+      allow_not_visible: false,
+      parent: null,
+      text: "Is the subject visible in the frame?",
+    },
+    {
+      id: "q_hair_style",
+      layer: "hair",
+      expect: "yes",
+      allow_not_visible: true,
+      parent: "q_person_visible",
+      text: "Does the subject have short curls?",
+    },
+    {
+      id: "q_earring",
+      layer: "jewelry",
+      expect: "no",
+      allow_not_visible: true,
+      parent: "q_hair_style",
+      text: "Is the subject wearing hoop earrings?",
+    },
+  ];
+
+  const answers = {
+    q_person_visible: "no",
+    q_hair_style: "no",
+    q_earring: "no",
+  };
+
+  const policy = {
+    presence: "hard",
+    hair: "hard",
+    jewelry: "warn",
+  };
+
+  const result = evaluateRubric({ questions, answers, policy });
+
+  assert.equal(result.ok, false);
+  assert.equal(result.fails.length, 1);
+  assert.equal(result.fails[0].id, "q_person_visible");
+  assert.equal(result.warns.length, 0);
+
+  assert.equal(result.skipped.length, 2);
+  assert.equal(result.skipped[0].id, "q_hair_style");
+  assert.match(result.skipped[0].why, /Parent question "q_person_visible" did not pass/);
+  assert.equal(result.skipped[1].id, "q_earring");
+  assert.match(result.skipped[1].why, /Parent question "q_hair_style" did not pass/);
+});
+
+// (4) unsure always fails, not_visible skips only when allow_not_visible: true and fails when false
+test("unsure always fails and not_visible skips only when allowed", () => {
+  const questions = [
+    {
+      id: "q_unsure_test",
+      layer: "locks",
+      expect: "no",
+      allow_not_visible: true,
+      text: "Is the foreign object present?",
+    },
+    {
+      id: "q_not_vis_allowed",
+      layer: "locks",
+      expect: "no",
+      allow_not_visible: true,
+      text: "Is the badge visible?",
+    },
+    {
+      id: "q_not_vis_forbidden",
+      layer: "face",
+      expect: "yes",
+      allow_not_visible: false,
+      text: "Is the face clearly visible?",
+    },
+    {
+      id: "q_warn_layer",
+      layer: "background",
+      expect: "yes",
+      allow_not_visible: false,
+      text: "Is the backdrop outdoor lighting?",
+    },
+  ];
+
+  const answers = {
+    q_unsure_test: "unsure",
+    q_not_vis_allowed: "not_visible",
+    q_not_vis_forbidden: "not_visible",
+    q_warn_layer: "no",
+  };
+
+  const policy = {
+    locks: "hard",
+    face: "hard",
+    background: "warn",
+  };
+
+  const result = evaluateRubric({ questions, answers, policy });
+
+  assert.equal(result.ok, false);
+
+  const unsureFail = result.fails.find((f) => f.id === "q_unsure_test");
+  assert.ok(unsureFail, "unsure answer must be in fails");
+  assert.match(unsureFail.why, /unsure always fails/);
+
+  const notVisSkipped = result.skipped.find((s) => s.id === "q_not_vis_allowed");
+  assert.ok(notVisSkipped, "not_visible with allow_not_visible=true must skip");
+
+  const notVisFail = result.fails.find((f) => f.id === "q_not_vis_forbidden");
+  assert.ok(notVisFail, "not_visible with allow_not_visible=false must fail");
+  assert.match(notVisFail.why, /allow_not_visible is false/);
+
+  const warnItem = result.warns.find((w) => w.id === "q_warn_layer");
+  assert.ok(warnItem, "warn layer failure must be in warns");
+});
+
+// (5) missing/invalid rubric config fails loudly
+test("missing or invalid rubric config fails loudly", () => {
+  assert.throws(
+    () => buildForeignItemQuestions(),
+    /missing foreignConfig/
+  );
+
+  assert.throws(
+    () => buildForeignItemQuestions({ foreignConfig: {} }),
+    /missing required config field/
+  );
+
+  assert.throws(
+    () =>
+      buildForeignItemQuestions({
+        foreignConfig: { id: "test", layer: "locks", expect: "no", text: "{item}" },
+      }),
+    /missing required config field/
+  );
+
+  assert.throws(
+    () =>
+      buildForeignItemQuestions({
+        foreignConfig: { ...sampleConfig, generic_nouns: "not-an-array" },
+      }),
+    /invalid generic_nouns/
+  );
+
+  assert.throws(
+    () =>
+      buildForeignItemQuestions({
+        foreignConfig: { ...sampleConfig, generic_max_words: "five" },
+      }),
+    /invalid generic_max_words/
+  );
+
+  assert.throws(
+    () =>
+      buildForeignItemQuestions({
+        foreignConfig: sampleConfig,
+        owners: null,
+        itemsByOwner: {},
+      }),
+    /missing or invalid owners/
+  );
+
+  assert.throws(
+    () =>
+      buildForeignItemQuestions({
+        foreignConfig: sampleConfig,
+        owners: ["lead_1"],
+        itemsByOwner: null,
+      }),
+    /missing or invalid itemsByOwner/
+  );
+
+  assert.throws(
+    () => evaluateRubric({ questions: null, answers: {} }),
+    /invalid questions array/
+  );
+
+  assert.throws(
+    () => evaluateRubric({ questions: [], answers: null }),
+    /invalid answers object/
+  );
+});

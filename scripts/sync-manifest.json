@@ -9,11 +9,13 @@
   "framework_surface": {
     "schemas": [
       "schemas/candidate.schema.json",
+      "schemas/judge-rubric.schema.json",
       "schemas/model-sheet.schema.json",
       "schemas/verification-receipt.schema.json"
     ],
     "gates": [
-      "scripts/gates/check-portrait-vision.mjs"
+      "scripts/gates/check-portrait-vision.mjs",
+      "scripts/gates/judge-rubric.mjs"
     ],
     "thresholds": [
       "scripts/gates/thresholds.v1.json"
@@ -35,9 +37,11 @@
   },
   "files": [
     "schemas/candidate.schema.json",
+    "schemas/judge-rubric.schema.json",
     "schemas/model-sheet.schema.json",
     "schemas/verification-receipt.schema.json",
     "scripts/gates/check-portrait-vision.mjs",
+    "scripts/gates/judge-rubric.mjs",
     "scripts/gates/thresholds.v1.json",
     "scripts/receipts/mint-receipt.mjs",
     "scripts/receipts/chain-lint.mjs",
