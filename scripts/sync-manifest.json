@@ -15,6 +15,7 @@
     ],
     "gates": [
       "scripts/gates/check-portrait-vision.mjs",
+      "scripts/gates/face-scope.mjs",
       "scripts/gates/judge-rubric.mjs"
     ],
     "thresholds": [
@@ -41,6 +42,7 @@
     "schemas/model-sheet.schema.json",
     "schemas/verification-receipt.schema.json",
     "scripts/gates/check-portrait-vision.mjs",
+    "scripts/gates/face-scope.mjs",
     "scripts/gates/judge-rubric.mjs",
     "scripts/gates/thresholds.v1.json",
     "scripts/receipts/mint-receipt.mjs",

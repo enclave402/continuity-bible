@@ -26,7 +26,7 @@
     "character_id": "tyler",
     "model_sheet_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
     "anchor_panel": {
-      "path": "products/rel8r/assets/panels/drf_the_resuscitation_on_bleecker.png",
+      "path": "assets/panels/drf_the_resuscitation_on_bleecker.png",
       "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
       "embedding_id": "tyler-bleecker-anchor"
     }

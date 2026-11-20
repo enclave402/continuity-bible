@@ -121,7 +121,7 @@ export function wiringText(root, verifyScript) {
 function findLedgers(root, override) {
   if (override) return fs.existsSync(override) ? [override] : [];
   const found = [];
-  for (const rel of ["data/art-ledger.json", "products/rel8r/data/art-ledger.json"]) {
+  for (const rel of ["data/art-ledger.json"]) {
     const full = path.join(root, rel);
     if (fs.existsSync(full)) found.push(full);
   }
