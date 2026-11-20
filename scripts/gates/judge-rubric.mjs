@@ -1,0 +1,382 @@
+#!/usr/bin/env node
+/**
+ * judge-rubric.mjs: vendor-neutral judge rubric evaluator and question builder.
+ *
+ * What this is: a judge tool that builds single questions and grades their answers.
+ * Why it exists: big questions cause false alarms; single questions keep rubric checks clean.
+ * How to use it: import buildForeignItemQuestions and evaluateRubric from this file.
+ * Next step: pass your item lists and answers to check a scene.
+ */
+
+export const ALLOWED_ANSWERS = ["yes", "no", "unsure", "not_visible"];
+
+/**
+ * Slugify an item or string for use in question IDs.
+ * @param {string} text
+ * @returns {string}
+ */
+function slugify(text) {
+  return String(text)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/**
+ * Check if an item matches any generic noun entry within max words limit.
+ * @param {string} itemText
+ * @param {string[]} genericNouns
+ * @param {number} maxWords
+ * @returns {{ matched: boolean, noun: string|null, wordCount: number }}
+ */
+function checkGenericNoun(itemText, genericNouns, maxWords) {
+  const normItem = itemText.toLowerCase().trim();
+  const words = normItem.split(/\s+/).filter(Boolean);
+  const wordCount = words.length;
+
+  if (wordCount > maxWords) {
+    return { matched: false, noun: null, wordCount };
+  }
+
+  for (const gn of genericNouns) {
+    const normGn = String(gn).toLowerCase().trim();
+    if (!normGn) continue;
+    if (normItem === normGn) {
+      return { matched: true, noun: gn, wordCount };
+    }
+    if (normGn.includes(" ")) {
+      if (normItem.includes(normGn)) {
+        return { matched: true, noun: gn, wordCount };
+      }
+    } else {
+      if (words.includes(normGn)) {
+        return { matched: true, noun: gn, wordCount };
+      }
+    }
+  }
+
+  return { matched: false, noun: null, wordCount };
+}
+
+/**
+ * Build atomic questions for foreign items not owned by present characters.
+ *
+ * @param {object} options
+ * @param {string[]|Set<string>} options.owners - Identifiers of character owners present in scene
+ * @param {Record<string, Array<string|object>>} options.itemsByOwner - Map of owner ID to items
+ * @param {object} options.foreignConfig - Configuration for foreign item questions
+ * @returns {{ questions: Array<object>, skipped: Array<object> }}
+ */
+export function buildForeignItemQuestions({ owners, itemsByOwner, foreignConfig } = {}) {
+  if (!foreignConfig || typeof foreignConfig !== "object") {
+    throw new Error(
+      "buildForeignItemQuestions: missing foreignConfig. Why: foreign item questions need configuration. Fix: provide foreignConfig object."
+    );
+  }
+
+  const requiredFields = ["id", "layer", "expect", "text", "generic_nouns", "generic_max_words"];
+  for (const field of requiredFields) {
+    if (foreignConfig[field] === undefined || foreignConfig[field] === null) {
+      throw new Error(
+        `buildForeignItemQuestions: missing required config field "${field}". Why: foreignConfig must define ${requiredFields.join(", ")}. Fix: provide "${field}" in foreignConfig.`
+      );
+    }
+  }
+
+  if (!Array.isArray(foreignConfig.generic_nouns)) {
+    throw new Error(
+      "buildForeignItemQuestions: invalid generic_nouns in foreignConfig. Why: generic_nouns must be an array of strings. Fix: pass an array of generic nouns."
+    );
+  }
+
+  if (typeof foreignConfig.generic_max_words !== "number" || foreignConfig.generic_max_words < 0) {
+    throw new Error(
+      "buildForeignItemQuestions: invalid generic_max_words in foreignConfig. Why: generic_max_words must be a non-negative number. Fix: pass a number for generic_max_words."
+    );
+  }
+
+  if (!owners || (!Array.isArray(owners) && !(owners instanceof Set))) {
+    throw new Error(
+      "buildForeignItemQuestions: missing or invalid owners. Why: the check needs to know which character owners are present. Fix: pass owners array or Set."
+    );
+  }
+
+  if (!itemsByOwner || typeof itemsByOwner !== "object" || Array.isArray(itemsByOwner)) {
+    throw new Error(
+      "buildForeignItemQuestions: missing or invalid itemsByOwner. Why: signature items must be mapped by owner. Fix: pass an itemsByOwner object."
+    );
+  }
+
+  const presentOwners = new Set(Array.isArray(owners) ? owners : Array.from(owners));
+  const questions = [];
+  const skipped = [];
+  const seenQuestionIds = new Set();
+
+  for (const [ownerId, items] of Object.entries(itemsByOwner)) {
+    if (presentOwners.has(ownerId)) {
+      continue;
+    }
+    if (!Array.isArray(items)) {
+      continue;
+    }
+
+    for (const rawItem of items) {
+      if (!rawItem) continue;
+      const itemText =
+        typeof rawItem === "string"
+          ? rawItem.trim()
+          : (rawItem.name || rawItem.text || rawItem.item || rawItem.id || String(rawItem)).trim();
+      if (!itemText) continue;
+
+      const { matched, noun, wordCount } = checkGenericNoun(
+        itemText,
+        foreignConfig.generic_nouns,
+        foreignConfig.generic_max_words
+      );
+
+      if (matched) {
+        skipped.push({
+          item: itemText,
+          owner: ownerId,
+          why: `Item "${itemText}" has word count ${wordCount} (<= ${foreignConfig.generic_max_words}) and matches generic noun "${noun}".`,
+        });
+        continue;
+      }
+
+      const itemSlug = slugify(itemText);
+      let qId = foreignConfig.id.includes("{item}")
+        ? foreignConfig.id.replace(/\{item\}/g, itemSlug)
+        : `${foreignConfig.id}_${itemSlug}`;
+
+      if (seenQuestionIds.has(qId)) {
+        let counter = 2;
+        while (seenQuestionIds.has(`${qId}_${counter}`)) {
+          counter++;
+        }
+        qId = `${qId}_${counter}`;
+      }
+      seenQuestionIds.add(qId);
+
+      const qText = foreignConfig.text.includes("{item}")
+        ? foreignConfig.text.replace(/\{item\}/g, itemText)
+        : `${foreignConfig.text}: ${itemText}`;
+
+      questions.push({
+        id: qId,
+        layer: foreignConfig.layer,
+        expect: foreignConfig.expect,
+        allow_not_visible:
+          foreignConfig.allow_not_visible !== undefined ? Boolean(foreignConfig.allow_not_visible) : true,
+        parent: foreignConfig.parent || null,
+        text: qText,
+        item: itemText,
+        owner: ownerId,
+      });
+    }
+  }
+
+  return { questions, skipped };
+}
+
+/**
+ * Evaluate rubric questions against answers and layer policy.
+ *
+ * @param {object} options
+ * @param {Array<object>} options.questions - List of question definitions
+ * @param {Record<string, string>} options.answers - Map of question ID to answer
+ * @param {Record<string, "hard"|"warn">} [options.policy] - Map of layer to policy severity
+ * @returns {{ ok: boolean, fails: Array<object>, warns: Array<object>, skipped: Array<object>, passed: Array<object> }}
+ */
+export function evaluateRubric({ questions, answers, policy } = {}) {
+  if (!Array.isArray(questions)) {
+    throw new Error(
+      "evaluateRubric: invalid questions array. Why: evaluation requires a list of questions. Fix: pass questions array."
+    );
+  }
+
+  if (!answers || typeof answers !== "object" || Array.isArray(answers)) {
+    throw new Error(
+      "evaluateRubric: invalid answers object. Why: evaluation requires recorded answers. Fix: pass answers object."
+    );
+  }
+
+  const policyMap = policy && typeof policy === "object" ? policy : {};
+  const questionMap = new Map();
+  for (const q of questions) {
+    if (q && q.id) {
+      questionMap.set(q.id, q);
+    }
+  }
+
+  const evalState = new Map();
+  const visiting = new Set();
+
+  function evalQuestion(q) {
+    if (evalState.has(q.id)) {
+      return evalState.get(q.id);
+    }
+    if (visiting.has(q.id)) {
+      const res = {
+        id: q.id,
+        layer: q.layer,
+        text: q.text,
+        status: "failed",
+        why: `Cyclic dependency detected on parent "${q.parent}".`,
+      };
+      evalState.set(q.id, res);
+      return res;
+    }
+
+    visiting.add(q.id);
+
+    // If parent did not pass, child is marked skipped
+    if (q.parent) {
+      const parentQ = questionMap.get(q.parent);
+      if (!parentQ) {
+        visiting.delete(q.id);
+        const res = {
+          id: q.id,
+          layer: q.layer,
+          text: q.text,
+          status: "skipped",
+          why: `Parent question "${q.parent}" did not pass (parent not found).`,
+        };
+        evalState.set(q.id, res);
+        return res;
+      }
+
+      const parentRes = evalQuestion(parentQ);
+      if (parentRes.status !== "passed") {
+        visiting.delete(q.id);
+        const res = {
+          id: q.id,
+          layer: q.layer,
+          text: q.text,
+          status: "skipped",
+          why: `Parent question "${q.parent}" did not pass (status: ${parentRes.status}).`,
+        };
+        evalState.set(q.id, res);
+        return res;
+      }
+    }
+
+    visiting.delete(q.id);
+
+    const rawAnswer = answers[q.id];
+    const answer = rawAnswer !== undefined ? String(rawAnswer).trim().toLowerCase() : undefined;
+
+    // unsure ALWAYS fails
+    if (answer === "unsure") {
+      const res = {
+        id: q.id,
+        layer: q.layer,
+        text: q.text,
+        status: "failed",
+        answer: "unsure",
+        expect: q.expect,
+        why: 'Answer is "unsure" (unsure always fails).',
+      };
+      evalState.set(q.id, res);
+      return res;
+    }
+
+    // not_visible skips ONLY when allow_not_visible === true (otherwise fails)
+    if (answer === "not_visible") {
+      if (q.allow_not_visible === true) {
+        const res = {
+          id: q.id,
+          layer: q.layer,
+          text: q.text,
+          status: "skipped",
+          answer: "not_visible",
+          expect: q.expect,
+          why: 'Answer is "not_visible" and allow_not_visible is true.',
+        };
+        evalState.set(q.id, res);
+        return res;
+      } else {
+        const res = {
+          id: q.id,
+          layer: q.layer,
+          text: q.text,
+          status: "failed",
+          answer: "not_visible",
+          expect: q.expect,
+          why: 'Answer is "not_visible" but allow_not_visible is false.',
+        };
+        evalState.set(q.id, res);
+        return res;
+      }
+    }
+
+    // Missing answer
+    if (answer === undefined) {
+      const res = {
+        id: q.id,
+        layer: q.layer,
+        text: q.text,
+        status: "failed",
+        answer: null,
+        expect: q.expect,
+        why: `Missing answer for question "${q.id}".`,
+      };
+      evalState.set(q.id, res);
+      return res;
+    }
+
+    // Evaluate against expect
+    if (answer === q.expect) {
+      const res = {
+        id: q.id,
+        layer: q.layer,
+        text: q.text,
+        status: "passed",
+        answer,
+        expect: q.expect,
+      };
+      evalState.set(q.id, res);
+      return res;
+    } else {
+      const res = {
+        id: q.id,
+        layer: q.layer,
+        text: q.text,
+        status: "failed",
+        answer,
+        expect: q.expect,
+        why: `Expected "${q.expect}" but received "${answer}".`,
+      };
+      evalState.set(q.id, res);
+      return res;
+    }
+  }
+
+  const fails = [];
+  const warns = [];
+  const skipped = [];
+  const passed = [];
+
+  for (const q of questions) {
+    const ev = evalQuestion(q);
+    if (ev.status === "passed") {
+      passed.push(ev);
+    } else if (ev.status === "skipped") {
+      skipped.push(ev);
+    } else if (ev.status === "failed") {
+      const severity = policyMap[q.layer] || "hard";
+      if (severity === "warn") {
+        warns.push(ev);
+      } else {
+        fails.push(ev);
+      }
+    }
+  }
+
+  return {
+    ok: fails.length === 0,
+    fails,
+    warns,
+    skipped,
+    passed,
+  };
+}

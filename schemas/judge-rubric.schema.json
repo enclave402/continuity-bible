@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/continuity-bible/schemas/judge-rubric.schema.json",
+  "title": "JudgeRubricContract",
+  "description": "What this is: the judge rubric schema for single questions. Why it exists: it checks questions, answers and rules so rubric checks stay sound. How to use it: use it to check rubric files and judge data. Next step: run the judge rubric evaluator in scripts/gates/judge-rubric.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Path or URL to this schema definition."
+    },
+    "_about": {
+      "type": "object",
+      "description": "Four plain lines explaining what the file is, why it exists, how to use it, and what to do next.",
+      "additionalProperties": false,
+      "required": ["what", "why", "how", "next"],
+      "properties": {
+        "what": { "type": "string", "description": "What this file is." },
+        "why": { "type": "string", "description": "Why this file exists." },
+        "how": { "type": "string", "description": "How to use this file." },
+        "next": { "type": "string", "description": "Next step after this file." }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "description": "List of atomic rubric questions.",
+      "items": {
+        "$ref": "#/$defs/Question",
+        "description": "An atomic judge rubric question definition."
+      }
+    },
+    "answers": {
+      "type": "object",
+      "description": "Map of question identifiers to their recorded answers.",
+      "additionalProperties": {
+        "$ref": "#/$defs/AnswerVocabulary",
+        "description": "Allowed answer vocabulary for judge questions."
+      }
+    },
+    "policy": {
+      "$ref": "#/$defs/PolicyMap",
+      "description": "Policy map defining severity (hard or warn) per layer."
+    },
+    "foreign_items": {
+      "$ref": "#/$defs/ForeignItemsConfig",
+      "description": "Configuration for foreign item detection questions and generic noun exclusion."
+    }
+  },
+  "$defs": {
+    "AnswerVocabulary": {
+      "type": "string",
+      "description": "Allowed answer vocabulary for judge questions.",
+      "enum": ["yes", "no", "unsure", "not_visible"]
+    },
+    "Question": {
+      "type": "object",
+      "description": "An atomic judge rubric question definition.",
+      "required": ["id", "layer", "expect", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for this question."
+        },
+        "layer": {
+          "type": "string",
+          "description": "The verification layer this question belongs to."
+        },
+        "expect": {
+          "type": "string",
+          "description": "The expected answer value.",
+          "enum": ["yes", "no"]
+        },
+        "allow_not_visible": {
+          "type": "boolean",
+          "description": "Whether not_visible is accepted as a non-failing skipped answer."
+        },
+        "parent": {
+          "type": ["string", "null"],
+          "description": "Optional id of parent question that must pass before this question evaluates."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain text prompt for the judge question."
+        }
+      }
+    },
+    "PolicyMap": {
+      "type": "object",
+      "description": "Policy map defining severity (hard or warn) per layer.",
+      "additionalProperties": {
+        "type": "string",
+        "description": "Severity level for this layer.",
+        "enum": ["hard", "warn"]
+      }
+    },
+    "ForeignItemsConfig": {
+      "type": "object",
+      "description": "Configuration for foreign item detection questions and generic noun exclusion.",
+      "required": ["id", "layer", "expect", "allow_not_visible", "text", "generic_nouns", "generic_max_words"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Template or base identifier for foreign item questions."
+        },
+        "layer": {
+          "type": "string",
+          "description": "Verification layer assigned to foreign item questions."
+        },
+        "expect": {
+          "type": "string",
+          "description": "The expected answer value for foreign item questions.",
+          "enum": ["yes", "no"]
+        },
+        "allow_not_visible": {
+          "type": "boolean",
+          "description": "Whether not_visible is allowed without failing for foreign item questions."
+        },
+        "text": {
+          "type": "string",
+          "description": "Question template text containing item placeholder."
+        },
+        "generic_nouns": {
+          "type": "array",
+          "description": "List of generic nouns excluded from foreign item checks.",
+          "items": {
+            "type": "string",
+            "description": "Generic noun word or phrase."
+          }
+        },
+        "generic_max_words": {
+          "type": "integer",
+          "description": "Maximum word count for an item to qualify as a generic noun."
+        }
+      }
+    }
+  }
+}

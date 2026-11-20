@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-301 parts. 251 explain themselves. The rest are in the baseline and get their header when next changed.
+304 parts. 254 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -161,6 +161,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [schemas/climax-index.schema.json](../../schemas/climax-index.schema.json) | The climax index schema for lead climax plates. |
 | [schemas/customer-simulation.v1.schema.json](../../schemas/customer-simulation.v1.schema.json) | the shape of one simulated reader run. It holds the reader cards, the run settings and, once the run is done, the findings. |
 | [schemas/design-canon.v1.schema.json](../../schemas/design-canon.v1.schema.json) | The shape of a design canon, one entry for each design rule of a site. |
+| [schemas/judge-rubric.schema.json](../../schemas/judge-rubric.schema.json) | the judge rubric schema for single questions. |
 | [schemas/model-sheet.schema.json](../../schemas/model-sheet.schema.json) | The character model sheet shape. |
 | [schemas/narrative-semantic-contract.v1.schema.json](../../schemas/narrative-semantic-contract.v1.schema.json) | The narrative semantic contract schema for story scenes. |
 | [schemas/panel-contract.v1.schema.json](../../schemas/panel-contract.v1.schema.json) | The shape of one story chapter as panels, with one field for each job a panel does. |
@@ -222,6 +223,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/gates/face-scope.mjs](../../scripts/gates/face-scope.mjs) | the face-scope gate that picks cast members for face checks. |
 | [scripts/gates/integrity-rules.json](../../scripts/gates/integrity-rules.json) | What this is: the rules file for picture receipt checks. |
 | [scripts/gates/integrity.mjs](../../scripts/gates/integrity.mjs) | The integrity rules checks for a picture receipt. |
+| [scripts/gates/judge-rubric.mjs](../../scripts/gates/judge-rubric.mjs) | a judge tool that builds single questions and grades their answers. |
 | [scripts/gates/prepare-image.mjs](../../scripts/gates/prepare-image.mjs) | The prepare image step. It turns any delivery into a PNG the engine can read. |
 | [scripts/gates/thresholds.v1.json](../../scripts/gates/thresholds.v1.json) | The vision gate thresholds data file. |
 | [scripts/gates/verify-receipt.mjs](../../scripts/gates/verify-receipt.mjs) | The receipt replay checker. It measures a picture again. |
@@ -323,6 +325,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/gate.test.mjs](../../test/gate.test.mjs) | tests for the gate script that guards narrative tokens and schemas. |
 | [test/invariants.test.mjs](../../test/invariants.test.mjs) | tests for the story invariants gate and semantic contract validator. |
 | [test/jev-narrative-linter.test.mjs](../../test/jev-narrative-linter.test.mjs) | *no header yet (in the baseline)* |
+| [test/judge-rubric.test.mjs](../../test/judge-rubric.test.mjs) | tests for the judge rubric and foreign item questions builder. |
 | [test/lessons-feed.test.mjs](../../test/lessons-feed.test.mjs) | *no header yet (in the baseline)* |
 | [test/model-agnostic-art-style.test.mjs](../../test/model-agnostic-art-style.test.mjs) | Tests for the model-agnostic art style documents, rules and Jev gate. |
 | [test/model-sheet.test.mjs](../../test/model-sheet.test.mjs) | the tests for the model sheet and pronoun slots of a registry entry (scripts/lib.mjs checkModelSheet). |
