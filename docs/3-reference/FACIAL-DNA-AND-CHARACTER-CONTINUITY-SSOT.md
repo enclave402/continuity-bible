@@ -107,21 +107,23 @@ No character is left out. The "WE REL8!" panoramic lineup holds these people:
 
 ## 5. Biometric Height, Proportion Ratios & Image Generation Considerations
 
-AI diffusion models (specifically DALL-E 3) possess severe systemic training biases:
-1. **Superhero / Bodybuilder Prior:** Prompt terms like "athletic", "masculine", or "coach" collapse into 8.5-heads-tall 6'3"+ comic-book bodybuilders.
-2. **Low-Angle Perspective Inflation:** Defaulting to upward-tilted camera angles exaggerates perceived height and distorts head-to-body proportions.
-3. **Attention Bleed:** Mentioning character-exclusive props in adjacent context prompts seeds cross-character hallucinations (e.g. bears appearing in Milo's scenes).
+AI diffusion models possess severe systemic training biases:
+1. **Superhero / Bodybuilder Prior:** Prompt terms like "athletic" or "masculine" collapse into 8.5-heads-tall bodybuilders.
+2. **Low-Angle Perspective Inflation:** Defaulting to upward-tilted camera angles exaggerates perceived height.
+3. **Attention Bleed:** Mentioning character-exclusive props in adjacent prompts causes cross-character hallucinations.
 
 To eliminate guessing and enforce deterministic continuity, the character registry and model-sheet schema formalize:
 - `height`: `{ imperial, cm, ratio }`
 - `image_generation_considerations`: `{ scale_anchors[], camera_defaults[], somatotype_directives[], attention_bleed_traps[], signature_hardware[] }`
 
-### Canonical Cast Biometrics & Directive Table
+### Canonical Cast Biometrics Reference
 
-| Character | Height & Head Ratio | Decoupled Somatotype Directives | Scale Anchors & Camera Defaults | Attention Bleed Traps & Proprietary Hardware |
-| :--- | :--- | :--- | :--- | :--- |
-| **Coach Hype** | **5'8" (173 cm)**<br>`7-heads-tall` | Olympic track cyclist / speed skater build: slender upper torso, slim arms, flat abs, zero bulky pecs/biceps; muscular athletic sprinter thighs and full rounded glutes. | 36-inch standard counter aligns with beltline; 80-inch doorframe clearance above head.<br>Eye-level 50mm lens, neutral horizontal perspective. Strictly ban low-angle upward hero tilts. | Solid 18k metallic gold sculpted codpiece; gold harness buckles, belt buckle, wallet chain, boot toe-caps; gold chrome short men's nails.<br>Natural unforced host poise; zero complex hand gestures. |
-| **Aleksandr** | **6'2" (188 cm)**<br>`8-heads-tall` | Statuesque regal high-fashion runway build with broad shoulders and elongated silhouette. | Clearly towers over standard seating and compact companions.<br>Eye-level or subtle architectural angle. | **Barnaby Bear** (plump vintage navy plush teddy bear) belongs strictly and exclusively to Aleksandr.<br>Navy wool double-breasted officer coat with polished brass crest buttons; cream silk ascot. |
-| **Soren** | **5'10" (178 cm)**<br>`7.5-heads-tall` | Athletic upper body with defined shoulders, arms, and chest from manual wheelchair propulsion. | Seated in bespoke high-tech manual active wheelchair with hot-pink handrims.<br>Seated eye-level perspective to maintain ergonomic dignity. | Wheelchair is integral to silhouette whenever seated; strictly avoid hospital or clinical wheelchair tropes.<br>Dark rectangular acetate sunglasses; matte-black titanium frame with hot-pink (`#ff1d7c`) rims. |
-| **Vesper** | **5'9" (175 cm)**<br>`7.5-heads-tall` | Wiry athletic sculptor build with toned shoulders, arms, and sculpted neck. | Stands beside kinetic metal armature pedestals.<br>Clean architectural 50mm eye-level framing. | Avant-garde plum structured couture or minimalist linen studio attire.<br>Minimalist geometric bronze torc necklace; sculptor's calipers and patinated bronze tools. |
-| **Milo Sterling** | **5'7" (170 cm)**<br>`7-heads-tall` | Slender build with soft shoulders, delicate collarbones, and youthful lean frame. | Naturally eye-level with standard interior retail vitrines.<br>Eye-level 50mm portrait framing. | **Mochi the orange cat** is Milo's sole furry companion (styled as an accessory with matching collar).<br>Never mention bears or Barnaby in Milo prompts; avoid negative token `"no bears"` which seeds bear hallucinations.<br>Chunky gold curb chain with `MILO` nameplate; wire lavalier mic. |
+Canonical heights, proportion ratios, and generation directives live strictly in `character-registry.json`:
+
+| Token | Canonical Height | Head Ratio | Primary Architectural Anchor |
+| :--- | :--- | :--- | :--- |
+| `{{coach-hype}}` | **5'8" (173 cm)** | `7-heads-tall` | 36-inch standard counter aligns with beltline; 50mm eye-level lens. |
+| `{{aleksandr}}` | **6'2" (188 cm)** | `8-heads-tall` | Statuesque regal stance; towers over compact companions. |
+| `{{soren}}` | **5'10" (178 cm)** | `7.5-heads-tall` | Seated active wheelchair with hot-pink handrims. |
+| `{{vesper}}` | **5'9" (175 cm)** | `7.5-heads-tall` | Kinetic metal armature pedestals; clean architectural framing. |
+| `{{milo}}` | **5'7" (170 cm)** | `7-heads-tall` | Compact youthful proportions; eye-level vitrines. |
