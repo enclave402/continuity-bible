@@ -798,6 +798,69 @@
                   ]
                 }
               ]
+            },
+            "height": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Canonical biometric height and proportion specifications.",
+              "properties": {
+                "imperial": {
+                  "type": "string",
+                  "description": "Height in imperial format, e.g. 5'8\" or 5 ft 8 in."
+                },
+                "cm": {
+                  "type": "integer",
+                  "minimum": 50,
+                  "maximum": 250,
+                  "description": "Height in centimeters."
+                },
+                "ratio": {
+                  "type": "string",
+                  "description": "Head-to-body proportion ratio, e.g. 7-heads-tall."
+                }
+              }
+            },
+            "image_generation_considerations": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Special prompt directives, scale anchors, somatotype decoupling, and attention-bleed traps for image generation tools.",
+              "properties": {
+                "scale_anchors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Physical environmental scale anchors."
+                },
+                "camera_defaults": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Camera perspective directives (e.g. eye-level 50mm lens)."
+                },
+                "somatotype_directives": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Directives to decouple athletic builds and prevent bodybuilder bias."
+                },
+                "attention_bleed_traps": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Attention map isolation rules and negative prompt traps."
+                },
+                "signature_hardware": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Mandatory metallic hardware, finishes, and accessories."
+                }
+              }
             }
           }
         }
