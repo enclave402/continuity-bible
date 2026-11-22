@@ -330,6 +330,17 @@
               "uniqueItems": true,
               "description": "Every other label a surface uses for this character. Exact strings."
             },
+            "left_story": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["on", "reason"],
+              "description": "This character was taken out of the story. Keep the entry; list the name under retired (docs/2-how-to/HOW-TO-RETIRE-A-CHARACTER.md).",
+              "properties": {
+                "on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "The date of the decision." },
+                "reason": { "type": "string", "minLength": 1, "description": "Why they left, in the owner's words." },
+                "lines_go_to": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Who now says their lines, as tokens." }
+              }
+            },
             "retired": {
               "type": "array",
               "items": {

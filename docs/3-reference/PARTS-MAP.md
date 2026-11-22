@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-304 parts. 254 explain themselves. The rest are in the baseline and get their header when next changed.
+306 parts. 256 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -65,6 +65,8 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/2-how-to/HOW-TO-PLAN-A-SHORT-FILM.md](../2-how-to/HOW-TO-PLAN-A-SHORT-FILM.md) | How to plan a short film or an animatic in the shot sheet, so the gate checks the camera, the clock and the words on screen. |
 | [docs/2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md](../2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md) | A guide to moving, reordering and retiring spreads without losing words or pictures. |
 | [docs/2-how-to/HOW-TO-RESOLVE-CHARACTER-DRIFT.md](../2-how-to/HOW-TO-RESOLVE-CHARACTER-DRIFT.md) | A guide to fixing a character whose look changed, using the pictures you already have. |
+| [docs/2-how-to/HOW-TO-RESTAGE-AN-APPROVED-PANEL.md](../2-how-to/HOW-TO-RESTAGE-AN-APPROVED-PANEL.md) | A guide to changing who is in an approved picture, or where they stand, without losing the picture. |
+| [docs/2-how-to/HOW-TO-RETIRE-A-CHARACTER.md](../2-how-to/HOW-TO-RETIRE-A-CHARACTER.md) | How to take a character out of a story and leave no trace in any file. |
 | [docs/2-how-to/HOW-TO-RUN-A-STORY-AUDIT.md](../2-how-to/HOW-TO-RUN-A-STORY-AUDIT.md) | How to run a story audit with the review console. |
 | [docs/2-how-to/HOW-TO-RUN-AN-ART-LEDGER.md](../2-how-to/HOW-TO-RUN-AN-ART-LEDGER.md) | A short guide to track each picture try so the prompt and the fail reason are not lost. |
 | [docs/2-how-to/HOW-TO-SYNC-A-PRODUCT-REPO.md](../2-how-to/HOW-TO-SYNC-A-PRODUCT-REPO.md) | A way to copy files from this bible into a product repo and keep the copies in sync. |
