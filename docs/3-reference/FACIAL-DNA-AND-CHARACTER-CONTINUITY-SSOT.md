@@ -89,7 +89,7 @@ No character is left out. The "WE REL8!" panoramic lineup holds these people:
 | **5. Milo Sterling** | Anxious Lead | Slender oval facial structure, soft rounded jawline | Warm olive-fair skin, gentle downward-tilted hazel eyes | Dense wavy honey-brown rooted curls | `square jaw, sharp angles, goatee, sunglasses, Soren clone face` |
 | **6. Soren** | Dismissive-Avoidant Lead | High razor-sharp architectural cheekbones, severe square jaw | Cool pale porcelain skin, cool slate-grey eyes behind dark shades | Sleek jet-black wet-look side part | `soft cheeks, warm undertone, brown curls, smiling open mouth, Milo clone face` |
 | **7. Vesper** | Fearful-Avoidant Lead | Sharp kinetic jaw, high angular brow | Pale alabaster skin, intense dark eyes | Asymmetrical dark textured crop with electric magenta streak | `long hair, blonde hair, warm makeup, soft round face` |
-| **8. Malik** | Grounded Boundary Lead | Strong athletic oval jaw, completely clean-shaven upper lip/chin | Rich warm mahogany skin, deep observant dark eyes | Crisp short buzz cut with clean edges | `mustache, pencil line, stubble, facial hair, light skin` |
+| **8. Malik** | Grounded Boundary Lead | Strong athletic oval jaw, wide prominent nose, completely clean-shaven upper lip/chin | Warm medium-brown skin, light honey eyes, thin eyebrows | Shaven sides with shoulder-length dark brown dreads on top, reddish-brown ends | `mustache, pencil line, stubble, beard, goatee, facial hair, buzz cut, short curls, light skin` |
 
 ---
 
