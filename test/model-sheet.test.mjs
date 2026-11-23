@@ -111,3 +111,23 @@ test("a line longer than the limit fails: one visible fact per line", () => {
   const r = checkModelSheet("x", { model_sheet: { ...sheet(), hair: [long] }, pronouns }, { root: process.cwd(), file: "r.json" });
   assert.match(r.failures.join("\n"), /hair\[0\] is \d+ characters \(limit 220\)/);
 });
+
+test("a character with explicit height and image_generation_considerations passes check", () => {
+  const r = run((e) => {
+    e.model_sheet = sheet();
+    e.pronouns = pronouns;
+    e.height = {
+      imperial: "5'8\"",
+      cm: 173,
+      ratio: "7-heads-tall"
+    };
+    e.image_generation_considerations = {
+      scale_anchors: ["36-inch counter height at beltline"],
+      camera_defaults: ["eye-level 50mm lens"],
+      somatotype_directives: ["Olympic track cyclist build: slender torso, muscular thighs"],
+      attention_bleed_traps: ["Never mention bears in prompt"],
+      signature_hardware: ["18k solid gold codpiece"]
+    };
+  });
+  assert.equal(r.status, 0, r.stderr);
+});

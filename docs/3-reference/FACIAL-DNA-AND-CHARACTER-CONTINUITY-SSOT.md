@@ -102,3 +102,28 @@ No character is left out. The "WE REL8!" panoramic lineup holds these people:
 | **Tier 2** | **Payload / Compiler** | Prompt JSON in `chatgpt-studio-queue` was written by hand | Run `node scripts/compile-cast-prompt.mjs`. Banned: handwritten facial prompts. |
 | **Tier 3** | **Engineering / Schema** | Registry is missing `facial_dna` for a character | Compiler halts with exit code 1: `MISSING_FACIAL_DNA_ERROR: {{id}} has no facial_dna block.` |
 | **Tier 4** | **Vendor / Diffusion** | Diffusion model bleeds faces across adjacent bounding boxes | A face or identity fix is a **[fresh full render](../4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md) from the model sheet** (`forms.facial_dna`), never a regional inpaint: inpainting a face causes identity drift, and each patch moves it further from the sheet. Keep the coordinate boxes from `barnaby_box` and the facial landmarks as layout constraints in the new render's prompt. |
+
+---
+
+## 5. Biometric Height, Proportion Ratios & Image Generation Considerations
+
+AI diffusion models possess severe systemic training biases:
+1. **Superhero / Bodybuilder Prior:** Prompt terms like "athletic" or "masculine" collapse into 8.5-heads-tall bodybuilders.
+2. **Low-Angle Perspective Inflation:** Defaulting to upward-tilted camera angles exaggerates perceived height.
+3. **Attention Bleed:** Mentioning character-exclusive props in adjacent prompts causes cross-character hallucinations.
+
+To eliminate guessing and enforce deterministic continuity, the character registry and model-sheet schema formalize:
+- `height`: `{ imperial, cm, ratio }`
+- `image_generation_considerations`: `{ scale_anchors[], camera_defaults[], somatotype_directives[], attention_bleed_traps[], signature_hardware[] }`
+
+### Canonical Cast Biometrics Reference
+
+Canonical heights, proportion ratios, and generation directives live strictly in `character-registry.json`:
+
+| Token | Canonical Height | Head Ratio | Primary Architectural Anchor |
+| :--- | :--- | :--- | :--- |
+| `{{coach-hype}}` | **5'8" (173 cm)** | `7-heads-tall` | 36-inch standard counter aligns with beltline; 50mm eye-level lens. |
+| `{{aleksandr}}` | **6'2" (188 cm)** | `8-heads-tall` | Statuesque regal stance; towers over compact companions. |
+| `{{soren}}` | **5'10" (178 cm)** | `7.5-heads-tall` | Seated active wheelchair with hot-pink handrims. |
+| `{{vesper}}` | **5'9" (175 cm)** | `7.5-heads-tall` | Kinetic metal armature pedestals; clean architectural framing. |
+| `{{milo}}` | **5'7" (170 cm)** | `7-heads-tall` | Compact youthful proportions; eye-level vitrines. |

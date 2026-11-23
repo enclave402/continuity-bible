@@ -17,7 +17,7 @@ canonical: true
 
 **Why it matters:** Each edit of an edit drifts further from the card. A new render starts from the truth.
 
-**The rule here:** We do not paint over part of a picture. Every fix is a new render from the card.
+**The rule here:** We do not paint over part of a picture. Every fix is a new render from the card. One exception: a restage is one edit of an approved master, never an edit of an edit ([how to restage](../../2-how-to/HOW-TO-RESTAGE-AN-APPROVED-PANEL.md)).
 
 **How to use it:** Go back to the [character card](CHARACTER-CARD.md). Go back to the brief. Render again. Record it as new in the [made-by record](MADE-BY-RECORD.md).
 

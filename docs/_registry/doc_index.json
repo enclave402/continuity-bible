@@ -292,7 +292,7 @@
     },
     {
       "doc_id": "exp-seo",
-      "title": "SEO and discovery \u2014 one primary term, and where it is planted",
+      "title": "SEO and discovery — one primary term, and where it is planted",
       "triadic_leg": "diataxis",
       "diataxis_mode": "understand",
       "canonical_path": "docs/4-explanation/SEO-AND-DISCOVERY.md",
@@ -745,6 +745,22 @@
       "triadic_leg": "diataxis",
       "diataxis_mode": "lookup",
       "canonical_path": "docs/3-reference/VISION-CALIBRATION-SSOT.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "how-to-restage-an-approved-panel",
+      "title": "How to restage an approved panel",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "solve",
+      "canonical_path": "docs/2-how-to/HOW-TO-RESTAGE-AN-APPROVED-PANEL.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "how-to-retire-a-character",
+      "title": "How to retire a character",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "solve",
+      "canonical_path": "docs/2-how-to/HOW-TO-RETIRE-A-CHARACTER.md",
       "status": "active"
     }
   ]

@@ -122,3 +122,33 @@ An open leather notebook rests flat on the counter in the foreground. [Character
 Top-to-Bottom Codicological Alignment: The top binding edge and page headers face [Character] at the top of the frame; the bottom edge of the pages faces toward the camera.
 Orthographic Reading Flow: Ruled lines and cursive handwriting are oriented right-side-up to [Character]'s seat across the counter. Viewed from across the table, the handwriting and bullet points appear inverted (flipped 180 degrees) relative to the camera lens, receding in perspective toward [Character]'s hands.
 ```
+
+### Template C: Phone Flat on a Table, Written in the Camera's View
+
+Use this when a phone lies on a table in front of a person who faces the camera, and the reader should see what is on it.
+
+**The rule:** describe what the lens sees, not what the person sees. "Turned toward her" is the person's frame. Image makers draw in the camera's frame, so that phrase gets turned to face the camera. Also called: frame-of-reference error, deictic projection error.
+
+```text
+[Character]'s phone lies flat on the table [where], big in the frame. On it, [what the screen shows].
+As the camera sees it: the phone lies flat with its notch end nearest the camera and its charging-port end nearest [Character]'s hands.
+Everything on the screen appears upside-down to the camera, like a note left on the table for them to read: every word, every emoji, every small round contact photo, and every picture. Every face on the screen is upside-down too, the same way as the letters: the top of each head points toward the camera and each chin points toward them.
+The phone is turned around, not mirrored: seen from the camera, the incoming bubbles and their round contact photos hug the right edge of the screen, with the photos at the far right, and the top of the thread is nearest the camera.
+```
+
+**Do not write:**
+
+- "Large and crisp" or "readable" about the screen. Those words are in the camera's frame and pull the screen around to face the lens.
+- "The screen never faces the camera." Naming the mistake puts "screen" and "camera" side by side and invites it.
+
+**What each line prevents (one story's tries, 2026-11-23):**
+
+| Line | Failure it fixes | Seen |
+|---|---|---|
+| Notch end nearest the camera | Text flipped, but the port drawn at the notch end | 1 of 1 tries before the line |
+| Every face upside-down too | Text flipped, but faces and photos left upright | 5 of 5 tries before the line |
+| Turned around, not mirrored | The layout mirrored left-to-right instead of turned 180 degrees | 1 of 2 tries |
+
+**Evidence level:** these counts were made by hand from one story's render log, with one image maker. They are not a study. With the first two lines, text and hardware were right in 3 of 3 tries. Run your own three tries before you rely on it. Outside evidence agrees with the camera-view rule. On 500 benchmark prompts, one widely used image maker placed objects correctly 94.76% of the time when the relation was written in the camera's view, and 24.35% when written in an object's own view (research finding `fsl-01`). Facing direction stays the hardest thing to correct (`fsl-02`), and words alone control orientation poorly, so expect several tries (`cco-01`).
+
+**Template A note:** in the same story, one try of Template A (a held phone, cheated 45 degrees) came back with the screen square to the camera. One try proves little. Test it three times before you use it where the screen must face its owner.

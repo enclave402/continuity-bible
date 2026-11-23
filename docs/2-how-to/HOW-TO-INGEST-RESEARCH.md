@@ -21,6 +21,8 @@ Every step below uses the endpoints in `research/research.config.json`. You can 
 
 ## 0. Read it all
 
+**Ingest the complete paper, every time.** Download the full text (the PDF, the full HTML, or the full PubMed Central text) and card that whole text. Never card an abstract, a summary, a search snippet or a blog post about the paper. A card made from less than the complete paper is not research. Copy it whole with `--kind paper`, its full citation and its license. If the license does not allow a public copy, keep the complete copy in a gitignored private corpus and card it there; still never card less than the whole paper.
+
 Read the whole document before you file it. You will write its summary yourself. You will judge the model's candidates against it. Never publish or sum up what you have not read.
 
 ## 1. Card it

@@ -202,8 +202,62 @@
               "type": "string",
               "enum": ["full", "average", "flat"],
               "description": "The chest shape category."
+            },
+            "height_imperial": {
+              "type": "string",
+              "description": "Height in imperial format (e.g. '5\\'8\"' or '5 ft 8 in')."
+            },
+            "height_cm": {
+              "type": "integer",
+              "minimum": 50,
+              "maximum": 250,
+              "description": "Height in centimeters."
+            },
+            "head_to_body_ratio": {
+              "type": "string",
+              "description": "Proportional ratio (e.g. '7-heads-tall' for natural proportions, '8.5-heads-tall' for comic superhero)."
+            },
+            "somatotype_upper": {
+              "type": "string",
+              "description": "Upper body somatotype (e.g. 'slender_lean', 'scrawny_flat_abs')."
+            },
+            "somatotype_lower": {
+              "type": "string",
+              "description": "Lower body somatotype (e.g. 'muscular_sprinter_thighs_glutes')."
             }
           }
+        }
+      }
+    },
+    "image_generation_considerations": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Special prompt compilation directives, scale anchors, somatotype decoupling, and attention-bleed traps for AI image generators.",
+      "properties": {
+        "scale_anchors": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Physical environmental scale anchors to lock real-world height."
+        },
+        "camera_defaults": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Camera perspective directives (e.g. 'eye-level 50mm lens', 'strictly ban low-angle hero tilt')."
+        },
+        "somatotype_directives": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Directives to decouple athletic builds and prevent bodybuilder/superhero AI bias."
+        },
+        "attention_bleed_traps": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Attention map isolation rules and negative prompt traps to prevent cross-character asset leaks."
+        },
+        "signature_hardware": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Mandatory metallic hardware, finishes, and accessories."
         }
       }
     },
