@@ -132,7 +132,7 @@ Use this when a phone lies on a table in front of a person who faces the camera,
 ```text
 [Character]'s phone lies flat on the table [where], big in the frame. On it, [what the screen shows].
 As the camera sees it: the phone lies flat with its notch end nearest the camera and its charging-port end nearest [Character]'s hands.
-Everything on the screen appears upside-down to the camera, like a note left on the table for them to read: every word, every emoji, every small round contact photo, and every picture. Every face on the screen is upside-down too, its chin toward the camera and its hair toward them.
+Everything on the screen appears upside-down to the camera, like a note left on the table for them to read: every word, every emoji, every small round contact photo, and every picture. Every face on the screen is upside-down too, the same way as the letters: the top of each head points toward the camera and each chin points toward them.
 The phone is turned around, not mirrored: seen from the camera, the incoming bubbles and their round contact photos hug the right edge of the screen, with the photos at the far right, and the top of the thread is nearest the camera.
 ```
 
