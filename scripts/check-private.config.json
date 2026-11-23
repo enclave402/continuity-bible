@@ -38,6 +38,10 @@
     "package-lock.json",
     "scripts/check-private.config.json",
     "scripts/check-private.mjs",
-    "scripts/remotes.config.json"
-  ]
+    "scripts/remotes.config.json",
+    "research/corpus/compass-control-orientation.md"
+  ],
+  "_skip_why": {
+    "research/corpus/compass-control-orientation.md": "The complete third-party paper (CC BY 4.0). Its reference list names authors whose first name matches a private term; the text is the authors', not ours, and must be copied unchanged."
+  }
 }
