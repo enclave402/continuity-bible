@@ -43,8 +43,28 @@ A restage is **one edit of the approved master. Never an edit of an edit.**
 4. **Edit once,** in the same chat the story's pictures are made in.
 5. **Run the [on-model check](../4-explanation/concepts/ON-MODEL-CHECK.md)** on every face in the result. A face that drifted fails, and the next try starts from the master again, never from this result.
 
+## Write the staging so it works
+
+Four mistakes cost the most tries in practice. Avoid each one in the plan, before you edit.
+
+1. **Stage for the people who stay. Do not cut someone out.** When a person leaves, the others still act toward the spot they left: one argues with empty air, one flinches from it. Rewrite each pose and eyeline for the new cast. Say plainly that the poses change from image 1, and why. Add: "Nobody looks or gestures toward the empty side."
+2. **Name every prop that moves or changes.** The edit keeps what image 1 shows, so a prop you rewrite (a phone, a cup) also needs the words "this changes from image 1". Name each item that must stay, too (a plate of food); the editor drops small things.
+3. **List every trace of a removed person.** Legs under the table, a mug, a bag. The editor removes the body and leaves the rest. Put each trace in `remove`.
+4. **Pin the shape.** Say the output keeps image 1's shape (for example tall 9:16). Without it, the editor may return a different shape.
+
+If a screen or page must face a person, write it in the camera's view. See [the who-is-using-it rule](../3-reference/AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md#5-standard-prompt-templates), Template C.
+
+## Test one change at a time
+
+Each render is one random sample. One pass or one fail proves little.
+
+- Change one thing per try, and log each try: what changed, which checks passed.
+- Before you carry a wording to other panels, run it three times on one panel. Keep it only if all three pass.
+- Make each try in the story's chat, but know that the chat's history can steer the next picture.
+
 ## Done when
 
 - The new picture shows only the planned cast.
+- Every pose and eyeline fits the new cast. Nobody acts toward the empty spot.
 - The on-model check passes for every face.
 - The master stays on disk, and the [made-by record](../4-explanation/concepts/MADE-BY-RECORD.md) names it as the source.

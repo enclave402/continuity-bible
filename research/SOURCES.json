@@ -1350,6 +1350,38 @@
    "finding_used": "Practical lights are traditionally defined as any light whose source is in frame; they are one of the few ways cinematographers can motivate artificial light sources.",
    "caveat": "A film-education blog post (expert opinion)."
   },
+  "parihar-2025-compass-control": {
+   "kind": "arxiv",
+   "id": "2504.06752",
+   "url": "https://arxiv.org/abs/2504.06752",
+   "title": "Compass Control: Multi Object Orientation Control for Text-to-Image Generation",
+   "authors": [
+    "Rishubh Parihar",
+    "Vaibhav Agrawal",
+    "Sachidanand VS",
+    "R. Venkatesh Babu"
+   ],
+   "year": "2025",
+   "venue": "arXiv preprint",
+   "abstract_excerpt": "Existing approaches for controlling text-to-image diffusion models, while powerful, do not allow for explicit 3D object-centric control, such as precise control of object orientation. In this work, we address the problem of multi-object orientation control in text-to-image diffusion models. This enables the generation of diverse multi-object scenes with precise orientation control for each object.",
+   "checked_how": "arxiv-api",
+   "checked_at": "2026-11-23T10:53:14.330Z"
+  },
+  "premsri-2026-for-sale": {
+   "kind": "arxiv",
+   "id": "2509.23452",
+   "url": "https://arxiv.org/abs/2509.23452",
+   "title": "FoR-SALE: Frame of Reference-guided Spatial Adjustment in LLM-based Diffusion Editing",
+   "authors": [
+    "Tanawan Premsri",
+    "Parisa Kordjamshidi"
+   ],
+   "year": "2025",
+   "venue": "arXiv preprint",
+   "abstract_excerpt": "Current text-to-image generation models, even state-of-the-art models, exhibit a significant performance gap when spatial expressions are described from non-camera perspectives. To address this limitation, we propose Frame of Reference-guided Spatial Adjustment in LLM-based Diffusion Editing (FoR-SALE), an extension of the Self-correcting LLM-controlled Diffusion (SLD). FoR-SALE first evaluates th",
+   "checked_how": "arxiv-api",
+   "checked_at": "2026-11-23T10:42:16.822Z"
+  },
   "qntm-2021-ratchets-software-development": {
    "kind": "url",
    "id": "https://qntm.org/ratchet",
