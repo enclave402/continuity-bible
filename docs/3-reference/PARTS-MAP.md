@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-306 parts. 256 explain themselves. The rest are in the baseline and get their header when next changed.
+309 parts. 259 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -75,6 +75,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md](../2-how-to/HOW-TO-WORK-FROM-A-BROWSER-CHATBOT.md) | A guide to making every picture for a story from a browser chatbot tab. |
 | [docs/3-reference/AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md](AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md) | A rule that keeps hand-held tools and screens turned toward the person who uses them. |
 | [docs/3-reference/ART-RUN-LEDGER-AND-PROMPT-AUDIT-SSOT.md](ART-RUN-LEDGER-AND-PROMPT-AUDIT-SSOT.md) | The rule book for a ledger that tracks each picture try, the prompt, the anchors, the file hash, and the grade. |
+| [docs/3-reference/BALLOON-RULES.md](BALLOON-RULES.md) | the five rules for speech and thought balloons in a picture. |
 | [docs/3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md) | Where the first 73 film word entries came from, and the record of how they were researched, read-checked and dry-run. |
 | [docs/3-reference/CONCEPT-INDEX.md](CONCEPT-INDEX.md) | the list of every process term this repository explains, each with its own page. |
 | [docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md) | Every field of the continuity cards and the shot sheet. Also the film fields for camera, timing and text. |
@@ -168,6 +169,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [schemas/narrative-semantic-contract.v1.schema.json](../../schemas/narrative-semantic-contract.v1.schema.json) | The narrative semantic contract schema for story scenes. |
 | [schemas/panel-contract.v1.schema.json](../../schemas/panel-contract.v1.schema.json) | The shape of one story chapter as panels, with one field for each job a panel does. |
 | [schemas/panel-prompt-spec.v1.schema.json](../../schemas/panel-prompt-spec.v1.schema.json) | The compiled panel prompt specification for an image run. |
+| [schemas/speaker-anchors.v1.schema.json](../../schemas/speaker-anchors.v1.schema.json) | the shape of site-src/speaker-anchors.json. |
 | [schemas/story-audit.v1.schema.json](../../schemas/story-audit.v1.schema.json) | A story review receipt with checkbox checks for each spread. |
 | [schemas/verification-receipt.schema.json](../../schemas/verification-receipt.schema.json) | The verification receipt shape. |
 
@@ -296,6 +298,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/art-ledger-append.test.mjs](../../test/art-ledger-append.test.mjs) | the tests for the art ledger's append-only mode (check-art-ledger.mjs --base --head). |
 | [test/art-ledger.test.mjs](../../test/art-ledger.test.mjs) | Tests that a valid art ledger passes and a bad art ledger fails with a clear error. |
 | [test/art-manifest.test.mjs](../../test/art-manifest.test.mjs) | tests for scripts/art-manifest.mjs, the builder that writes an art list from an art manifest. |
+| [test/balloons.test.mjs](../../test/balloons.test.mjs) | the proof that the balloon rule page cites real findings, and that the reference check fails each broken case by name. |
 | [test/character-art-log.test.mjs](../../test/character-art-log.test.mjs) | tests for the character art log schema and its sample log. |
 | [test/check-panel-spec.test.mjs](../../test/check-panel-spec.test.mjs) | the tests for the panel spec check (scripts/check-panel-spec.mjs). |
 | [test/check-plan.test.mjs](../../test/check-plan.test.mjs) | the tests for the plan gate (scripts/check-plan.mjs). |
