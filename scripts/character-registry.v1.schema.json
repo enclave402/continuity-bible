@@ -576,6 +576,135 @@
               },
               "description": "The fixed face of a person, written once for prompt compilers so no two characters share a face. The one-line prompt form is forms.face ({{id:face}})."
             },
+            "voice_card": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["version"],
+              "description": "How this person sounds, written once. It sits next to facial_dna. It is not inside forms. Text may be the word unknown. Only version is required. Any change raises version.",
+              "properties": {
+                "heard_as": {
+                  "type": "string",
+                  "description": "A plain name for the voice. It may be the word unknown."
+                },
+                "age_band": {
+                  "type": "string",
+                  "description": "The age the voice sounds, in plain words. It may be the word unknown."
+                },
+                "accent": {
+                  "type": "string",
+                  "description": "Where the voice sounds like it is from, in plain words. It may be the word unknown."
+                },
+                "pitch": {
+                  "type": "string",
+                  "description": "How high or low the voice sits, in plain words. It may be the word unknown."
+                },
+                "tone": {
+                  "type": "string",
+                  "description": "The colour of the voice, in plain words. It may be the word unknown."
+                },
+                "pace": {
+                  "type": "string",
+                  "description": "How fast the voice moves, in plain words. It may be the word unknown."
+                },
+                "manner": {
+                  "type": "string",
+                  "description": "How the voice behaves on a line, in plain words. It may be the word unknown."
+                },
+                "persona_line": {
+                  "type": "string",
+                  "description": "The one sentence a performer gets with every line. It may be the word unknown."
+                },
+                "always_never": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "Rules that hold on every line. Each item is one rule."
+                },
+                "say_as": {
+                  "type": "array",
+                  "description": "How to say a name or a special word. Each item is one word and the way to say it.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "word": {
+                        "type": "string",
+                        "description": "The word as it is written."
+                      },
+                      "say": {
+                        "type": "string",
+                        "description": "How to say that word."
+                      }
+                    }
+                  }
+                },
+                "label_aliases": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "Every script label that means this character."
+                },
+                "variants": {
+                  "type": "array",
+                  "description": "A voice that changes by age or by medium. Each item is one variant.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "A short id for this variant."
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["age", "medium"],
+                        "description": "Why the voice changes: age or medium."
+                      },
+                      "label_ending": {
+                        "type": "string",
+                        "description": "The ending added to a script label for this variant."
+                      },
+                      "changes": {
+                        "type": "string",
+                        "description": "What is different about this variant, in plain words."
+                      }
+                    }
+                  }
+                },
+                "reference_clip": {
+                  "description": "The clip that is the voice, or the word unknown when there is no clip yet.",
+                  "anyOf": [
+                    { "type": "string", "enum": ["unknown"] },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "file": {
+                          "type": "string",
+                          "description": "Where the clip file is, from the repo root."
+                        },
+                        "sha256": {
+                          "type": "string",
+                          "description": "The sha256 of the clip file, or unknown."
+                        },
+                        "approved": {
+                          "type": "boolean",
+                          "description": "True when this clip is the approved voice."
+                        }
+                      }
+                    }
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "A whole number from 1. It goes up when any field changes."
+                },
+                "sources": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "The files the facts were copied from."
+                }
+              }
+            },
             "drift_resolution": {
               "$ref": "#/$defs/drift_resolution"
             },

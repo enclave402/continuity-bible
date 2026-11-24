@@ -1,0 +1,46 @@
+{
+  "_about": {
+    "what": "A sample registry entry, entity-01, with one full voice card.",
+    "why": "The voice card schema needs one made-up entry to test, with no real name.",
+    "how": "Pass this file to validate from scripts/lib.mjs with the character registry schema.",
+    "next": "Copy the voice_card block onto your own entry and raise version when a field changes."
+  },
+  "registry_version": 1,
+  "characters": {
+    "entity-01": {
+      "name": "Entity One",
+      "kind": "person",
+      "story": "sample",
+      "role": "A made-up person used only to show a voice card.",
+      "voice_card": {
+        "heard_as": "Warm reader",
+        "age_band": "adult",
+        "accent": "plain",
+        "pitch": "mid",
+        "tone": "even",
+        "pace": "steady",
+        "manner": "quiet",
+        "persona_line": "A calm mid-range voice that stays even when the line is short.",
+        "always_never": [
+          "Never shout.",
+          "Never rush the last word."
+        ],
+        "say_as": [
+          { "word": "entity", "say": "EN-tih-tee" }
+        ],
+        "label_aliases": ["entity one", "the lead"],
+        "variants": [
+          {
+            "id": "young",
+            "kind": "age",
+            "label_ending": "-young",
+            "changes": "Higher and lighter."
+          }
+        ],
+        "reference_clip": "unknown",
+        "version": 1,
+        "sources": ["examples/voice/entity-01.json"]
+      }
+    }
+  }
+}

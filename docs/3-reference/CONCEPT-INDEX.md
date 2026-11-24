@@ -48,6 +48,7 @@ canonical: true
 | [Design canon](../4-explanation/concepts/DESIGN-CANON.md) | design rules ledger, design system rules, design lint, design tokens contract | One file that holds each design rule of a site as an entry; each entry has one test that runs on the built page. |
 | [Panel contract](../4-explanation/concepts/PANEL-CONTRACT.md) | panel schema, comic panel fields, word and picture split, anti-ekphrasis rule, script format for comics | One row per story panel, with one field for each job the panel does: the picture, the note about the picture, the speech, the research line, the thing to try, the guess and the time stamp. |
 | [Story audit](../4-explanation/concepts/STORY-AUDIT.md) | story review, spread audit, continuity review, panel audit | A fast check of story art against continuity rules. |
+| [Voice card](../4-explanation/concepts/VOICE-CARD.md) | vocal profile, character voice sheet, speech profile, voice bible | One block on a character entry that says how that person sounds. |
 ## How the list is kept
 
 The terms live in one data file, `docs/_registry/concept_index.json`. The concept link lint, `scripts/concept-links.mjs`, reads it. `node scripts/check-docs.mjs` runs the lint inside `npm run verify`. It fails when:

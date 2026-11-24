@@ -89,8 +89,8 @@ Mark a step `done` only when its MR is merged. Change the row in the next step's
 | 1 | COA-790, COA-1055 | One comment on each ticket | 0 | done |
 | 2 | COA-1067, part A | Role names in one page | 0 | done |
 | 3 | COA-1067, part B | The boundary check | 2 | done |
-| 4 | COA-1067, part C | The notice in two pages | 3 | todo |
-| 5 | COA-852 | The voice card | 4 | todo |
+| 4 | COA-1067, part C | The notice in two pages | 3 | done |
+| 5 | COA-852 | The [voice card](../../4-explanation/concepts/VOICE-CARD.md) | 4 | todo |
 | 6 | COA-1050, part A | A year rule for any story | 5 | todo |
 | 7 | COA-1050, part B | Card lines that know age | 6 | todo |
 | 8 | COA-1050, part C | Questions built from the scene | 7 | todo |

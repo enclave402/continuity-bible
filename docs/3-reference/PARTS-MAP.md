@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-319 parts. 269 explain themselves. The rest are in the baseline and get their header when next changed.
+322 parts. 272 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -134,6 +134,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/concepts/STALE-DOCS.md](../4-explanation/concepts/STALE-DOCS.md) | Docs that no longer match what the code or the files do. |
 | [docs/4-explanation/concepts/STORY-AUDIT.md](../4-explanation/concepts/STORY-AUDIT.md) | A fast check of story art against continuity rules. |
 | [docs/4-explanation/concepts/TWO-MASTERS.md](../4-explanation/concepts/TWO-MASTERS.md) | Two things kept in step. One is the product. The product is a real story. The other is the framework. The framework is the method written down. That way others can use it. |
+| [docs/4-explanation/concepts/VOICE-CARD.md](../4-explanation/concepts/VOICE-CARD.md) | One block on a character entry. It says how that person sounds. It sits next to the face block. It is not inside the name forms. |
 | [docs/4-explanation/decisions/ADR-001-public-repository-norms.md](../4-explanation/decisions/ADR-001-public-repository-norms.md) | This record says the repo will use the owner's machine-wide norms as files it can publish. |
 | [docs/4-explanation/decisions/ADR-002-research-process-in-repo.md](../4-explanation/decisions/ADR-002-research-process-in-repo.md) | Nine small scripts in this repo file and mine research on a local model. |
 | [docs/4-explanation/decisions/ADR-003-continuity-gate-extensions.md](../4-explanation/decisions/ADR-003-continuity-gate-extensions.md) | This record adds seven gate rules to the registry, one for each way the check went silent. |
@@ -145,6 +146,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md](../4-explanation/decisions/ADR-009-motion-cinematography-and-overlays.md) | The decision to add film fields to the shot sheet and the registry. They cover the camera, timing, scale, color, light and timed text. |
 | [docs/4-explanation/decisions/ADR-010-film-fields-explain-themselves.md](../4-explanation/decisions/ADR-010-film-fields-explain-themselves.md) | Every film field explains itself. The help sits in the schema, in a guided mode, in every error and in a glossary with a sketch per word. |
 | [docs/4-explanation/decisions/ADR-011-no-off-switch-for-rules.md](../4-explanation/decisions/ADR-011-no-off-switch-for-rules.md) | The decision that three story rules are always on, and that an old miss is kept in a dated list whose count can only go down. |
+| [docs/4-explanation/decisions/ADR-012-voice-card.md](../4-explanation/decisions/ADR-012-voice-card.md) | A voice card on a character entry that says how that person sounds. |
 | [docs/4-explanation/OPERATING-CONSTITUTION.md](../4-explanation/OPERATING-CONSTITUTION.md) | The binding rules for code tools in this project. |
 | [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | The principles and rules that govern this public repository. |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | The SEO plan for this repo. It names one search term and the pages that must show it. |
@@ -370,3 +372,4 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/tokenize-root.test.mjs](../../test/tokenize-root.test.mjs) | tests for how tokenize.mjs finds the registry: --registry, CHARACTER_REGISTRY, this folder, a folder above. |
 | [test/tokens.test.mjs](../../test/tokens.test.mjs) | tests for tokenizing names into registry tokens. |
 | [test/vision-integrity.test.mjs](../../test/vision-integrity.test.mjs) | The vision integrity tests. Each one fakes a receipt in a new way. |
+| [test/voice-card.test.mjs](../../test/voice-card.test.mjs) | tests that a voice card sample fits the character registry schema. |
