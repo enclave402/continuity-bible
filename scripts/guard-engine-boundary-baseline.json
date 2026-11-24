@@ -1,0 +1,22 @@
+{
+  "_about": {
+    "what": "The baseline for the engine boundary guard. One count of old bad lines per file.",
+    "why": "The list may get shorter. It may never grow. Old lines wait. New lines fail.",
+    "how": "The boundary check reads it. --init-baseline writes it once. --update-baseline only lowers a count.",
+    "next": "Run npm run check:boundary."
+  },
+  "files": {
+    "character-registry.json": 2,
+    "docs/3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md": 9,
+    "docs/3-reference/WARDROBE-EXCLUSIVITY-INVARIANT.md": 3,
+    "examples/story-audit/index.html": 2,
+    "ratification/gate-run.log": 1,
+    "registry/climax-plates.json": 15,
+    "research/SOURCES.json": 2,
+    "schemas/climax-index.schema.json": 3,
+    "schemas/customer-simulation.v1.schema.json": 1,
+    "scripts/wardrobe-and-props.v1.schema.json": 1,
+    "test/climax-index.test.mjs": 3,
+    "test/customer-simulation-schema.test.mjs": 1
+  }
+}
