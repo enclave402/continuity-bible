@@ -340,6 +340,14 @@
       "status": "active"
     },
     {
+      "doc_id": "ref-ticket-burn-down-2026-11-24",
+      "title": "Ticket burn-down plan, 2026-11-24",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "reference",
+      "canonical_path": "docs/3-reference/operator/TICKET-BURN-DOWN-2026-11-24.md",
+      "status": "active"
+    },
+    {
       "doc_id": "how-to-track-props-and-wardrobe",
       "title": "How to track props and wardrobe",
       "triadic_leg": "diataxis",

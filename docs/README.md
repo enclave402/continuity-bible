@@ -64,6 +64,7 @@ It stays private until the owner opens it (Owner, 2026-11-02: "I'm not ready to 
 - [Cross-modal semantic concordance](3-reference/CROSS-MODAL-SEMANTIC-CONCORDANCE.md). This is the standard. It keeps story prose and art in agreement. It enforces the 100-word density ceiling.
 - [Continuity issue classes](3-reference/CONTINUITY-ISSUE-CLASSES.md). These are eight ways. A continuity system can go silent. The mechanism that answers each one.
 - [Continuity issue classes (operator)](3-reference/operator/CONTINUITY-ISSUE-CLASSES.md). These are the four canonical visual coherence issue classes. They are polarity, precipitation, wardrobe and screen affordance.
+- [Ticket burn-down plan, 2026-11-24](3-reference/operator/TICKET-BURN-DOWN-2026-11-24.md). Every open ticket here, the order to work them and the reason for each choice.
 - [Intrinsic anatomical laterality](3-reference/INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md). Self-announcing architecture. A camera-space projection matrix. They remove one fault. Diffusion laterality inversion.
 - [Prop disposition and visual continuity](3-reference/PROP-DISPOSITION-AND-VISUAL-CONTINUITY-STANDARDS.md). The prop-first index. It has its own fields. Wardrobe layers and turnaround views. The public companion example.
 - [Prop and screen orientation standard](3-reference/AFFORDANCE-AND-DEICTIC-PROJECTION-STANDARD.md). Stop backwards phones. Stop upside-down papers. Check the handheld items. They must point toward the character. That is the character who uses them.
