@@ -1,0 +1,21 @@
+{
+  "_about": {
+    "what": "The word list for the engine boundary guard, and the one file that guard skips.",
+    "why": "Each word has one home. The notice and the check read this file instead of copying the list.",
+    "how": "The boundary check reads words and skip. Add no other path to skip.",
+    "next": "Run npm run check:boundary."
+  },
+  "words": [
+    "attachment style",
+    "anxious-preoccupied",
+    "dismissive-avoidant",
+    "fearful-avoidant",
+    "milo sterling",
+    "soren",
+    "vesper",
+    "aleksandr"
+  ],
+  "skip": [
+    "scripts/guard-engine-boundary.config.json"
+  ]
+}

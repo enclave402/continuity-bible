@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-315 parts. 265 explain themselves. The rest are in the baseline and get their header when next changed.
+319 parts. 269 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -242,6 +242,9 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/git-hooks/pre-commit](../../scripts/git-hooks/pre-commit) | the checks git runs on your machine before each commit. |
 | [scripts/git-hooks/pre-merge-commit](../../scripts/git-hooks/pre-merge-commit) | the hook git runs before it records a merge commit. It refuses a merge into main or master on this machine. |
 | [scripts/git-hooks/pre-push](../../scripts/git-hooks/pre-push) | the checks git runs on your machine before each push. |
+| [scripts/guard-engine-boundary-baseline.json](../../scripts/guard-engine-boundary-baseline.json) | The baseline for the engine boundary guard. One count of old bad lines per file. |
+| [scripts/guard-engine-boundary.config.json](../../scripts/guard-engine-boundary.config.json) | The word list for the engine boundary guard, and the one file that guard skips. |
+| [scripts/guard-engine-boundary.mjs](../../scripts/guard-engine-boundary.mjs) | the engine boundary guard. It counts bad lines in each tracked file and compares the count to a list. |
 | [scripts/guard-publish-target.mjs](../../scripts/guard-publish-target.mjs) | the check git runs before a push to GitHub. It reads the remote name and the refs being pushed. |
 | [scripts/inspector-port.mjs](../../scripts/inspector-port.mjs) | the Inspector port. One small contract for "look at a picture and answer a question". |
 | [scripts/install-git-hooks.sh](../../scripts/install-git-hooks.sh) | the installer that points git at the hooks kept in scripts/git-hooks. |
@@ -334,6 +337,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/fixtures/vision/png.mjs](../../test/fixtures/vision/png.mjs) | Builds real PNG files for the vision gate tests, pixel by pixel. |
 | [test/fixtures/vision/thresholds.test.json](../../test/fixtures/vision/thresholds.test.json) | The vision gate thresholds data file. |
 | [test/gate.test.mjs](../../test/gate.test.mjs) | tests for the gate script that guards narrative tokens and schemas. |
+| [test/guard-engine-boundary.test.mjs](../../test/guard-engine-boundary.test.mjs) | tests for the boundary check. Each case uses a tiny git repo. |
 | [test/invariants.test.mjs](../../test/invariants.test.mjs) | tests for the story invariants gate and semantic contract validator. |
 | [test/jev-narrative-linter.test.mjs](../../test/jev-narrative-linter.test.mjs) | *no header yet (in the baseline)* |
 | [test/judge-rubric.test.mjs](../../test/judge-rubric.test.mjs) | tests for the judge rubric and foreign item questions builder. |
