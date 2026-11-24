@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-324 parts. 275 explain themselves. The rest are in the baseline and get their header when next changed.
+325 parts. 276 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -135,6 +135,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/concepts/STORY-AUDIT.md](../4-explanation/concepts/STORY-AUDIT.md) | A fast check of story art against continuity rules. |
 | [docs/4-explanation/concepts/TWO-MASTERS.md](../4-explanation/concepts/TWO-MASTERS.md) | Two things kept in step. One is the product. The product is a real story. The other is the framework. The framework is the method written down. That way others can use it. |
 | [docs/4-explanation/concepts/VOICE-CARD.md](../4-explanation/concepts/VOICE-CARD.md) | One block on a character entry. It says how that person sounds. It sits next to the face block. It is not inside the name forms. |
+| [docs/4-explanation/decimal-structure-evaluation.md](../4-explanation/decimal-structure-evaluation.md) | a decimal structure evaluation: a table that puts each top folder and root file of this repo into one of six proposed number bands. A second table lists the paths a move would break. |
 | [docs/4-explanation/decisions/ADR-001-public-repository-norms.md](../4-explanation/decisions/ADR-001-public-repository-norms.md) | This record says the repo will use the owner's machine-wide norms as files it can publish. |
 | [docs/4-explanation/decisions/ADR-002-research-process-in-repo.md](../4-explanation/decisions/ADR-002-research-process-in-repo.md) | Nine small scripts in this repo file and mine research on a local model. |
 | [docs/4-explanation/decisions/ADR-003-continuity-gate-extensions.md](../4-explanation/decisions/ADR-003-continuity-gate-extensions.md) | This record adds seven gate rules to the registry, one for each way the check went silent. |
