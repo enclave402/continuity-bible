@@ -88,7 +88,7 @@ Mark a step `done` only when its MR is merged. Change the row in the next step's
 | 0 | none | Proof the repo is healthy | nothing | done |
 | 1 | COA-790, COA-1055 | One comment on each ticket | 0 | done |
 | 2 | COA-1067, part A | Role names in one page | 0 | done |
-| 3 | COA-1067, part B | The boundary check | 2 | todo |
+| 3 | COA-1067, part B | The boundary check | 2 | done |
 | 4 | COA-1067, part C | The notice in two pages | 3 | todo |
 | 5 | COA-852 | The voice card | 4 | todo |
 | 6 | COA-1050, part A | A year rule for any story | 5 | todo |
