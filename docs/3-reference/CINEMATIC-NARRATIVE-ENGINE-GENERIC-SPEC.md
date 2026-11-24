@@ -5,7 +5,7 @@ how: Read this page to learn the stage math, motion laws, and sound rules.
 next: Run npm run verify to check your work.
 ---
 
-# Master 1: Cinematic Narrative Engine (Generic Framework)
+# Cinematic Narrative Engine (framework)
 
 > **ROLE:** Reference. The durable, LLM-agnostic framework for building kinetic comic readers and interactive visual stories.
 > **READS LIKE:** Plain English for an eighth grader. Explains all technical terms when first used.
@@ -18,12 +18,14 @@ next: Run npm run verify to check your work.
 The **Cinematic Narrative Engine** is a reusable web engine. It turns still pictures, text, and sound into a smooth, interactive movie-like experience in the browser.
 
 ### The Two Masters Rule
-1. **Master 1 (This Framework Repo):** Owns the math, layout rules, state machines, audio mixing rules, and data shapes (JSON schemas). It has no story data.
-2. **Master 2 (The Story Repo, e.g., `relator-app`):** Owns the living characters, plot, dialogue, original music files, and website branding. It imports this framework and fills in the story.
+1. **The framework repo (this repo):** Owns the math, layout rules, state machines, audio mixing rules, and data shapes (JSON schemas). It has no story data.
+2. **The story repo (for example `relator-app`):** Owns the living characters, plot, dialogue, original music files, and website branding. It imports this framework and fills in the story.
+
+The [two masters](../4-explanation/concepts/TWO-MASTERS.md) have no rank.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│                   CONTINUITY BIBLE (MASTER 1 FRAMEWORK)                │
+│                   CONTINUITY BIBLE (FRAMEWORK REPO)                    │
 │                                                                        │
 │   • Universal JSON Schemas (data shapes)                               │
 │   • Multi-Plane Parallax Math (0.3x background, 1.0x subject, 1.2x UI) │
@@ -36,7 +38,7 @@ The **Cinematic Narrative Engine** is a reusable web engine. It turns still pict
                                     │ Publishes versioned schemas
                                     ▼
 ┌────────────────────────────────────────────────────────────────────────┐
-│                   STORY RUNTIMES (MASTER 2 REPOS)                      │
+│                   STORY RUNTIMES (STORY REPOS)                         │
 │                                                                        │
 │   • Supplies real characters using tokens: {{id}}                      │
 │   • Supplies real scenes, voice clips, original music, and choices     │
