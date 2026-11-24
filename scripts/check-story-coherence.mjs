@@ -125,7 +125,7 @@ export function checkWardrobe(scenes, edition) {
       if (!g.pattern.test(text)) continue;
       // Simple check: is coat on Sam?
       const onSam = /(her|{{alex-rivera}}[^.]{0,40}(coat|overcoat|sweater))|((coat|overcoat|sweater)[^.]{0,30}(her|{{alex-rivera}}))/i;
-      const onTheo = /\b(his|{{morgan-chen}}[^.]{0,40}(coat|overcoat|headphones))|((coat|overcoat|headphones)[^.]{0,30}(his|{{morgan-chen}}))\b/i;
+      const onOwner = /\b(his|{{morgan-chen}}[^.]{0,40}(coat|overcoat|headphones))|((coat|overcoat|headphones)[^.]{0,30}(his|{{morgan-chen}}))\b/i;
 
       if (g.name === 'coat' && onSam.test(text) && !/placed|set|gave|handed|draped/.test(text)) {
         findings.push({ level: 'warn', slug, class: 'wardrobe',

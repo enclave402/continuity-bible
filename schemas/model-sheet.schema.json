@@ -297,8 +297,8 @@
           },
           "scope": {
             "type": "string",
-            "enum": ["always", "at_home", "era:2026", "era:2060", "era:2061"],
-            "description": "When this signature item is worn or visible."
+            "pattern": "^(always|at_home|era:[0-9]{4})$",
+            "description": "When this signature item is worn or visible: always, at_home, or era: and a four-digit year."
           },
           "detector": {
             "type": "string",
