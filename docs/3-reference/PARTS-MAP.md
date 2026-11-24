@@ -77,6 +77,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/ART-RUN-LEDGER-AND-PROMPT-AUDIT-SSOT.md](ART-RUN-LEDGER-AND-PROMPT-AUDIT-SSOT.md) | The rule book for a ledger that tracks each picture try, the prompt, the anchors, the file hash, and the grade. |
 | [docs/3-reference/BALLOON-RULES.md](BALLOON-RULES.md) | the five rules for speech and thought balloons in a picture. |
 | [docs/3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md) | Where the first 73 film word entries came from, and the record of how they were researched, read-checked and dry-run. |
+| [docs/3-reference/CINEMATIC-NARRATIVE-ENGINE-GENERIC-SPEC.md](CINEMATIC-NARRATIVE-ENGINE-GENERIC-SPEC.md) | A guide for the motion comic engine. |
 | [docs/3-reference/CONCEPT-INDEX.md](CONCEPT-INDEX.md) | the list of every process term this repository explains, each with its own page. |
 | [docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md) | Every field of the continuity cards and the shot sheet. Also the film fields for camera, timing and text. |
 | [docs/3-reference/CONTINUITY-ISSUE-CLASSES.md](CONTINUITY-ISSUE-CLASSES.md) | The kinds of continuity issue found in production, and how each one is stopped. |
@@ -158,9 +159,13 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 |---|---|
 | [schemas/art-ledger.v1.schema.json](../../schemas/art-ledger.v1.schema.json) | The shape of an art run ledger, one row per plate. |
 | [schemas/art-origin.v1.schema.json](../../schemas/art-origin.v1.schema.json) | The art origin contract for an image run. |
+| [schemas/branching-graph.v1.schema.json](../../schemas/branching-graph.v1.schema.json) | The schema for interactive narrative choices and branch paths. |
 | [schemas/candidate.schema.json](../../schemas/candidate.schema.json) | The candidate manifest shape for portrait pictures. |
 | [schemas/canon.schema.json](../../schemas/canon.schema.json) | The shape of the canon entries in canon/CANON.md, written as data. |
 | [schemas/character-art-log.v1.schema.json](../../schemas/character-art-log.v1.schema.json) | The shape of a character art log, one file per character with one row for each picture of them. |
+| [schemas/cinematic-audio.v1.schema.json](../../schemas/cinematic-audio.v1.schema.json) | The schema for cinematic audio stem tracks and volume rules. |
+| [schemas/cinematic-shot.v1.schema.json](../../schemas/cinematic-shot.v1.schema.json) | The schema for each cinematic shot in a motion comic. |
+| [schemas/cinematic-timeline.v1.schema.json](../../schemas/cinematic-timeline.v1.schema.json) | The schema for a cinematic timeline in a comic. |
 | [schemas/climax-index.schema.json](../../schemas/climax-index.schema.json) | The climax index schema for lead climax plates. |
 | [schemas/customer-simulation.v1.schema.json](../../schemas/customer-simulation.v1.schema.json) | the shape of one simulated reader run. It holds the reader cards, the run settings and, once the run is done, the findings. |
 | [schemas/design-canon.v1.schema.json](../../schemas/design-canon.v1.schema.json) | The shape of a design canon, one entry for each design rule of a site. |

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://continuitybible.org/schemas/cinematic-shot.v1.schema.json",
+  "title": "Cinematic Shot Contract, version 1",
+  "description": "What this is: The schema for each cinematic shot in a motion comic. Why it exists: A cinematic shot splits art into depth layers for parallax. How to use it: Save layer art and camera zoom in shot JSON files. Next step: Check your shot file with npm run verify.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "shot_id",
+    "planes",
+    "camera"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["cinematic-shot.v1"],
+      "description": "The exact version of this shot schema."
+    },
+    "shot_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "A unique lowercase identifier for this shot."
+    },
+    "planes": {
+      "type": "object",
+      "description": "The visual depth layers displayed in this shot.",
+      "required": ["plane_0_background", "plane_1_midground"],
+      "properties": {
+        "plane_0_background": {
+          "type": "object",
+          "description": "The deep background layer moving at slow speed.",
+          "required": ["asset_ref", "parallax_factor"],
+          "properties": {
+            "asset_ref": {
+              "type": "string",
+              "description": "Path or URL to the background picture or video loop."
+            },
+            "parallax_factor": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 0.5,
+              "default": 0.3,
+              "description": "Relative motion speed multiplier for the background."
+            }
+          }
+        },
+        "plane_1_midground": {
+          "type": "object",
+          "description": "The primary focal layer containing character cutouts.",
+          "required": ["entity_cutout_ref", "parallax_factor"],
+          "properties": {
+            "entity_cutout_ref": {
+              "type": "string",
+              "description": "Path or URL to the transparent cutout picture."
+            },
+            "parallax_factor": {
+              "type": "number",
+              "minimum": 0.8,
+              "maximum": 1.2,
+              "default": 1.0,
+              "description": "Relative motion speed multiplier for the focal subject."
+            }
+          }
+        },
+        "plane_2_foreground": {
+          "type": "object",
+          "description": "The front layer containing speech and thought balloons.",
+          "properties": {
+            "balloon_ref": {
+              "type": "string",
+              "description": "Identifier for the floating text balloon."
+            },
+            "parallax_factor": {
+              "type": "number",
+              "minimum": 1.1,
+              "maximum": 1.5,
+              "default": 1.2,
+              "description": "Relative motion speed multiplier for the foreground text."
+            }
+          }
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "description": "Virtual camera transform and zoom coordinates.",
+      "required": ["zoom_start", "zoom_end"],
+      "properties": {
+        "zoom_start": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 3.0,
+          "default": 1.0,
+          "description": "Camera scale factor at the start of the shot."
+        },
+        "zoom_end": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 3.0,
+          "default": 1.0,
+          "description": "Camera scale factor at the end of the shot."
+        },
+        "pan_x": {
+          "type": "number",
+          "default": 0.0,
+          "description": "Horizontal camera offset from screen center."
+        },
+        "pan_y": {
+          "type": "number",
+          "default": 0.0,
+          "description": "Vertical camera offset from screen center."
+        }
+      }
+    }
+  }
+}

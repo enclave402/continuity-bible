@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://continuitybible.org/schemas/cinematic-timeline.v1.schema.json",
+  "title": "Cinematic Timeline Contract, version 1",
+  "description": "What this is: The schema for a cinematic timeline in a comic. Why it exists: A timeline sets the order of beats and screen space for art and text. How to use it: Save scene beats and timing in timeline JSON files. Next step: Check your timeline with npm run verify.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "timeline_id",
+    "scene_ref",
+    "spatial_stage",
+    "beats"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["cinematic-timeline.v1"],
+      "description": "The exact version of this timeline schema."
+    },
+    "timeline_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "A unique lowercase identifier for this timeline."
+    },
+    "scene_ref": {
+      "type": "string",
+      "description": "The scene identifier this timeline visualizes."
+    },
+    "spatial_stage": {
+      "type": "object",
+      "description": "Screen height budget split between art and words.",
+      "required": ["art_stage_dvh", "caption_stage_dvh"],
+      "properties": {
+        "art_stage_dvh": {
+          "type": "number",
+          "minimum": 70,
+          "maximum": 80,
+          "default": 75,
+          "description": "Percent of viewport height given to pictures and camera motion."
+        },
+        "caption_stage_dvh": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 30,
+          "default": 25,
+          "description": "Percent of viewport height given to words and buttons."
+        }
+      }
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 1,
+      "description": "List of dramatic beats played in order.",
+      "items": {
+        "type": "object",
+        "required": ["beat_id", "shot_ref", "pacing"],
+        "properties": {
+          "beat_id": {
+            "type": "string",
+            "description": "Unique identifier for this dramatic beat."
+          },
+          "shot_ref": {
+            "type": "string",
+            "description": "Identifier of the visual shot displayed during this beat."
+          },
+          "pacing": {
+            "type": "object",
+            "description": "Timing settings to ensure readers are not rushed.",
+            "required": ["min_duration_ms", "target_wpm"],
+            "properties": {
+              "min_duration_ms": {
+                "type": "integer",
+                "minimum": 1000,
+                "default": 2500,
+                "description": "Minimum display time in milliseconds before user can advance."
+              },
+              "target_wpm": {
+                "type": "integer",
+                "default": 200,
+                "description": "Target reading speed in words per minute."
+              }
+            }
+          },
+          "audio_event_ref": {
+            "type": "string",
+            "description": "Optional audio cue triggered at the start of this beat."
+          },
+          "choice_point_ref": {
+            "type": "string",
+            "description": "Optional decision fork shown when this beat finishes."
+          }
+        }
+      }
+    }
+  }
+}

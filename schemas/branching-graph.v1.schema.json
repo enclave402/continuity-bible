@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://continuitybible.org/schemas/branching-graph.v1.schema.json",
+  "title": "Branching Graph Contract, version 1",
+  "description": "What this is: The schema for interactive narrative choices and branch paths. Why it exists: Connects story beats to player decision nodes and outcome changes. How to use it: Define choice forks and metric deltas in branch JSON files. Next step: Validate your choice graphs using npm run verify.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "graph_id",
+    "nodes"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["branching-graph.v1"],
+      "description": "The exact version of this branching graph schema."
+    },
+    "graph_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "A unique lowercase identifier for this decision graph."
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "description": "List of narrative beats and choice points.",
+      "items": {
+        "type": "object",
+        "required": ["node_id", "type"],
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "description": "Unique identifier for this graph node."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["story_beat", "choice_fork", "convergence", "terminal"],
+            "description": "The functional behavior of this node in the story."
+          },
+          "prompt_text": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Prompt text presented to the reader during a choice."
+          },
+          "options": {
+            "type": "array",
+            "description": "List of selectable choice paths.",
+            "items": {
+              "type": "object",
+              "required": ["option_id", "label", "next_node_id"],
+              "properties": {
+                "option_id": {
+                  "type": "string",
+                  "description": "Unique identifier for this choice option."
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 45,
+                  "description": "Short action label displayed on the choice button."
+                },
+                "next_node_id": {
+                  "type": "string",
+                  "description": "Target node identifier transitioned to when chosen."
+                },
+                "metric_deltas": {
+                  "type": "object",
+                  "description": "Numerical score or dial changes triggered by this choice.",
+                  "additionalProperties": {
+                    "type": "number",
+                    "description": "Numerical delta value applied to a tracked metric."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
