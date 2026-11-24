@@ -258,6 +258,14 @@
       "status": "active"
     },
     {
+      "doc_id": "adr-013-card-lines-that-know-age",
+      "title": "ADR-013 Card lines that know age",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/decisions/ADR-013-card-lines-that-know-age.md",
+      "status": "active"
+    },
+    {
       "doc_id": "explain-before-and-after-a-drifted-lead",
       "title": "Before and after: a drifted lead",
       "triadic_leg": "diataxis",

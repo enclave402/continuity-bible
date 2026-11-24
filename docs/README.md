@@ -108,6 +108,7 @@ It stays private until the owner opens it (Owner, 2026-11-02: "I'm not ready to 
   - [ADR-010 Every film field explains itself: one glossary, plain help where you type, presets, sketches and an eighth-grade dry run](4-explanation/decisions/ADR-010-film-fields-explain-themselves.md).
   - [ADR-011 No story can turn a rule off; an old gap is dated, counted and can only shrink](4-explanation/decisions/ADR-011-no-off-switch-for-rules.md).
   - [ADR-012 A voice card on the character entry](4-explanation/decisions/ADR-012-voice-card.md).
+  - [ADR-013 Card lines that know age](4-explanation/decisions/ADR-013-card-lines-that-know-age.md).
 
 ## Not here
 
