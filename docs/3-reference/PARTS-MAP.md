@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-314 parts. 264 explain themselves. The rest are in the baseline and get their header when next changed.
+315 parts. 265 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -94,6 +94,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/NAMING.md](NAMING.md) | The record of the project name, what was rejected, and the parked domain. |
 | [docs/3-reference/ON-MODEL-CHECK-LAYERS.md](ON-MODEL-CHECK-LAYERS.md) | the steps of the [on-model check](../4-explanation/concepts/ON-MODEL-CHECK.md) for a new picture: its layers, the judge role, and how the check is tested. |
 | [docs/3-reference/operator/CONTINUITY-ISSUE-CLASSES.md](operator/CONTINUITY-ISSUE-CLASSES.md) | The four classes of continuity break that a story with panels must guard against. |
+| [docs/3-reference/operator/TICKET-BURN-DOWN-2026-11-24.md](operator/TICKET-BURN-DOWN-2026-11-24.md) | the full list of open Continuity Bible tickets, the order to work them, and the reason for each choice. |
 | [docs/3-reference/PARTS-MAP.md](PARTS-MAP.md) | A list of every part of this repo, each with one line on what it is. |
 | [docs/3-reference/PROP-DISPOSITION-AND-VISUAL-CONTINUITY-STANDARDS.md](PROP-DISPOSITION-AND-VISUAL-CONTINUITY-STANDARDS.md) | *no header yet (in the baseline)* |
 | [docs/3-reference/REGISTRY-FIELDS.md](REGISTRY-FIELDS.md) | A guide to every field in the character registry file. |
