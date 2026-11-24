@@ -9,7 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { modelSheetStatus, checkModelSheet } from "../scripts/lib.mjs";
+import { modelSheetStatus, checkModelSheet, validate } from "../scripts/lib.mjs";
 
 const SKIP = new Set([".git", "node_modules", ".worktrees", ".context", "research"]);
 function copyRepo() {
@@ -130,4 +130,12 @@ test("a character with explicit height and image_generation_considerations passe
     };
   });
   assert.equal(r.status, 0, r.stderr);
+});
+
+test("a four-digit era passes, a two-digit era fails, and always passes", () => {
+  const schema = JSON.parse(fs.readFileSync(path.resolve("schemas/model-sheet.schema.json"), "utf8"));
+  const scope = schema.properties.signature_items.items.properties.scope;
+  assert.deepEqual(validate(scope, "era:1999"), []);
+  assert.ok(validate(scope, "era:99").length > 0);
+  assert.deepEqual(validate(scope, "always"), []);
 });
