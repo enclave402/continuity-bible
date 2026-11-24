@@ -883,6 +883,37 @@
                     "minLength": 1
                   },
                   "description": "What is missing: one line per unknown field, saying which canon is silent. Required when any field is unknown."
+                },
+                "by_age": {
+                  "type": "array",
+                  "description": "Lines true only for an age range. Each item has field and line, and may have from_age and to_age. Both ends count. Old lists stay always true. One age end is checked in code, not here.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["field", "line"],
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "enum": ["face", "skin", "hair", "body", "never"],
+                        "description": "Which fact this line belongs to: face, skin, hair, body, or never."
+                      },
+                      "line": {
+                        "type": "string",
+                        "minLength": 3,
+                        "description": "One visible fact, three letters or more, true only inside the age range."
+                      },
+                      "from_age": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "The first age this line is true, counting that age. A whole number, 0 or more."
+                      },
+                      "to_age": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "The last age this line is true, counting that age. A whole number, 0 or more."
+                      }
+                    }
+                  }
                 }
               }
             },

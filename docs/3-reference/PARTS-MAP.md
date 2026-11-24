@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-322 parts. 272 explain themselves. The rest are in the baseline and get their header when next changed.
+324 parts. 275 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -147,6 +147,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-010-film-fields-explain-themselves.md](../4-explanation/decisions/ADR-010-film-fields-explain-themselves.md) | Every film field explains itself. The help sits in the schema, in a guided mode, in every error and in a glossary with a sketch per word. |
 | [docs/4-explanation/decisions/ADR-011-no-off-switch-for-rules.md](../4-explanation/decisions/ADR-011-no-off-switch-for-rules.md) | The decision that three story rules are always on, and that an old miss is kept in a dated list whose count can only go down. |
 | [docs/4-explanation/decisions/ADR-012-voice-card.md](../4-explanation/decisions/ADR-012-voice-card.md) | A voice card on a character entry that says how that person sounds. |
+| [docs/4-explanation/decisions/ADR-013-card-lines-that-know-age.md](../4-explanation/decisions/ADR-013-card-lines-that-know-age.md) | Age lines on a character entry, plus a story year on a scene, so one fact can be true for one age only. |
 | [docs/4-explanation/OPERATING-CONSTITUTION.md](../4-explanation/OPERATING-CONSTITUTION.md) | The binding rules for code tools in this project. |
 | [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | The principles and rules that govern this public repository. |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | The SEO plan for this repo. It names one search term and the pages that must show it. |
@@ -281,7 +282,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/research/overlap.mjs](../../scripts/research/overlap.mjs) | *no header yet (in the baseline)* |
 | [scripts/research/pack.mjs](../../scripts/research/pack.mjs) | *no header yet (in the baseline)* |
 | [scripts/research/verify.mjs](../../scripts/research/verify.mjs) | *no header yet (in the baseline)* |
-| [scripts/scene.v1.schema.json](../../scripts/scene.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/scene.v1.schema.json](../../scripts/scene.v1.schema.json) | the shape of one scene file. |
 | [scripts/self-explaining-baseline.json](../../scripts/self-explaining-baseline.json) | The parts that had no full header when the self-explaining check began, each with a fingerprint of its text. |
 | [scripts/self-explaining.config.json](../../scripts/self-explaining.config.json) | The rules for the self-explaining parts check. It says which files count as parts, what their header must hold, and the grade limit. |
 | [scripts/sheet.mjs](../../scripts/sheet.mjs) | *no header yet (in the baseline)* |
@@ -305,6 +306,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | Part | What this is |
 |---|---|
 | [test/affordance.test.mjs](../../test/affordance.test.mjs) | tests for the affordance gate, which checks that phones, screens and writing face the character. |
+| [test/age-lines.test.mjs](../../test/age-lines.test.mjs) | tests that age lines fit the character registry and that a scene may name a story year. |
 | [test/anchor.test.mjs](../../test/anchor.test.mjs) | *no header yet (in the baseline)* |
 | [test/art-ledger-append.test.mjs](../../test/art-ledger-append.test.mjs) | the tests for the art ledger's append-only mode (check-art-ledger.mjs --base --head). |
 | [test/art-ledger.test.mjs](../../test/art-ledger.test.mjs) | Tests that a valid art ledger passes and a bad art ledger fails with a clear error. |

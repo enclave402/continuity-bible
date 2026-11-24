@@ -91,6 +91,7 @@ Each scene record:
 | `time` | yes | when in the story this spread happens, in the story's own words | `TIME:` |
 | `layout` | yes | a key of `layouts` | not printed; sets how many files `art` lists |
 | `art[]` | yes | the picture file names inside the art folder, in reading order, exactly as many as the layout's `pictures`; each starts with `art_prefix` and the slug (`main_the-porch.png`, `main_the-text-sent-1.png`) | not printed |
+| `story_year` | no | the story year this scene is set in, a whole number 0 or more | not printed |
 
 The loader refuses some things in a scene record, beyond the schema. It refuses a `layout` that is not a key of `layouts`. It refuses an `art` list whose length is not the layout's `pictures`. It refuses a picture name with a folder in it. It refuses a name that does not match its scene. The message gives the name to use. It refuses a spread with no paragraphs and no dialogue ("says nothing"). It refuses a slug with a capital letter or a space. The message gives the slug to use, to change here and in every edition. It refuses a token that is no character of the story.
 

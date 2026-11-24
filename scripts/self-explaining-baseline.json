@@ -43,7 +43,6 @@
   "scripts/research/overlap.mjs": "ff56ee36ae2ed220",
   "scripts/research/pack.mjs": "e185983b79a9a41d",
   "scripts/research/verify.mjs": "4087178b79764792",
-  "scripts/scene.v1.schema.json": "48a4121885cca201",
   "scripts/sheet.mjs": "ebbb2758a3f1015b",
   "scripts/showcase.mjs": "a525efd5fc92adcc",
   "scripts/signature-lock.v1.schema.json": "ff4cdd5074423ee7",
