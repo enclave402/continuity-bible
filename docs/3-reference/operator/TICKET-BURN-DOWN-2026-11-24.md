@@ -96,23 +96,23 @@ Mark a step `done` only when its MR is merged. Change the row in the next step's
 | 8 | COA-1050, part C | Questions built from the scene | 7 | done |
 | 9 | COA-1050, part D | Questions that say where they came from | 8 | done |
 | 10 | COA-745 | Folder map | 9 | done |
-| 11 | COA-746 | One choice about folders | 10 | todo |
-| 12 | COA-608 | Parent ticket closes | 11 | todo |
+| 11 | COA-746 | One choice about folders | 10 | done |
+| 12 | COA-608 | Parent ticket closes | 11 | done |
 | 13 | COA-696, part 2 | Review of one bot's access | the date 2026-12-10 | wait |
 
 ### 2.1 Every ticket at a glance
 
 | Ticket | Made | Last changed | State in Linear | Verdict |
 | :--- | :--- | :--- | :--- | :--- |
-| COA-608 | 2026-11-09 | 2026-11-14 | Backlog | Keep. Parent only. Last. |
+| COA-608 | 2026-11-09 | 2026-11-24 | Done | Closed. Choice: keep the current layout. |
 | COA-696 | 2026-11-10 | 2026-11-10 | Backlog | Keep. Not due yet. |
-| COA-745 | 2026-11-14 | 2026-11-14 | Backlog | Keep. Scope fixed. |
-| COA-746 | 2026-11-14 | 2026-11-14 | Backlog | Keep. Scope fixed. |
+| COA-745 | 2026-11-14 | 2026-11-24 | Done | Folder map merged (!83). |
+| COA-746 | 2026-11-14 | 2026-11-24 | Done | Recommendation merged (!84). |
 | COA-790 | 2026-11-15 | 2026-11-23 | In Review | Our part is done. |
-| COA-852 | 2026-11-17 | 2026-11-22 | Backlog | Keep. Ready to build. |
-| COA-1050 | 2026-11-22 | 2026-11-23 | In Progress | Split into four steps here. |
+| COA-852 | 2026-11-17 | 2026-11-22 | Backlog | Voice card merged (!78). Linear still says Backlog. Set it to Done. |
+| COA-1050 | 2026-11-22 | 2026-11-24 | In Progress | Framework part done (!79 to !82). Story-repo part open. |
 | COA-1055 | 2026-11-23 | 2026-11-23 | Backlog | Our part is done. |
-| COA-1067 | 2026-11-24 | 2026-11-24 | Backlog | Keep. Spec must be fixed first. |
+| COA-1067 | 2026-11-24 | 2026-11-24 | Done | Parts A to C merged (!77 and earlier). |
 
 ---
 
@@ -601,3 +601,4 @@ It is not a story. It holds no real cast, plot or brand. Each story lives in its
 | 2026-11-24 04:57 | MR !72 fixes the parts map. Main is `1f58c29`. |
 | 2026-11-24 07:27 | Ticket states pulled again. No change. Main has not moved. |
 | 2026-11-24 | Owner rules that master numbers carry no meaning. Plan written. |
+| 2026-11-24 | Steps 0 to 12 complete. Main is `8cd5fea`. Step 13 waits for 2026-12-10. |
