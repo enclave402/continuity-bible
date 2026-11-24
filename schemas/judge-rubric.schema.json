@@ -83,6 +83,18 @@
         "text": {
           "type": "string",
           "description": "Plain text prompt for the judge question."
+        },
+        "source": {
+          "type": "object",
+          "description": "Where this question came from, so a result can be marked stale when the card or scene changes.",
+          "additionalProperties": false,
+          "required": ["card_path", "card_sha256", "scene_id", "template_id"],
+          "properties": {
+            "card_path": { "type": "string", "description": "Path to the card line, like model_sheet.hair[0]." },
+            "card_sha256": { "type": "string", "description": "Hash of the whole model sheet with keys sorted." },
+            "scene_id": { "type": "string", "description": "Id of the scene the question was built for." },
+            "template_id": { "type": "string", "description": "Config key that gave the question words, like line_text." }
+          }
         }
       }
     },
