@@ -14,6 +14,7 @@ import path from "node:path";
 import {
   ALLOWED_ANSWERS,
   buildForeignItemQuestions,
+  buildSceneQuestions,
   evaluateRubric,
 } from "../scripts/gates/judge-rubric.mjs";
 import { validate } from "../scripts/lib.mjs";
@@ -322,4 +323,73 @@ test("missing or invalid rubric config fails loudly", () => {
     () => evaluateRubric({ questions: [], answers: null }),
     /invalid answers object/
   );
+});
+
+const sceneConfig = {
+  present_text: "Is the character in the picture?",
+  line_text: "Is this true of the character: {line}?",
+  never_text: "Does the picture show this on the character: {line}?",
+};
+const sceneEntry = {
+  ages: { 2000: 25, 2035: 60 },
+  model_sheet: {
+    face: ["round face"],
+    skin: "unknown",
+    hair: ["short hair"],
+    never: ["red scarf"],
+    by_age: [
+      { field: "hair", line: "dark hair", to_age: 40 },
+      { field: "hair", line: "grey hair", from_age: 41 },
+    ],
+    signature_items: [{ name: "ring" }],
+  },
+};
+
+test("buildSceneQuestions: age 25 and age 60 get different age lines", () => {
+  const young = buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: { story_year: 2000 }, config: sceneConfig });
+  const old = buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: { story_year: 2035 }, config: sceneConfig });
+  assert.ok(young.questions.some((q) => q.text.includes("dark hair")));
+  assert.ok(!young.questions.some((q) => q.text.includes("grey hair")));
+  assert.ok(old.questions.some((q) => q.text.includes("grey hair")));
+  assert.ok(!old.questions.some((q) => q.text.includes("dark hair")));
+  assert.ok(young.skipped.some((s) => s.why === "age out of range"));
+});
+
+test("buildSceneQuestions: unknown year skips age lines but keeps always lines", () => {
+  const r = buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: {}, config: sceneConfig });
+  assert.ok(r.questions.some((q) => q.id === "c1.face.0"));
+  assert.ok(!r.questions.some((q) => q.id.includes("by_age")));
+  assert.equal(r.skipped.filter((s) => s.why === "age unknown").length, 2);
+  assert.ok(r.skipped.some((s) => s.field === "skin"));
+});
+
+test("buildSceneQuestions: parent first, never expects no, ids numbered, no signature items", () => {
+  const r = buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: { story_year: 2000 }, config: sceneConfig });
+  assert.equal(r.questions[0].id, "c1.present");
+  assert.equal(r.questions[0].expect, "yes");
+  const never = r.questions.find((q) => q.id === "c1.never.0");
+  assert.equal(never.expect, "no");
+  assert.equal(never.parent, "c1.present");
+  assert.ok(r.questions.some((q) => q.id === "c1.by_age.0"));
+  assert.ok(!r.questions.some((q) => q.text.includes("ring")));
+});
+
+test("buildSceneQuestions: missing config text and missing age end throw", () => {
+  assert.throws(
+    () => buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: {}, config: { present_text: "x", line_text: "y" } }),
+    /never_text/
+  );
+  const bad = { model_sheet: { by_age: [{ field: "hair", line: "dark hair" }] } };
+  assert.throws(
+    () => buildSceneQuestions({ characterId: "c1", entry: bad, scene: {}, config: sceneConfig }),
+    /no age end/
+  );
+});
+
+test("buildSceneQuestions: does not change its input and fits the rubric schema", () => {
+  const before = JSON.stringify(sceneEntry);
+  const r = buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: { story_year: 2000 }, config: sceneConfig });
+  assert.equal(JSON.stringify(sceneEntry), before);
+  const errors = validate(schema, { questions: r.questions });
+  assert.deepEqual(errors, []);
 });

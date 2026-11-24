@@ -4,7 +4,7 @@
  *
  * What this is: a judge tool that builds single questions and grades their answers.
  * Why it exists: big questions cause false alarms; single questions keep rubric checks clean.
- * How to use it: import buildForeignItemQuestions and evaluateRubric from this file.
+ * How to use it: import the build and evaluate functions from this file.
  * Next step: pass your item lists and answers to check a scene.
  */
 
@@ -174,6 +174,107 @@ export function buildForeignItemQuestions({ owners, itemsByOwner, foreignConfig 
       });
     }
   }
+
+  return { questions, skipped };
+}
+
+const SCENE_FIELDS = ["face", "skin", "hair", "body"];
+
+function sceneConfigText(config, key) {
+  const v = config && config[key];
+  if (typeof v !== "string" || !v.trim()) {
+    throw new Error(
+      `buildSceneQuestions: missing config text "${key}". Why: question words come from config, not code. Fix: add "${key}" to config.`
+    );
+  }
+  return v;
+}
+
+/**
+ * Build one-line judge questions for one character in one scene.
+ *
+ * @param {object} options
+ * @param {string} options.characterId - Registry id of the character.
+ * @param {object} options.entry - Registry entry (reads model_sheet and ages).
+ * @param {object} options.scene - Scene (reads story_year).
+ * @param {{present_text: string, line_text: string, never_text: string}} options.config
+ * @returns {{ questions: Array<object>, skipped: Array<object> }}
+ */
+export function buildSceneQuestions({ characterId, entry, scene, config } = {}) {
+  if (!characterId || typeof characterId !== "string") {
+    throw new Error("buildSceneQuestions: missing characterId. Why: ids are built from it. Fix: pass the registry id.");
+  }
+  if (!entry || typeof entry !== "object") {
+    throw new Error("buildSceneQuestions: missing entry. Why: the lines come from the card. Fix: pass the registry entry.");
+  }
+  if (!scene || typeof scene !== "object") {
+    throw new Error("buildSceneQuestions: missing scene. Why: the story year comes from it. Fix: pass the scene.");
+  }
+  const presentText = sceneConfigText(config, "present_text");
+  const lineText = sceneConfigText(config, "line_text");
+  const neverText = sceneConfigText(config, "never_text");
+
+  const sheet = entry.model_sheet || {};
+  const year = scene.story_year;
+  const ages = entry.ages && typeof entry.ages === "object" ? entry.ages : {};
+  const age =
+    year !== undefined && year !== null && Object.prototype.hasOwnProperty.call(ages, String(year))
+      ? ages[String(year)]
+      : null;
+
+  const parentId = `${characterId}.present`;
+  const questions = [
+    {
+      id: parentId,
+      layer: "present",
+      expect: "yes",
+      allow_not_visible: false,
+      parent: null,
+      text: presentText,
+    },
+  ];
+  const skipped = [];
+
+  const make = (id, field, line) => ({
+    id,
+    layer: field,
+    expect: field === "never" ? "no" : "yes",
+    allow_not_visible: true,
+    parent: parentId,
+    text: (field === "never" ? neverText : lineText).replace(/\{line\}/g, line),
+  });
+
+  for (const field of [...SCENE_FIELDS, "never"]) {
+    const lines = sheet[field];
+    if (lines === undefined || lines === null) continue;
+    if (lines === "unknown") {
+      skipped.push({ field, why: `${field} is unknown on the card` });
+      continue;
+    }
+    if (!Array.isArray(lines)) continue;
+    lines.forEach((line, n) => questions.push(make(`${characterId}.${field}.${n}`, field, line)));
+  }
+
+  const byAge = Array.isArray(sheet.by_age) ? sheet.by_age : [];
+  byAge.forEach((item, n) => {
+    const hasFrom = Number.isInteger(item.from_age);
+    const hasTo = Number.isInteger(item.to_age);
+    if (!hasFrom && !hasTo) {
+      throw new Error(
+        `buildSceneQuestions: by_age item ${n} for "${characterId}" has no age end. Why: a line with no age is always true and belongs in the old list. Fix: set from_age or to_age, or move the line.`
+      );
+    }
+    if (!Number.isInteger(age)) {
+      skipped.push({ field: item.field, line: item.line, why: "age unknown" });
+      return;
+    }
+    const inRange = (!hasFrom || age >= item.from_age) && (!hasTo || age <= item.to_age);
+    if (!inRange) {
+      skipped.push({ field: item.field, line: item.line, why: "age out of range" });
+      return;
+    }
+    questions.push(make(`${characterId}.by_age.${n}`, item.field, item.line));
+  });
 
   return { questions, skipped };
 }
