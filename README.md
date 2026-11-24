@@ -417,6 +417,12 @@ dropped: across-town (was spread 3 of 5; retired in every edition when applied)
 
 `render` prints each version for your readers; when one wins, `apply` writes exactly it into the records, names as tokens, and proves the records render as the tested text, or puts every file back. A spread an AI drafted and the readers liked is not written: it becomes a labelled empty place in the book, draft beside it, until you write it. The loop, and the three rules an AI is held to: [How to test a change to the words before you make it](docs/2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md).
 
+## What Continuity Bible is and what it is not
+
+It is a framework. It holds the rules, the data shapes and the checks that keep a story the same from start to end. It works for any story and any AI model.
+
+It is not a story. It holds no real cast, plot or brand. Each story lives in its own repo and uses this one as its tool. A few old lines still need to move. A list tracks them, and that list can only get shorter.
+
 ## When not to use this
 
 - **It checks words, not pictures.** It keeps every prompt saying the same thing. The image model can still draw it differently, so you still look at each picture.

@@ -82,6 +82,12 @@ One line each. Plain words lead; the trade terms are in the *Also called* list b
 14: no magic values.
 15: single source of truth, master data, golden record.
 
+> [!CAUTION]
+> **Repo boundary.** This is the framework repo. It works for any story, any character and any model.
+> Never add a real story's people, plot, brand or theory here. They belong in that story's own repo.
+> The banned words live in `scripts/guard-engine-boundary.config.json`. Old lines wait on a shrink-only list.
+> Run `npm run check:boundary` before you commit.
+
 ## Session
 
 1. Work on a branch named `<agent>/<task>`. Make it in a worktree at `.worktrees/<agent>-<task>` from `origin/main` (`git fetch origin main` first). The root tree stays on `main`.
