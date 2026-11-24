@@ -95,7 +95,7 @@ Mark a step `done` only when its MR is merged. Change the row in the next step's
 | 7 | COA-1050, part B | Card lines that know age | 6 | done |
 | 8 | COA-1050, part C | Questions built from the scene | 7 | done |
 | 9 | COA-1050, part D | Questions that say where they came from | 8 | done |
-| 10 | COA-745 | Folder map | 9 | todo |
+| 10 | COA-745 | Folder map | 9 | done |
 | 11 | COA-746 | One choice about folders | 10 | todo |
 | 12 | COA-608 | Parent ticket closes | 11 | todo |
 | 13 | COA-696, part 2 | Review of one bot's access | the date 2026-12-10 | wait |
