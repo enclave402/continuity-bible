@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-309 parts. 259 explain themselves. The rest are in the baseline and get their header when next changed.
+314 parts. 264 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
