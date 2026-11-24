@@ -89,3 +89,24 @@ These are the 19 paths in `scripts/sync-manifest.json`. Other repos copy and loc
 | `test/fixtures/regression/honey-toned-chloe.json` | `scripts/sync-manifest.json` (`files`, `framework_surface.fixtures_and_runner`), `docs/3-reference/PARTS-MAP.md` |
 | `test/fixtures/regression/hardcoded-story-title.json` | `scripts/sync-manifest.json` (`files`, `framework_surface.fixtures_and_runner`), `docs/3-reference/PARTS-MAP.md` |
 | `test/fixtures/regression/hash-only-gate-verified.json` | `scripts/sync-manifest.json` (`files`, `framework_surface.fixtures_and_runner`), `docs/3-reference/PARTS-MAP.md` |
+
+## Recommendation
+
+**The three options.** *Adopt in full* moves every folder in table 1 under a band: 788 files in 9 folders that have a band, plus 66 files in 5 folders with no band that would still need a home. That is 854 files. *Adopt in part* moves only `schemas`, `scripts` and `test` under `10_SCHEMAS` and `20_ENGINES`: 204 files. *Keep as is* moves 0 files.
+
+**How the scores work.** Each option gets 0, 1 or 2 on each of the five tests in COA-608. 2 means the option clearly helps and a row in the map proves it. 1 means no change, or no proof. 0 means it clearly hurts and a row in the map proves it. The scores below are the author's reading of the two tables, not an outside model's.
+
+| Test | Evidence from the map | Full | Part | Keep | Risk |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| 1. Agent traversal | 69 files in 8 paths have band `none` (table 1). `.context/_index.md` already says where things are. No row proves a search gets easier. | 1 | 1 | 1 | A band number is one more thing to look up. |
+| 2. Dependency flow | `schemas`, `scripts` and `test` already map to `10_SCHEMAS` and `20_ENGINES`. Their names already show the order, so no row proves a gain. | 1 | 1 | 1 | Low. |
+| 3. Ingestion pipeline | `research` (245 files) already holds `_inbox` and `corpus`. A rename adds no stage. | 1 | 1 | 1 | Low. |
+| 4. Machine headers | `docs` pages already carry `doc_id`, `canonical_path` and `triadic_leg`. A `decimal_index` field can be added under any option, with no move. | 1 | 1 | 1 | Low. |
+| 5. Migration effort vs yield | All 18 paths in table 2 sit in `schemas`, `scripts` or `test`. Another 23 files in this repo name them. A move breaks all 18 for both Full and Part. Keep breaks none. | 0 | 0 | 2 | Other repos pin these paths. They were not searched, so that count is UNVERIFIED. |
+| **Total** | | **4** | **4** | **6** | |
+
+**Pick.** Keep as is, 6 points to 4. The gap is more than one point, so the tie rule is not needed and no closed choice was run.
+
+**Why.** Four of the five tests show no proven gain from moving. The fifth shows a proven cost: 18 pinned paths and 23 more files that name them. Table 1 also shows 69 files that fit no band.
+
+**Then.** No migration ticket is made. The choice is recorded on COA-608. Re-open the question if a test above gets a row that proves a gain.
