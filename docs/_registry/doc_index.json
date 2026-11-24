@@ -250,6 +250,14 @@
       "status": "active"
     },
     {
+      "doc_id": "adr-012-voice-card",
+      "title": "ADR-012 A voice card on the character entry",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/decisions/ADR-012-voice-card.md",
+      "status": "active"
+    },
+    {
       "doc_id": "explain-before-and-after-a-drifted-lead",
       "title": "Before and after: a drifted lead",
       "triadic_leg": "diataxis",
@@ -689,6 +697,14 @@
       "triadic_leg": "diataxis",
       "diataxis_mode": "reference",
       "canonical_path": "docs/3-reference/ART-RUN-LEDGER-AND-PROMPT-AUDIT-SSOT.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "concept-voice-card",
+      "title": "Voice card",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/concepts/VOICE-CARD.md",
       "status": "active"
     },
     {

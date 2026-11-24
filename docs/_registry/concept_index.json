@@ -204,6 +204,13 @@
       "page": "docs/4-explanation/concepts/STORY-AUDIT.md",
       "also_called": ["story review", "spread audit", "continuity review", "panel audit"],
       "match": ["story audit", "story review", "spread audit", "continuity review", "panel audit"]
+    },
+    {
+      "id": "voice-card",
+      "term": "Voice card",
+      "page": "docs/4-explanation/concepts/VOICE-CARD.md",
+      "also_called": ["vocal profile", "character voice sheet", "speech profile", "voice bible"],
+      "match": ["voice card"]
     }
   ]
 }
