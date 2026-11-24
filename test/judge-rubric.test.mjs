@@ -15,6 +15,7 @@ import {
   ALLOWED_ANSWERS,
   buildForeignItemQuestions,
   buildSceneQuestions,
+  isCurrent,
   evaluateRubric,
 } from "../scripts/gates/judge-rubric.mjs";
 import { validate } from "../scripts/lib.mjs";
@@ -346,8 +347,8 @@ const sceneEntry = {
 };
 
 test("buildSceneQuestions: age 25 and age 60 get different age lines", () => {
-  const young = buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: { story_year: 2000 }, config: sceneConfig });
-  const old = buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: { story_year: 2035 }, config: sceneConfig });
+  const young = buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: { story_year: 2000 }, sceneId: "s1", config: sceneConfig });
+  const old = buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: { story_year: 2035 }, sceneId: "s1", config: sceneConfig });
   assert.ok(young.questions.some((q) => q.text.includes("dark hair")));
   assert.ok(!young.questions.some((q) => q.text.includes("grey hair")));
   assert.ok(old.questions.some((q) => q.text.includes("grey hair")));
@@ -356,7 +357,7 @@ test("buildSceneQuestions: age 25 and age 60 get different age lines", () => {
 });
 
 test("buildSceneQuestions: unknown year skips age lines but keeps always lines", () => {
-  const r = buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: {}, config: sceneConfig });
+  const r = buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: {}, sceneId: "s1", config: sceneConfig });
   assert.ok(r.questions.some((q) => q.id === "c1.face.0"));
   assert.ok(!r.questions.some((q) => q.id.includes("by_age")));
   assert.equal(r.skipped.filter((s) => s.why === "age unknown").length, 2);
@@ -364,7 +365,7 @@ test("buildSceneQuestions: unknown year skips age lines but keeps always lines",
 });
 
 test("buildSceneQuestions: parent first, never expects no, ids numbered, no signature items", () => {
-  const r = buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: { story_year: 2000 }, config: sceneConfig });
+  const r = buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: { story_year: 2000 }, sceneId: "s1", config: sceneConfig });
   assert.equal(r.questions[0].id, "c1.present");
   assert.equal(r.questions[0].expect, "yes");
   const never = r.questions.find((q) => q.id === "c1.never.0");
@@ -376,20 +377,68 @@ test("buildSceneQuestions: parent first, never expects no, ids numbered, no sign
 
 test("buildSceneQuestions: missing config text and missing age end throw", () => {
   assert.throws(
-    () => buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: {}, config: { present_text: "x", line_text: "y" } }),
+    () => buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: {}, sceneId: "s1", config: { present_text: "x", line_text: "y" } }),
     /never_text/
   );
   const bad = { model_sheet: { by_age: [{ field: "hair", line: "dark hair" }] } };
   assert.throws(
-    () => buildSceneQuestions({ characterId: "c1", entry: bad, scene: {}, config: sceneConfig }),
+    () => buildSceneQuestions({ characterId: "c1", entry: bad, scene: {}, sceneId: "s1", config: sceneConfig }),
     /no age end/
   );
 });
 
 test("buildSceneQuestions: does not change its input and fits the rubric schema", () => {
   const before = JSON.stringify(sceneEntry);
-  const r = buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: { story_year: 2000 }, config: sceneConfig });
+  const r = buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: { story_year: 2000 }, sceneId: "s1", config: sceneConfig });
   assert.equal(JSON.stringify(sceneEntry), before);
   const errors = validate(schema, { questions: r.questions });
   assert.deepEqual(errors, []);
+});
+
+const buildFor = (entry, sceneId = "s1", config = sceneConfig) =>
+  buildSceneQuestions({ characterId: "c1", entry, scene: { story_year: 2000 }, sceneId, config }).questions;
+
+test("buildSceneQuestions: missing sceneId throws", () => {
+  assert.throws(
+    () => buildSceneQuestions({ characterId: "c1", entry: sceneEntry, scene: {}, config: sceneConfig }),
+    /sceneId/
+  );
+});
+
+test("source: has four values, and key order does not change the hash", () => {
+  const a = buildFor(sceneEntry);
+  const reordered = JSON.parse(JSON.stringify(sceneEntry));
+  reordered.model_sheet = Object.fromEntries(Object.entries(reordered.model_sheet).reverse());
+  const b = buildFor(reordered);
+  assert.deepEqual(a[0].source, { card_path: "model_sheet", card_sha256: a[0].source.card_sha256, scene_id: "s1", template_id: "present_text" });
+  assert.equal(a[0].source.card_sha256, b[0].source.card_sha256);
+  assert.equal(a.find((q) => q.id === "c1.face.0").source.card_path, "model_sheet.face[0]");
+  assert.equal(a.find((q) => q.id === "c1.never.0").source.template_id, "never_text");
+  assert.equal(a.find((q) => q.id === "c1.by_age.0").source.card_path, "model_sheet.by_age[0]");
+});
+
+test("source: a changed line changes the hash", () => {
+  const changed = JSON.parse(JSON.stringify(sceneEntry));
+  changed.model_sheet.face = ["long face"];
+  assert.notEqual(buildFor(sceneEntry)[0].source.card_sha256, buildFor(changed)[0].source.card_sha256);
+});
+
+test("isCurrent: true when same, false when any of the five values differs or id is missing", () => {
+  const old = buildFor(sceneEntry);
+  const q = old.find((x) => x.id === "c1.face.0");
+  assert.equal(isCurrent(q, buildFor(sceneEntry)), true);
+  const changedCard = JSON.parse(JSON.stringify(sceneEntry));
+  changedCard.model_sheet.skin = ["warm skin"];
+  assert.equal(isCurrent(q, buildFor(changedCard)), false);
+  assert.equal(isCurrent(q, buildFor(sceneEntry, "s2")), false);
+  assert.equal(isCurrent(q, buildFor(sceneEntry, "s1", { ...sceneConfig, line_text: "Different {line}?" })), false);
+  const movedPath = { ...q, source: { ...q.source, card_path: "model_sheet.face[1]" } };
+  assert.equal(isCurrent(movedPath, buildFor(sceneEntry)), false);
+  const movedTemplate = { ...q, source: { ...q.source, template_id: "other" } };
+  assert.equal(isCurrent(movedTemplate, buildFor(sceneEntry)), false);
+  assert.equal(isCurrent({ ...q, id: "c1.face.9" }, buildFor(sceneEntry)), false);
+});
+
+test("source: made questions fit the rubric schema", () => {
+  assert.deepEqual(validate(schema, { questions: buildFor(sceneEntry) }), []);
 });

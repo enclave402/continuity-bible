@@ -8,6 +8,8 @@
  * Next step: pass your item lists and answers to check a scene.
  */
 
+import { createHash } from "node:crypto";
+
 export const ALLOWED_ANSWERS = ["yes", "no", "unsure", "not_visible"];
 
 /**
@@ -180,6 +182,18 @@ export function buildForeignItemQuestions({ owners, itemsByOwner, foreignConfig 
 
 const SCENE_FIELDS = ["face", "skin", "hair", "body"];
 
+function sortKeys(v) {
+  if (Array.isArray(v)) return v.map(sortKeys);
+  if (v && typeof v === "object") {
+    return Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])]));
+  }
+  return v;
+}
+
+function hashCard(sheet) {
+  return createHash("sha256").update(JSON.stringify(sortKeys(sheet))).digest("hex");
+}
+
 function sceneConfigText(config, key) {
   const v = config && config[key];
   if (typeof v !== "string" || !v.trim()) {
@@ -197,10 +211,11 @@ function sceneConfigText(config, key) {
  * @param {string} options.characterId - Registry id of the character.
  * @param {object} options.entry - Registry entry (reads model_sheet and ages).
  * @param {object} options.scene - Scene (reads story_year).
+ * @param {string} options.sceneId - Id of the scene, kept in each question's source.
  * @param {{present_text: string, line_text: string, never_text: string}} options.config
  * @returns {{ questions: Array<object>, skipped: Array<object> }}
  */
-export function buildSceneQuestions({ characterId, entry, scene, config } = {}) {
+export function buildSceneQuestions({ characterId, entry, scene, sceneId, config } = {}) {
   if (!characterId || typeof characterId !== "string") {
     throw new Error("buildSceneQuestions: missing characterId. Why: ids are built from it. Fix: pass the registry id.");
   }
@@ -210,11 +225,21 @@ export function buildSceneQuestions({ characterId, entry, scene, config } = {}) 
   if (!scene || typeof scene !== "object") {
     throw new Error("buildSceneQuestions: missing scene. Why: the story year comes from it. Fix: pass the scene.");
   }
+  if (!sceneId || typeof sceneId !== "string") {
+    throw new Error("buildSceneQuestions: missing sceneId. Why: each question records its scene. Fix: pass the scene id.");
+  }
   const presentText = sceneConfigText(config, "present_text");
   const lineText = sceneConfigText(config, "line_text");
   const neverText = sceneConfigText(config, "never_text");
 
   const sheet = entry.model_sheet || {};
+  const cardHash = hashCard(sheet);
+  const source = (cardPath, templateId) => ({
+    card_path: cardPath,
+    card_sha256: cardHash,
+    scene_id: sceneId,
+    template_id: templateId,
+  });
   const year = scene.story_year;
   const ages = entry.ages && typeof entry.ages === "object" ? entry.ages : {};
   const age =
@@ -231,17 +256,19 @@ export function buildSceneQuestions({ characterId, entry, scene, config } = {}) 
       allow_not_visible: false,
       parent: null,
       text: presentText,
+      source: source("model_sheet", "present_text"),
     },
   ];
   const skipped = [];
 
-  const make = (id, field, line) => ({
+  const make = (id, field, line, cardPath) => ({
     id,
     layer: field,
     expect: field === "never" ? "no" : "yes",
     allow_not_visible: true,
     parent: parentId,
     text: (field === "never" ? neverText : lineText).replace(/\{line\}/g, line),
+    source: source(cardPath, field === "never" ? "never_text" : "line_text"),
   });
 
   for (const field of [...SCENE_FIELDS, "never"]) {
@@ -252,7 +279,7 @@ export function buildSceneQuestions({ characterId, entry, scene, config } = {}) 
       continue;
     }
     if (!Array.isArray(lines)) continue;
-    lines.forEach((line, n) => questions.push(make(`${characterId}.${field}.${n}`, field, line)));
+    lines.forEach((line, n) => questions.push(make(`${characterId}.${field}.${n}`, field, line, `model_sheet.${field}[${n}]`)));
   }
 
   const byAge = Array.isArray(sheet.by_age) ? sheet.by_age : [];
@@ -273,10 +300,28 @@ export function buildSceneQuestions({ characterId, entry, scene, config } = {}) 
       skipped.push({ field: item.field, line: item.line, why: "age out of range" });
       return;
     }
-    questions.push(make(`${characterId}.by_age.${n}`, item.field, item.line));
+    questions.push(make(`${characterId}.by_age.${n}`, item.field, item.line, `model_sheet.by_age[${n}]`));
   });
 
   return { questions, skipped };
+}
+
+/**
+ * Say whether an old question still matches a freshly built one.
+ * True only when the id exists and text and all four source values match.
+ *
+ * @param {object} question - A saved question.
+ * @param {Array<object>} freshQuestions - Questions built now.
+ * @returns {boolean}
+ */
+export function isCurrent(question, freshQuestions) {
+  if (!question || !Array.isArray(freshQuestions)) return false;
+  const fresh = freshQuestions.find((q) => q && q.id === question.id);
+  if (!fresh || !question.source || !fresh.source) return false;
+  if (fresh.text !== question.text) return false;
+  return ["card_path", "card_sha256", "scene_id", "template_id"].every(
+    (k) => question.source[k] === fresh.source[k]
+  );
 }
 
 /**
