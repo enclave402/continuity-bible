@@ -14,69 +14,300 @@
     "track": "origin/main"
   },
   "files": [
-    { "source": "scripts/sync-continuity-ssot.mjs", "target": "scripts/continuity-bible/sync-continuity-ssot.mjs", "kind": "check" },
-    { "source": "scripts/sync-continuity-ssot.config.json", "target": "scripts/continuity-bible/sync-continuity-ssot.config.json", "kind": "check" },
-
-    { "source": "scripts/names.mjs", "target": "scripts/continuity-bible/names.mjs", "kind": "check" },
-    { "source": "scripts/lib.mjs", "target": "scripts/continuity-bible/lib.mjs", "kind": "check" },
-    { "source": "scripts/check.mjs", "target": "scripts/continuity-bible/check.mjs", "kind": "check" },
-    { "source": "scripts/tokenize.mjs", "target": "scripts/continuity-bible/tokenize.mjs", "kind": "check" },
-    { "source": "scripts/render.mjs", "target": "scripts/continuity-bible/render.mjs", "kind": "check" },
-    { "source": "scripts/anchor.mjs", "target": "scripts/continuity-bible/anchor.mjs", "kind": "check" },
-    { "source": "scripts/tag.mjs", "target": "scripts/continuity-bible/tag.mjs", "kind": "check" },
-    { "source": "scripts/new-character.mjs", "target": "scripts/continuity-bible/new-character.mjs", "kind": "check" },
-    { "source": "scripts/sheet.mjs", "target": "scripts/continuity-bible/sheet.mjs", "kind": "check" },
-    { "source": "scripts/model-sheet.config.json", "target": "scripts/continuity-bible/model-sheet.config.json", "kind": "check" },
-    { "source": "scripts/character-registry.v1.schema.json", "target": "scripts/continuity-bible/character-registry.v1.schema.json", "kind": "schema" },
-
-    { "source": "scripts/compile-shot.mjs", "target": "scripts/continuity-bible/compile-shot.mjs", "kind": "check" },
-    { "source": "scripts/continuity-cards.v1.schema.json", "target": "scripts/continuity-bible/continuity-cards.v1.schema.json", "kind": "schema" },
-    { "source": "scripts/shot-sheet.v1.schema.json", "target": "scripts/continuity-bible/shot-sheet.v1.schema.json", "kind": "schema" },
-
-    { "source": "scripts/story.mjs", "target": "scripts/continuity-bible/story.mjs", "kind": "check" },
-    { "source": "scripts/check-story-built.mjs", "target": "scripts/continuity-bible/check-story-built.mjs", "kind": "check" },
-    { "source": "scripts/check-story-art.mjs", "target": "scripts/continuity-bible/check-story-art.mjs", "kind": "check" },
-    { "source": "scripts/check-story-retired.mjs", "target": "scripts/continuity-bible/check-story-retired.mjs", "kind": "check" },
-    { "source": "scripts/check-story-invariants.mjs", "target": "scripts/continuity-bible/check-story-invariants.mjs", "kind": "check" },
-    { "source": "scripts/check-story-coherence.mjs", "target": "scripts/continuity-bible/check-story-coherence.mjs", "kind": "check" },
-    { "source": "scripts/story-variants.mjs", "target": "scripts/continuity-bible/story-variants.mjs", "kind": "check" },
-    { "source": "scripts/mutate.mjs", "target": "scripts/continuity-bible/mutate.mjs", "kind": "check" },
-    { "source": "scripts/panel.mjs", "target": "scripts/continuity-bible/panel.mjs", "kind": "check" },
-    { "source": "scripts/scene.v1.schema.json", "target": "scripts/continuity-bible/scene.v1.schema.json", "kind": "schema" },
-    { "source": "scripts/edition.v1.schema.json", "target": "scripts/continuity-bible/edition.v1.schema.json", "kind": "schema" },
-    { "source": "scripts/variants.v1.schema.json", "target": "scripts/continuity-bible/variants.v1.schema.json", "kind": "schema" },
-
-    { "source": "scripts/check-prop-continuity.mjs", "target": "scripts/continuity-bible/check-prop-continuity.mjs", "kind": "check" },
-    { "source": "scripts/compile-prop-index.mjs", "target": "scripts/continuity-bible/compile-prop-index.mjs", "kind": "check" },
-    { "source": "scripts/check-affordance.mjs", "target": "scripts/continuity-bible/check-affordance.mjs", "kind": "check" },
-    { "source": "scripts/check-signature-lock.mjs", "target": "scripts/continuity-bible/check-signature-lock.mjs", "kind": "check" },
-    { "source": "scripts/wardrobe-and-props.v1.schema.json", "target": "scripts/continuity-bible/wardrobe-and-props.v1.schema.json", "kind": "schema" },
-    { "source": "scripts/prop-index.v1.schema.json", "target": "scripts/continuity-bible/prop-index.v1.schema.json", "kind": "schema" },
-    { "source": "scripts/signature-lock.v1.schema.json", "target": "scripts/continuity-bible/signature-lock.v1.schema.json", "kind": "schema" },
-
-    { "source": "scripts/inspector-port.mjs", "target": "scripts/continuity-bible/inspector-port.mjs", "kind": "check" },
-    { "source": "scripts/check-pixel-readings.mjs", "target": "scripts/continuity-bible/check-pixel-readings.mjs", "kind": "check" },
-    { "source": "scripts/visual-continuity.v1.schema.json", "target": "scripts/continuity-bible/visual-continuity.v1.schema.json", "kind": "schema" },
-    { "source": "scripts/art-manifest.mjs", "target": "scripts/continuity-bible/art-manifest.mjs", "kind": "check" },
-    { "source": "scripts/art-manifest-slot.v1.schema.json", "target": "scripts/continuity-bible/art-manifest-slot.v1.schema.json", "kind": "schema" },
-
-    { "source": "scripts/film-terms.mjs", "target": "scripts/continuity-bible/film-terms.mjs", "kind": "check" },
-    { "source": "scripts/film-terms.v1.json", "target": "scripts/continuity-bible/film-terms.v1.json", "kind": "check" },
-    { "source": "scripts/film-presets.v1.json", "target": "scripts/continuity-bible/film-presets.v1.json", "kind": "check" },
-    { "source": "scripts/plan-film.mjs", "target": "scripts/continuity-bible/plan-film.mjs", "kind": "check" },
-    { "source": "scripts/film-shot-list.mjs", "target": "scripts/continuity-bible/film-shot-list.mjs", "kind": "check" },
-    { "source": "scripts/film-timing-match.mjs", "target": "scripts/continuity-bible/film-timing-match.mjs", "kind": "check" },
-    { "source": "scripts/film-terms.v1.schema.json", "target": "scripts/continuity-bible/film-terms.v1.schema.json", "kind": "schema" },
-    { "source": "scripts/film-presets.v1.schema.json", "target": "scripts/continuity-bible/film-presets.v1.schema.json", "kind": "schema" },
-
-    { "source": "schemas/diegetic-chronology.v1.schema.json", "target": "scripts/continuity-bible/diegetic-chronology.v1.schema.json", "kind": "schema" },
-    { "source": "scripts/gates/check-diegetic-chronology.mjs", "target": "scripts/continuity-bible/check-diegetic-chronology.mjs", "kind": "check" },
-
-    { "source": "schemas/character-state-ledger.v1.schema.json", "target": "scripts/continuity-bible/character-state-ledger.v1.schema.json", "kind": "schema" },
-    { "source": "scripts/gates/check-character-state.mjs", "target": "scripts/continuity-bible/check-character-state.mjs", "kind": "check" },
-
-    { "source": "schemas/scene-context.v1.schema.json", "target": "scripts/continuity-bible/scene-context.v1.schema.json", "kind": "schema" },
-    { "source": "scripts/resolve-scene-context.mjs", "target": "scripts/continuity-bible/resolve-scene-context.mjs", "kind": "check" },
-    { "source": "scripts/gates/check-scene-context.mjs", "target": "scripts/continuity-bible/check-scene-context.mjs", "kind": "check" }
+    {
+      "source": "scripts/sync-continuity-ssot.mjs",
+      "target": "scripts/continuity-bible/sync-continuity-ssot.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/sync-continuity-ssot.config.json",
+      "target": "scripts/continuity-bible/sync-continuity-ssot.config.json",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/names.mjs",
+      "target": "scripts/continuity-bible/names.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/lib.mjs",
+      "target": "scripts/continuity-bible/lib.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/check.mjs",
+      "target": "scripts/continuity-bible/check.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/tokenize.mjs",
+      "target": "scripts/continuity-bible/tokenize.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/render.mjs",
+      "target": "scripts/continuity-bible/render.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/anchor.mjs",
+      "target": "scripts/continuity-bible/anchor.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/tag.mjs",
+      "target": "scripts/continuity-bible/tag.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/new-character.mjs",
+      "target": "scripts/continuity-bible/new-character.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/sheet.mjs",
+      "target": "scripts/continuity-bible/sheet.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/model-sheet.config.json",
+      "target": "scripts/continuity-bible/model-sheet.config.json",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/character-registry.v1.schema.json",
+      "target": "scripts/continuity-bible/character-registry.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/compile-shot.mjs",
+      "target": "scripts/continuity-bible/compile-shot.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/continuity-cards.v1.schema.json",
+      "target": "scripts/continuity-bible/continuity-cards.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/shot-sheet.v1.schema.json",
+      "target": "scripts/continuity-bible/shot-sheet.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/story.mjs",
+      "target": "scripts/continuity-bible/story.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/check-story-built.mjs",
+      "target": "scripts/continuity-bible/check-story-built.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/check-story-art.mjs",
+      "target": "scripts/continuity-bible/check-story-art.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/check-story-retired.mjs",
+      "target": "scripts/continuity-bible/check-story-retired.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/check-story-invariants.mjs",
+      "target": "scripts/continuity-bible/check-story-invariants.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/check-story-coherence.mjs",
+      "target": "scripts/continuity-bible/check-story-coherence.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/story-variants.mjs",
+      "target": "scripts/continuity-bible/story-variants.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/mutate.mjs",
+      "target": "scripts/continuity-bible/mutate.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/panel.mjs",
+      "target": "scripts/continuity-bible/panel.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/scene.v1.schema.json",
+      "target": "scripts/continuity-bible/scene.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/edition.v1.schema.json",
+      "target": "scripts/continuity-bible/edition.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/variants.v1.schema.json",
+      "target": "scripts/continuity-bible/variants.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/check-prop-continuity.mjs",
+      "target": "scripts/continuity-bible/check-prop-continuity.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/compile-prop-index.mjs",
+      "target": "scripts/continuity-bible/compile-prop-index.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/check-affordance.mjs",
+      "target": "scripts/continuity-bible/check-affordance.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/check-signature-lock.mjs",
+      "target": "scripts/continuity-bible/check-signature-lock.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/wardrobe-and-props.v1.schema.json",
+      "target": "scripts/continuity-bible/wardrobe-and-props.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/prop-index.v1.schema.json",
+      "target": "scripts/continuity-bible/prop-index.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/signature-lock.v1.schema.json",
+      "target": "scripts/continuity-bible/signature-lock.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/inspector-port.mjs",
+      "target": "scripts/continuity-bible/inspector-port.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/check-pixel-readings.mjs",
+      "target": "scripts/continuity-bible/check-pixel-readings.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/visual-continuity.v1.schema.json",
+      "target": "scripts/continuity-bible/visual-continuity.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/art-manifest.mjs",
+      "target": "scripts/continuity-bible/art-manifest.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/art-manifest-slot.v1.schema.json",
+      "target": "scripts/continuity-bible/art-manifest-slot.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/film-terms.mjs",
+      "target": "scripts/continuity-bible/film-terms.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/film-terms.v1.json",
+      "target": "scripts/continuity-bible/film-terms.v1.json",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/film-presets.v1.json",
+      "target": "scripts/continuity-bible/film-presets.v1.json",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/plan-film.mjs",
+      "target": "scripts/continuity-bible/plan-film.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/film-shot-list.mjs",
+      "target": "scripts/continuity-bible/film-shot-list.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/film-timing-match.mjs",
+      "target": "scripts/continuity-bible/film-timing-match.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/film-terms.v1.schema.json",
+      "target": "scripts/continuity-bible/film-terms.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/film-presets.v1.schema.json",
+      "target": "scripts/continuity-bible/film-presets.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "schemas/diegetic-chronology.v1.schema.json",
+      "target": "scripts/continuity-bible/diegetic-chronology.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/gates/check-diegetic-chronology.mjs",
+      "target": "scripts/continuity-bible/check-diegetic-chronology.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "schemas/character-state-ledger.v1.schema.json",
+      "target": "scripts/continuity-bible/character-state-ledger.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/gates/check-character-state.mjs",
+      "target": "scripts/continuity-bible/check-character-state.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "schemas/scene-context.v1.schema.json",
+      "target": "scripts/continuity-bible/scene-context.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/resolve-scene-context.mjs",
+      "target": "scripts/continuity-bible/resolve-scene-context.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/gates/check-scene-context.mjs",
+      "target": "scripts/continuity-bible/check-scene-context.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/dialogue-framework/core/dramatic-schema.mjs",
+      "target": "scripts/continuity-bible/dramatic-schema.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/dialogue-framework/core/dramatic-gates.mjs",
+      "target": "scripts/continuity-bible/dramatic-gates.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/dialogue-framework/core/context-bridge.mjs",
+      "target": "scripts/continuity-bible/context-bridge.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/dialogue-framework/prompt-engine.mjs",
+      "target": "scripts/continuity-bible/prompt-engine.mjs",
+      "kind": "check"
+    }
   ]
 }

@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-338 parts. 289 explain themselves. The rest are in the baseline and get their header when next changed.
+343 parts. 294 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -225,6 +225,11 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/compile-shot.mjs](../../scripts/compile-shot.mjs) | the tool that turns one shot of a shot sheet into the block of words you paste into a picture tool. |
 | [scripts/concept-links.mjs](../../scripts/concept-links.mjs) | a check that ties every doc to the concept pages. A concept page explains one term in plain words. |
 | [scripts/continuity-cards.v1.schema.json](../../scripts/continuity-cards.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/dialogue-framework/core/context-bridge.mjs](../../scripts/dialogue-framework/core/context-bridge.mjs) | a context bridge that keeps age, facts, and state safe per medium. |
+| [scripts/dialogue-framework/core/dramatic-gates.mjs](../../scripts/dialogue-framework/core/dramatic-gates.mjs) | dramatic gates that check word count, reading grade, and subtext. |
+| [scripts/dialogue-framework/core/dramatic-schema.mjs](../../scripts/dialogue-framework/core/dramatic-schema.mjs) | the dramatic schema for macro beats, tactics, and state shifts. |
+| [scripts/dialogue-framework/prompt-engine.mjs](../../scripts/dialogue-framework/prompt-engine.mjs) | a prompt engine that builds four craft prompts per scene. |
+| [scripts/dialogue-framework/README.md](../../scripts/dialogue-framework/README.md) | The shared dialogue framework for building and checking scene lines. |
 | [scripts/edition.v1.schema.json](../../scripts/edition.v1.schema.json) | the shape of one edition of a story. |
 | [scripts/film-glossary.mjs](../../scripts/film-glossary.mjs) | the tool that turns scripts/film-terms.v1.json into the glossary page and one small sketch per term. |
 | [scripts/film-presets.v1.json](../../scripts/film-presets.v1.json) | Film presets: named looks a beginner can pick for a shot, such as toy town, instead of typing camera numbers. |
