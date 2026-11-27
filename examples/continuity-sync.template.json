@@ -67,6 +67,9 @@
     { "source": "scripts/film-shot-list.mjs", "target": "scripts/continuity-bible/film-shot-list.mjs", "kind": "check" },
     { "source": "scripts/film-timing-match.mjs", "target": "scripts/continuity-bible/film-timing-match.mjs", "kind": "check" },
     { "source": "scripts/film-terms.v1.schema.json", "target": "scripts/continuity-bible/film-terms.v1.schema.json", "kind": "schema" },
-    { "source": "scripts/film-presets.v1.schema.json", "target": "scripts/continuity-bible/film-presets.v1.schema.json", "kind": "schema" }
+    { "source": "scripts/film-presets.v1.schema.json", "target": "scripts/continuity-bible/film-presets.v1.schema.json", "kind": "schema" },
+
+    { "source": "schemas/diegetic-chronology.v1.schema.json", "target": "scripts/continuity-bible/diegetic-chronology.v1.schema.json", "kind": "schema" },
+    { "source": "scripts/gates/check-diegetic-chronology.mjs", "target": "scripts/continuity-bible/check-diegetic-chronology.mjs", "kind": "check" }
   ]
 }
