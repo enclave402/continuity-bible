@@ -1,0 +1,12 @@
+{
+  "story_days": { "day-1": { "label": "June 10" } },
+  "cards": {
+    "rowan": {
+      "day-1": {
+        "wardrobe": { "top": "navy wool coat", "bottom": "grey trousers" },
+        "hair": "short wavy brown hair",
+        "carries": []
+      }
+    }
+  }
+}

@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-343 parts. 294 explain themselves. The rest are in the baseline and get their header when next changed.
+344 parts. 295 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -336,6 +336,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/check-private.test.mjs](../../test/check-private.test.mjs) | Tests for the private terms check and its linked worktree loader. |
 | [test/check-rules-on.test.mjs](../../test/check-rules-on.test.mjs) | the tests for scripts/check-rules-on.mjs, the check that keeps every story rule on. |
 | [test/climax-index.test.mjs](../../test/climax-index.test.mjs) | tests for the climax index schema and plates. |
+| [test/coa-1105-proof.test.mjs](../../test/coa-1105-proof.test.mjs) | proof tests for cross-medium, cross-story, and cross-LLM portability. |
 | [test/coherence.test.mjs](../../test/coherence.test.mjs) | tests for check-story-coherence.mjs to check scene coherence and wardrobe. |
 | [test/compile-panel.test.mjs](../../test/compile-panel.test.mjs) | tests for the panel compiler, schemas, and CLI tool. |
 | [test/compile-prop-index.test.mjs](../../test/compile-prop-index.test.mjs) | tests for compile-prop-index.mjs, checking prop index compilation. |

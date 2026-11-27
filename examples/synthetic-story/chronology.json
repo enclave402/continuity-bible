@@ -1,0 +1,41 @@
+{
+  "schema_version": "diegetic-chronology.v1",
+  "_about": {
+    "what": "Chronology for a three-scene sample story.",
+    "why": "It proves the chronology engine works for any story.",
+    "how": "Checked by check-diegetic-chronology.mjs.",
+    "next": "Run npm run verify."
+  },
+  "story_id": "synthetic-story",
+  "entries": [
+    {
+      "id": "harbor-dock",
+      "storyTimeAnchor": "2025-06-10T08:00",
+      "relativeTime": "0h",
+      "chronologyPosition": 1,
+      "editionPosition": 1,
+      "before": ["train-platform"],
+      "causal_edges": [{ "type": "causes", "target": "train-platform", "note": "Missed ferry forces train." }]
+    },
+    {
+      "id": "train-platform",
+      "storyTimeAnchor": "2025-06-10T10:30",
+      "relativeTime": "+2.5h",
+      "chronologyPosition": 2,
+      "editionPosition": 2,
+      "after": ["harbor-dock"],
+      "before": ["rooftop-bench"]
+    },
+    {
+      "id": "rooftop-bench",
+      "storyTimeAnchor": "2025-06-10T18:00",
+      "relativeTime": "+10h",
+      "chronologyPosition": 3,
+      "editionPosition": 3,
+      "after": ["train-platform"]
+    }
+  ],
+  "events": [],
+  "flashbacks": [],
+  "pending": []
+}
