@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SceneContextContract",
+  "description": "What this is: the schema for one resolved scene context. Why it exists: dialogue, art, voice, and playback all need the same facts. How to use it: run resolve-scene-context.mjs for one scene and medium. Next step: check the output with scripts/gates/check-scene-context.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "_about", "story_id", "scene_slug", "medium", "provenance", "unresolved", "projection"],
+  "properties": {
+    "$schema": { "type": "string", "description": "Path or URL to this schema file." },
+    "schema_version": { "type": "string", "enum": ["scene-context.v1"], "description": "Exact version tag for this scene context." },
+    "_about": {
+      "type": "object",
+      "description": "Four plain lines explaining what the file is, why it exists, how to use it, and what to do next.",
+      "additionalProperties": false,
+      "required": ["what", "why", "how", "next"],
+      "properties": {
+        "what": { "type": "string", "description": "What this file is." },
+        "why": { "type": "string", "description": "Why this file exists." },
+        "how": { "type": "string", "description": "How to use this file." },
+        "next": { "type": "string", "description": "Next step after this file." }
+      }
+    },
+    "story_id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Story identifier." },
+    "scene_slug": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Scene slug." },
+    "medium": { "type": "string", "enum": ["dialogue", "art", "voice", "playback"], "description": "Target production medium." },
+    "edition_id": { "type": ["string", "null"], "description": "Edition identifier used for presentation order." },
+    "edition_index": { "anyOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }], "description": "1-based index in the selected edition." },
+    "scene": { "type": "object", "description": "Base scene.v1 metadata." },
+    "chronology": { "type": "object", "description": "Diegetic chronology position, story time, neighbors, and flags." },
+    "characters": {
+      "type": "array",
+      "description": "Resolved per-character age, look, voice, visual state, and internal state.",
+      "items": {
+        "type": "object",
+        "required": ["character_id", "age_status"],
+        "properties": {
+          "character_id": { "type": "string", "description": "Registry id of the character." },
+          "age": { "anyOf": [{ "type": "integer" }, { "type": "null" }], "description": "Resolved age in this scene's year, or null." },
+          "age_status": { "type": "string", "enum": ["confirmed", "AGE_UNCERTAIN"], "description": "Whether age was resolved or uncertain." },
+          "model_sheet": { "type": "object", "description": "Age-filtered model sheet lines." },
+          "voice_card": { "type": "object", "description": "Age- and medium-filtered voice card." },
+          "visual_state": { "type": "object", "description": "Visual starting state from continuity cards." },
+          "entry_state": { "type": "object", "description": "Internal entry state from the character state ledger." },
+          "exit_state": { "type": "object", "description": "Internal exit state from the character state ledger." }
+        }
+      }
+    },
+    "provenance": { "type": "string", "enum": ["confirmed", "derived", "inferred", "proposed", "unknown"], "description": "Overall provenance of the assembled context." },
+    "unresolved": {
+      "type": "array",
+      "description": "Explicit gaps such as AGE_UNCERTAIN or missing ledger records.",
+      "items": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": { "type": "string", "description": "Machine-readable gap code." },
+          "character_id": { "type": ["string", "null"], "description": "Optional character id." },
+          "message": { "type": "string", "description": "Plain explanation of the gap." }
+        }
+      }
+    },
+    "projection": { "type": "object", "description": "Medium-specific view for dialogue, art, voice, or playback." }
+  }
+}
