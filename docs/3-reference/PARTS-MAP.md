@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-325 parts. 276 explain themselves. The rest are in the baseline and get their header when next changed.
+328 parts. 279 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -86,6 +86,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/CUSTOMER-SIMULATION-FRAMEWORK.md](CUSTOMER-SIMULATION-FRAMEWORK.md) | The one standard for a simulated reader run. It joins the full dry-run method with this repo's checks and the Jev System One gates. |
 | [docs/3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md](FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md) | The facial DNA rule. Each person in the registry has five written face facts. No two people share them. |
 | [docs/3-reference/FILM-TERMS-GLOSSARY.md](FILM-TERMS-GLOSSARY.md) | Every film word the shot sheet uses, in plain words, with a safe answer and a small sketch for each. |
+| [docs/3-reference/HUMAN-AUDIO-REVIEW-PROTOCOL-SSOT.md](HUMAN-AUDIO-REVIEW-PROTOCOL-SSOT.md) | A guide to sound review. > |
 | [docs/3-reference/INTEGRITY-REPLAY-SSOT.md](INTEGRITY-REPLAY-SSOT.md) | A saved picture receipt is real only if measuring the picture again gives the same numbers. |
 | [docs/3-reference/INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md](INTRINSIC-VS-SCREEN-SPACE-LATERALITY.md) | A rule that keeps props and watches on the same wrist across all panels. |
 | [docs/3-reference/LAUNCH-READINESS-2026-10-20.md](LAUNCH-READINESS-2026-10-20.md) | The list of what this repository still needs before it launches as a free tool. |
@@ -101,6 +102,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/RESEARCH-LAYERS.md](RESEARCH-LAYERS.md) | The contracts behind the research folder and its scripts, layer by layer. |
 | [docs/3-reference/SCENE-AND-EDITION-FIELDS.md](SCENE-AND-EDITION-FIELDS.md) | Every field of a scene file, an edition file and the parked-art manifest. |
 | [docs/3-reference/SINGLE-MUTATION-GATE-ARCHITECTURE.md](SINGLE-MUTATION-GATE-ARCHITECTURE.md) | The page for the one script every story change goes through, and the rules it checks. |
+| [docs/3-reference/SOUND-DESIGN-AND-TYPOLOGY-SSOT.md](SOUND-DESIGN-AND-TYPOLOGY-SSOT.md) | The Framework Master rulebook for sound design in the Continuity Bible. > |
 | [docs/3-reference/STORY-AUDIT-FRAMEWORK.md](STORY-AUDIT-FRAMEWORK.md) | A guide to the story audit framework for visual reviews. |
 | [docs/3-reference/TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md](TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md) | The record of how the 19 film words for time, editing, scale and staging were researched, read-checked and dry-run, with a link to each entry. |
 | [docs/3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md](VARIANTS-AND-THE-APPLIED-RECORD.md) | Every field of a variants file and the applied record that a win leaves. |
@@ -174,6 +176,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [schemas/climax-index.schema.json](../../schemas/climax-index.schema.json) | The climax index schema for lead climax plates. |
 | [schemas/customer-simulation.v1.schema.json](../../schemas/customer-simulation.v1.schema.json) | the shape of one simulated reader run. It holds the reader cards, the run settings and, once the run is done, the findings. |
 | [schemas/design-canon.v1.schema.json](../../schemas/design-canon.v1.schema.json) | The shape of a design canon, one entry for each design rule of a site. |
+| [schemas/human-audio-review.v1.schema.json](../../schemas/human-audio-review.v1.schema.json) | A form for a sound review. |
 | [schemas/judge-rubric.schema.json](../../schemas/judge-rubric.schema.json) | the judge rubric schema for single questions. |
 | [schemas/model-sheet.schema.json](../../schemas/model-sheet.schema.json) | The character model sheet shape. |
 | [schemas/narrative-semantic-contract.v1.schema.json](../../schemas/narrative-semantic-contract.v1.schema.json) | The narrative semantic contract schema for story scenes. |
