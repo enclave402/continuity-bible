@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-331 parts. 282 explain themselves. The rest are in the baseline and get their header when next changed.
+334 parts. 285 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -170,6 +170,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [schemas/candidate.schema.json](../../schemas/candidate.schema.json) | The candidate manifest shape for portrait pictures. |
 | [schemas/canon.schema.json](../../schemas/canon.schema.json) | The shape of the canon entries in canon/CANON.md, written as data. |
 | [schemas/character-art-log.v1.schema.json](../../schemas/character-art-log.v1.schema.json) | The shape of a character art log, one file per character with one row for each picture of them. |
+| [schemas/character-state-ledger.v1.schema.json](../../schemas/character-state-ledger.v1.schema.json) | the schema for a character state ledger. |
 | [schemas/cinematic-audio.v1.schema.json](../../schemas/cinematic-audio.v1.schema.json) | The schema for cinematic audio stem tracks and volume rules. |
 | [schemas/cinematic-shot.v1.schema.json](../../schemas/cinematic-shot.v1.schema.json) | The schema for each cinematic shot in a motion comic. |
 | [schemas/cinematic-timeline.v1.schema.json](../../schemas/cinematic-timeline.v1.schema.json) | The schema for a cinematic timeline in a comic. |
@@ -235,6 +236,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/film-timing-match.mjs](../../scripts/film-timing-match.mjs) | the scorer for a timing dry run. It compares the frame rate, model scale, shot lengths, time scales and joins a beginner chose with a reference file that was written before the run. |
 | [scripts/gates/calibrate-thresholds.mjs](../../scripts/gates/calibrate-thresholds.mjs) | The calibrate tool for the gate thresholds. It computes every limit from real pictures. |
 | [scripts/gates/calibration/real-probes-2026-11-19.json](../../scripts/gates/calibration/real-probes-2026-11-19.json) | This is the calibration receipt. It lists each probe picture by hash and each limit we set. |
+| [scripts/gates/check-character-state.mjs](../../scripts/gates/check-character-state.mjs) | a gate that checks character state and knowledge across scenes. |
 | [scripts/gates/check-diegetic-chronology.mjs](../../scripts/gates/check-diegetic-chronology.mjs) | a gate that checks diegetic chronology files for order and links. |
 | [scripts/gates/check-portrait-vision.mjs](../../scripts/gates/check-portrait-vision.mjs) | The portrait vision gate checks a picture by reading its pixels. |
 | [scripts/gates/face-box.py](../../scripts/gates/face-box.py) | A small face finder. It reads a picture and prints where the biggest face is. |
@@ -319,6 +321,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/art-manifest.test.mjs](../../test/art-manifest.test.mjs) | tests for scripts/art-manifest.mjs, the builder that writes an art list from an art manifest. |
 | [test/balloons.test.mjs](../../test/balloons.test.mjs) | the proof that the balloon rule page cites real findings, and that the reference check fails each broken case by name. |
 | [test/character-art-log.test.mjs](../../test/character-art-log.test.mjs) | tests for the character art log schema and its sample log. |
+| [test/character-state.test.mjs](../../test/character-state.test.mjs) | tests for the character state and knowledge ledger gate. |
 | [test/check-panel-spec.test.mjs](../../test/check-panel-spec.test.mjs) | the tests for the panel spec check (scripts/check-panel-spec.mjs). |
 | [test/check-plan.test.mjs](../../test/check-plan.test.mjs) | the tests for the plan gate (scripts/check-plan.mjs). |
 | [test/check-portrait-vision.test.mjs](../../test/check-portrait-vision.test.mjs) | Tests for the portrait vision gate. Every test feeds the gate real PNG pixels. |

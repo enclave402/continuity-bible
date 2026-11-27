@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CharacterStateLedgerContract",
+  "description": "What this is: the schema for a character state ledger. Why it exists: it tracks feelings, calm, trust, and knowledge per scene with proof. How to use it: list character and scene records with entry and exit states. Next step: check the file with scripts/gates/check-character-state.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "_about", "records"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Path or URL to this schema file."
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": ["character-state-ledger.v1"],
+      "description": "Exact version tag for this character state ledger."
+    },
+    "_about": {
+      "type": "object",
+      "description": "Four plain lines explaining what the file is, why it exists, how to use it, and what to do next.",
+      "additionalProperties": false,
+      "required": ["what", "why", "how", "next"],
+      "properties": {
+        "what": { "type": "string", "description": "What this file is." },
+        "why": { "type": "string", "description": "Why this file exists." },
+        "how": { "type": "string", "description": "How to use this file." },
+        "next": { "type": "string", "description": "Next step after this file." }
+      }
+    },
+    "story_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Lowercase id of the story this ledger belongs to."
+    },
+    "scene_order": {
+      "type": "array",
+      "description": "Optional ordered list of scene ids used to check exit-to-entry continuity.",
+      "items": { "type": "string", "description": "Scene id." }
+    },
+    "records": {
+      "type": "array",
+      "description": "List of per-character, per-scene state and knowledge records.",
+      "items": {
+        "$ref": "#/$defs/LedgerRecord",
+        "description": "One character state record for one scene."
+      }
+    }
+  },
+  "$defs": {
+    "Provenance": {
+      "type": "string",
+      "enum": ["confirmed", "derived", "inferred", "proposed", "unknown"],
+      "description": "Where this record came from, so guesses never become canon silently."
+    },
+    "EmotionalState": {
+      "type": "object",
+      "description": "Emotional state of the character in this scene.",
+      "additionalProperties": false,
+      "properties": {
+        "primary": { "type": "string", "description": "Main feeling word." },
+        "secondary": { "type": ["string", "null"], "description": "Optional second feeling word." },
+        "intensity": { "type": "number", "minimum": 0, "maximum": 10, "description": "Strength from 0 to 10." },
+        "conflict": { "type": ["string", "null"], "description": "Inner tension or pull." }
+      }
+    },
+    "RegulationState": {
+      "type": "object",
+      "description": "Nervous system regulation and energy charge.",
+      "additionalProperties": false,
+      "properties": {
+        "state": { "type": "string", "description": "Plain regulation state, like grounded, guarded, or flooded." },
+        "charge": { "type": "string", "description": "Energy level, like low, steady, or high." }
+      }
+    },
+    "RelationalState": {
+      "type": "object",
+      "description": "How this character sees one other character.",
+      "required": ["target_id"],
+      "additionalProperties": false,
+      "properties": {
+        "target_id": { "type": "string", "description": "Registry id of the other character." },
+        "bond_status": { "type": "string", "description": "Current bond status, like close, strained, or distant." },
+        "trust": { "type": "number", "minimum": 0, "maximum": 10, "description": "Trust level from 0 to 10." },
+        "perceived_stance": { "type": "string", "description": "How this character reads the other person's stance." }
+      }
+    },
+    "KnowledgeFact": {
+      "type": "object",
+      "description": "One fact and whether this character knows it yet.",
+      "required": ["fact_id", "summary", "epistemic_status"],
+      "additionalProperties": false,
+      "properties": {
+        "fact_id": { "type": "string", "description": "Unique id of this story fact." },
+        "summary": { "type": "string", "description": "Plain one-line summary of the fact." },
+        "epistemic_status": {
+          "type": "string",
+          "enum": ["occurred", "witnessed", "told", "believed", "audience_only", "undiscovered"],
+          "description": "How or whether the character knows this fact."
+        },
+        "source_event_id": { "type": ["string", "null"], "description": "Event or scene id where this fact was learned." }
+      }
+    },
+    "StateSnapshot": {
+      "type": "object",
+      "description": "Character state across emotion, regulation, relationships, and knowledge.",
+      "additionalProperties": false,
+      "properties": {
+        "emotional": { "$ref": "#/$defs/EmotionalState", "description": "Emotional state." },
+        "regulation": { "$ref": "#/$defs/RegulationState", "description": "Regulation state." },
+        "relational": {
+          "type": "array",
+          "description": "Relational stances toward other characters.",
+          "items": { "$ref": "#/$defs/RelationalState", "description": "Stance toward one character." }
+        },
+        "knowledge": {
+          "type": "array",
+          "description": "Facts tracked for this character at this point.",
+          "items": { "$ref": "#/$defs/KnowledgeFact", "description": "One tracked fact." }
+        }
+      }
+    },
+    "StateChange": {
+      "type": "object",
+      "description": "One change that happened during the scene.",
+      "required": ["dimension", "what_changed", "why"],
+      "additionalProperties": false,
+      "properties": {
+        "dimension": {
+          "type": "string",
+          "enum": ["emotional", "regulation", "relational", "knowledge"],
+          "description": "Which of the four dimensions changed."
+        },
+        "what_changed": { "type": "string", "description": "Plain description of the change." },
+        "why": { "type": "string", "description": "Why this change happened in the scene." },
+        "source_event_id": { "type": ["string", "null"], "description": "Optional event or scene id causing the change." },
+        "fact_id": { "type": ["string", "null"], "description": "Optional fact id when dimension is knowledge." }
+      }
+    },
+    "LedgerRecord": {
+      "type": "object",
+      "description": "One character state record for one scene.",
+      "required": ["character_id", "scene_id", "provenance", "entry_state", "exit_state"],
+      "additionalProperties": false,
+      "properties": {
+        "character_id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Registry id of the character." },
+        "scene_id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Scene id or slug." },
+        "provenance": { "$ref": "#/$defs/Provenance", "description": "Source status of this record." },
+        "continuity_reset": { "type": "boolean", "description": "True when a large time jump resets entry state from prior exit state." },
+        "entry_state": { "$ref": "#/$defs/StateSnapshot", "description": "State when the character enters the scene." },
+        "exit_state": { "$ref": "#/$defs/StateSnapshot", "description": "State when the character leaves the scene." },
+        "state_changes": {
+          "type": "array",
+          "description": "List of changes between entry and exit in this scene.",
+          "items": { "$ref": "#/$defs/StateChange", "description": "One change in this scene." }
+        },
+        "acted_on_facts": {
+          "type": "array",
+          "description": "Optional list of fact ids the character acts on in this scene.",
+          "items": { "type": "string", "description": "Fact id." }
+        }
+      }
+    }
+  }
+}

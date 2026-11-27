@@ -70,6 +70,9 @@
     { "source": "scripts/film-presets.v1.schema.json", "target": "scripts/continuity-bible/film-presets.v1.schema.json", "kind": "schema" },
 
     { "source": "schemas/diegetic-chronology.v1.schema.json", "target": "scripts/continuity-bible/diegetic-chronology.v1.schema.json", "kind": "schema" },
-    { "source": "scripts/gates/check-diegetic-chronology.mjs", "target": "scripts/continuity-bible/check-diegetic-chronology.mjs", "kind": "check" }
+    { "source": "scripts/gates/check-diegetic-chronology.mjs", "target": "scripts/continuity-bible/check-diegetic-chronology.mjs", "kind": "check" },
+
+    { "source": "schemas/character-state-ledger.v1.schema.json", "target": "scripts/continuity-bible/character-state-ledger.v1.schema.json", "kind": "schema" },
+    { "source": "scripts/gates/check-character-state.mjs", "target": "scripts/continuity-bible/check-character-state.mjs", "kind": "check" }
   ]
 }
