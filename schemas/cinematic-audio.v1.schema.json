@@ -7,11 +7,24 @@
   "required": [
     "schema_version",
     "audio_map_id",
-    "music_composer_attestation",
     "stems",
     "ducking_rules"
   ],
+  "if": {
+    "properties": {
+      "source_mode": { "const": "human_composed" }
+    }
+  },
+  "then": {
+    "required": ["music_composer_attestation"]
+  },
   "properties": {
+    "source_mode": {
+      "type": "string",
+      "enum": ["human_composed", "tracked_ai_generated", "hybrid"],
+      "default": "human_composed",
+      "description": "Whether the score is strictly human-composed or uses tracked AI-generated stems."
+    },
     "schema_version": {
       "type": "string",
       "enum": ["cinematic-audio.v1"],
