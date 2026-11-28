@@ -25,7 +25,7 @@ canonical: true
 
 ## How it connects
 
-It reads the [character card](CHARACTER-CARD.md). A [second checker](SECOND-CHECKER.md) runs it. It is a [gate](GATE.md) for pictures. Its cut-offs come from a [golden set](GOLDEN-SET.md). A failed picture gets a [fresh render, not a patch](FRESH-RENDER-NOT-A-PATCH.md).
+It reads the [character card](CHARACTER-CARD.md) and checks faces with a [face fingerprint](FACE-FINGERPRINT.md). A [second checker](SECOND-CHECKER.md) runs it. It is a [gate](GATE.md) for pictures. Its cut-offs come from a [golden set](GOLDEN-SET.md). A failed picture gets a [fresh render, not a patch](FRESH-RENDER-NOT-A-PATCH.md).
 
 **Source:** Hu and others, [TIFA: accurate and interpretable text-to-image faithfulness evaluation with question answering](https://openaccess.thecvf.com/content/ICCV2023/html/Hu_TIFA_Accurate_and_Interpretable_Text-to-Image_Faithfulness_Evaluation_with_Question_Answering_ICCV_2023_paper.html) (ICCV 2023), and Cho and others, [Davidsonian Scene Graph](https://arxiv.org/abs/2310.18235) (ICLR 2024). They turn each requirement into a yes or no question. A child question is asked only when its parent passes. "On-model" is the animation word for a drawing that matches the model sheet. UNVERIFIED: no research card holds these two papers yet.
 
