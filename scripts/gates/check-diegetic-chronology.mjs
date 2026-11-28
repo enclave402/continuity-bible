@@ -10,10 +10,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { validate } from "../lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const SCHEMA_PATH = path.resolve(HERE, "../../schemas/diegetic-chronology.v1.schema.json");
+const LIB_PATH = fs.existsSync(path.resolve(HERE, "./lib.mjs"))
+  ? "./lib.mjs"
+  : "../lib.mjs";
+const { validate } = await import(LIB_PATH);
+export const SCHEMA_PATH = fs.existsSync(path.resolve(HERE, "./diegetic-chronology.v1.schema.json"))
+  ? path.resolve(HERE, "./diegetic-chronology.v1.schema.json")
+  : path.resolve(HERE, "../../schemas/diegetic-chronology.v1.schema.json");
 
 /**
  * Validate a parsed diegetic-chronology.v1 object.
