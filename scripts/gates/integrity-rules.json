@@ -9,7 +9,10 @@
   "replay_tolerance": 1e-06,
   "min_distinct_numeric_values": 3,
   "max_checks_per_receipt": 64,
-  "allowed_provenance_prefix": "scripts/gates/vision-measure.mjs#",
+  "allowed_provenance_prefixes": [
+    "scripts/gates/vision-measure.mjs#",
+    "scripts/gates/face-embed.mjs#"
+  ],
   "required_toolchain_fields": [
     "verifier",
     "verifier_version",
@@ -36,8 +39,8 @@
     "exit_code"
   ],
   "locked_thresholds": {
-    "scripts/gates/thresholds.v1.json": "d03cfb7dd8e5e1799d2f22e054a018835cd6b25714ee3783329b483ad2b18195",
-    "test/fixtures/vision/thresholds.test.json": "02c90dbbae5505d810e4e9226c6bc4a2fa1bc28f88d106c384ccfbb3ebd39493"
+    "scripts/gates/thresholds.v1.json": "a070d5f9f8a436e7ef2a3e38c9e8dc1e6b5d63d949abffab33a62f118660686f",
+    "test/fixtures/vision/thresholds.test.json": "1c2ce1e7dd3c01f3989d522e57f67db5034cdef56f9a71fce30ba4024828f394"
   },
   "receipts_dir": "receipts",
   "exit_codes": {

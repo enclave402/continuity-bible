@@ -83,7 +83,8 @@ export function validateProvenance(results, rules) {
       errors.push(`${code}: ${id} has no provenance`);
       continue;
     }
-    if (typeof p.command_or_function !== "string" || !p.command_or_function.startsWith(rules.allowed_provenance_prefix)) {
+    const allowedPrefixes = rules.allowed_provenance_prefixes || [rules.allowed_provenance_prefix].filter(Boolean);
+    if (typeof p.command_or_function !== "string" || !allowedPrefixes.some((prefix) => p.command_or_function.startsWith(prefix))) {
       errors.push(`${rules.codes.bad_function}: ${id} provenance is "${p.command_or_function}"`);
     }
     if (typeof p.tool !== "string" || p.tool.trim() === "") {

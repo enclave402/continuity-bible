@@ -295,8 +295,7 @@
               "perceptual_hash_cosine",
               "colour_presence",
               "pixel_region_heuristic",
-              "schema",
-              "perceptual_hash_hamming"
+              "schema"
             ],
             "description": "Measurement method used."
           },
@@ -311,7 +310,7 @@
             "description": "machine-measured value; null if check errored"
           },
           "threshold": {
-            "description": "numeric bound applied to measured; e.g. cosine_distance <= 0.32"
+            "description": "numeric bound applied to the measured value; its meaning and calibrated limit come from the named method and story configuration"
           },
           "delta_e": {
             "type": "number",

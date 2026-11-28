@@ -16,10 +16,14 @@
     "gates": [
       "scripts/gates/check-portrait-vision.mjs",
       "scripts/gates/face-scope.mjs",
-      "scripts/gates/judge-rubric.mjs"
+      "scripts/gates/judge-rubric.mjs",
+      "scripts/gates/face-embed.mjs",
+      "scripts/gates/check-scene-faces.mjs",
+      "scripts/gates/calibrate-thresholds.mjs"
     ],
     "thresholds": [
-      "scripts/gates/thresholds.v1.json"
+      "scripts/gates/thresholds.v1.json",
+      "docs/3-reference/FACE-EMBEDDING-CONTRACT.md"
     ],
     "receipts_tooling": [
       "scripts/receipts/mint-receipt.mjs",
@@ -44,12 +48,17 @@
     "scripts/gates/check-portrait-vision.mjs",
     "scripts/gates/face-scope.mjs",
     "scripts/gates/judge-rubric.mjs",
+    "scripts/gates/face-embed.mjs",
+    "scripts/gates/check-scene-faces.mjs",
+    "scripts/gates/calibrate-thresholds.mjs",
     "scripts/gates/thresholds.v1.json",
+    "docs/3-reference/FACE-EMBEDDING-CONTRACT.md",
     "scripts/receipts/mint-receipt.mjs",
     "scripts/receipts/chain-lint.mjs",
     "test/regression-fixtures.test.mjs",
     "test/receipts.test.mjs",
     "test/check-portrait-vision.test.mjs",
+    "test/face-embed.test.mjs",
     "test/fixtures/regression/pale-skin-tyler.json",
     "test/fixtures/regression/bearded-desmond.json",
     "test/fixtures/regression/honey-toned-chloe.json",

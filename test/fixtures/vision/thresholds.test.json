@@ -14,8 +14,6 @@
     "thresholds_source": "scripts/gates/thresholds.v1.json"
   },
   "delta_e_skin_max": 17.4,
-  "arcface_cosine_max": 0.32,
-  "perceptual_cosine_max": 0.32,
   "face_mesh_confidence_min": 0.75,
   "face_skin_fraction_min": 0.1,
   "face_texture_stddev_min": 3.0,
@@ -245,7 +243,16 @@
     }
   },
   "hair_texture_stddev_min": 12.5,
-  "face_hash_hamming_max": 0.4512,
+  "face_embedding": {
+    "adapter": "command",
+    "provider": "synthetic-test",
+    "model": "constant-vector-test-only",
+    "command": ["node", "test-support/fake-face-adapter.mjs", "{in}"],
+    "cwd": null,
+    "score": {"metric": "cosine_similarity", "direction": "higher_is_better", "minimum": 0.99},
+    "min_eye_scale": 0,
+    "min_references": 1
+  },
   "calibration": {
     "calibration_version": "1.0.0",
     "method": "limits computed by scripts/gates/calibrate-thresholds.mjs from real photographs of one person plus one different person",
@@ -257,9 +264,8 @@
     "notes": [
       "delta_e_skin_max = worst same-person value x 1.3",
       "hair_texture_stddev_min = best-behaved same-person value x 0.75",
-      "face_hash_hamming_max = midpoint between worst same-person and best different-person score",
       "probe pictures are not committed; their sha256 values are recorded here"
     ]
   },
-  "_role": "TEST ONLY: same limits as production, with a deterministic pixel face locator so tests run without OpenCV."
+  "_role": "TEST ONLY: synthetic pixel thresholds and a fixed-vector fake adapter. Never use for a story or live identity verdict."
 }

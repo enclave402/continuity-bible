@@ -94,8 +94,14 @@ test("portrait vision gate measures real pixels", async (t) => {
       assert.notEqual(c.measured, undefined, `${c.check_id} has no measured value`);
       assert.equal(c.passed, true, `${c.check_id} should pass`);
       assert.ok(c.provenance, `${c.check_id} has no provenance`);
-      assert.match(c.provenance.command_or_function, /^scripts\/gates\/vision-measure\.mjs#/);
-      assert.match(c.provenance.tool, /^bible-vision@/);
+      if (c.method === "embedding_cosine") {
+        assert.match(c.provenance.command_or_function, /^scripts\/gates\/face-embed\.mjs#/);
+        assert.match(c.provenance.tool, /^synthetic-test/);
+        assert.equal(c.provenance.score_metric, "cosine_similarity");
+      } else {
+        assert.match(c.provenance.command_or_function, /^scripts\/gates\/vision-measure\.mjs#/);
+        assert.match(c.provenance.tool, /^bible-vision@/);
+      }
       assert.match(c.provenance.input_sha256, /^[0-9a-f]{64}$/);
       assert.match(c.provenance.anchor_sha256, /^[0-9a-f]{64}$/);
       assert.ok(Array.isArray(c.provenance.region) && c.provenance.region.length === 4);

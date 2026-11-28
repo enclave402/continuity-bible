@@ -35,7 +35,7 @@ import { verifyPortraitVision } from "./check-portrait-vision.mjs";
 const CHECK_METRICS = {
   "skin.tone": { key: "delta_e", kind: "max", threshold: "delta_e_skin_max", round: 1 },
   "hair.texture": { key: "measured", kind: "min", threshold: "hair_texture_stddev_min", round: 1 },
-  "face.embedding": { key: "measured", kind: "max", threshold: "face_hash_hamming_max", round: 2 }
+  "face.embedding": { key: "measured", kind: "min", threshold: "face_embedding.score.minimum", round: 4 }
 };
 
 function sha256File(file) {
@@ -120,25 +120,26 @@ export function calibrate(manifest, options = {}) {
       impostorFailures.push({ image_name: path.basename(impPath), error: String(err.message || err) });
     }
   }
-  const genuineValues = samples.face_hash_hamming_max || [];
+  const genuineValues = samples["face_embedding.score.minimum"] || [];
   if (impostorValues.length && genuineValues.length) {
-    const genuineMax = Math.max(...genuineValues);
-    const impostorMin = Math.min(...impostorValues);
-    if (genuineMax < impostorMin) {
+    const genuineMin = Math.min(...genuineValues);
+    const impostorMax = Math.max(...impostorValues);
+    if (genuineMin > impostorMax) {
       identity = {
         genuine_values: genuineValues.map((v) => Math.round(v * 10000) / 10000),
         impostor_values: impostorValues.map((v) => Math.round(v * 10000) / 10000),
-        genuine_max: genuineMax,
-        impostor_min: impostorMin,
-        proposed: Math.round(((genuineMax + impostorMin) / 2) * 10000) / 10000,
-        method: "midpoint between the worst same-person score and the best different-person score"
+        genuine_min: genuineMin,
+        impostor_max: impostorMax,
+        proposed: Math.round(((genuineMin + impostorMax) / 2) * 10000) / 10000,
+        score_meaning: "cosine similarity; higher means more alike",
+        method: "midpoint between the lowest same-person score and the highest different-person score"
       };
     } else {
       identity = {
         genuine_values: genuineValues,
         impostor_values: impostorValues,
         separates: false,
-        note: "the face hash does not separate these pictures; no identity limit is proposed"
+        note: "the configured face embedding does not separate these pictures; no identity limit is proposed"
       };
     }
   } else {
@@ -150,6 +151,7 @@ export function calibrate(manifest, options = {}) {
 
   const proposals = {};
   for (const [thresholdName, values] of Object.entries(samples)) {
+    if (thresholdName === "face_embedding.score.minimum") continue; // identity needs both genuine and impostor scores
     const kind = thresholdName === "hair_texture_stddev_min" ? "min" : "max";
     const p = propose(values, kind, margin);
     if (p) {
@@ -157,9 +159,17 @@ export function calibrate(manifest, options = {}) {
         kind,
         observed: values.map((v) => Math.round(v * 1000) / 1000),
         ...p,
-        proposed: Math.round(p.proposed * 10 ** (thresholdName === "face_hash_hamming_max" ? 2 : 1)) / 10 ** (thresholdName === "face_hash_hamming_max" ? 2 : 1)
+        proposed: Math.round(p.proposed * 10) / 10
       };
     }
+  }
+  if (identity && Number.isFinite(identity.proposed)) {
+    proposals["face_embedding.score.minimum"] = {
+      kind: "min",
+      score_meaning: "cosine similarity; higher means more alike",
+      observed: [...(identity.genuine_values || []), ...(identity.impostor_values || [])],
+      proposed: identity.proposed
+    };
   }
 
   return {

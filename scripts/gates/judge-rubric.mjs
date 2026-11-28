@@ -526,3 +526,21 @@ export function evaluateRubric({ questions, answers, policy } = {}) {
     passed,
   };
 }
+
+/**
+ * The judges a story may use: only those whose calibration run passed its bars (COA-1050).
+ * A judge with no row, or a row with passes_bars other than true, is left out, so a fallback can never be an
+ * uncalibrated model. Order is kept, so the story's preferred order still decides which judge goes first.
+ *
+ * @param {Array<{judge: string, passes_bars?: boolean}>} table - calibration rows, one per judge
+ * @param {string[]} [order] - judge keys in the order to try; defaults to the table's order
+ * @returns {string[]} the judge keys that passed, in order
+ */
+export function calibratedJudges(table, order) {
+  if (!Array.isArray(table)) {
+    throw new Error("calibratedJudges: missing calibration table. Why: only calibrated judges may answer. Fix: pass the table rows.");
+  }
+  const passed = new Set(table.filter((r) => r && r.passes_bars === true).map((r) => r.judge));
+  const keys = Array.isArray(order) ? order : table.map((r) => r && r.judge);
+  return keys.filter((k, i) => k && passed.has(k) && keys.indexOf(k) === i);
+}

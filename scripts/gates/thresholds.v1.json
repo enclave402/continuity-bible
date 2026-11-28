@@ -14,8 +14,6 @@
     "thresholds_source": "scripts/gates/thresholds.v1.json"
   },
   "delta_e_skin_max": 17.4,
-  "arcface_cosine_max": 0.32,
-  "perceptual_cosine_max": 0.32,
   "face_mesh_confidence_min": 0.75,
   "face_skin_fraction_min": 0.1,
   "face_texture_stddev_min": 3.0,
@@ -156,7 +154,9 @@
     }
   },
   "face_detection": {
-    "provider": "command",
+    "adapter": "command",
+    "provider": null,
+    "model": null,
     "command": [
       "python3",
       "{here}/face-box.py",
@@ -171,6 +171,19 @@
       "exclude_luminance_above": 200,
       "min_pixels_fraction": 0.005
     }
+  },
+  "face_embedding": {
+    "_about": "Slot for the story's face-embedding adapter (face-embed.mjs has the contract). An empty command blocks identity verification. score.minimum is the calibrated similarity floor (cosine >= minimum is on-model). Model, provider, score meaning, and calibrated value are chosen by each story; this shared file sets no universal identity score (COA-1050).",
+    "provider": "command",
+    "command": [],
+    "cwd": null,
+    "score": {
+      "metric": "cosine_similarity",
+      "direction": "higher_is_better",
+      "minimum": null
+    },
+    "min_eye_scale": 0,
+    "min_references": 1
   },
   "regions_from_face": {
     "cheek": [
@@ -252,7 +265,6 @@
     }
   },
   "hair_texture_stddev_min": 12.5,
-  "face_hash_hamming_max": 0.4512,
   "calibration": {
     "calibration_version": "1.0.0",
     "method": "limits computed by scripts/gates/calibrate-thresholds.mjs from real photographs of one person plus one different person",
@@ -264,7 +276,6 @@
     "notes": [
       "delta_e_skin_max = worst same-person value x 1.3",
       "hair_texture_stddev_min = best-behaved same-person value x 0.75",
-      "face_hash_hamming_max = midpoint between worst same-person and best different-person score",
       "probe pictures are not committed; their sha256 values are recorded here"
     ]
   },
