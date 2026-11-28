@@ -802,6 +802,14 @@
       "diataxis_mode": "solve",
       "canonical_path": "docs/2-how-to/HOW-TO-RETIRE-A-CHARACTER.md",
       "status": "active"
+    },
+    {
+      "doc_id": "concept-face-fingerprint",
+      "title": "Face fingerprint",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/concepts/FACE-FINGERPRINT.md",
+      "status": "active"
     }
   ]
 }

@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-328 parts. 279 explain themselves. The rest are in the baseline and get their header when next changed.
+345 parts. 296 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -117,6 +117,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/concepts/CHARACTER-CARD.md](../4-explanation/concepts/CHARACTER-CARD.md) | One page per character. It says exactly how they look: face, body, hair, clothes, and the marks that never change. It shows them from the front, the side and the back. |
 | [docs/4-explanation/concepts/DESIGN-CANON.md](../4-explanation/concepts/DESIGN-CANON.md) | One file that holds each design rule of a site as an entry. Each entry has one test that runs on the built page. |
 | [docs/4-explanation/concepts/DONE-WHEN-LIST.md](../4-explanation/concepts/DONE-WHEN-LIST.md) | A short list. You write it before the work starts. It says what must be true for the work to count as done. |
+| [docs/4-explanation/concepts/FACE-FINGERPRINT.md](../4-explanation/concepts/FACE-FINGERPRINT.md) | A list of 512 numbers that a face model reads from a character's face picture. Together, those numbers act like a face print for that person. |
 | [docs/4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md](../4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md) | A picture is wrong, so you make a new one from the character's card. You do not paint over part of the old one. |
 | [docs/4-explanation/concepts/GATE.md](../4-explanation/concepts/GATE.md) | A check that must pass before work can move on. If it fails, the work stops until it is fixed. |
 | [docs/4-explanation/concepts/GOLDEN-SET.md](../4-explanation/concepts/GOLDEN-SET.md) | A set of pictures whose right answer is already known. Some are good. Some are known mistakes. A checker is tested on it before anyone trusts that checker. |
@@ -170,18 +171,21 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [schemas/candidate.schema.json](../../schemas/candidate.schema.json) | The candidate manifest shape for portrait pictures. |
 | [schemas/canon.schema.json](../../schemas/canon.schema.json) | The shape of the canon entries in canon/CANON.md, written as data. |
 | [schemas/character-art-log.v1.schema.json](../../schemas/character-art-log.v1.schema.json) | The shape of a character art log, one file per character with one row for each picture of them. |
+| [schemas/character-state-ledger.v1.schema.json](../../schemas/character-state-ledger.v1.schema.json) | the schema for a character state ledger. |
 | [schemas/cinematic-audio.v1.schema.json](../../schemas/cinematic-audio.v1.schema.json) | The schema for cinematic audio stem tracks and volume rules. |
 | [schemas/cinematic-shot.v1.schema.json](../../schemas/cinematic-shot.v1.schema.json) | The schema for each cinematic shot in a motion comic. |
 | [schemas/cinematic-timeline.v1.schema.json](../../schemas/cinematic-timeline.v1.schema.json) | The schema for a cinematic timeline in a comic. |
 | [schemas/climax-index.schema.json](../../schemas/climax-index.schema.json) | The climax index schema for lead climax plates. |
 | [schemas/customer-simulation.v1.schema.json](../../schemas/customer-simulation.v1.schema.json) | the shape of one simulated reader run. It holds the reader cards, the run settings and, once the run is done, the findings. |
 | [schemas/design-canon.v1.schema.json](../../schemas/design-canon.v1.schema.json) | The shape of a design canon, one entry for each design rule of a site. |
+| [schemas/diegetic-chronology.v1.schema.json](../../schemas/diegetic-chronology.v1.schema.json) | the chronology rule book for story time and order. |
 | [schemas/human-audio-review.v1.schema.json](../../schemas/human-audio-review.v1.schema.json) | A form for a sound review. |
 | [schemas/judge-rubric.schema.json](../../schemas/judge-rubric.schema.json) | the judge rubric schema for single questions. |
 | [schemas/model-sheet.schema.json](../../schemas/model-sheet.schema.json) | The character model sheet shape. |
 | [schemas/narrative-semantic-contract.v1.schema.json](../../schemas/narrative-semantic-contract.v1.schema.json) | The narrative semantic contract schema for story scenes. |
 | [schemas/panel-contract.v1.schema.json](../../schemas/panel-contract.v1.schema.json) | The shape of one story chapter as panels, with one field for each job a panel does. |
 | [schemas/panel-prompt-spec.v1.schema.json](../../schemas/panel-prompt-spec.v1.schema.json) | The compiled panel prompt specification for an image run. |
+| [schemas/scene-context.v1.schema.json](../../schemas/scene-context.v1.schema.json) | the schema for one resolved scene context. |
 | [schemas/speaker-anchors.v1.schema.json](../../schemas/speaker-anchors.v1.schema.json) | the shape of site-src/speaker-anchors.json. |
 | [schemas/story-audit.v1.schema.json](../../schemas/story-audit.v1.schema.json) | A story review receipt with checkbox checks for each spread. |
 | [schemas/verification-receipt.schema.json](../../schemas/verification-receipt.schema.json) | The verification receipt shape. |
@@ -222,6 +226,11 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/compile-shot.mjs](../../scripts/compile-shot.mjs) | the tool that turns one shot of a shot sheet into the block of words you paste into a picture tool. |
 | [scripts/concept-links.mjs](../../scripts/concept-links.mjs) | a check that ties every doc to the concept pages. A concept page explains one term in plain words. |
 | [scripts/continuity-cards.v1.schema.json](../../scripts/continuity-cards.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/dialogue-framework/core/context-bridge.mjs](../../scripts/dialogue-framework/core/context-bridge.mjs) | a context bridge that keeps age, facts, and state safe per medium. |
+| [scripts/dialogue-framework/core/dramatic-gates.mjs](../../scripts/dialogue-framework/core/dramatic-gates.mjs) | dramatic gates that check word count, reading grade, and subtext. |
+| [scripts/dialogue-framework/core/dramatic-schema.mjs](../../scripts/dialogue-framework/core/dramatic-schema.mjs) | the dramatic schema for macro beats, tactics, and state shifts. |
+| [scripts/dialogue-framework/prompt-engine.mjs](../../scripts/dialogue-framework/prompt-engine.mjs) | a prompt engine that builds four craft prompts per scene. |
+| [scripts/dialogue-framework/README.md](../../scripts/dialogue-framework/README.md) | The shared dialogue framework for building and checking scene lines. |
 | [scripts/edition.v1.schema.json](../../scripts/edition.v1.schema.json) | the shape of one edition of a story. |
 | [scripts/film-glossary.mjs](../../scripts/film-glossary.mjs) | the tool that turns scripts/film-terms.v1.json into the glossary page and one small sketch per term. |
 | [scripts/film-presets.v1.json](../../scripts/film-presets.v1.json) | Film presets: named looks a beginner can pick for a shot, such as toy town, instead of typing camera numbers. |
@@ -234,7 +243,10 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/film-timing-match.mjs](../../scripts/film-timing-match.mjs) | the scorer for a timing dry run. It compares the frame rate, model scale, shot lengths, time scales and joins a beginner chose with a reference file that was written before the run. |
 | [scripts/gates/calibrate-thresholds.mjs](../../scripts/gates/calibrate-thresholds.mjs) | The calibrate tool for the gate thresholds. It computes every limit from real pictures. |
 | [scripts/gates/calibration/real-probes-2026-11-19.json](../../scripts/gates/calibration/real-probes-2026-11-19.json) | This is the calibration receipt. It lists each probe picture by hash and each limit we set. |
+| [scripts/gates/check-character-state.mjs](../../scripts/gates/check-character-state.mjs) | a gate that checks character state and knowledge across scenes. |
+| [scripts/gates/check-diegetic-chronology.mjs](../../scripts/gates/check-diegetic-chronology.mjs) | a gate that checks diegetic chronology files for order and links. |
 | [scripts/gates/check-portrait-vision.mjs](../../scripts/gates/check-portrait-vision.mjs) | The portrait vision gate checks a picture by reading its pixels. |
+| [scripts/gates/check-scene-context.mjs](../../scripts/gates/check-scene-context.mjs) | a gate that checks scene context outputs across media. |
 | [scripts/gates/face-box.py](../../scripts/gates/face-box.py) | A small face finder. It reads a picture and prints where the biggest face is. |
 | [scripts/gates/face-locate.mjs](../../scripts/gates/face-locate.mjs) | Finds the face box by running the detector the settings name. |
 | [scripts/gates/face-scope.mjs](../../scripts/gates/face-scope.mjs) | the face-scope gate that picks cast members for face checks. |
@@ -286,6 +298,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/research/overlap.mjs](../../scripts/research/overlap.mjs) | *no header yet (in the baseline)* |
 | [scripts/research/pack.mjs](../../scripts/research/pack.mjs) | *no header yet (in the baseline)* |
 | [scripts/research/verify.mjs](../../scripts/research/verify.mjs) | *no header yet (in the baseline)* |
+| [scripts/resolve-scene-context.mjs](../../scripts/resolve-scene-context.mjs) | a builder that joins scene, time, look, voice, and state into one file. |
 | [scripts/scene.v1.schema.json](../../scripts/scene.v1.schema.json) | the shape of one scene file. |
 | [scripts/self-explaining-baseline.json](../../scripts/self-explaining-baseline.json) | The parts that had no full header when the self-explaining check began, each with a fingerprint of its text. |
 | [scripts/self-explaining.config.json](../../scripts/self-explaining.config.json) | The rules for the self-explaining parts check. It says which files count as parts, what their header must hold, and the grade limit. |
@@ -317,12 +330,14 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/art-manifest.test.mjs](../../test/art-manifest.test.mjs) | tests for scripts/art-manifest.mjs, the builder that writes an art list from an art manifest. |
 | [test/balloons.test.mjs](../../test/balloons.test.mjs) | the proof that the balloon rule page cites real findings, and that the reference check fails each broken case by name. |
 | [test/character-art-log.test.mjs](../../test/character-art-log.test.mjs) | tests for the character art log schema and its sample log. |
+| [test/character-state.test.mjs](../../test/character-state.test.mjs) | tests for the character state and knowledge ledger gate. |
 | [test/check-panel-spec.test.mjs](../../test/check-panel-spec.test.mjs) | the tests for the panel spec check (scripts/check-panel-spec.mjs). |
 | [test/check-plan.test.mjs](../../test/check-plan.test.mjs) | the tests for the plan gate (scripts/check-plan.mjs). |
 | [test/check-portrait-vision.test.mjs](../../test/check-portrait-vision.test.mjs) | Tests for the portrait vision gate. Every test feeds the gate real PNG pixels. |
 | [test/check-private.test.mjs](../../test/check-private.test.mjs) | Tests for the private terms check and its linked worktree loader. |
 | [test/check-rules-on.test.mjs](../../test/check-rules-on.test.mjs) | the tests for scripts/check-rules-on.mjs, the check that keeps every story rule on. |
 | [test/climax-index.test.mjs](../../test/climax-index.test.mjs) | tests for the climax index schema and plates. |
+| [test/coa-1105-proof.test.mjs](../../test/coa-1105-proof.test.mjs) | proof tests for cross-medium, cross-story, and cross-LLM portability. |
 | [test/coherence.test.mjs](../../test/coherence.test.mjs) | tests for check-story-coherence.mjs to check scene coherence and wardrobe. |
 | [test/compile-panel.test.mjs](../../test/compile-panel.test.mjs) | tests for the panel compiler, schemas, and CLI tool. |
 | [test/compile-prop-index.test.mjs](../../test/compile-prop-index.test.mjs) | tests for compile-prop-index.mjs, checking prop index compilation. |
@@ -332,6 +347,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/continuity.test.mjs](../../test/continuity.test.mjs) | tests for visual continuity between shots and scene cards. |
 | [test/customer-simulation-schema.test.mjs](../../test/customer-simulation-schema.test.mjs) | tests for schemas/customer-simulation.v1.schema.json, the shape of one simulated reader run. |
 | [test/design-canon.test.mjs](../../test/design-canon.test.mjs) | tests for the design canon schema and its sample file. |
+| [test/diegetic-chronology.test.mjs](../../test/diegetic-chronology.test.mjs) | tests for the diegetic chronology gate and rules. |
 | [test/face-scope.test.mjs](../../test/face-scope.test.mjs) | tests for the face-scope gate module. |
 | [test/facial-dna-invariants.test.mjs](../../test/facial-dna-invariants.test.mjs) | a test that every person in the registry has facial DNA, and no two people share the same face facts. |
 | [test/film-sketches.test.mjs](../../test/film-sketches.test.mjs) | the proof that every film word in the glossary has one sketch, that each sketch is safe, plain SVG, and that the lens, easing and distortion math behind the drawings is right. |
@@ -367,6 +383,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/reading-grade.test.mjs](../../test/reading-grade.test.mjs) | the test for the reading grade. It feeds known text to `gradeOf` and checks what the score does and does not include. |
 | [test/receipts.test.mjs](../../test/receipts.test.mjs) | The tests for the receipt tools. It checks the mint tool and the chain lint tool. |
 | [test/regression-fixtures.test.mjs](../../test/regression-fixtures.test.mjs) | The tests for the regression fixtures. It runs our past mistakes against the checks. |
+| [test/scene-context.test.mjs](../../test/scene-context.test.mjs) | tests for the scene context resolver and gate. |
 | [test/self-explaining.test.mjs](../../test/self-explaining.test.mjs) | tests for the self-explaining parts check. Each case builds a tiny repo in a temp folder and runs it. |
 | [test/showcase.test.mjs](../../test/showcase.test.mjs) | *no header yet (in the baseline)* |
 | [test/signature-lock.test.mjs](../../test/signature-lock.test.mjs) | *no header yet (in the baseline)* |

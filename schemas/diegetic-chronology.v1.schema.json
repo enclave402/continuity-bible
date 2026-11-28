@@ -1,0 +1,276 @@
+{
+  "title": "DiegeticChronologyContract",
+  "description": "What this is: the chronology rule book for story time and order. Why it exists: it keeps story time, gaps, and reading order separate. How to use it: list scenes, shared events, and open picks in JSON. Next step: run the check script on your file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "_about"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Path or URL to this schema file."
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": ["diegetic-chronology.v1"],
+      "description": "Exact version tag for this chronology contract."
+    },
+    "_about": {
+      "type": "object",
+      "description": "Four plain lines explaining what the file is, why it exists, how to use it, and what to do next.",
+      "additionalProperties": false,
+      "required": ["what", "why", "how", "next"],
+      "properties": {
+        "what": { "type": "string", "description": "What this file is." },
+        "why": { "type": "string", "description": "Why this file exists." },
+        "how": { "type": "string", "description": "How to use this file." },
+        "next": { "type": "string", "description": "Next step after this file." }
+      }
+    },
+    "story_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Lowercase id of the story this chronology describes."
+    },
+    "edition_order_note": {
+      "type": "string",
+      "description": "Note explaining that edition.v1 sets reading order while this file tracks true world time."
+    },
+    "entries": {
+      "type": "array",
+      "description": "Ordered or linked chronology records for individual scenes or beats.",
+      "items": {
+        "$ref": "#/$defs/ChronologyEntry",
+        "description": "One scene or beat record in the story timeline."
+      }
+    },
+    "events": {
+      "type": "array",
+      "description": "Shared world events that appear across multiple scenes.",
+      "items": {
+        "$ref": "#/$defs/SharedEvent",
+        "description": "A single world event shared by two or more scenes."
+      }
+    },
+    "flashbacks": {
+      "type": "array",
+      "description": "List of scene ids that are deliberate flashbacks out of reading order.",
+      "items": {
+        "type": "string",
+        "description": "Scene id marked as a flashback."
+      }
+    },
+    "pending": {
+      "type": "array",
+      "description": "Open date or flashback questions waiting for an owner choice.",
+      "items": {
+        "$ref": "#/$defs/PendingChoice",
+        "description": "A pending chronology choice with a review date."
+      }
+    }
+  },
+  "$defs": {
+    "ChronologyEntry": {
+      "type": "object",
+      "description": "One scene or beat record in the story timeline.",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Unique id of this scene or beat."
+        },
+        "scene_ref": {
+          "type": "string",
+          "description": "Scene slug if different from id."
+        },
+        "storyTimeAnchor": {
+          "type": ["string", "null"],
+          "description": "Fictional world date or timestamp, like 2026-11-15 or 2026-11-15T20:30."
+        },
+        "relativeTime": {
+          "type": ["string", "object", "null"],
+          "description": "Time gap from another anchor, like +2 hours or { offset, unit, anchor_ref }."
+        },
+        "chronologyPosition": {
+          "anyOf": [
+            { "type": "integer", "minimum": 1 },
+            { "type": "null" }
+          ],
+          "description": "True world timeline order number, separate from edition.v1 reading order."
+        },
+        "editionPosition": {
+          "anyOf": [
+            { "type": "integer", "minimum": 1 },
+            { "type": "null" }
+          ],
+          "description": "Optional presentation order index from edition.v1 for comparison."
+        },
+        "before": {
+          "type": "array",
+          "description": "Ids of entries that happen strictly after this entry.",
+          "items": { "type": "string", "description": "Target entry id." }
+        },
+        "after": {
+          "type": "array",
+          "description": "Ids of entries that happen strictly before this entry.",
+          "items": { "type": "string", "description": "Target entry id." }
+        },
+        "causal_edges": {
+          "type": "array",
+          "description": "Explicit causal links, kept separate from time order.",
+          "items": {
+            "$ref": "#/$defs/CausalEdge",
+            "description": "A single causal link between two entries."
+          }
+        },
+        "flashback": {
+          "type": "boolean",
+          "description": "True when this entry steps back to an earlier world time."
+        },
+        "flashforward": {
+          "type": "boolean",
+          "description": "True when this entry jumps ahead to a later world time."
+        },
+        "counterfactual": {
+          "type": "boolean",
+          "description": "True when this entry belongs to a what-if or alternate branch."
+        },
+        "timeline_branch": {
+          "type": "string",
+          "description": "Branch id isolating counterfactual entries from the main timeline."
+        },
+        "diverges_from": {
+          "type": "string",
+          "description": "Main-timeline entry id where a counterfactual branch splits off."
+        },
+        "parallel": {
+          "type": "array",
+          "description": "Ids of entries that happen at the same world time as this entry.",
+          "items": { "type": "string", "description": "Simultaneous entry id." }
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/TemporalUncertainty",
+          "description": "Open timing uncertainty or pending owner decision for this entry."
+        }
+      }
+    },
+    "CausalEdge": {
+      "type": "object",
+      "description": "A single causal link between two entries.",
+      "required": ["type", "target"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["causes", "enables", "motivates", "reveals"],
+          "description": "Kind of causal link."
+        },
+        "target": {
+          "type": "string",
+          "description": "Id of the entry affected by this link."
+        },
+        "note": {
+          "type": "string",
+          "description": "Short note explaining why this causal link holds."
+        }
+      }
+    },
+    "TemporalUncertainty": {
+      "type": "object",
+      "description": "Open timing uncertainty or pending owner decision for this entry.",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "pending", "approximate"],
+          "description": "Whether the timing is confirmed, pending, or approximate."
+        },
+        "decision": {
+          "type": "string",
+          "description": "Owner decision id, like D2 or D3."
+        },
+        "review_by": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Date (YYYY-MM-DD) by which the owner must review this item."
+        },
+        "candidates": {
+          "type": "array",
+          "description": "Candidate dates or options waiting for a decision.",
+          "items": { "type": "string", "description": "Candidate date or option." }
+        },
+        "note": {
+          "type": "string",
+          "description": "Plain note explaining what is uncertain."
+        }
+      }
+    },
+    "SharedEvent": {
+      "type": "object",
+      "description": "A single world event shared by two or more scenes.",
+      "required": ["id", "scenes"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Unique id of the shared event."
+        },
+        "about": {
+          "type": "string",
+          "description": "Plain summary of what happens in this shared event."
+        },
+        "scenes": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Scene ids that depict this same world event.",
+          "items": { "type": "string", "description": "Scene id." }
+        },
+        "date": {
+          "type": ["string", "null"],
+          "description": "Confirmed world date for this event, or null while pending."
+        },
+        "pending": {
+          "$ref": "#/$defs/PendingChoice",
+          "description": "Pending owner decision for this shared event."
+        }
+      }
+    },
+    "PendingChoice": {
+      "type": "object",
+      "description": "A pending chronology choice with a review date.",
+      "required": ["decision", "review_by"],
+      "additionalProperties": false,
+      "properties": {
+        "scene": {
+          "type": "string",
+          "description": "Scene id with an unresolved timing question."
+        },
+        "rule": {
+          "type": "string",
+          "description": "Rule id that flagged this pending item."
+        },
+        "decision": {
+          "type": "string",
+          "description": "Owner decision id, like D2 or D3."
+        },
+        "candidates": {
+          "type": "array",
+          "description": "Candidate dates or options.",
+          "items": { "type": "string", "description": "Candidate option." }
+        },
+        "review_by": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Date (YYYY-MM-DD) by which the owner must decide or extend."
+        },
+        "note": {
+          "type": "string",
+          "description": "Plain note explaining the open conflict."
+        }
+      }
+    }
+  }
+}

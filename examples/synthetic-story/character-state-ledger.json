@@ -1,0 +1,70 @@
+{
+  "schema_version": "character-state-ledger.v1",
+  "_about": {
+    "what": "Character state ledger for the three-scene sample story.",
+    "why": "It proves state continuity and knowledge gates on a generic story.",
+    "how": "Checked by check-character-state.mjs.",
+    "next": "Run npm run verify."
+  },
+  "story_id": "synthetic-story",
+  "scene_order": ["harbor-dock", "train-platform", "rooftop-bench"],
+  "records": [
+    {
+      "character_id": "rowan",
+      "scene_id": "harbor-dock",
+      "provenance": "confirmed",
+      "entry_state": {
+        "emotional": { "primary": "tense", "intensity": 5 },
+        "regulation": { "state": "guarded", "charge": "steady" },
+        "knowledge": [
+          { "fact_id": "ferry-cancelled", "summary": "Ferry is out.", "epistemic_status": "witnessed" },
+          { "fact_id": "hidden-key", "summary": "Key is under the mat.", "epistemic_status": "undiscovered" }
+        ]
+      },
+      "exit_state": {
+        "emotional": { "primary": "tense", "intensity": 6 },
+        "regulation": { "state": "guarded", "charge": "high" },
+        "knowledge": [
+          { "fact_id": "ferry-cancelled", "summary": "Ferry is out.", "epistemic_status": "witnessed" },
+          { "fact_id": "hidden-key", "summary": "Key is under the mat.", "epistemic_status": "undiscovered" }
+        ]
+      },
+      "acted_on_facts": ["ferry-cancelled"]
+    },
+    {
+      "character_id": "rowan",
+      "scene_id": "train-platform",
+      "provenance": "confirmed",
+      "entry_state": {
+        "emotional": { "primary": "tense", "intensity": 6 },
+        "regulation": { "state": "guarded", "charge": "high" },
+        "knowledge": [
+          { "fact_id": "ferry-cancelled", "summary": "Ferry is out.", "epistemic_status": "witnessed" }
+        ]
+      },
+      "exit_state": {
+        "emotional": { "primary": "steady", "intensity": 4 },
+        "regulation": { "state": "grounded", "charge": "steady" },
+        "knowledge": [
+          { "fact_id": "ferry-cancelled", "summary": "Ferry is out.", "epistemic_status": "witnessed" }
+        ]
+      }
+    },
+    {
+      "character_id": "rowan",
+      "scene_id": "rooftop-bench",
+      "provenance": "confirmed",
+      "entry_state": {
+        "emotional": { "primary": "steady", "intensity": 4 },
+        "regulation": { "state": "grounded", "charge": "steady" },
+        "knowledge": [
+          { "fact_id": "ferry-cancelled", "summary": "Ferry is out.", "epistemic_status": "witnessed" }
+        ]
+      },
+      "exit_state": {
+        "emotional": { "primary": "hopeful", "intensity": 5 },
+        "regulation": { "state": "grounded", "charge": "steady" }
+      }
+    }
+  ]
+}
