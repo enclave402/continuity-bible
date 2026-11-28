@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-345 parts. 296 explain themselves. The rest are in the baseline and get their header when next changed.
+349 parts. 300 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -84,6 +84,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/CROSS-MODAL-SEMANTIC-CONCORDANCE.md](CROSS-MODAL-SEMANTIC-CONCORDANCE.md) | A concordance rule that makes sure story words match the picture. |
 | [docs/3-reference/CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md](CUSTOMER-SIMULATION-AND-TESTING-FRAMEWORK.md) | A fast tool that checks story text and lines against customer mindsets. It runs in half a second. |
 | [docs/3-reference/CUSTOMER-SIMULATION-FRAMEWORK.md](CUSTOMER-SIMULATION-FRAMEWORK.md) | The one standard for a simulated reader run. It joins the full dry-run method with this repo's checks and the Jev System One gates. |
+| [docs/3-reference/FACE-EMBEDDING-CONTRACT.md](FACE-EMBEDDING-CONTRACT.md) | rules for face identity checks. |
 | [docs/3-reference/FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md](FACIAL-DNA-AND-CHARACTER-CONTINUITY-SSOT.md) | The facial DNA rule. Each person in the registry has five written face facts. No two people share them. |
 | [docs/3-reference/FILM-TERMS-GLOSSARY.md](FILM-TERMS-GLOSSARY.md) | Every film word the shot sheet uses, in plain words, with a safe answer and a small sketch for each. |
 | [docs/3-reference/HUMAN-AUDIO-REVIEW-PROTOCOL-SSOT.md](HUMAN-AUDIO-REVIEW-PROTOCOL-SSOT.md) | A guide to sound review. > |
@@ -242,12 +243,14 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/film-terms.v1.schema.json](../../scripts/film-terms.v1.schema.json) | the shape of the film terms glossary, scripts/film-terms.v1.json. |
 | [scripts/film-timing-match.mjs](../../scripts/film-timing-match.mjs) | the scorer for a timing dry run. It compares the frame rate, model scale, shot lengths, time scales and joins a beginner chose with a reference file that was written before the run. |
 | [scripts/gates/calibrate-thresholds.mjs](../../scripts/gates/calibrate-thresholds.mjs) | The calibrate tool for the gate thresholds. It computes every limit from real pictures. |
-| [scripts/gates/calibration/real-probes-2026-11-19.json](../../scripts/gates/calibration/real-probes-2026-11-19.json) | This is the calibration receipt. It lists each probe picture by hash and each limit we set. |
+| [scripts/gates/calibration/real-probes-2026-11-19.json](../../scripts/gates/calibration/real-probes-2026-11-19.json) | Old real-probes file with past test pictures and scores. |
 | [scripts/gates/check-character-state.mjs](../../scripts/gates/check-character-state.mjs) | a gate that checks character state and knowledge across scenes. |
 | [scripts/gates/check-diegetic-chronology.mjs](../../scripts/gates/check-diegetic-chronology.mjs) | a gate that checks diegetic chronology files for order and links. |
 | [scripts/gates/check-portrait-vision.mjs](../../scripts/gates/check-portrait-vision.mjs) | The portrait vision gate checks a picture by reading its pixels. |
 | [scripts/gates/check-scene-context.mjs](../../scripts/gates/check-scene-context.mjs) | a gate that checks scene context outputs across media. |
+| [scripts/gates/check-scene-faces.mjs](../../scripts/gates/check-scene-faces.mjs) | The face check for a whole scene. It says, for each character in the scene, if their face is on-model. |
 | [scripts/gates/face-box.py](../../scripts/gates/face-box.py) | A small face finder. It reads a picture and prints where the biggest face is. |
+| [scripts/gates/face-embed.mjs](../../scripts/gates/face-embed.mjs) | Runs the face-embedding tool the settings name, and matches faces to characters. |
 | [scripts/gates/face-locate.mjs](../../scripts/gates/face-locate.mjs) | Finds the face box by running the detector the settings name. |
 | [scripts/gates/face-scope.mjs](../../scripts/gates/face-scope.mjs) | the face-scope gate that picks cast members for face checks. |
 | [scripts/gates/integrity-rules.json](../../scripts/gates/integrity-rules.json) | What this is: the rules file for picture receipt checks. |
@@ -348,6 +351,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/customer-simulation-schema.test.mjs](../../test/customer-simulation-schema.test.mjs) | tests for schemas/customer-simulation.v1.schema.json, the shape of one simulated reader run. |
 | [test/design-canon.test.mjs](../../test/design-canon.test.mjs) | tests for the design canon schema and its sample file. |
 | [test/diegetic-chronology.test.mjs](../../test/diegetic-chronology.test.mjs) | tests for the diegetic chronology gate and rules. |
+| [test/face-embed.test.mjs](../../test/face-embed.test.mjs) | Tests for face matching and judge checks. |
 | [test/face-scope.test.mjs](../../test/face-scope.test.mjs) | tests for the face-scope gate module. |
 | [test/facial-dna-invariants.test.mjs](../../test/facial-dna-invariants.test.mjs) | a test that every person in the registry has facial DNA, and no two people share the same face facts. |
 | [test/film-sketches.test.mjs](../../test/film-sketches.test.mjs) | the proof that every film word in the glossary has one sketch, that each sketch is safe, plain SVG, and that the lens, easing and distortion math behind the drawings is right. |

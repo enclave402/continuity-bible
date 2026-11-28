@@ -24,17 +24,14 @@ import { fileURLToPath } from "node:url";
 
 import { assertUsableFace, locateFace } from "./face-locate.mjs";
 import { prepareImage } from "./prepare-image.mjs";
+import { embeddingConfigured, embedFaces, cosine, judgeable } from "./face-embed.mjs";
 import {
   ENGINE,
   NoMeasurementError,
   boxInside,
   colourFraction,
   darkestClusterMean,
-  hammingDistance,
-  hashCosine,
   measureImage,
-  perceptualHash,
-  perceptualHashRegion,
   regionStats,
   skinBox
 } from "./vision-measure.mjs";
@@ -270,14 +267,9 @@ export function verifyPortraitVision(options) {
     );
   }
   const modelSheet = charEntry.model_sheet || charEntry;
-  const attributes = modelSheet.attributes;
-  if (!attributes || !attributes.skin || !attributes.face || !attributes.hair) {
-    throw blockNoMeasurements(
-      characterId,
-      "model sheet has no attributes (skin, face, hair), so there is nothing to measure against",
-      "Add measured attributes to the model sheet"
-    );
-  }
+  // A missing attribute skips only the checks that need it (COA-1050): a lead with no measured skin, face or hair
+  // still gets the face-presence and identity checks, instead of blocking the whole picture.
+  const attributes = modelSheet.attributes || {};
   const modelSheetSha256 = crypto.createHash("sha256").update(canonicalJson(modelSheet), "utf8").digest("hex");
 
   // Real deliveries arrive as JPEG, WebP, HEIC or TIFF. Convert with the reader named in thresholds.
@@ -362,11 +354,12 @@ export function verifyPortraitVision(options) {
   const eraLifecycle = (hairAttrs.lifecycle && hairAttrs.lifecycle[`era:${era}`]) || {};
   const expectedHairColor = eraLifecycle.color || hairAttrs.color;
   const expectedHairTexture = eraLifecycle.texture || hairAttrs.texture;
-  const expectedTone = attributes.skin.tone;
-  const expectedEye = attributes.face.eye_color;
-  const expectedFacialHair = attributes.face.facial_hair ?? "none";
+  const expectedTone = attributes.skin?.tone;
+  const expectedEye = attributes.face?.eye_color;
+  const expectedFacialHair = attributes.face?.facial_hair ?? "none";
 
   const checks = [];
+  const skip = (id, attribute, why) => checks.push({ check_id: `${characterId}.${id}`, attribute, skipped: true, passed: null, why });
 
   checks.push({
     check_id: `${characterId}.face_presence`,
@@ -381,9 +374,12 @@ export function verifyPortraitVision(options) {
   });
 
   // Skin tone: real delta-E between the candidate cheek pixels and the anchor cheek pixels.
+  let deltaEVal = null;
+  if (!attributes.skin) skip("skin_tone", "skin.tone", "model sheet has no skin attribute");
+  else {
   const candidateLab = rgbToLab(...cand.cheek.mean_rgb);
   const anchorLab = rgbToLab(...anch.cheek.mean_rgb);
-  const deltaEVal = Math.round(computeDeltaE(candidateLab, anchorLab) * 1000) / 1000;
+  deltaEVal = Math.round(computeDeltaE(candidateLab, anchorLab) * 1000) / 1000;
   const measuredTone = classifyRgbCentroid(cand.cheek.mean_rgb, centroids.skin_tone);
   checks.push({
     check_id: `${characterId}.skin_tone`,
@@ -396,7 +392,10 @@ export function verifyPortraitVision(options) {
     passed: deltaEVal <= thresholdsData.delta_e_skin_max,
     provenance: prov("regionStats(cheek) -> rgbToLab -> computeDeltaE", cand.cheek.region)
   });
+  }
 
+  if (!attributes.face) skip("eye_color", "face.eye_color", "model sheet has no face attribute");
+  else {
   const eyeRgb = darkestClusterMean(candidate, cand.eye_band.region, 0.1);
   const measuredEye = classifyRgbCentroid(eyeRgb, centroids.eye_color);
   checks.push({
@@ -409,6 +408,12 @@ export function verifyPortraitVision(options) {
     passed: measuredEye === expectedEye,
     provenance: prov("darkestClusterMean(eye_band) -> classifyRgbCentroid", cand.eye_band.region)
   });
+  }
+
+  if (!attributes.hair) {
+    skip("hair_color", "hair.color", "model sheet has no hair attribute");
+    skip("hair_texture", "hair.texture", "model sheet has no hair attribute");
+  } else {
 
   // Hair colour is the DARKEST part of the hair band, not the average: highlights and rim light sit on top
   // of the base colour and pull an average towards brown. The quantile comes from thresholds data.
@@ -442,6 +447,10 @@ export function verifyPortraitVision(options) {
     passed: hairTexture >= thresholdsData.hair_texture_stddev_min,
     provenance: prov("regionStats(hair).luminance_stddev", cand.hair.region)
   });
+  }
+
+  if (!attributes.face) skip("facial_hair", "face.facial_hair", "model sheet has no face attribute");
+  else {
 
   // Facial-hair density is measured gradient energy, normalised to 0..1.
   const facialDensity = Math.min(1, Math.round((cand.lower_face.gradient_variance / 64) * 10000) / 10000);
@@ -461,24 +470,70 @@ export function verifyPortraitVision(options) {
     passed: measuredFacialHair === expectedFacialHair,
     provenance: prov("regionStats(lower_face).gradient_variance -> density", cand.lower_face.region)
   });
+  }
 
-  // Anchor similarity: share of differing bits between the two FACE crops. 0 = identical, 1 = unrelated.
-  // Comparing the face box, not the frame, stops crops and backgrounds from deciding the score.
-  const faceHashDistance = hammingDistance(
-    perceptualHashRegion(candidate, candidateFace.region),
-    perceptualHashRegion(anchor.image, anchorFace.region)
-  );
-  const similarityMax = thresholdsData.face_hash_hamming_max ?? thresholdsData.perceptual_cosine_max;
-  checks.push({
-    check_id: `${characterId}.anchor_similarity`,
-    method: "perceptual_hash_hamming",
-    attribute: "face.embedding",
-    expected: `<= ${similarityMax}`,
-    measured: faceHashDistance,
-    threshold: similarityMax,
-    passed: faceHashDistance <= similarityMax,
-    provenance: prov("perceptualHashRegion(face) -> hammingDistance", candidateFace.region)
-  });
+  // A perceptual hash can compare picture texture, but it cannot identify a person. Never record it as an
+  // embedding or allow it to pass the identity gate. Each story must configure its own calibrated adapter.
+  if (!embeddingConfigured(thresholdsData)) {
+    throw blockNoMeasurements(imagePath,
+      "face identity cannot be measured because face_embedding.command is not configured",
+      "Configure a face embedding adapter and a calibrated face_embedding.score.minimum in thresholds data");
+  } else {
+    const slot = thresholdsData.face_embedding;
+    const metric = slot.score?.metric || "cosine_similarity";
+    const minimum = slot.score?.minimum;
+    if (metric !== "cosine_similarity") {
+      throw blockNoMeasurements(imagePath,
+        `face_embedding.score.metric "${metric}" is not supported by this gate`,
+        "Set the score metric to cosine_similarity or use a compatible gate adapter");
+    }
+    const nearest = (faces, region) => {
+      const cx = region[0] + region[2] / 2, cy = region[1] + region[3] / 2;
+      let best = null, bestD = Infinity;
+      for (const f of faces) {
+        const d = Math.hypot(f.box[0] + f.box[2] / 2 - cx, f.box[1] + f.box[3] / 2 - cy);
+        if (f.embedding && d < bestD) { best = f; bestD = d; }
+      }
+      return best;
+    };
+    let candFace, anchFace;
+    try {
+      candFace = nearest(embedFaces(prepared.path, thresholdsData), candidateFace.region);
+      anchFace = nearest(embedFaces(anchor.path, thresholdsData), anchorFace.region);
+    } catch (err) {
+      if (err instanceof NoMeasurementError) throw blockNoMeasurements(imagePath, err.message, "Fix face_embedding.command");
+      throw err;
+    }
+    if (minimum === null || minimum === undefined) {
+      throw blockNoMeasurements(imagePath,
+        "face_embedding.score.minimum is not set, so no calibrated identity verdict is possible",
+        "Set the story's calibrated cosine similarity floor after checking labeled genuine and impostor examples");
+    } else if (!candFace || !anchFace) {
+      throw blockNoMeasurements(imagePath,
+        "the face tool returned no embedding for the candidate or the anchor",
+        "Configure the adapter to return a face embedding for both images");
+    } else if (!judgeable(candFace, slot.min_eye_scale ?? 0)) {
+      skip("anchor_similarity", "face.embedding", `not judgeable: eye distance ${candFace.eye_px} px is under the gate`);
+    } else {
+      const sim = Math.round(cosine(candFace.embedding, anchFace.embedding) * 10000) / 10000;
+      checks.push({
+        check_id: `${characterId}.anchor_similarity`,
+        method: "embedding_cosine",
+        attribute: "face.embedding",
+        expected: `>= ${minimum}`,
+        measured: sim,
+        threshold: minimum,
+        passed: sim >= minimum,
+        provenance: {
+          ...prov("embedFaces -> cosine(candidate, anchor)", candidateFace.region),
+          command_or_function: "scripts/gates/face-embed.mjs#embedFaces+cosine",
+          tool: [slot.provider, slot.model].filter(Boolean).join(" ") || "story-configured face embedding adapter",
+          score_metric: metric,
+          score_direction: "higher_is_better"
+        }
+      });
+    }
+  }
 
   // Signature items and never-rules need a configured detector. No detector means no measurement.
   for (const rawItem of Array.isArray(modelSheet.signature_items) ? modelSheet.signature_items : []) {
@@ -537,8 +592,8 @@ export function verifyPortraitVision(options) {
     });
   }
 
-  const allPassed = checks.every((c) => c.passed === true);
-  const firstFailing = checks.find((c) => !c.passed);
+  const allPassed = checks.every((c) => c.skipped || c.passed === true);
+  const firstFailing = checks.find((c) => !c.skipped && !c.passed);
 
   // Fraud tripwire: a pass where nothing varies is a copy of the answer sheet, not a measurement.
   const numeric = checks

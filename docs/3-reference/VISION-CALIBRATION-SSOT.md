@@ -118,11 +118,12 @@ the margin, and the arithmetic. The pictures stay where they are; the receipt pr
 
 ---
 
-## The limits in force (calibrated 2026-11-19, thresholds 1.1.0)
+## The pixel limits in force (calibrated 2026-11-19, thresholds 1.1.0)
+
+These values cover pixel-based color and texture checks only. The face-hash result below was not a valid identity measure and is superseded by the provider-neutral face-embedding contract in `FACE-EMBEDDING-CONTRACT.md`. No shared face-identity score is in force; each story must qualify its own selected model and score settings.
 
 - `delta_e_skin_max` = **17.4** — worst same-person 13.404 × 1.3
 - `hair_texture_stddev_min` = **12.5** — best same-person 16.64 × 0.75 (brightness spread in the hair band)
-- `face_hash_hamming_max` = **0.4512** — midpoint of same-person max 0.3672 and different-person 0.5352
 
 Probes (sha256 prefixes; full hashes are in the calibration receipt and in `thresholds.calibration`):
 
@@ -133,7 +134,6 @@ Probes (sha256 prefixes; full hashes are in the calibration receipt and in `thre
 Measured before and after, on the same two photographs of one man:
 
 - skin distance: 80.9 and 44.1 → **13.4 and 13.3**
-- identity score: 1.07 and 0.90 (unbounded, meaningless) → **0.367 and 0.352**, both inside the limit
 
 ---
 

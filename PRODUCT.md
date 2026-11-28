@@ -7,16 +7,16 @@
 
 > Half-life: weeks. A spoken change to WHAT is written here in the same turn. HOW: `AGENTS.md`.
 
-## Buyer and job
+## User and job
 
-- **Buyer:** a layperson who wants to tell an illustrated story with AI without the characters drifting: a parent making a picture book, a coach illustrating a short narrative, a hobbyist making a comic, a writer who wants unique art for a book. Secondary: teams and agents running long-form narrative pipelines.
+- **User:** a layperson who wants to tell an illustrated story with AI without the characters drifting: a parent making a picture book, a coach illustrating a short narrative, a hobbyist making a comic, a writer who wants unique art for a book. Secondary: teams and agents running long-form narrative pipelines.
 - **Job:** keep every character the same person from the first picture to the last, keep the story's names, props and continuity straight across every prompt and page, and recover when a character has already drifted; with whatever model the person has, including a browser chatbot driven by copy and paste.
 - **Positioning (owner, 2026-10-17):** completely layperson-friendly and intuitive first. "Want to use AI to tell stories without AI slop? Want unique art, or to make a book?" LLM-agnostic and API-agnostic: the proof case runs through a browser tab, not an expert node graph or an API, and the engine must still hold. Every anchor policy shows its regeneration bill and the person chooses: the proof case takes the least-regeneration state (consistency throughout over any particular endpoint); `canon` is there for whoever needs the drift undone. Drift resolution is two questions: what must never change, and for everything else fewest redraws, first look or last look.
 - **Not the job:** making the images (any image tool plugs in), hosting, any single vendor's agent harness. **Part of the job:** saying exactly how each character looks, and checking every image against that.
 
 ## Why this exists: two masters
 
-The framework is sold because its methods were proven first on a product, with measured simulated-reader numbers. Those runs showed what works. This repository writes the methods down so a layperson can get the same kind of output in an easier way.
+The framework is not sold. It is a story-agnostic single source of truth: methods, schemas and gates live here once, and each story slots its own data, models and tools in and out through config (owner, 2026-11-28). Its methods were proven first on a product, with measured simulated-reader numbers. Those runs showed what works. This repository writes the methods down so a layperson can get the same kind of output in an easier way.
 
 Master 1 is the product. It is the story a reader follows, finishes, and remembers, and the price they would gladly have paid. Nothing in this repository changes that story or its price.
 
