@@ -65,6 +65,9 @@ Plain word first. The trade term follows in *italics*. Allowed words live in `sc
 |---|---|
 | `born` (required) | Birth date as `YYYY`, `YYYY-MM` or `YYYY-MM-DD` (*ISO 8601*). Write only what canon states. Ages are worked out from it. |
 | `birthplace` | Where they were born. |
+| `era` | `{ label, from, to }`: the story-world years the character lives through on the page. The sheet shows the ages across it, worked out from `born`. The gate fails `to` before `from`, and a birth year after the era ends. A scene's own year (`story_year`, ADR-013) gives the exact age in that scene. |
+
+Which stories a character is in stays where it already is, at the top of the entry: `story` (their home story) and `also_in` (every other story they may appear in, or `"*"` for all). The gate fails a character named in a story it is not allowed in. The look sheet shows the list.
 
 ### The body: `body`
 
@@ -135,10 +138,15 @@ Each slot holds a `status`: `todo`, `draft`, `approved` or `rejected`. A slot th
 | Part | The known practice | What the spine adds |
 |---|---|---|
 | Views | Model sheet with front, side and back views (*Producing Animation*, finding `eadp-11`); 8-view turnaround in a neutral A-pose or T-pose at one scale and baseline (finding `accp-20`, unchecked; [3D AI Studio](https://www.3daistudio.com/templates/app/character-turnaround-sheet), a vendor page) | Required views on both sides, checked per mark; one turnaround per outfit; a judge that is not the maker |
-| Marks | Scars, marks and tattoos as a coded record with a body location, in identity records ([ANSI/NIST-ITL Type-10](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.500-290e2.pdf); [NIST NCIC code list](https://www.nist.gov/document/ansi-nistarchived2010nciccodespdf)) | Each mark names the turnaround views it shows in; the gate checks the base layer does not hide it |
-| Whole-body views | Standard poses for whole-body skin photography ([Halpern and others, 2003](https://pubmed.ncbi.nlm.nih.gov/14512902/)) | A body map with every mark pinned, mirrored correctly for front and back |
-| Body numbers | Body measurement names and landmarks ([ISO 7250-1:2017](https://www.iso.org/standard/65246.html)) | Seated height for a character who uses a chair, used by the lineup |
-| Skin colour | 10-shade Monk Skin Tone scale, open under CC BY 4.0 ([Google](https://blog.google/products/search/monk-skin-tone-scale/)) | Paired with an exact hex and an undertone |
-| Expressions | An expression sheet built from the master (finding `accp-11`) | Neutral plus six basic emotions, each a checked slot |
+| Marks | Scars, marks and tattoos as a coded record with a body location, in identity records ([ANSI/NIST-ITL Type-10](https://doi.org/10.6028/NIST.SP.500-290e2), finding `crs-01`; [NIST NCIC code list](https://www.nist.gov/document/ansi-nistarchived2010nciccodespdf), finding `crs-02`) | Each mark names the turnaround views it shows in; the gate checks the base layer does not hide it |
+| Whole-body views | Standard poses for whole-body skin photography ([Halpern and others, 2003](https://pubmed.ncbi.nlm.nih.gov/14512902/), finding `crs-05`) | A body map with every mark pinned, mirrored correctly for front and back |
+| Body numbers | Body measurement names and landmarks (ISO 7250-1:2017, finding `crs-03`) | Seated height for a character who uses a chair, used by the lineup |
+| Skin colour | 10-shade Monk Skin Tone scale, open under CC BY 4.0 ([Google](https://blog.google/products/search/monk-skin-tone-scale/), finding `crs-04`) | Paired with an exact hex and an undertone |
+| Expressions | An expression sheet built from the master (finding `accp-11`); six basic emotions (Ekman 1992, finding `crs-06`) | Neutral plus six basic emotions, each a checked slot |
+
+| Dates | Largest unit first, YYYY-MM-DD (RFC 3339, the open profile of ISO 8601, finding `crs-07`) | Ages are never stored; they are worked out from `born` and the era |
+| The one record | A golden record per core entity (master data management, finding `crs-08`); other parts reached only through the aggregate root (finding `crs-09`) | The character entry is both; other files name ids |
+
+Every source above is filed in the pointer card `research/corpus/character-reference-standards.md` and recorded in `research/SOURCES.json`. Ask `node scripts/research/ask.mjs "<question>"` to find them.
 
 UNVERIFIED: the body-part list follows the idea of the NCIC location codes but is not a copy of them, and nobody checked it code by code. The hair typing chart and the somatotype scale are common practice. No outside card in `research/` backs them yet.

@@ -48,6 +48,22 @@
    "finding_used": "Amid Amidi, The Art of Pixar: The Complete Colorscripts and Select Art from 25 Years of Animation (Chronicle Books, 2011-10-19, 320 pages, ISBN 9780811879637, foreword by John Lasseter): publishes in full the color scripts for every Pixar film to that date",
    "caveat": "Only the publisher's product page was opened (title, author, date, blurb); the book itself was not read. The page now sells it as a 25th anniversary edition"
   },
+  "ansi-nist-itl-1-2011-update-2013": {
+   "kind": "doi",
+   "id": "10.6028/NIST.SP.500-290e2",
+   "url": "https://doi.org/10.6028/NIST.SP.500-290e2",
+   "title": "Data Format for the Interchange of Fingerprint, Facial and Other Biometric Information ANSI/NIST-ITL 1-2011 NIST Special Publication 500-290 Edition 2",
+   "authors": [
+    "Bradford J. Wing"
+   ],
+   "year": "2013",
+   "venue": "National Institute of Standards and Technology",
+   "abstract_excerpt": "",
+   "checked_how": "crossref",
+   "checked_at": "2026-11-29T12:06:49.728Z",
+   "finding_used": "The ANSI/NIST-ITL data format defines a Type-10 record for facial and scars, marks and tattoos (SMT) images, with coded body locations, for exchanging identity records.",
+   "caveat": "A biometric interchange standard for law enforcement; we borrow its SMT categories and body-location idea, not its record format."
+  },
   "apple-prores-about": {
    "kind": "url",
    "id": "https://support.apple.com/en-us/102207",
@@ -870,6 +886,22 @@
    "finding_used": "EBU R 95 (version 1.1, June 2017), safe areas for 16:9 television: the action-safe area is 3.5% and the graphics-safe area 5% in from the top, bottom and sides of the image.",
    "caveat": "Written for broadcast television; phone apps and video sites add their own covered areas."
   },
+  "ekman-1992-basic-emotions": {
+   "kind": "doi",
+   "id": "10.1080/02699939208411068",
+   "url": "https://doi.org/10.1080/02699939208411068",
+   "title": "An argument for basic emotions",
+   "authors": [
+    "Paul Ekman"
+   ],
+   "year": "1992",
+   "venue": "Cognition and Emotion",
+   "abstract_excerpt": "",
+   "checked_how": "crossref",
+   "checked_at": "2026-11-29T12:06:38.522Z",
+   "finding_used": "Ekman argues for a small set of basic emotions (anger, fear, sadness, enjoyment, disgust, surprise) with distinct, universally recognized facial signals.",
+   "caveat": "A theoretical argument; later work disputes how universal the signals are. Used only to choose the expression sheet's slots."
+  },
   "ffmpeg-libavutil-timecode-c": {
    "kind": "url",
    "id": "https://github.com/FFmpeg/FFmpeg/blob/eb5d60786121249f35499c160f9937a1c7fd9c55/libavutil/timecode.c",
@@ -940,6 +972,20 @@
    "finding_used": "Nuke's Vectorfield node applies color values from lookup tables (LUTs), pre-calculated files, and reads formats such as .cube (IRIDAS, 1D and 3D).",
    "caveat": "One tool's reference page."
   },
+  "fowler-ddd-aggregate": {
+   "kind": "url",
+   "id": "https://martinfowler.com/bliki/DDD_Aggregate.html",
+   "url": "https://martinfowler.com/bliki/DDD_Aggregate.html",
+   "title": "D D D_ Aggregate",
+   "authors": [],
+   "year": "",
+   "venue": "martinfowler.com",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-29T12:06:38.752Z",
+   "finding_used": "In domain-driven design an aggregate is a cluster of objects treated as one unit; outside code holds references only to the aggregate root, which keeps the whole consistent.",
+   "caveat": "An expert's explainer of Evans's 2003 book, not the book itself."
+  },
   "gitlab-docs-code-owners": {
    "kind": "url",
    "id": "https://docs.gitlab.com/user/project/codeowners/",
@@ -953,6 +999,34 @@
    "checked_at": "2026-10-30T20:22:40.972Z",
    "finding_used": "GitLab Code Owners define owners of files and, with protected branches, require their approval before merge",
    "note": "COA-138 concept page source; read 2026-10-30"
+  },
+  "google-monk-skin-tone-scale-2022": {
+   "kind": "url",
+   "id": "https://blog.google/products/search/monk-skin-tone-scale/",
+   "url": "https://blog.google/innovation-and-ai/products/monk-skin-tone-scale/",
+   "title": "Improving skin tone representation across Google",
+   "authors": [],
+   "year": "",
+   "venue": "blog.google",
+   "abstract_excerpt": "We&#x27;re introducing a next step in our commitment to image equity and improving representation across our products.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-29T12:06:38.067Z",
+   "finding_used": "The Monk Skin Tone scale is an open 10-shade skin tone scale developed with sociologist Ellis Monk, released under CC BY 4.0, for building and evaluating technology across skin tones.",
+   "caveat": "Google cautions that a shade is not a race; skin tone varies widely within race."
+  },
+  "halpern-2003-whole-body-photography-poses": {
+   "kind": "url",
+   "id": "https://pubmed.ncbi.nlm.nih.gov/14512902/",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/14512902/",
+   "title": "pubmed.ncbi.nlm.nih.gov",
+   "authors": [],
+   "year": "",
+   "venue": "pubmed.ncbi.nlm.nih.gov",
+   "abstract_excerpt": "",
+   "checked_how": "http 203",
+   "checked_at": "2026-11-29T12:06:38.368Z",
+   "finding_used": "Halpern and colleagues proposed a standardized set of body poses for whole-body skin photography, from the literature and an expert panel, so marks can be found and compared over time.",
+   "caveat": "Only the abstract was read; the number of poses was not checked."
   },
   "hashicorp-sentinel-policy-as-code": {
    "kind": "url",
@@ -1013,6 +1087,20 @@
    "finding_used": "Operation Pied Piper began on 1 September 1939 and moved over 1.5 million people from urban target areas, 800,000 of them children, some with name tags round their necks.",
    "caveat": "A government history blog post, not the archive record itself."
   },
+  "ibm-master-data-management": {
+   "kind": "url",
+   "id": "https://www.ibm.com/think/topics/master-data-management",
+   "url": "https://www.ibm.com/think/topics/master-data-management",
+   "title": "What is Master Data Management? | IBM",
+   "authors": [],
+   "year": "",
+   "venue": "www.ibm.com",
+   "abstract_excerpt": "Master data management is the discipline and technology used to integrate data from multiple sources to eliminate redundancies and discrepancies and enrich data to create a single version of truth.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-29T12:06:52.245Z",
+   "finding_used": "Master data management creates one trusted, consistent record (a golden record) of core business entities, used by every system instead of conflicting copies.",
+   "caveat": "A vendor explainer, expert opinion."
+  },
   "ibm-what-is-dam": {
    "kind": "url",
    "id": "https://www.ibm.com/topics/digital-asset-management",
@@ -1041,6 +1129,20 @@
    "checked_at": "2026-11-04T06:45:28.314Z",
    "finding_used": "iD Tech blog (Ryan Barone, 2026-09-11): at 24 fps, on 1s is 24 new drawings a second, on 2s is 12 (the most common, best for everyday motion), on 3s is 8 (slow scenes, often anime); timings can be mixed in one animation",
    "caveat": "Opened on 2026-11-04. A short education-company blog post for young learners, not a reference work"
+  },
+  "iso-7250-1-2017": {
+   "kind": "url",
+   "id": "https://knowledge.bsigroup.com/products/basic-human-body-measurements-for-technological-design-body-measurement-definitions-and-landmarks",
+   "url": "https://knowledge.bsigroup.com/products/basic-human-body-measurements-for-technological-design-body-measurement-definitions-and-landmarks",
+   "title": "BS EN ISO 7250-1:2017 - TC | 31 Oct 2017 | BSI Knowledge",
+   "authors": [],
+   "year": "",
+   "venue": "knowledge.bsigroup.com",
+   "abstract_excerpt": "Basic human body measurements for technological design - Body measurement definitions and landmarks",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-29T12:06:50.387Z",
+   "finding_used": "ISO 7250-1:2017 (adopted as BS EN ISO 7250-1) defines basic human body measurements and landmarks (stature, sitting height, breadths) for technological design.",
+   "caveat": "The standard is paywalled; only the BSI catalogue page was read."
   },
   "itu-r-bt-709": {
    "kind": "url",
@@ -1306,6 +1408,20 @@
    "finding_used": "A reference implementation is an implementation of a specification used as its definitive interpretation; a trusted one helps discover errors or ambiguities in the specification and validate a conformance test suite",
    "note": "COA-138 concept page primary source; read 2026-10-30; Dalci, Fong and Goldfine, NIST ITL, 2003-06-05, Requirements for GSC-IS Reference Implementations; the original NIST URL is gone, read from the Internet Archive copy; cited by the Wikipedia article"
   },
+  "nist-ncic-code-tables-2010": {
+   "kind": "url",
+   "id": "https://www.nist.gov/document/ansi-nistarchived2010nciccodespdf",
+   "url": "https://www.nist.gov/system/files/documents/2021/03/18/ansi-nist_archived_2010_ncic_codes.pdf",
+   "title": "https://www.nist.gov/document/ansi-nistarchived2010nciccodespdf",
+   "authors": [],
+   "year": "",
+   "venue": "www.nist.gov",
+   "abstract_excerpt": "",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-29T12:06:37.445Z",
+   "finding_used": "The NCIC code tables list scars, marks and tattoos with a descriptive label and a code per body location, and class physical impairments with scars.",
+   "caveat": "An archived 2010 code list; the current NIEM SMT set may differ. Not copied code by code."
+  },
   "nist-sp-800-53r5": {
    "kind": "doi",
    "id": "10.6028/NIST.SP.800-53r5",
@@ -1409,6 +1525,20 @@
    "checked_at": "2026-11-04T15:17:16.285Z",
    "finding_used": "RED 101, Shutter Angles and Creative Control: shutter angle describes the shutter speed relative to the frame rate; the most common cinema setting is near 180 degrees, about 1/48 s at 24 fps; larger angles make motion look more smeared, smaller ones more stuttered and disjointed; angles much below 180 mimic 1950s newsreels; a larger angle can give softer, more fluid motion, a smaller one crisper detail in fast action",
    "caveat": "A camera maker's teaching page about live-action cameras. A drawn or generated film has no shutter, so here the angle stands for how much motion blur each frame shows"
+  },
+  "rfc-3339-dates": {
+   "kind": "url",
+   "id": "https://www.rfc-editor.org/rfc/rfc3339",
+   "url": "https://www.rfc-editor.org/info/rfc3339/",
+   "title": "RFC 3339: Date and Time on the Internet: Timestamps | RFC Editor",
+   "authors": [],
+   "year": "",
+   "venue": "www.rfc-editor.org",
+   "abstract_excerpt": "This document defines a date and time format for use in Internet protocols that is a profile of the ISO 8601 standard for representation of dates and times using the Gregorian calendar.",
+   "checked_how": "http 200",
+   "checked_at": "2026-11-29T12:06:50.801Z",
+   "finding_used": "RFC 3339 is the open internet profile of ISO 8601: dates are written YYYY-MM-DD, largest unit first, so they sort and compare without ambiguity.",
+   "caveat": "Used in place of the paywalled ISO 8601 text."
   },
   "sarto-2015-awn-eggleston-inside-out": {
    "kind": "url",

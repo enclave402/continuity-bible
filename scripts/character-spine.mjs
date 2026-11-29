@@ -79,6 +79,12 @@ export function checkSpine(id, entry, { root, file, policy: registryPolicy } = {
   const outfits = ids(spine.wardrobe, "wardrobe");
   if (outfits.has("base")) failures.push(`${at}.wardrobe: an outfit may not be called base; base is the base figure. Fix: rename the outfit`);
   for (const layer of Object.keys(spine.reference_pack?.turnarounds || {})) if (layer !== "base" && !outfits.has(layer)) failures.push(`${at}.reference_pack.turnarounds.${layer}: no outfit has this id. Fix: add it to spine.wardrobe or rename the turnaround to base or an outfit id`);
+  const era = spine.identity?.era;
+  if (era) {
+    const bornYear = Number(String(spine.identity.born).slice(0, 4));
+    if (era.to < era.from) failures.push(`${at}.identity.era: to ${era.to} is before from ${era.from}. Fix: swap or correct the years`);
+    if (bornYear > era.to) failures.push(`${at}.identity.era: born in ${bornYear}, after the era ends in ${era.to}. Fix: correct born or the era`);
+  }
   const hidden = new Set(config.layer_hides[spine.base_figure?.layer] || []);
   for (const m of spine.marks || []) {
     if (hidden.has(m.region)) failures.push(`${at}.marks.${m.id}: the base figure's ${spine.base_figure.layer} hides the ${m.region}, so this mark could never be checked. Fix: set base_figure.layer to underwear or swimwear`);
@@ -202,7 +208,9 @@ export function renderSheet(entry, { id, asOf, relTo = (p) => p } = {}) {
   const st = spineStatus(entry);
   const { requiredViews, config } = spineVocabulary();
   const slots = referenceSlots(s);
-  const age = asOf ? `${ageOn(s.identity.born, asOf)} on ${esc(asOf)}` : "set --as-of to show it";
+  const era = s.identity.era;
+  // ages come from the birth date and the era's years, never typed (end of each year, so the age they reach that year)
+  const age = asOf ? `${ageOn(s.identity.born, asOf)} on ${esc(asOf)}` : era ? `${ageOn(s.identity.born, `${era.from}-12-31`)} to ${ageOn(s.identity.born, `${era.to}-12-31`)} across the era` : "add identity.era or --as-of";
   const turnLayers = ["base", ...(s.wardrobe || []).map((w) => w.id)];
   const turn = turnLayers.map((layer) => {
     const name = layer === "base" ? `Base figure (no costume, ${s.base_figure.layer.replace(/-/g, " ")})` : (s.wardrobe.find((w) => w.id === layer).name);
@@ -260,7 +268,7 @@ ul{margin:4px 0;padding-left:20px}.never li{color:var(--bad)}
 </section>
 
 <h2>Who they are</h2>${tag("character bible, character breakdown")}
-<div class="facts"><div><b>Born</b><span>${esc(s.identity.born)}</span></div><div><b>Age</b><span>${age}</span></div>${s.identity.birthplace ? `<div><b>Birthplace</b><span>${esc(s.identity.birthplace)}</span></div>` : ""}${b.handedness ? `<div><b>Hand they use</b><span>${esc(b.handedness)}</span></div>` : ""}</div>
+<div class="facts"><div><b>Born</b><span>${esc(s.identity.born)}</span></div><div><b>Age</b><span>${age}</span></div>${era ? `<div><b>Era</b><span>${esc(era.label)}, ${esc(era.from)} to ${esc(era.to)}</span></div>` : ""}<div><b>Stories</b><span>${esc([entry.story, ...(entry.also_in || [])].join(", "))}</span></div>${s.identity.birthplace ? `<div><b>Birthplace</b><span>${esc(s.identity.birthplace)}</span></div>` : ""}${b.handedness ? `<div><b>Hand they use</b><span>${esc(b.handedness)}</span></div>` : ""}</div>
 
 <h2>Body numbers</h2>${tag("construction sheet, proportion sheet, anthropometry (ISO 7250-1)")}
 <div class="two"><div class="facts">

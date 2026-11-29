@@ -7,7 +7,7 @@
 
 ## Who
 
-`{{ida-north}}` was born on 12 April 1988 in a harbour town. {{ida-north:subject}} uses she and her. {{ida-north:subject}} repairs boats and teaches sailing.
+`{{ida-north}}` was born on 12 April 1988 in a harbour town. {{ida-north:subject}} uses she and her. {{ida-north:subject}} repairs boats and teaches sailing. The story runs from 2026 to 2029.
 
 ## Body
 

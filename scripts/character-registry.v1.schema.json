@@ -1416,6 +1416,31 @@
               "type": "string",
               "minLength": 1,
               "description": "Where they were born, as canon states it."
+            },
+            "era": {
+              "type": "object",
+              "required": [
+                "label",
+                "from",
+                "to"
+              ],
+              "additionalProperties": false,
+              "description": "The span of story-world years the character lives through on the page. Ages are worked out from born and these years, so nothing goes stale.",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A plain name for the era, like late 2020s city life."
+                },
+                "from": {
+                  "type": "integer",
+                  "description": "First story-world year the character appears in (YYYY)."
+                },
+                "to": {
+                  "type": "integer",
+                  "description": "Last story-world year the character appears in (YYYY)."
+                }
+              }
             }
           }
         },

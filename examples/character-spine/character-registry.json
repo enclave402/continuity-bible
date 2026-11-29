@@ -18,7 +18,7 @@
       "sources": ["CANON.md"],
       "pronouns": { "subject": "she", "object": "her", "possessive": "her", "possessive_pronoun": "hers", "reflexive": "herself", "source": "CANON.md" },
       "spine": {
-        "identity": { "born": "1988-04-12", "birthplace": "a harbour town" },
+        "identity": { "born": "1988-04-12", "birthplace": "a harbour town", "era": { "label": "late 2020s harbour town", "from": 2026, "to": 2029 } },
         "body": {
           "height_cm": 168,
           "seated_height_cm": 124,

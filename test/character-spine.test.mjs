@@ -101,6 +101,17 @@ test("the schema refuses a wrong word, a bad colour and a mark with no view", ()
   assert.match(out, /kind.*must be one of/);
 });
 
+test("the era holds the story-world years; ages across it are worked out, and a born year after the era fails", () => {
+  const e = sample();
+  assert.match(renderSheet(e, {}), /38 to 41 across the era/);
+  assert.match(renderSheet(e, {}), /late 2020s harbour town, 2026 to 2029/);
+  assert.match(renderSheet(e, {}), /<b>Stories<\/b><span>spine-sample<\/span>/);
+  e.spine.identity.era = { label: "x", from: 2030, to: 2020 };
+  assert.ok(run(e).failures.some((f) => /era: to 2020 is before from 2030/.test(f)));
+  e.spine.identity.era = { label: "x", from: 1950, to: 1960 };
+  assert.ok(run(e).failures.some((f) => /born in 1988, after the era ends in 1960/.test(f)));
+});
+
 test("age is worked out from the birth date, never typed", () => {
   assert.equal(ageOn("1988-04-12", "2026-04-11"), 37);
   assert.equal(ageOn("1988-04-12", "2026-04-12"), 38);
