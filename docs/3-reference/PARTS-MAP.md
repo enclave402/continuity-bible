@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-359 parts. 310 explain themselves. The rest are in the baseline and get their header when next changed.
+361 parts. 312 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -155,6 +155,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-012-voice-card.md](../4-explanation/decisions/ADR-012-voice-card.md) | A voice card on a character entry that says how that person sounds. |
 | [docs/4-explanation/decisions/ADR-013-card-lines-that-know-age.md](../4-explanation/decisions/ADR-013-card-lines-that-know-age.md) | Age lines on a character entry, plus a story year on a scene, so one fact can be true for one age only. |
 | [docs/4-explanation/decisions/ADR-014-character-spine.md](../4-explanation/decisions/ADR-014-character-spine.md) | One required block per character, the spine, that holds the body, marks, devices, base figure, outfits and reference pictures. |
+| [docs/4-explanation/decisions/ADR-015-one-character-record.md](../4-explanation/decisions/ADR-015-one-character-record.md) | Each character's registry entry becomes the one record for that character. Every other home of a character fact moves in, is built from it, or points to it by id. |
 | [docs/4-explanation/OPERATING-CONSTITUTION.md](../4-explanation/OPERATING-CONSTITUTION.md) | The binding rules for code tools in this project. |
 | [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | The principles and rules that govern this public repository. |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | The SEO plan for this repo. It names one search term and the pages that must show it. |
@@ -340,6 +341,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/art-manifest.test.mjs](../../test/art-manifest.test.mjs) | tests for scripts/art-manifest.mjs, the builder that writes an art list from an art manifest. |
 | [test/balloons.test.mjs](../../test/balloons.test.mjs) | the proof that the balloon rule page cites real findings, and that the reference check fails each broken case by name. |
 | [test/character-art-log.test.mjs](../../test/character-art-log.test.mjs) | tests for the character art log schema and its sample log. |
+| [test/character-record-page.test.mjs](../../test/character-record-page.test.mjs) | a test that the character record explainer page and ADR-015 show the same map. |
 | [test/character-spine.test.mjs](../../test/character-spine.test.mjs) | tests for the character spine and its look sheet. |
 | [test/character-state.test.mjs](../../test/character-state.test.mjs) | tests for the character state and knowledge ledger gate. |
 | [test/check-panel-spec.test.mjs](../../test/check-panel-spec.test.mjs) | the tests for the panel spec check (scripts/check-panel-spec.mjs). |
