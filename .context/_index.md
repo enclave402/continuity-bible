@@ -14,6 +14,7 @@ Under 300 words, flat routes, no rules dump. Root `AGENTS.md`, `CLAUDE.md` and `
 | Orient | `README.md`, `AGENTS.md` (how we work), `PRODUCT.md` (what this repo ships) |
 | Names and the gate | `character-registry.json`, `scripts/names.mjs`, `scripts/check.mjs`, `docs/3-reference/REGISTRY-FIELDS.md` |
 | Research | `research/README.md`, then `node scripts/research/ask.mjs "<question>"` before opening any corpus card |
+| Character spine (body, marks, devices, every angle, look sheet) | `docs/3-reference/CHARACTER-SPINE-FIELDS.md`, `scripts/character-spine.mjs`, `scripts/character-sheet.mjs`, `examples/character-spine/` |
 | Drift anchors | `docs/2-how-to/HOW-TO-RESOLVE-CHARACTER-DRIFT.md`, `scripts/anchor.mjs` |
 | Shot-to-shot continuity | `docs/2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md`, `docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md`, `scripts/compile-shot.mjs`, `examples/continuity/` |
 | The story as records and editions | `docs/2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md`, `docs/3-reference/SCENE-AND-EDITION-FIELDS.md`, `scripts/story.mjs`, `scripts/check-story-*.mjs`, `examples/story/` |

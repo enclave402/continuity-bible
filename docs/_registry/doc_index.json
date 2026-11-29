@@ -7,7 +7,7 @@
   },
   "schema_version": 1,
   "repository": "continuity-bible",
-  "updated_at": "2026-11-19",
+  "updated_at": "2026-11-29",
   "docs": [
     {
       "doc_id": "tutorial-start-here",
@@ -809,6 +809,22 @@
       "triadic_leg": "diataxis",
       "diataxis_mode": "understand",
       "canonical_path": "docs/4-explanation/concepts/FACE-FINGERPRINT.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "ref-character-spine-fields",
+      "title": "Character spine fields",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "lookup",
+      "canonical_path": "docs/3-reference/CHARACTER-SPINE-FIELDS.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "adr-014-character-spine",
+      "title": "ADR-014 The character spine",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/decisions/ADR-014-character-spine.md",
       "status": "active"
     }
   ]

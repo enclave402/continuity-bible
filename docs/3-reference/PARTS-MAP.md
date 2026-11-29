@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-353 parts. 304 explain themselves. The rest are in the baseline and get their header when next changed.
+359 parts. 310 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -77,6 +77,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/ART-RUN-LEDGER-AND-PROMPT-AUDIT-SSOT.md](ART-RUN-LEDGER-AND-PROMPT-AUDIT-SSOT.md) | The rule book for a ledger that tracks each picture try, the prompt, the anchors, the file hash, and the grade. |
 | [docs/3-reference/BALLOON-RULES.md](BALLOON-RULES.md) | the five rules for speech and thought balloons in a picture. |
 | [docs/3-reference/CAMERA-AND-LOOK-EXPLAINERS-A-D.md](CAMERA-AND-LOOK-EXPLAINERS-A-D.md) | Where the first 73 film word entries came from, and the record of how they were researched, read-checked and dry-run. |
+| [docs/3-reference/CHARACTER-SPINE-FIELDS.md](CHARACTER-SPINE-FIELDS.md) | Every field of the character spine, the full reference for one character, with the plain word first and the trade term after it. |
 | [docs/3-reference/CINEMATIC-NARRATIVE-ENGINE-GENERIC-SPEC.md](CINEMATIC-NARRATIVE-ENGINE-GENERIC-SPEC.md) | A guide for the motion comic engine. |
 | [docs/3-reference/CONCEPT-INDEX.md](CONCEPT-INDEX.md) | the list of every process term this repository explains, each with its own page. |
 | [docs/3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md) | Every field of the continuity cards and the shot sheet. Also the film fields for camera, timing and text. |
@@ -153,6 +154,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-011-no-off-switch-for-rules.md](../4-explanation/decisions/ADR-011-no-off-switch-for-rules.md) | The decision that three story rules are always on, and that an old miss is kept in a dated list whose count can only go down. |
 | [docs/4-explanation/decisions/ADR-012-voice-card.md](../4-explanation/decisions/ADR-012-voice-card.md) | A voice card on a character entry that says how that person sounds. |
 | [docs/4-explanation/decisions/ADR-013-card-lines-that-know-age.md](../4-explanation/decisions/ADR-013-card-lines-that-know-age.md) | Age lines on a character entry, plus a story year on a scene, so one fact can be true for one age only. |
+| [docs/4-explanation/decisions/ADR-014-character-spine.md](../4-explanation/decisions/ADR-014-character-spine.md) | One required block per character, the spine, that holds the body, marks, devices, base figure, outfits and reference pictures. |
 | [docs/4-explanation/OPERATING-CONSTITUTION.md](../4-explanation/OPERATING-CONSTITUTION.md) | The binding rules for code tools in this project. |
 | [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | The principles and rules that govern this public repository. |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | The SEO plan for this repo. It names one search term and the pages that must show it. |
@@ -202,6 +204,9 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/build-story-audit.mjs](../../scripts/build-story-audit.mjs) | the tool that builds the story audit review console HTML page. |
 | [scripts/build.mjs](../../scripts/build.mjs) | *no header yet (in the baseline)* |
 | [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | the shape of the character registry, the one file that holds every name. |
+| [scripts/character-sheet.mjs](../../scripts/character-sheet.mjs) | the command that builds one character's HTML look sheet from the spine in the character registry. |
+| [scripts/character-spine.config.json](../../scripts/character-spine.config.json) | Settings for the character spine: the plain labels on the look sheet, which body parts each base layer hides, and where each body part sits on the body map. |
+| [scripts/character-spine.mjs](../../scripts/character-spine.mjs) | the character spine tools. They check a character's full reference, list what is still missing, write the prompt for each reference picture, and build the HTML look sheet. |
 | [scripts/check-affordance.mjs](../../scripts/check-affordance.mjs) | an affordance checker (an "affordance" is what a tool lets a person do, such as reading a screen) that stops phones, screens and writing from facing the camera instead of the character. |
 | [scripts/check-art-ledger.mjs](../../scripts/check-art-ledger.mjs) | The art ledger check. It reads a ledger file and says if each plate row is valid. |
 | [scripts/check-docs.mjs](../../scripts/check-docs.mjs) | the docs registry gate. Every canonical document is registered, every registered path exists, front matter is present and consistent, and docs/README.md links each one. |
@@ -335,6 +340,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/art-manifest.test.mjs](../../test/art-manifest.test.mjs) | tests for scripts/art-manifest.mjs, the builder that writes an art list from an art manifest. |
 | [test/balloons.test.mjs](../../test/balloons.test.mjs) | the proof that the balloon rule page cites real findings, and that the reference check fails each broken case by name. |
 | [test/character-art-log.test.mjs](../../test/character-art-log.test.mjs) | tests for the character art log schema and its sample log. |
+| [test/character-spine.test.mjs](../../test/character-spine.test.mjs) | tests for the character spine and its look sheet. |
 | [test/character-state.test.mjs](../../test/character-state.test.mjs) | tests for the character state and knowledge ledger gate. |
 | [test/check-panel-spec.test.mjs](../../test/check-panel-spec.test.mjs) | the tests for the panel spec check (scripts/check-panel-spec.mjs). |
 | [test/check-plan.test.mjs](../../test/check-plan.test.mjs) | the tests for the plan gate (scripts/check-plan.mjs). |

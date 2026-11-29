@@ -1,0 +1,60 @@
+{
+  "_about": {
+    "what": "Settings for the character spine: the plain labels on the look sheet, which body parts each base layer hides, and where each body part sits on the body map.",
+    "why": "These are values, not rules. Keeping them here means a new label or a better map is one edit, and no script holds them.",
+    "how": "scripts/character-spine.mjs reads this file. The allowed words (views, regions, kinds) live in scripts/character-registry.v1.schema.json under $defs; this file only labels and places them.",
+    "next": "Run node --test test/character-spine.test.mjs after an edit."
+  },
+  "view_labels": {
+    "front": "Front",
+    "three_quarter_front_left": "Three-quarter front, their left",
+    "side_left": "Their left side (profile)",
+    "three_quarter_back_left": "Three-quarter back, their left",
+    "back": "Back",
+    "three_quarter_back_right": "Three-quarter back, their right",
+    "side_right": "Their right side (profile)",
+    "three_quarter_front_right": "Three-quarter front, their right"
+  },
+  "required_views": ["front", "three_quarter_front_left", "side_left", "three_quarter_back_left", "back", "side_right"],
+  "required_expressions": ["neutral", "joy", "sadness", "anger", "fear", "surprise", "disgust"],
+  "layer_hides": {
+    "fitted-bodysuit": ["chest", "breast", "abdomen", "navel", "upper-back", "lower-back", "shoulder", "upper-arm", "elbow", "forearm", "hip", "buttock", "thigh", "knee", "lower-leg", "calf"],
+    "underwear": [],
+    "swimwear": []
+  },
+  "map_note": "x and y are on a 100 by 220 grid of a standing figure seen from the front (front map) and from the back (back map). The character's left is on the viewer's right in the front map and on the viewer's left in the back map; the script mirrors it.",
+  "body_map": {
+    "scalp": { "map": "both", "x": 8, "y": 6 },
+    "forehead": { "map": "front", "x": 4, "y": 12 },
+    "face": { "map": "front", "x": 0, "y": 20 },
+    "cheek": { "map": "front", "x": 6, "y": 25 },
+    "ear": { "map": "both", "x": 14, "y": 17 },
+    "nose": { "map": "front", "x": 0, "y": 19 },
+    "lip": { "map": "front", "x": 0, "y": 25 },
+    "chin": { "map": "front", "x": 0, "y": 29 },
+    "neck": { "map": "both", "x": 4, "y": 36 },
+    "shoulder": { "map": "both", "x": 22, "y": 46 },
+    "chest": { "map": "front", "x": 10, "y": 56 },
+    "breast": { "map": "front", "x": 11, "y": 62 },
+    "abdomen": { "map": "front", "x": 7, "y": 80 },
+    "navel": { "map": "front", "x": 0, "y": 88 },
+    "upper-back": { "map": "back", "x": 10, "y": 56 },
+    "lower-back": { "map": "back", "x": 8, "y": 86 },
+    "upper-arm": { "map": "both", "x": 28, "y": 62 },
+    "elbow": { "map": "both", "x": 31, "y": 78 },
+    "forearm": { "map": "both", "x": 34, "y": 92 },
+    "wrist": { "map": "both", "x": 36, "y": 104 },
+    "hand": { "map": "both", "x": 38, "y": 114 },
+    "finger": { "map": "both", "x": 39, "y": 124 },
+    "hip": { "map": "both", "x": 16, "y": 100 },
+    "buttock": { "map": "back", "x": 9, "y": 106 },
+    "thigh": { "map": "both", "x": 10, "y": 130 },
+    "knee": { "map": "both", "x": 10, "y": 154 },
+    "lower-leg": { "map": "front", "x": 10, "y": 176 },
+    "calf": { "map": "back", "x": 10, "y": 176 },
+    "ankle": { "map": "both", "x": 10, "y": 198 },
+    "foot": { "map": "both", "x": 11, "y": 208 },
+    "toe": { "map": "front", "x": 12, "y": 214 },
+    "whole-body": { "map": "both", "x": 0, "y": 110 }
+  }
+}

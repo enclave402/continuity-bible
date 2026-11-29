@@ -1,0 +1,149 @@
+// What this is: tests for the character spine and its look sheet.
+// Why it exists: the spine holds the body, marks, devices and pictures. Each rule here must fail when it is broken.
+// How to use it: run npm test, or node --test test/character-spine.test.mjs.
+// Next step: when you add a spine rule, add a case here that breaks it.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import crypto from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { checkSpine, spineStatus, referencePrompt, renderSheet, ageOn, referenceSlots } from "../scripts/character-spine.mjs";
+import { loadRegistry, checkRegistry } from "../scripts/lib.mjs";
+
+const SAMPLE = "examples/character-spine/character-registry.json";
+const sample = () => JSON.parse(fs.readFileSync(SAMPLE, "utf8")).characters["ida-north"];
+const run = (entry, policy, root = path.dirname(SAMPLE)) => checkSpine("ida-north", entry, { root, file: "reg.json", policy });
+
+test("the sample registry passes the gate and lists every missing reference picture as a gap", () => {
+  const r = checkRegistry(loadRegistry(SAMPLE));
+  assert.deepEqual(r.failures, []);
+  const missing = r.gaps.filter((g) => / is not made yet$/.test(g));
+  // 6 views x (base + 1 outfit) + 7 expressions + hands + lineup
+  assert.equal(missing.length, 21);
+  assert.equal(spineStatus(sample()).total, 21);
+});
+
+test("a field the spine owns may not also sit beside it", () => {
+  for (const [field, value] of [["born", 1988], ["height", { cm: 168 }], ["turnaround", { front: "x.png" }], ["ages", { 2026: 38 }]]) {
+    const r = run({ ...sample(), [field]: value });
+    assert.ok(r.failures.some((f) => f.includes(`ida-north.${field} sits beside a spine`)), field);
+  }
+});
+
+test("spine_policy makes a spine required; pending turns the failure into a gap and must shrink", () => {
+  const bare = { name: "X", kind: "person", story: "s", role: "r" };
+  assert.deepEqual(checkSpine("x", bare, { file: "f" }).failures, [], "without a policy a spine is optional");
+  assert.match(checkSpine("x", bare, { file: "f", policy: { required_for: ["person"] } }).failures[0], /no spine.*spine_policy requires one/);
+  const pending = checkSpine("x", bare, { file: "f", policy: { required_for: ["person"], pending: { x: "COA-1 waiting on canon" } } });
+  assert.deepEqual(pending.failures, []);
+  assert.match(pending.gaps[0], /pending: COA-1/);
+  assert.match(run(sample(), { required_for: ["person"], pending: { "ida-north": "old" } }).failures[0], /still listed in spine_policy.pending/);
+});
+
+test("a base layer that hides a mark fails, so every mark can be checked on the base figure", () => {
+  const e = sample();
+  e.spine.base_figure.layer = "fitted-bodysuit";
+  const r = run(e);
+  assert.ok(r.failures.some((f) => /marks.fern-tattoo: the base figure's fitted-bodysuit hides the forearm/.test(f)));
+  assert.ok(r.failures.some((f) => /marks.back-scar/.test(f)));
+  assert.ok(!r.failures.some((f) => /cheek-mole/.test(f)), "the face is not hidden");
+});
+
+test("devices: an occasional device must say when it is absent; a seated one needs the seated height", () => {
+  const e = sample();
+  delete e.spine.devices[0].absent_when;
+  delete e.spine.body.seated_height_cm;
+  const r = run(e);
+  assert.ok(r.failures.some((f) => /devices.chair: not always present, but absent_when/.test(f)));
+  assert.ok(r.failures.some((f) => /devices.chair: they sit in it, but body.seated_height_cm is missing/.test(f)));
+});
+
+test("ids are unique, a turnaround names a real outfit, and no outfit is called base", () => {
+  const e = sample();
+  e.spine.marks.push({ ...e.spine.marks[0] });
+  e.spine.reference_pack.turnarounds.gala = {};
+  e.spine.wardrobe.push({ id: "base", name: "b", layers: ["x"] });
+  const r = run(e);
+  assert.ok(r.failures.some((f) => /marks: id fern-tattoo is used twice/.test(f)));
+  assert.ok(r.failures.some((f) => /turnarounds.gala: no outfit has this id/.test(f)));
+  assert.ok(r.failures.some((f) => /an outfit may not be called base/.test(f)));
+});
+
+test("an approved picture needs a real file, its sha256, and a judge that is not the maker", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "spine-"));
+  fs.writeFileSync(path.join(dir, "front.png"), "picture bytes");
+  const sha = crypto.createHash("sha256").update("picture bytes").digest("hex");
+  const withSlot = (slot) => { const e = sample(); e.spine.reference_pack.turnarounds.base.front = slot; return run(e, undefined, dir).failures.filter((f) => f.includes("turnarounds.base.front")); };
+  assert.deepEqual(withSlot({ status: "approved", image: "front.png", sha256: sha, made_by: "maker-a", checked_by: "judge-b" }), []);
+  assert.match(withSlot({ status: "approved", image: "front.png", sha256: sha, made_by: "maker-a", checked_by: "maker-a" })[0], /maker does not grade its own work/);
+  assert.match(withSlot({ status: "approved", image: "front.png", made_by: "a", checked_by: "b" })[0], /approved without a sha256/);
+  assert.match(withSlot({ status: "approved", image: "front.png", sha256: "0".repeat(64), made_by: "a", checked_by: "b" })[0], /sha256 differs/);
+  assert.match(withSlot({ status: "draft", image: "gone.png" })[0], /gone.png does not exist/);
+  assert.match(withSlot({ status: "draft" })[0], /no image/);
+});
+
+test("the schema refuses a wrong word, a bad colour and a mark with no view", () => {
+  const reg = JSON.parse(fs.readFileSync(SAMPLE, "utf8"));
+  const s = reg.characters["ida-north"].spine;
+  s.body.skin.monk_scale = 11;
+  s.body.hair.hex = "black";
+  s.marks[0].views = [];
+  s.devices[0].kind = "chair";
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "spine-schema-"));
+  fs.copyFileSync("examples/character-spine/CANON.md", path.join(dir, "CANON.md"));
+  fs.writeFileSync(path.join(dir, "character-registry.json"), JSON.stringify(reg));
+  const out = checkRegistry(loadRegistry(path.join(dir, "character-registry.json"))).failures.join("\n");
+  assert.match(out, /monk_scale.*above 10/);
+  assert.match(out, /hair\.hex.*does not match/);
+  assert.match(out, /views.*needs 1 item/);
+  assert.match(out, /kind.*must be one of/);
+});
+
+test("age is worked out from the birth date, never typed", () => {
+  assert.equal(ageOn("1988-04-12", "2026-04-11"), 37);
+  assert.equal(ageOn("1988-04-12", "2026-04-12"), 38);
+  assert.equal(ageOn("1988", "2026-11-29"), 37, "a year alone gives the youngest age it could be");
+});
+
+test("a reference prompt is built from the spine: the marks seen in that view, every device, the covering rule, and no name", () => {
+  const e = sample();
+  const back = referencePrompt(e, { layer: "base", view: "back" });
+  assert.match(back, /back view, full body head to toe, seated-neutral/);
+  assert.match(back, /surgical scar.*middle of the lower back/);
+  assert.doesNotMatch(back.match(/^Visible marks: .*$/m)[0], /fern/, "the inner-forearm tattoo is not seen from behind");
+  assert.doesNotMatch(back, /^Face:/m, "no face lines from behind");
+  assert.match(back, /teal frame/);
+  assert.match(back, /genitals and nipples covered/);
+  assert.match(back, /AVOID: standing or walking/);
+  assert.doesNotMatch(back, /Ida|North/);
+  const front = referencePrompt(e, { layer: "work", view: "front" });
+  assert.match(front, /navy canvas jacket/);
+  assert.match(front, /fern tattoo.*their right forearm/);
+});
+
+test("the look sheet carries the four header lines, plain words before each trade term, every slot and every mark", () => {
+  const e = sample();
+  const html = renderSheet(e, { asOf: "2026-11-29" });
+  for (const line of ["What this is", "Why it exists", "How to use it", "Next step"]) assert.ok(html.includes(line), line);
+  for (const [plain, term] of [["Every angle", "turnaround"], ["Marks on the body", "scars, marks and tattoos (SMT)"], ["Devices they use", "assistive devices"], ["Faces", "expression sheet"], ["Outfits", "costume plot"]]) {
+    assert.ok(html.indexOf(plain) < html.indexOf(`Also called: ${term}`), `${plain} comes before ${term}`);
+  }
+  assert.equal((html.match(/<figure class="slot/g) || []).length, referenceSlots(e.spine).length);
+  assert.match(html, /38 on 2026-11-29/);
+  assert.equal((html.match(/<td class="n">/g) || []).length, e.spine.marks.length);
+});
+
+test("the command writes the sheet, prints a prompt, and names the fix when the id or spine is missing", () => {
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "sheet-")), "s.html");
+  const ok = spawnSync(process.execPath, ["scripts/character-sheet.mjs", "--registry", SAMPLE, "--character", "ida-north", "--out", out], { encoding: "utf8" });
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /0 of 21 reference pictures approved/);
+  assert.ok(fs.readFileSync(out, "utf8").startsWith("<!doctype html>"));
+  const p = spawnSync(process.execPath, ["scripts/character-sheet.mjs", "--registry", SAMPLE, "--character", "ida-north", "--prompt", "joy"], { encoding: "utf8" });
+  assert.match(p.stdout, /expression sheet: head and shoulders, front view, expression joy/);
+  const bad = spawnSync(process.execPath, ["scripts/character-sheet.mjs", "--registry", SAMPLE, "--character", "nobody"], { encoding: "utf8" });
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /nobody is not in .* Fix: use an id/);
+});
