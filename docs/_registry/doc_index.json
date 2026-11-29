@@ -826,6 +826,14 @@
       "diataxis_mode": "understand",
       "canonical_path": "docs/4-explanation/decisions/ADR-014-character-spine.md",
       "status": "active"
+    },
+    {
+      "doc_id": "adr-015-one-character-record",
+      "title": "ADR-015 One character record",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/decisions/ADR-015-one-character-record.md",
+      "status": "active"
     }
   ]
 }

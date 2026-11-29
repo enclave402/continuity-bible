@@ -112,6 +112,7 @@ It stays private until the owner opens it (Owner, 2026-11-02: "I'm not ready to 
   - [ADR-012 A voice card on the character entry](4-explanation/decisions/ADR-012-voice-card.md).
   - [ADR-013 Card lines that know age](4-explanation/decisions/ADR-013-card-lines-that-know-age.md).
   - [ADR-014 The character spine](4-explanation/decisions/ADR-014-character-spine.md).
+  - [ADR-015 One character record](4-explanation/decisions/ADR-015-one-character-record.md). The map of where every character fact goes, with a [click-through explainer](4-explanation/CHARACTER-RECORD.html).
 
 ## Not here
 

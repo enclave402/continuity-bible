@@ -1,0 +1,435 @@
+<!-- What this is: the explainer for the one character record: what the industry calls it, how a story uses Continuity Bible, and where each scattered character fact goes. -->
+<!-- Why it exists: so anyone, person or agent, can learn the structure in one read and click through each move. -->
+<!-- How to use it: open it in a browser. The map's canonical copy is docs/4-explanation/decisions/ADR-015-one-character-record.md; test/character-record-page.test.mjs fails if the two disagree. -->
+<!-- Next step: do the next open step in Linear COA-1116. -->
+<title>One Character, One Record</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a library authority card in a steel drawer. One reading column, wide bands for the two diagrams, field names always in mono. */
+:root{
+  --bg:#eef0f2; --paper:#fbfcfd; --ink:#15202b; --soft:#56626e; --line:#d3d9df;
+  --accent:#2b55b8; --accent-soft:#e3eafb;
+  --master:#1f7a52; --master-soft:#e1f2e9;
+  --derived:#a8620a; --derived-soft:#fbeedb;
+  --log:#6a45b0; --log-soft:#ece5f8;
+  --gone:#b3261e; --gone-soft:#f8e3e1;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#101418; --paper:#171c22; --ink:#e8edf2; --soft:#9aa6b2; --line:#2a323b;
+  --accent:#8eaaf0; --accent-soft:#1d2840;
+  --master:#5cc495; --master-soft:#14291f; --derived:#e3a44f; --derived-soft:#2d2112;
+  --log:#b39af0; --log-soft:#241c36; --gone:#f08a80; --gone-soft:#341816; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101418; --paper:#171c22; --ink:#e8edf2; --soft:#9aa6b2; --line:#2a323b;
+  --accent:#8eaaf0; --accent-soft:#1d2840;
+  --master:#5cc495; --master-soft:#14291f; --derived:#e3a44f; --derived-soft:#2d2112;
+  --log:#b39af0; --log-soft:#241c36; --gone:#f08a80; --gone-soft:#341816; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.col{max-width:68ch}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800;line-height:1.04}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:800;line-height:1.15}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+code,.mono{font-family:var(--mono);font-size:.86em}
+.eyebrow{font:600 .74rem/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.term{font-style:italic;color:var(--soft);font-size:.92rem}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* hero: the authority card */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:start}
+.hero .lede{font-size:1.15rem;color:var(--soft);margin-top:18px}
+.answers{display:grid;gap:10px;margin-top:26px}
+.answers a{display:grid;grid-template-columns:2.2rem 1fr;gap:10px;align-items:baseline;text-decoration:none;color:var(--ink);padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.answers a:hover{border-color:var(--accent)}
+.answers b{font-family:var(--display);color:var(--accent);font-size:1.2rem}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgba(20,30,45,.35);font-family:var(--mono);font-size:.82rem;overflow:hidden}
+.card header{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:2px solid var(--ink);font-weight:500}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr}
+.card dt,.card dd{margin:0;padding:7px 14px;border-bottom:1px dashed var(--line)}
+.card dt{color:var(--soft)}
+.card dd{color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.card .sec{grid-column:1/-1;background:var(--master-soft);color:var(--master);font-weight:500;padding:6px 14px;border-bottom:1px solid var(--line)}
+.card footer{padding:9px 14px;color:var(--soft);font-family:var(--body);font-size:.78rem}
+
+section{margin-top:88px}
+section > .head{display:grid;gap:10px;margin-bottom:28px}
+
+/* glossary */
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.t{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:8px;align-content:start}
+.t h3 span{display:block;font:500 .82rem/1.3 var(--body);color:var(--soft);margin-top:4px;font-style:italic}
+.t .here{font-size:.86rem;border-top:1px solid var(--line);padding-top:8px;color:var(--soft)}
+.t .here b{color:var(--ink);font-weight:600}
+
+/* class legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 .78rem/1 var(--body);padding:6px 10px;border-radius:999px;border:1px solid transparent;cursor:pointer;background:var(--paper);color:var(--ink);border-color:var(--line)}
+.chip i{width:9px;height:9px;border-radius:50%}
+.chip[aria-pressed="true"]{border-color:var(--ink)}
+.k-master{--c:var(--master);--cs:var(--master-soft)}
+.k-derived{--c:var(--derived);--cs:var(--derived-soft)}
+.k-log{--c:var(--log);--cs:var(--log-soft)}
+.k-gone{--c:var(--gone);--cs:var(--gone-soft)}
+.chip i{background:var(--c,var(--ink))}
+
+/* scatter map */
+.map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;margin-top:18px}
+.list{display:grid;gap:6px;align-content:start}
+.row{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;width:100%;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}
+.row i{width:10px;height:10px;border-radius:2px;background:var(--c)}
+.row code{overflow-wrap:anywhere}
+.row small{color:var(--soft);font-size:.74rem;white-space:nowrap}
+.row[aria-selected="true"]{border-color:var(--c);background:var(--cs);box-shadow:inset 3px 0 0 var(--c)}
+.detail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:22px;display:grid;gap:14px;min-width:0}
+.detail .badge{justify-self:start;font:700 .72rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;padding:6px 9px;border-radius:4px;background:var(--cs);color:var(--c)}
+.arrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;font-family:var(--mono);font-size:.82rem}
+.arrow div{padding:10px;border-radius:6px;background:var(--bg);overflow-wrap:anywhere}
+.arrow span{color:var(--soft);font-family:var(--body)}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font:600 .72rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.detail dd{margin:4px 0 0}
+.counts{display:flex;flex-wrap:wrap;gap:18px;margin-top:6px;font-variant-numeric:tabular-nums}
+.counts div{display:grid}
+.counts b{font:800 1.9rem/1 var(--display);color:var(--c)}
+.counts span{font-size:.8rem;color:var(--soft)}
+
+/* architecture */
+.arch{display:grid;grid-template-columns:minmax(0,1fr) 80px minmax(0,1.2fr);gap:0;align-items:stretch;margin-top:8px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:10px;align-content:start;min-width:0}
+.box h3 small{display:block;font:500 .8rem var(--body);color:var(--soft);margin-top:3px}
+.flow{display:grid;place-items:center;color:var(--soft);font-size:.72rem;text-align:center;padding:0 6px}
+.flow svg{width:100%;height:40px}
+.flow line,.flow path{stroke:var(--accent);stroke-width:2;fill:none}
+.flow polygon{fill:var(--accent)}
+.tree{font-family:var(--mono);font-size:.8rem;line-height:1.7;white-space:pre;overflow-x:auto;background:var(--bg);padding:12px;border-radius:6px;margin:0}
+.tree em{color:var(--soft);font-style:normal}
+.tree b{color:var(--master);font-weight:500}
+.loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.step{border-top:3px solid var(--c,var(--accent));background:var(--paper);border-radius:0 0 8px 8px;padding:14px;display:grid;gap:6px;align-content:start;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.step .who{font:600 .7rem/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--c,var(--accent))}
+.step p{font-size:.9rem}
+.k-llm{--c:var(--log)} .k-gate{--c:var(--master)}
+
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+.tablewrap{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .72rem/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+tr:last-child td{border-bottom:0}
+td.pick{color:var(--master);font-weight:600;white-space:nowrap}
+td.now{color:var(--derived);font-weight:600;white-space:nowrap}
+td.no{color:var(--soft);white-space:nowrap}
+
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.split .box ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.93rem}
+
+ol.plan{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:12px}
+ol.plan li{counter-increment:s;display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px}
+ol.plan li::before{content:counter(s);font:800 1.5rem/1 var(--display);color:var(--accent)}
+ol.plan li p{color:var(--soft);font-size:.93rem;margin-top:4px}
+
+.status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.status .box h3{display:flex;gap:8px;align-items:center}
+.status .done h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--master)}
+.status .todo h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--derived)}
+.status ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.92rem}
+.src{font-size:.82rem;color:var(--soft);margin-top:14px}
+
+@media (max-width:860px){
+  .hero,.map,.split,.status{grid-template-columns:1fr}
+  .arch{grid-template-columns:1fr}
+  .flow{padding:6px 0}.flow svg{transform:rotate(90deg);width:40px}
+  .loop{grid-template-columns:1fr 1fr}
+  .detail{position:static}
+}
+@media (max-width:480px){.loop{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <p class="eyebrow">Continuity Bible · how the character record works</p>
+    <h1 style="margin-top:14px">One character, one record.</h1>
+    <p class="lede col">Every fact about how a character looks gets written down once, in one record, and every other file points to that record. This page shows what the industry calls that record, how a story uses Continuity Bible without changing it, and how to fold today's scattered character facts back into one place.</p>
+    <nav class="answers" aria-label="The three answers">
+      <a href="#terms"><b>1</b><span><strong>What it is called.</strong> Master data, golden record, authority file, aggregate root.</span></a>
+      <a href="#product"><b>2</b><span><strong>How a story uses the bible.</strong> An engine you install, a story repo you own, an AI that proposes, and a gate that decides.</span></a>
+      <a href="#scatter"><b>3</b><span><strong>What to do about the scatter.</strong> 19 homes become 1 master record, plus things built from it and logs that point to it.</span></a>
+    </nav>
+  </div>
+  <aside class="card" aria-label="An example character record">
+    <header><span>AUTHORITY RECORD</span><span>ida-north</span></header>
+    <dl>
+      <div class="sec">identity · who they are</div>
+      <dt>name</dt><dd>{{ida-north}} → "Ida"</dd>
+      <dt>pronouns</dt><dd>she / her · source CANON.md</dd>
+      <dt>born</dt><dd>1988-04-12 · age is worked out</dd>
+      <div class="sec">spine · how they look</div>
+      <dt>body</dt><dd>168 cm · 7.5 heads · Monk 8 warm</dd>
+      <dt>marks</dt><dd>fern tattoo, right forearm · scar, lower back</dd>
+      <dt>devices</dt><dd>manual wheelchair, teal · glasses</dd>
+      <dt>base figure</dt><dd>underwear, seated-neutral</dd>
+      <dt>wardrobe</dt><dd>work (signature)</dd>
+      <dt>reference</dt><dd>0 of 21 pictures approved</dd>
+    </dl>
+    <footer>Everything else (prompts, the one-line look, continuity cards) is built from this record or points back to it.</footer>
+  </aside>
+</header>
+
+<section id="terms">
+  <div class="head">
+    <p class="eyebrow">Answer 1</p>
+    <h2>What the industry calls it</h2>
+    <p class="col">Yes: it is the top-level structure, and it replaces the scattered fields. It is not a side file. Data management, libraries and software design each have a name for it. Each name below starts with the plain idea, then the term, then where it lives in Continuity Bible.</p>
+  </div>
+  <div class="terms">
+    <article class="t">
+      <h3>The one true copy<span>Master data management (MDM) · golden record</span></h3>
+      <p>Data about the things a business is built on (customers, products, here characters) is called master data. The single, trusted, complete copy of one thing is its golden record. Every other system reads from it and never keeps its own copy.</p>
+      <p class="here"><b>Here:</b> each entry in <code>character-registry.json</code> is the golden record for one character.</p>
+    </article>
+    <article class="t">
+      <h3>One approved name and form<span>Authority file · authority record</span></h3>
+      <p>Libraries keep one approved heading for each person, such as the Library of Congress Name Authority File. Each heading lists its variant spellings, so every catalogue entry links to the same person.</p>
+      <p class="here"><b>Here:</b> the registry schema calls itself the "authority file". <code>name</code>, <code>forms</code> and <code>aliases</code> are the heading and its variants, and <code>{{id}}</code> tokens are the links.</p>
+    </article>
+    <article class="t">
+      <h3>The thing that owns its parts<span>Aggregate root (domain-driven design)</span></h3>
+      <p>In software design, an aggregate is a cluster of data that changes together, with one entry point called the root. Nothing outside may hold a part of it directly. It goes through the root, by id.</p>
+      <p class="here"><b>Here:</b> the character is the root. Marks, devices, outfits and reference pictures belong to it. A continuity card refers to <code>ida-north</code> and outfit <code>work</code> by id. It never copies the jacket.</p>
+    </article>
+    <article class="t">
+      <h3>One shape everyone agrees on<span>Canonical data model · schema</span></h3>
+      <p>A canonical model is the one agreed shape that every tool reads and writes, so tools never translate between private formats.</p>
+      <p class="here"><b>Here:</b> <code>character-registry.v1.schema.json</code>, including <code>$defs.character_spine</code>. It is the contract for every story and every model.</p>
+    </article>
+    <article class="t">
+      <h3>Each fact in one place<span>Normalization · single source of truth (SSOT)</span></h3>
+      <p>Normalization means storing each fact once and pointing to it everywhere else. A fact stored twice will one day say two different things.</p>
+      <p class="here"><b>Here:</b> Ethos 15. The gate already fails <code>height</code> or <code>born</code> sitting beside a spine.</p>
+    </article>
+    <article class="t">
+      <h3>Built, never typed<span>Derived data · materialized view · build artifact</span></h3>
+      <p>Some data is made from other data by a program: a summary, an index, a prompt. It is rebuilt whenever its source changes, and a check fails if someone edits it by hand.</p>
+      <p class="here"><b>Here:</b> the one-line <code>forms.look</code>, the prompt for each picture, and the HTML look sheet.</p>
+    </article>
+    <article class="t">
+      <h3>What happened, in order<span>Transactional data · event log · append-only ledger</span></h3>
+      <p>Master data says who someone is. Transactional data records what happened to them over time. It points to the master record and never redefines it.</p>
+      <p class="here"><b>Here:</b> continuity cards (how they start each story day), the character state ledger, and the art log.</p>
+    </article>
+    <article class="t">
+      <h3>The full visual reference<span>Character bible · model pack · design lock</span></h3>
+      <p>Animation, games and VFX studios finish a character's turnaround, expression sheet, colour model and costume plot before production starts. After that the design is locked.</p>
+      <p class="here"><b>Here:</b> <code>spine</code>, and <code>spine.reference_pack</code> for the pictures.</p>
+    </article>
+  </div>
+</section>
+
+<section id="product">
+  <div class="head">
+    <p class="eyebrow">Answer 2</p>
+    <h2>How a story uses Continuity Bible without changing it</h2>
+    <p class="col">The common pattern is called the framework and project split, also called separating engine from content. The framework is installed at one pinned version and never edited. The user's story lives in its own repo, laid out the way the framework expects, and the framework's checks run there.</p>
+  </div>
+
+  <div class="arch">
+    <div class="box">
+      <h3>Continuity Bible<small>the framework · stays story-agnostic</small></h3>
+      <pre class="tree">continuity-bible/
+  <b>schemas</b>        <em># the canonical shapes</em>
+  <b>scripts</b>        <em># gates and builders (CLI)</em>
+  <b>skills</b>         <em># AI instructions that call the CLI</em>
+  <b>templates</b>      <em># a starter story repo</em>
+  docs           <em># one page per idea</em></pre>
+      <p class="term">Released with a version number. A breaking change gets a new major version and a migration script.</p>
+    </div>
+    <div class="flow" aria-hidden="true">
+      <svg viewBox="0 0 80 40"><line x1="4" y1="20" x2="66" y2="20"/><polygon points="66,13 78,20 66,27"/></svg>
+      <span>pinned version</span>
+    </div>
+    <div class="box">
+      <h3>Your story universe<small>the project · one repo per universe of stories</small></h3>
+      <pre class="tree">my-universe/
+  <b>character-registry.json</b>  <em># the golden records + project settings</em>
+  stories/
+    book-one/
+      scenes.json  shot-sheet.json  continuity-cards.json
+    film-short/ …
+  art/ida-north/reference/   <em># the reference pack pictures</em>
+  .continuity/ or node_modules/continuity-bible   <em># the pinned engine</em>
+  .github or .gitlab-ci.yml  <em># runs the gate on every change</em></pre>
+      <p class="term">The characters are shared across every story in the universe; <code>also_in</code> says which stories each one may appear in.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:36px">Deterministic, but flexible: the AI proposes, the gate decides</h3>
+  <p class="col" style="margin-top:8px">This is how the work stays repeatable while each user keeps their own way of working. Every change, however it was made, lands as a file. Only the gate decides whether that file is accepted.</p>
+  <div class="loop">
+    <div class="step"><span class="who">You</span><h3>Say what you want</h3><p>"Add a new character who uses a cane." Any chat tool, any model, any way you like to work.</p></div>
+    <div class="step k-llm"><span class="who">Skill · any AI model</span><h3>Draft the record</h3><p>The skill tells the model to fill the spine from your canon and cite the source. This step uses judgment.</p></div>
+    <div class="step k-gate"><span class="who">CLI gate · deterministic</span><h3>Check it</h3><p>The same input always gets the same answer. A missing view, a hidden tattoo or a self-graded picture fails by name, with the fix.</p></div>
+    <div class="step k-gate"><span class="who">CLI builder · deterministic</span><h3>Build from it</h3><p>Prompts, the look sheet and the one-line look are rebuilt from the record, never typed by hand.</p></div>
+  </div>
+
+  <div class="split" style="margin-top:24px">
+    <div class="box">
+      <h3>Fixed by the framework</h3>
+      <ul>
+        <li>The record's shape (the schema) and its allowed words.</li>
+        <li>The gates and their exit codes.</li>
+        <li>Names and pronouns written only as tokens.</li>
+        <li>The maker never grades its own work.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Yours to set, in your repo</h3>
+      <ul>
+        <li>Paths, story names, render surfaces (<code>surfaces</code>, <code>render_surfaces</code>).</li>
+        <li>How strict to be, and when (<code>spine_policy</code>, with a pending list).</li>
+        <li>Which image model, judge and chat tool you use.</li>
+        <li>Labels and the body map (<code>character-spine.config.json</code>).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin-top:36px">Ways to get the engine into a story repo</h3>
+  <div class="tablewrap" style="margin-top:12px">
+    <table>
+      <thead><tr><th>Pattern</th><th>Who does it this way</th><th>Fit for Continuity Bible</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><strong>Package plus a command-line tool</strong><br><span class="term">versioned dependency, CLI</span></td><td>ESLint shareable configs, dbt packages, Terraform modules</td><td>Install one pinned version, then run <code>npx continuity-bible check</code>. Upgrading means changing one version number. It ships with zero dependencies, so the no-new-packages rule still holds.</td><td class="pick">Recommended</td></tr>
+        <tr><td><strong>Copy-in with a lock file</strong><br><span class="term">vendoring, lockfile</span></td><td>Go vendor folders, shadcn/ui components</td><td>This is what exists today: 66 engine files are copied into <code>scripts/continuity-bible/</code>, each pinned by a sha256 fingerprint (HOW-TO-SYNC-A-PRODUCT-REPO). It works offline and can be audited, but it is heavy to upgrade.</td><td class="now">Current · keep as fallback</td></tr>
+        <tr><td><strong>Starter template</strong><br><span class="term">scaffolder, project generator</span></td><td><code>npm create vite</code>, cookiecutter</td><td>Creates the story repo layout above with one command: <code>npm create continuity-bible my-universe</code>. It pairs with the package and does not replace it.</td><td class="pick">Add alongside</td></tr>
+        <tr><td><strong>Git submodule</strong></td><td>Older C and C++ projects</td><td>Hard for non-engineers, and easy to leave in a broken state.</td><td class="no">Avoid</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="scatter">
+  <div class="head">
+    <p class="eyebrow">Answer 3</p>
+    <h2>Where character facts live today, and where each one goes</h2>
+    <p class="col">I counted 19 homes for character facts across Continuity Bible and relator-app. Sorting them by kind shows the fix. Master facts move into the one record. Built things are generated from it. Logs keep pointing at it. Copies are deleted. Click a row to see the move.</p>
+  </div>
+  <div class="legend" role="group" aria-label="Filter by kind">
+    <button class="chip" data-k="all" aria-pressed="true">All</button>
+    <button class="chip k-master" data-k="master" aria-pressed="false"><i></i>Master: moves into the record</button>
+    <button class="chip k-derived" data-k="derived" aria-pressed="false"><i></i>Derived: built from the record</button>
+    <button class="chip k-log" data-k="log" aria-pressed="false"><i></i>Log: stays, points to the record</button>
+    <button class="chip k-gone" data-k="gone" aria-pressed="false"><i></i>Copy: deleted</button>
+  </div>
+  <div class="counts" id="counts"></div>
+  <div class="map">
+    <div class="list" id="list" role="listbox" aria-label="Places where character facts live"></div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="plan">
+  <div class="head">
+    <p class="eyebrow">Recommendation</p>
+    <h2>Fold it into one record, in this order</h2>
+    <p class="col">Each step lands as its own merge request, and every step is mechanical and checked by the gate. A migration script does the moving, so nobody retypes a fact.</p>
+  </div>
+  <ol class="plan">
+    <li><div><h3>Version the record shape</h3><p>Registry shape version 2. The schema gets one <code>identity</code> block (name, forms, pronouns, kind, stories) and one <code>spine</code>. The old fields still work for one minor release, printing a warning that names their new home, and fail in 2.0.</p></div></li>
+    <li><div><h3>Write the migration script</h3><p><code>continuity-bible migrate --to 2</code>: moves each old field to its new home, never invents a value, writes <code>unknown</code> plus a todo where canon is silent, prints a diff, and is safe to run twice. Industry term: codemod.</p></div></li>
+    <li><div><h3>Generate the built things</h3><p><code>forms.look</code>, <code>forms.face</code>, the prompt tokens and the canon tags become build output, with a <code>--check</code> mode in CI that fails a hand edit, the same way the art manifest works today.</p></div></li>
+    <li><div><h3>Point the logs at ids</h3><p>Continuity cards name an outfit id instead of retyping it. The state ledger and the art log name the character id and the reference slot.</p></div></li>
+    <li><div><h3>Ship the engine as a package and a starter</h3><p>Zero-dependency package, one CLI, and a starter that lays out a story repo. Copy-in stays as the offline fallback.</p></div></li>
+    <li><div><h3>Migrate relator-app</h3><p>Pin bible 2.0, run the migration, put the 63 person entries on the pending list, then empty that list one character at a time, making each reference pack before any more panels.</p></div></li>
+  </ol>
+</section>
+
+<section id="status">
+  <div class="head">
+    <p class="eyebrow">Where this stands</p>
+    <h2>Done, and not yet</h2>
+  </div>
+  <div class="status">
+    <div class="box done"><h3>Done · merge request !91</h3>
+      <ul>
+        <li>The spine schema inside the registry schema, with <code>spine_policy</code> and the story <code>era</code>.</li>
+        <li>A gate that fails duplicate fields, a hidden mark, a device with no exception, an impossible era, and a self-graded or unfingerprinted picture.</li>
+        <li>The HTML look sheet, with a prompt for every missing picture.</li>
+        <li>The standards sourced in <code>research/</code>: 9 checked findings, <code>crs-01</code> to <code>crs-09</code>.</li>
+        <li>This page and ADR-015, on branch <code>claude/coa-1116-character-record</code>.</li>
+      </ul>
+    </div>
+    <div class="box todo"><h3>Not done · Linear COA-1116</h3>
+      <ul>
+        <li>B1: registry shape version 2 (<code>identity</code> block, <code>face_dna</code>, <code>by_age</code>).</li>
+        <li>B2: the migration script. B3: derived fields built, never typed.</li>
+        <li>B4: logs point at ids. B5: delete the copy schema.</li>
+        <li>B6: package, CLI and starter template.</li>
+        <li>C1 to C5: migrate relator-app and make each character's reference pack. No reference pictures exist yet.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">Canonical map: <code>docs/4-explanation/decisions/ADR-015-one-character-record.md</code>. Steps: Linear COA-1116. Counts: one-off reads of each repo's <code>character-registry.json</code> on 2026-11-29. Standards and their sources: <code>docs/3-reference/CHARACTER-SPINE-FIELDS.md</code>.</p>
+</section>
+</div>
+
+<script>
+const HOMES = [
+  {k:"master", f:"spine (new)", repo:"bible", to:"spine", what:"The full visual reference: body, marks, devices, base figure, outfits, reference pictures.", why:"This is the record the other homes fold into.", how:"Nothing to move. It is the destination."},
+  {k:"master", f:"name · full_name · forms (names) · aliases · pronouns", repo:"both", to:"identity", what:"Who the character is called, and how.", why:"These are authority-file facts, already in one place. They group under identity, so the record reads as identity plus spine.", how:"Moved under identity by the migration. Tokens do not change."},
+  {k:"master", f:"facial_dna", repo:"bible (3 entries + 9 in an example)", to:"spine.body.face_dna", what:"Five written face facts: bone structure, skin, eyes and brows, nose and mouth, hair.", why:"Face facts are body facts. Today they sit beside model_sheet.face and say the same things in other words.", how:"Becomes a structured face block inside the spine. Its own gate (unique faces per cast) keeps working."},
+  {k:"master", f:"model_sheet.face · skin · hair · body", repo:"relator (63 entries)", to:"spine.body.*.lines", what:"The visible one-line facts a judge checks.", why:"They are exactly the spine's lines. Keeping both means two lists to agree.", how:"Copied into the matching spine lines. Where a line says unknown, the todo carries over."},
+  {k:"master", f:"model_sheet.signature_items", repo:"relator", to:"spine.wardrobe (signature: true) / spine.devices", what:"Things they are always shown with: a watch, a comb.", why:"Clothing and jewellery are outfit layers. A medical or mobility item is a device.", how:"Sorted into wardrobe or devices. Each kept line becomes one entry."},
+  {k:"master", f:"model_sheet.never", repo:"relator", to:"spine.never", what:"What a picture must never show.", why:"Same list, same purpose.", how:"Moved as-is."},
+  {k:"master", f:"model_sheet.by_age", repo:"relator", to:"spine.by_age", what:"Lines true only for an age range.", why:"Age comes from identity.born, so age-bound lines belong next to it.", how:"Moved as-is (ADR-013 shape)."},
+  {k:"master", f:"born · ages", repo:"relator (4 / 8 entries)", to:"spine.identity.born", what:"Birth year and a table of ages by year.", why:"An age table is a second copy of the birth date that can drift.", how:"born moves. ages is deleted after the migration checks it agrees with born and prints any line that does not."},
+  {k:"master", f:"height", repo:"relator (5 entries)", to:"spine.body.height_cm · heads_tall", what:"Height in feet and centimetres, and head ratio.", why:"Already a spine field. The gate now fails both being present.", how:"Moved. The imperial form becomes derived display text."},
+  {k:"master", f:"image_generation_considerations", repo:"relator (5 entries)", to:"split: spine.body.build · spine.wardrobe · render_surfaces", what:"Scale anchors, camera defaults, body-type directions, hardware.", why:"It mixes three kinds of fact. Body type is a body fact. Hardware is an outfit. Camera rules belong to where the picture is used.", how:"Split by the migration. Lines it cannot place go to a todo for a person to file."},
+  {k:"master", f:"turnaround", repo:"schema only (0 entries)", to:"spine.reference_pack.turnarounds", what:"Paths to front, back and profile pictures.", why:"Superseded by six required views per layer, with status and fingerprint.", how:"Field removed in 2.0. No data to move."},
+  {k:"master", f:"wardrobe_and_props_registry.json", repo:"relator (side file, 4,137 lines)", to:"spine.wardrobe (people) · prop entries (things)", what:"Outfits and props for one story, in a separate file.", why:"This is the side file. Outfits are part of the character. Props are their own registry entries (kind: prop).", how:"Outfits move into each character's spine by id. Continuity cards then point at those ids."},
+  {k:"derived", f:"forms.look", repo:"relator (73 entries)", to:"built from spine", what:"One sentence of the character's look, for prompts.", why:"Hand-typed today, so it drifts from the facts. A sentence can be built from the record.", how:"A builder writes it. A --check run in CI fails a hand edit."},
+  {k:"derived", f:"forms.face", repo:"relator (10 entries)", to:"built from spine.body.face_dna", what:"One line of the face, used as {{id:face}}.", why:"The same five face facts, flattened.", how:"Built. The token keeps working."},
+  {k:"derived", f:"prompt_tokens · negative_tokens", repo:"bible examples", to:"built from spine (+ never)", what:"Prompt words and words to avoid.", why:"A prompt is output, not canon.", how:"Built by referencePrompt, which already exists for every view."},
+  {k:"derived", f:"canon_tags", repo:"relator (11 entries)", to:"built from spine lines marked fixed", what:"Image-readable tags the drift tool keeps.", why:"They restate spine facts (eye colour) in tag form.", how:"Built from spine lines. The anchor tool reads the built tags."},
+  {k:"log", f:"anchor", repo:"relator (7 entries)", to:"stays · points at a reference slot", what:"The picture picked after drift, with its statistics.", why:"It records a decision made at a point in time. Going forward the anchor is an approved reference picture, not a story panel.", how:"Kept as history. New anchors name a spine.reference_pack slot."},
+  {k:"log", f:"continuity cards · character state ledger · art log", repo:"both", to:"stay · refer by id", what:"How each character starts each story day, what changed, and which pictures were made.", why:"This is transactional data: what happened over time. It belongs outside the master record.", how:"Each file names the character id and outfit id and never retypes a look."},
+  {k:"gone", f:"schemas/model-sheet.schema.json", repo:"bible (standalone schema)", to:"deleted · $ref to the registry schema", what:"A second copy of the model sheet's shape.", why:"Two schemas for one shape will disagree.", how:"Deleted. Anything that used it points at $defs.character_spine."},
+];
+const LABEL = {master:"Master · moves into the record", derived:"Derived · built from the record", log:"Log · stays, points to the record", gone:"Copy · deleted"};
+let filter = "all", sel = 0;
+const list = document.getElementById("list"), detail = document.getElementById("detail"), counts = document.getElementById("counts");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function renderCounts(){
+  counts.innerHTML = ["master","derived","log","gone"].map(k => `<div class="k-${k}"><b>${HOMES.filter(h=>h.k===k).length}</b><span>${LABEL[k].split(" · ")[0].toLowerCase()}</span></div>`).join("") + `<div><b style="color:var(--ink)">1</b><span>record at the end</span></div>`;
+}
+function renderList(){
+  list.innerHTML = HOMES.map((h,i) => (filter==="all"||filter===h.k) ? `<button class="row k-${h.k}" role="option" aria-selected="${i===sel}" data-i="${i}"><i></i><code>${esc(h.f)}</code><small>${esc(h.repo)}</small></button>` : "").join("");
+}
+function renderDetail(){
+  const h = HOMES[sel];
+  detail.className = `detail k-${h.k}`;
+  detail.innerHTML = `<span class="badge">${LABEL[h.k]}</span>
+    <div class="arrow"><div>${esc(h.f)}</div><span>→</span><div>${esc(h.to)}</div></div>
+    <dl><div><dt>What it holds</dt><dd>${esc(h.what)}</dd></div>
+    <div><dt>Why it moves</dt><dd>${esc(h.why)}</dd></div>
+    <div><dt>What the migration does</dt><dd>${esc(h.how)}</dd></div>
+    <div><dt>Where it lives today</dt><dd>${esc(h.repo)}</dd></div></dl>`;
+}
+list.addEventListener("click", e => { const b = e.target.closest(".row"); if(!b) return; sel = +b.dataset.i; renderList(); renderDetail(); });
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+  filter = c.dataset.k;
+  document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x===c));
+  if (filter!=="all" && HOMES[sel].k!==filter) sel = HOMES.findIndex(h=>h.k===filter);
+  renderList(); renderDetail();
+}));
+renderCounts(); renderList(); renderDetail();
+</script>
