@@ -58,7 +58,9 @@ Obey [intrinsic anatomical laterality](../3-reference/INTRINSIC-VS-SCREEN-SPACE-
 
 ---
 
-## Step 4: Run the Jev 5-Point Quality Gate
+## Step 4: Run the Jev 5-Point Quality Gate (Maintainer / Legacy)
+
+This is a maintainer-only legacy JEV tool. It is separate from the supported provider-neutral relator image-check workflow. Product repos should use their pinned `image-check-contract.v1` evaluator and choose a provider or human review there.
 
 Do not let the tool grade its own work ([Second checker](../4-explanation/concepts/SECOND-CHECKER.md)). Run the check through Jev System One:
 

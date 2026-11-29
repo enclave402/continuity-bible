@@ -49,6 +49,7 @@
         "ai art style transfer",
         "stop cartoon ai lines"
       ],
+      "classification": "maintainer-only-legacy",
       "cli_command": "node scripts/jev-art-eval.mjs",
       "interactive_prompt": "Provide your 3 reference images: (1) Scene Lighting Anchor, (2) Character A Face, (3) Character B Face.",
       "engine_scripts": [

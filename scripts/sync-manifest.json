@@ -6,12 +6,19 @@
     "next": "Update this list whenever a framework tool is added."
   },
   "manifest_version": "1.0.0",
+  "bibleVersion": "1.0.0",
+  "bibleVersion_compatibility": {
+    "rule": "same-major",
+    "meaning": "A consumer pinned to major version N is compatible with all N.x.y versions. A different major version requires an explicit consumer migration.",
+    "helper": "scripts/gates/image-check-contract.mjs:isBibleVersionCompatible"
+  },
   "framework_surface": {
     "schemas": [
       "schemas/candidate.schema.json",
       "schemas/judge-rubric.schema.json",
       "schemas/model-sheet.schema.json",
-      "schemas/verification-receipt.schema.json"
+      "schemas/verification-receipt.schema.json",
+      "schemas/image-check-contract.v1.schema.json"
     ],
     "gates": [
       "scripts/gates/check-portrait-vision.mjs",
@@ -19,7 +26,8 @@
       "scripts/gates/judge-rubric.mjs",
       "scripts/gates/face-embed.mjs",
       "scripts/gates/check-scene-faces.mjs",
-      "scripts/gates/calibrate-thresholds.mjs"
+      "scripts/gates/calibrate-thresholds.mjs",
+      "scripts/gates/image-check-contract.mjs"
     ],
     "thresholds": [
       "scripts/gates/thresholds.v1.json",
@@ -37,7 +45,9 @@
       "test/fixtures/regression/bearded-desmond.json",
       "test/fixtures/regression/honey-toned-chloe.json",
       "test/fixtures/regression/hardcoded-story-title.json",
-      "test/fixtures/regression/hash-only-gate-verified.json"
+      "test/fixtures/regression/hash-only-gate-verified.json",
+      "test/image-check-contract.test.mjs",
+      "test/fixtures/image-check-contract/valid-records.json"
     ]
   },
   "files": [
@@ -45,12 +55,14 @@
     "schemas/judge-rubric.schema.json",
     "schemas/model-sheet.schema.json",
     "schemas/verification-receipt.schema.json",
+    "schemas/image-check-contract.v1.schema.json",
     "scripts/gates/check-portrait-vision.mjs",
     "scripts/gates/face-scope.mjs",
     "scripts/gates/judge-rubric.mjs",
     "scripts/gates/face-embed.mjs",
     "scripts/gates/check-scene-faces.mjs",
     "scripts/gates/calibrate-thresholds.mjs",
+    "scripts/gates/image-check-contract.mjs",
     "scripts/gates/thresholds.v1.json",
     "docs/3-reference/FACE-EMBEDDING-CONTRACT.md",
     "scripts/receipts/mint-receipt.mjs",
@@ -63,6 +75,8 @@
     "test/fixtures/regression/bearded-desmond.json",
     "test/fixtures/regression/honey-toned-chloe.json",
     "test/fixtures/regression/hardcoded-story-title.json",
-    "test/fixtures/regression/hash-only-gate-verified.json"
+    "test/fixtures/regression/hash-only-gate-verified.json",
+    "test/image-check-contract.test.mjs",
+    "test/fixtures/image-check-contract/valid-records.json"
   ]
 }

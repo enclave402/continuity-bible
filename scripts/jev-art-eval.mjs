@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 
 /**
- * What this is: A tool to run the five visual quality questions through Jev System One.
+ * MAINTAINER-ONLY LEGACY JEV TOOL.
+ * This tool is separate from the supported provider-neutral relator image-check workflow.
+ * Keep for maintainer compatibility; new consumer workflows should use image-check-contract.v1.
+ */
+/**
+ * What this is: A maintainer-only legacy tool to run five visual quality questions through Jev System One.
  * Why it exists: A picture maker cannot grade its own work. Jev acts as an outside judge.
  * How to use it: Run node scripts/jev-art-eval.mjs with a picture path or pass --dry-run.
  * Next step: Read the reference rules in docs/3-reference/MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md.
@@ -109,6 +114,7 @@ export function buildJevAskPayload(imagePath, observation = "") {
 // CLI execution
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
   const args = process.argv.slice(2);
+  console.warn("MAINTAINER-ONLY LEGACY JEV TOOL — separate from the supported provider-neutral relator image-check workflow.");
 
   if (args.includes("--help") || args.includes("-h")) {
     console.log("Usage: node scripts/jev-art-eval.mjs [--dry-run] [--panel <path>] [--observation <text>] [--live] [--json]");

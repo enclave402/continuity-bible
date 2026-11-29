@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-349 parts. 300 explain themselves. The rest are in the baseline and get their header when next changed.
+353 parts. 304 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -181,6 +181,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [schemas/design-canon.v1.schema.json](../../schemas/design-canon.v1.schema.json) | The shape of a design canon, one entry for each design rule of a site. |
 | [schemas/diegetic-chronology.v1.schema.json](../../schemas/diegetic-chronology.v1.schema.json) | the chronology rule book for story time and order. |
 | [schemas/human-audio-review.v1.schema.json](../../schemas/human-audio-review.v1.schema.json) | A form for a sound review. |
+| [schemas/image-check-contract.v1.schema.json](../../schemas/image-check-contract.v1.schema.json) | Shared shapes for image checks. |
 | [schemas/judge-rubric.schema.json](../../schemas/judge-rubric.schema.json) | the judge rubric schema for single questions. |
 | [schemas/model-sheet.schema.json](../../schemas/model-sheet.schema.json) | The character model sheet shape. |
 | [schemas/narrative-semantic-contract.v1.schema.json](../../schemas/narrative-semantic-contract.v1.schema.json) | The narrative semantic contract schema for story scenes. |
@@ -253,6 +254,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/gates/face-embed.mjs](../../scripts/gates/face-embed.mjs) | Runs the face-embedding tool the settings name, and matches faces to characters. |
 | [scripts/gates/face-locate.mjs](../../scripts/gates/face-locate.mjs) | Finds the face box by running the detector the settings name. |
 | [scripts/gates/face-scope.mjs](../../scripts/gates/face-scope.mjs) | the face-scope gate that picks cast members for face checks. |
+| [scripts/gates/image-check-contract.mjs](../../scripts/gates/image-check-contract.mjs) | Shared shapes for image checks. |
 | [scripts/gates/integrity-rules.json](../../scripts/gates/integrity-rules.json) | What this is: the rules file for picture receipt checks. |
 | [scripts/gates/integrity.mjs](../../scripts/gates/integrity.mjs) | The integrity rules checks for a picture receipt. |
 | [scripts/gates/judge-rubric.mjs](../../scripts/gates/judge-rubric.mjs) | a judge tool that builds single questions and grades their answers. |
@@ -270,7 +272,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/guard-publish-target.mjs](../../scripts/guard-publish-target.mjs) | the check git runs before a push to GitHub. It reads the remote name and the refs being pushed. |
 | [scripts/inspector-port.mjs](../../scripts/inspector-port.mjs) | the Inspector port. One small contract for "look at a picture and answer a question". |
 | [scripts/install-git-hooks.sh](../../scripts/install-git-hooks.sh) | the installer that points git at the hooks kept in scripts/git-hooks. |
-| [scripts/jev-art-eval.mjs](../../scripts/jev-art-eval.mjs) | A tool to run the five visual quality questions through Jev System One. |
+| [scripts/jev-art-eval.mjs](../../scripts/jev-art-eval.mjs) | A maintainer-only legacy tool to run five visual quality questions through Jev System One. |
 | [scripts/jev-narrative-linter.mjs](../../scripts/jev-narrative-linter.mjs) | the Jev narrative linter, a fast tool that checks story text and lines against customer mindsets and reading grade. |
 | [scripts/jev-system-one.v1.schema.json](../../scripts/jev-system-one.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/lessons-feed.mjs](../../scripts/lessons-feed.mjs) | A script that collects lessons from git commit messages and writes docs/LESSONS.md. |
@@ -357,6 +359,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/film-sketches.test.mjs](../../test/film-sketches.test.mjs) | the proof that every film word in the glossary has one sketch, that each sketch is safe, plain SVG, and that the lens, easing and distortion math behind the drawings is right. |
 | [test/film-terms.test.mjs](../../test/film-terms.test.mjs) | tests that every film field explains itself: in the schema, in the guided questions and in each error. |
 | [test/film-timing-match.test.mjs](../../test/film-timing-match.test.mjs) | the proof that the reference timing for the time, editing and scale dry run is sound, that the scorer catches each kind of miss, and that the saved runs score the way the record page says. |
+| [test/fixtures/image-check-contract/valid-records.json](../../test/fixtures/image-check-contract/valid-records.json) | Valid records for the image check contract. |
 | [test/fixtures/regression/bearded-desmond.json](../../test/fixtures/regression/bearded-desmond.json) | A test receipt for bearded Desmond. |
 | [test/fixtures/regression/hardcoded-story-title.json](../../test/fixtures/regression/hardcoded-story-title.json) | A test file with a hardcoded story title. |
 | [test/fixtures/regression/hash-only-gate-verified.json](../../test/fixtures/regression/hash-only-gate-verified.json) | A test receipt with hash checks only. |
@@ -366,6 +369,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/fixtures/vision/thresholds.test.json](../../test/fixtures/vision/thresholds.test.json) | The vision gate thresholds data file. |
 | [test/gate.test.mjs](../../test/gate.test.mjs) | tests for the gate script that guards narrative tokens and schemas. |
 | [test/guard-engine-boundary.test.mjs](../../test/guard-engine-boundary.test.mjs) | tests for the boundary check. Each case uses a tiny git repo. |
+| [test/image-check-contract.test.mjs](../../test/image-check-contract.test.mjs) | Tests for the image check rules. |
 | [test/invariants.test.mjs](../../test/invariants.test.mjs) | tests for the story invariants gate and semantic contract validator. |
 | [test/jev-narrative-linter.test.mjs](../../test/jev-narrative-linter.test.mjs) | *no header yet (in the baseline)* |
 | [test/judge-rubric.test.mjs](../../test/judge-rubric.test.mjs) | tests for the judge rubric and foreign item questions builder. |

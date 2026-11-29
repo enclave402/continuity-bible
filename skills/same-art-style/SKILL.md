@@ -4,12 +4,14 @@ description: "Matches and locks visual art style across disparate AI image gener
 ---
 
 # same-art-style
-# ROLE: cross-model visual style emulator and materiality lock
+# ROLE: Maintainer-only legacy cross-model visual style emulator and materiality lock
 # READS LIKE: select the 3 reference slots, purge banned tokens, run the Jev 5-point gate
 # COMPANION: character-consistency (for face identity), scene-continuity (for props)
 # DO NOT: never use words like 'comic book', 'graphic novel', or 'ink line art' in prompts
 
-# Same Art Style: Match and Lock Visual Style Across Models
+# Same Art Style: Maintainer / Legacy Tool
+
+This skill documents a maintainer-only legacy JEV workflow. It is separate from the supported provider-neutral relator image-check workflow. New consumer workflows should use the pinned image-check contract and select a checker or human review there.
 
 **What this is:** The skill to match and lock a visual art look across different picture tools.
 
@@ -17,7 +19,7 @@ description: "Matches and locks visual art style across disparate AI image gener
 
 **How to use it:** Feed three anchor pictures, drop cartoon words, name real cloth, and pull characters close.
 
-**Next step:** Run the five-point quality check on your new picture.
+**Next step:** Maintainers may run the five-point legacy quality check; product users should follow their repo's provider-neutral image-check flow.
 
 ---
 
@@ -45,7 +47,7 @@ To prevent the awkward 6-foot social standoff bias, prompt directives must enfor
 
 ---
 
-## 4. Jev System One 5-Point Quality Gate
+## 4. Maintainer / Legacy — Jev System One 5-Point Quality Gate
 
 Run the objective judge:
 
