@@ -10,7 +10,7 @@ canonical: true
 what: Each character's registry entry becomes the one record for that character. Every other home of a character fact moves in, is built from it, or points to it by id.
 why: Character facts live in 19 places across this repo and one product repo, so two copies can disagree and no tool knows which one is right.
 how: Read the map below. Each row says where a fact lives now, its kind, and where it goes. The steps are in Linear COA-1116.
-next: Do step B1 in COA-1116, registry shape version 2, then write the migration script.
+next: Use `node scripts/migrate-character-registry.mjs --input old.json --output new.json`, review each TODO and pending entry, then fill the canon gaps before B3.
 ---
 
 # ADR-015: one character record
@@ -61,7 +61,7 @@ ADR-014 added the spine. Until the old homes move into it, the spine is one more
 
 ## Consequences
 
-- A migration script (a codemod) moves every master field. It never invents a value, and it writes `unknown` plus a todo where canon is silent.
+- The B1/B2 migration command moves the identity block and the old birth, height and [turnaround](../concepts/CHARACTER-CARD.md) fields. It never invents a value. Fields not yet covered stay in a named `legacy` quarantine with a destination and a TODO; entries without a spine go on `spine_policy.pending`.
 - Version-1 fields warn for one minor release and fail in 2.0 (semantic versioning).
 - relator-app migrates after it pins 2.0. Its 63 person entries start on `spine_policy.pending` and leave that list one character at a time, each with an approved reference pack.
 

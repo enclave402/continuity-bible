@@ -51,6 +51,7 @@ It stays private until the owner opens it (Owner, 2026-11-02: "I'm not ready to 
 - [Track props and wardrobe](2-how-to/HOW-TO-TRACK-PROPS-AND-WARDROBE.md). Build the prop index. Then check it. Write layered outfits. Write a four-view turnaround. Keep a companion. Give it a collar-tag token.
 - [Lock each lead's signature wardrobe](2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md). Rule SIG-LOCK-001 has two parts. Card data and a check. No character wears a signature item. That item belongs to another lead. Leads never overlap. Live violations are tracked to a task. One engine is shared across repos.
 - [Keep a product repo in sync with the bible](2-how-to/HOW-TO-SYNC-A-PRODUCT-REPO.md). One manifest pins a bible commit. It pins a sha256 per copied file. CI fails on a copy. Someone edited it in place. A changed schema moves the pin. A migration goes with it.
+- [Migrate a character registry to version 2](2-how-to/HOW-TO-MIGRATE-REGISTRY-V2.md). Move identity facts into one block, keep unfinished visual work visible, and write a new file only after the dry-run report is clear.
 
 ## 3. Look up (`3-reference/`)
 

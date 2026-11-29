@@ -345,7 +345,7 @@ ol.plan li p{color:var(--soft);font-size:.93rem;margin-top:4px}
   </div>
   <ol class="plan">
     <li><div><h3>Version the record shape</h3><p>Registry shape version 2. The schema gets one <code>identity</code> block (name, forms, pronouns, kind, stories) and one <code>spine</code>. The old fields still work for one minor release, printing a warning that names their new home, and fail in 2.0.</p></div></li>
-    <li><div><h3>Write the migration script</h3><p><code>continuity-bible migrate --to 2</code>: moves each old field to its new home, never invents a value, writes <code>unknown</code> plus a todo where canon is silent, prints a diff, and is safe to run twice. Industry term: codemod.</p></div></li>
+    <li><div><h3>Write the migration script</h3><p><code>npm run migrate -- --to 2</code>: moves the identity block and the old birth, height and turnaround fields, never invents a value, keeps unfinished fields in a named <code>legacy</code> quarantine with TODOs, prints a report, and is safe to run twice. Industry term: codemod.</p></div></li>
     <li><div><h3>Generate the built things</h3><p><code>forms.look</code>, <code>forms.face</code>, the prompt tokens and the canon tags become build output, with a <code>--check</code> mode in CI that fails a hand edit, the same way the art manifest works today.</p></div></li>
     <li><div><h3>Point the logs at ids</h3><p>Continuity cards name an outfit id instead of retyping it. The state ledger and the art log name the character id and the reference slot.</p></div></li>
     <li><div><h3>Ship the engine as a package and a starter</h3><p>Zero-dependency package, one CLI, and a starter that lays out a story repo. Copy-in stays as the offline fallback.</p></div></li>
@@ -365,13 +365,13 @@ ol.plan li p{color:var(--soft);font-size:.93rem;margin-top:4px}
         <li>A gate that fails duplicate fields, a hidden mark, a device with no exception, an impossible era, and a self-graded or unfingerprinted picture.</li>
         <li>The HTML look sheet, with a prompt for every missing picture.</li>
         <li>The standards sourced in <code>research/</code>: 9 checked findings, <code>crs-01</code> to <code>crs-09</code>.</li>
-        <li>This page and ADR-015, on branch <code>claude/coa-1116-character-record</code>.</li>
+        <li>This page and ADR-015 are the canonical explainer and decision record for COA-1116.</li>
+        <li>B1/B2: the version 2 schema, dry-run migration command, TODO/pending report, and repeat-run proof.</li>
       </ul>
     </div>
     <div class="box todo"><h3>Not done · Linear COA-1116</h3>
       <ul>
-        <li>B1: registry shape version 2 (<code>identity</code> block, <code>face_dna</code>, <code>by_age</code>).</li>
-        <li>B2: the migration script. B3: derived fields built, never typed.</li>
+        <li>B3: derived fields built, never typed.</li>
         <li>B4: logs point at ids. B5: delete the copy schema.</li>
         <li>B6: package, CLI and starter template.</li>
         <li>C1 to C5: migrate relator-app and make each character's reference pack. No reference pictures exist yet.</li>

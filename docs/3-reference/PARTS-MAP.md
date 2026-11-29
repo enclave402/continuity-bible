@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-361 parts. 312 explain themselves. The rest are in the baseline and get their header when next changed.
+365 parts. 316 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -61,6 +61,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/2-how-to/HOW-TO-INGEST-RESEARCH.md](../2-how-to/HOW-TO-INGEST-RESEARCH.md) | The steps that turn a document you were handed into a card, a pack and checked findings. |
 | [docs/2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md](../2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md) | How to keep each character's clothes, props and marks the same from one picture to the next, with cards and a shot sheet. |
 | [docs/2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md](../2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md) | A guide to locking each lead's signature wardrobe so other characters stop wearing it. |
+| [docs/2-how-to/HOW-TO-MIGRATE-REGISTRY-V2.md](../2-how-to/HOW-TO-MIGRATE-REGISTRY-V2.md) | Safe way to move a version 1 registry to version 2. |
 | [docs/2-how-to/HOW-TO-PLAN-A-DIORAMA-FILM.md](../2-how-to/HOW-TO-PLAN-A-DIORAMA-FILM.md) | the method for a tilt-shift doll film. Real places are built as miniatures, with doll figures and no spoken voice. It uses the film fields of the [shot sheet](../3-reference/CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md). The worked example is `examples/film/origin-film/`, a film of 88.5 seconds in fifteen cuts. |
 | [docs/2-how-to/HOW-TO-PLAN-A-SHORT-FILM.md](../2-how-to/HOW-TO-PLAN-A-SHORT-FILM.md) | How to plan a short film or an animatic in the shot sheet, so the gate checks the camera, the clock and the words on screen. |
 | [docs/2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md](../2-how-to/HOW-TO-REORDER-AND-RETIRE-SPREADS.md) | A guide to moving, reordering and retiring spreads without losing words or pictures. |
@@ -205,6 +206,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/build-story-audit.mjs](../../scripts/build-story-audit.mjs) | the tool that builds the story audit review console HTML page. |
 | [scripts/build.mjs](../../scripts/build.mjs) | *no header yet (in the baseline)* |
 | [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | the shape of the character registry, the one file that holds every name. |
+| [scripts/character-registry.v2.schema.json](../../scripts/character-registry.v2.schema.json) | the version 2 registry shape. |
 | [scripts/character-sheet.mjs](../../scripts/character-sheet.mjs) | the command that builds one character's HTML look sheet from the spine in the character registry. |
 | [scripts/character-spine.config.json](../../scripts/character-spine.config.json) | Settings for the character spine: the plain labels on the look sheet, which body parts each base layer hides, and where each body part sits on the body map. |
 | [scripts/character-spine.mjs](../../scripts/character-spine.mjs) | the character spine tools. They check a character's full reference, list what is still missing, write the prompt for each reference picture, and build the HTML look sheet. |
@@ -283,6 +285,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/jev-system-one.v1.schema.json](../../scripts/jev-system-one.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/lessons-feed.mjs](../../scripts/lessons-feed.mjs) | A script that collects lessons from git commit messages and writes docs/LESSONS.md. |
 | [scripts/lib.mjs](../../scripts/lib.mjs) | Shared helper functions for file paths, reading files, and git status. |
+| [scripts/migrate-character-registry.mjs](../../scripts/migrate-character-registry.mjs) | a tool to move a version 1 registry to version 2. |
 | [scripts/model-sheet.config.json](../../scripts/model-sheet.config.json) | Configuration for the model sheet check including forbidden mood words. |
 | [scripts/mutate.mjs](../../scripts/mutate.mjs) | the gate that makes every change (a mutate) to a story: its scenes, its reading orders and its parked art. |
 | [scripts/names.mjs](../../scripts/names.mjs) | the code that turns name tokens like {{sam-hayes}} into the names in the registry. |
@@ -342,6 +345,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/balloons.test.mjs](../../test/balloons.test.mjs) | the proof that the balloon rule page cites real findings, and that the reference check fails each broken case by name. |
 | [test/character-art-log.test.mjs](../../test/character-art-log.test.mjs) | tests for the character art log schema and its sample log. |
 | [test/character-record-page.test.mjs](../../test/character-record-page.test.mjs) | a test that the character record explainer page and ADR-015 show the same map. |
+| [test/character-registry-migration.test.mjs](../../test/character-registry-migration.test.mjs) | proof for the version 1 to version 2 character registry migration. |
 | [test/character-spine.test.mjs](../../test/character-spine.test.mjs) | tests for the character spine and its look sheet. |
 | [test/character-state.test.mjs](../../test/character-state.test.mjs) | tests for the character state and knowledge ledger gate. |
 | [test/check-panel-spec.test.mjs](../../test/check-panel-spec.test.mjs) | the tests for the panel spec check (scripts/check-panel-spec.mjs). |

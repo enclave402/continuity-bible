@@ -24,6 +24,7 @@
     "anchor": "node scripts/anchor.mjs",
     "tag": "node scripts/tag.mjs",
     "new-character": "node scripts/new-character.mjs",
+    "migrate": "node scripts/migrate-character-registry.mjs",
     "sheet:character": "node scripts/character-sheet.mjs",
     "story": "node scripts/story.mjs",
     "variants": "node scripts/story-variants.mjs",
