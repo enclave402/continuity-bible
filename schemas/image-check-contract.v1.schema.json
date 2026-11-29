@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://continuitybible.org/schemas/image-check-contract.v1.schema.json",
+  "title": "Image check contract, version 1",
+  "description": "What this is: Shared shapes for image checks. Why it exists: One shape keeps each tool in sync. How to use it: Check each record by its name. Next step: Run the contract tests.",
+  "$defs": {
+    "Rule": { "type": "object", "required": ["id", "trait", "expected", "severity"], "additionalProperties": false, "properties": {
+      "id": { "type": "string", "minLength": 1, "description": "Short name for this rule." }, "trait": { "type": "string", "minLength": 1, "description": "The trait to check." },
+      "expected": { "type": "string", "minLength": 1, "description": "What the picture should show." }, "severity": { "enum": ["hard", "soft"], "description": "How much this rule matters." }
+    } },
+    "Provenance": { "type": "object", "required": ["candidate_hash", "reference_hash", "rules_hash", "bible_version", "provider", "checked_at"], "additionalProperties": false, "properties": {
+      "candidate_hash": { "$ref": "#/$defs/Hash", "description": "Hash of the image being checked." }, "reference_hash": { "$ref": "#/$defs/Hash", "description": "Hash of the reference images." },
+      "rules_hash": { "$ref": "#/$defs/Hash", "description": "Hash of the rules used." }, "bible_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$", "description": "Version of this Bible contract." },
+      "provider": { "type": "string", "minLength": 1, "description": "Name of the checker or person." }, "checked_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[^ ]+Z$", "description": "Time of this check in UTC." }
+    } },
+    "Hash": { "type": "string", "pattern": "^[a-f0-9]{64}$", "description": "A SHA-256 hash in lower case." },
+    "CheckRequest": { "type": "object", "required": ["asset_id", "candidate_path", "reference_paths", "rules", "bible_version"], "additionalProperties": false, "properties": {
+      "asset_id": { "type": "string", "minLength": 1, "description": "Unique name for this image." }, "candidate_path": { "type": "string", "minLength": 1, "description": "Path to the image being checked." },
+      "reference_paths": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Paths to the images used for comparison." },
+      "rules": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Rule" }, "description": "The rules this check must answer." },
+      "bible_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$", "description": "Version of the pinned Bible contract." }
+    } },
+    "Finding": { "type": "object", "required": ["rule_id", "passed", "note"], "additionalProperties": false, "properties": {
+      "rule_id": { "type": "string", "minLength": 1, "description": "Name of the rule answered." }, "passed": { "type": "boolean", "description": "Whether the rule passed." }, "note": { "type": "string", "description": "Short reason for the result." }
+    } },
+    "CheckVerdict": { "type": "object", "required": ["status", "findings", "confidence", "provenance"], "additionalProperties": false, "properties": {
+      "status": { "enum": ["pass", "fail", "needs_human"], "description": "Overall result of the check." }, "findings": { "type": "array", "items": { "$ref": "#/$defs/Finding" }, "description": "One result for each rule." },
+      "confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "Confidence from zero to one." }, "provenance": { "$ref": "#/$defs/Provenance", "description": "Hashes and tool details for this check." }
+    } },
+    "HumanDecision": { "type": "object", "required": ["asset_id", "action", "note", "reviewer", "decided_at", "provenance"], "additionalProperties": false, "properties": {
+      "asset_id": { "type": "string", "minLength": 1, "description": "Name of the image that was reviewed." }, "action": { "enum": ["approve", "reject", "mark_for_bible_update"], "description": "The reviewer's choice." },
+      "note": { "type": "string", "description": "Why the reviewer chose this action." }, "reviewer": { "type": "string", "minLength": 1, "description": "Name of the reviewer." },
+      "decided_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[^ ]+Z$", "description": "Time of the choice in UTC." }, "provenance": { "$ref": "#/$defs/Provenance", "description": "Hashes that bind this choice to the reviewed files and rules." }
+    } }
+  }
+}

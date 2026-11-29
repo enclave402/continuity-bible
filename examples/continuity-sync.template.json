@@ -13,6 +13,7 @@
     "commit": "",
     "track": "origin/main"
   },
+  "bibleVersion": "1.0.0",
   "files": [
     {
       "source": "scripts/sync-continuity-ssot.mjs",
@@ -23,6 +24,26 @@
       "source": "scripts/sync-continuity-ssot.config.json",
       "target": "scripts/continuity-bible/sync-continuity-ssot.config.json",
       "kind": "check"
+    },
+    {
+      "source": "schemas/image-check-contract.v1.schema.json",
+      "target": "scripts/continuity-bible/image-check-contract.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/gates/image-check-contract.mjs",
+      "target": "scripts/continuity-bible/image-check-contract.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "test/fixtures/image-check-contract/valid-records.json",
+      "target": "scripts/continuity-bible/image-check-contract.fixture.json",
+      "kind": "doc"
+    },
+    {
+      "source": "scripts/sync-manifest.json",
+      "target": "scripts/continuity-bible/sync-manifest.json",
+      "kind": "doc"
     },
     {
       "source": "scripts/names.mjs",

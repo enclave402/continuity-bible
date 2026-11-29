@@ -1,0 +1,49 @@
+{
+  "_about": {
+    "what": "Valid records for the image check contract.",
+    "why": "Tests need one known good example.",
+    "how": "Load this file in the contract tests.",
+    "next": "Keep the examples in step with the rules."
+  },
+  "request": {
+    "asset_id": "scene-01-panel-01",
+    "candidate_path": "art/scene-01-panel-01.png",
+    "reference_paths": ["references/character-front.png"],
+    "rules": [
+      { "id": "face-shape", "trait": "face shape", "expected": "matches the character reference", "severity": "hard" },
+      { "id": "fabric-texture", "trait": "fabric texture", "expected": "visible woven texture", "severity": "soft" }
+    ],
+    "bible_version": "1.0.0"
+  },
+  "verdict": {
+    "status": "pass",
+    "findings": [
+      { "rule_id": "face-shape", "passed": true, "note": "Matches reference." },
+      { "rule_id": "fabric-texture", "passed": true, "note": "Woven texture is visible." }
+    ],
+    "confidence": 0.94,
+    "provenance": {
+      "candidate_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "reference_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "rules_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bible_version": "1.0.0",
+      "provider": "human",
+      "checked_at": "2026-11-28T12:00:00Z"
+    }
+  },
+  "decision": {
+    "asset_id": "scene-01-panel-01",
+    "action": "approve",
+    "note": "Reviewed against the pinned references.",
+    "reviewer": "reviewer-01",
+    "decided_at": "2026-11-28T12:05:00Z",
+    "provenance": {
+      "candidate_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "reference_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "rules_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bible_version": "1.0.0",
+      "provider": "human",
+      "checked_at": "2026-11-28T12:00:00Z"
+    }
+  }
+}

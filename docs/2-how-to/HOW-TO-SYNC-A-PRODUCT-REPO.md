@@ -38,6 +38,7 @@ To pull only some files, put a manifest anywhere in your repo, for example `scri
 {
   "_about": "What this is, why it exists, how to use it, next step.",
   "bible": { "commit": "", "track": "origin/main" },
+  "bibleVersion": "1.0.0",
   "files": [
     { "source": "scripts/check-signature-lock.mjs", "target": "scripts/check-signature-lock.mjs", "kind": "check" },
     { "source": "scripts/sync-continuity-ssot.mjs", "target": "scripts/sync-continuity-ssot.mjs", "kind": "check" },
@@ -50,6 +51,8 @@ To pull only some files, put a manifest anywhere in your repo, for example `scri
 - `source` is the path in the bible; `target` is the path in your repo.
 - `kind` is `schema`, `check` or `doc`. Schemas get stricter rules (step 4).
 - `track` is the bible branch you compare against when the bible is on your machine.
+- `bibleVersion` pins the shared contract version independently of the git commit and `manifest_version`. The sync check compares file hashes; consumers must also call the Bible's `checkBibleCompatibility(pinnedVersion)` helper at runtime before accepting a contract. The current rule is same-major compatibility: `1.x.y` pins accept other `1.x.y` versions; a major change requires migration.
+- For the provider-neutral image-check contract, vendor `schemas/image-check-contract.v1.schema.json`, `scripts/gates/image-check-contract.mjs`, and `scripts/sync-manifest.json` (the template includes all three). Import `checkBibleCompatibility` and run `checkBibleCompatibility(syncManifest.bibleVersion)` before validating requests or verdicts. The helper compares the consumer's pinned version with the vendored manifest's canonical `bibleVersion`. The evaluator also exports `validateCheckRequest`, `validateCheckVerdict`, and `validateHumanDecision`.
 - `scripts/sync-continuity-ssot.config.json` holds the check's limits. List it next to the script, in the same folder. The check stops and names the fix if it is missing.
 
 ## 2. Pull and pin
