@@ -91,6 +91,21 @@
       "kind": "check"
     },
     {
+      "source": "scripts/character-spine.mjs",
+      "target": "scripts/continuity-bible/character-spine.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/character-spine.config.json",
+      "target": "scripts/continuity-bible/character-spine.config.json",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/character-sheet.mjs",
+      "target": "scripts/continuity-bible/character-sheet.mjs",
+      "kind": "check"
+    },
+    {
       "source": "scripts/model-sheet.config.json",
       "target": "scripts/continuity-bible/model-sheet.config.json",
       "kind": "check"

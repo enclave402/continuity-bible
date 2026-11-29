@@ -59,6 +59,7 @@ It stays private until the owner opens it (Owner, 2026-11-02: "I'm not ready to 
 - [Model transfer standard](3-reference/MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md). The 3-slot reference architecture. The materiality vocabulary lock. The spatial magnet law. The [model-agnostic art style](4-explanation/concepts/MODEL-AGNOSTIC-ART-STYLE.md) [quality gate](4-explanation/concepts/GATE.md).
 - [Art run ledger and prompt audit](3-reference/ART-RUN-LEDGER-AND-PROMPT-AUDIT-SSOT.md). The field list. The status steps from pending to wired. The rules the check enforces.
 - [Registry fields](3-reference/REGISTRY-FIELDS.md). Every key of `character-registry.json`. Also what the gate does with it.
+- [Character spine fields](3-reference/CHARACTER-SPINE-FIELDS.md). The full reference for one character: body, marks, devices, base figure, outfits and every angle.
 - [Vision calibration](3-reference/VISION-CALIBRATION-SSOT.md). How the gate finds a face, where it measures, and how every limit is computed from real pictures instead of guessed.
 - [Picture check layers](3-reference/ON-MODEL-CHECK-LAYERS.md). This is the generic [on-model check](4-explanation/concepts/ON-MODEL-CHECK.md). It runs on a new picture. It works layer by layer. The judge role is described. So is its adapter interface. The calibration method.
 - [Cross-modal semantic concordance](3-reference/CROSS-MODAL-SEMANTIC-CONCORDANCE.md). This is the standard. It keeps story prose and art in agreement. It enforces the 100-word density ceiling.
@@ -110,6 +111,7 @@ It stays private until the owner opens it (Owner, 2026-11-02: "I'm not ready to 
   - [ADR-011 No story can turn a rule off; an old gap is dated, counted and can only shrink](4-explanation/decisions/ADR-011-no-off-switch-for-rules.md).
   - [ADR-012 A voice card on the character entry](4-explanation/decisions/ADR-012-voice-card.md).
   - [ADR-013 Card lines that know age](4-explanation/decisions/ADR-013-card-lines-that-know-age.md).
+  - [ADR-014 The character spine](4-explanation/decisions/ADR-014-character-spine.md).
 
 ## Not here
 

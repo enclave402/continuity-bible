@@ -21,6 +21,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadNames, TOKEN, atomicLabels, labelRegExp, parseJson, PRONOUN_SLOTS } from "./names.mjs";
 import { explainSchemaProblem, lightingClash, shotWarnings, withPresets } from "./film-terms.mjs";
+import { checkSpine } from "./character-spine.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const SCHEMA_PATH = path.join(HERE, "character-registry.v1.schema.json");
@@ -1418,6 +1419,10 @@ export function checkRegistry(registry) {
     const sheet = checkModelSheet(id, entry, { root, file: registry._file, labels: liveLabels });
     failures.push(...sheet.failures);
     gaps.push(...sheet.gaps);
+    // the spine: the one home of the body, marks, devices, outfits and reference pictures (scripts/character-spine.mjs)
+    const spine = checkSpine(id, entry, { root, file: registry._file, policy: registry.spine_policy });
+    failures.push(...spine.failures);
+    gaps.push(...spine.gaps);
     if (entry.anchor?.image && !fs.existsSync(fromRoot(root, entry.anchor.image))) gaps.push(`gap: ${id}.anchor.image ${entry.anchor.image} is not on disk here (generated images are often untracked); the registry still records which image is the anchor`);
   }
 

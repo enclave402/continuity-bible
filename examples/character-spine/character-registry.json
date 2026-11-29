@@ -1,0 +1,57 @@
+{
+  "$schema": "../../scripts/character-registry.v1.schema.json",
+  "_about": {
+    "what": "A sample registry with one made-up character whose spine (full character reference) is filled in, part by part.",
+    "why": "It shows what a complete spine looks like: body numbers, colours, marks, devices, base figure, outfits and every reference picture slot.",
+    "how": "node scripts/check.mjs --registry examples/character-spine/character-registry.json checks it. node scripts/character-sheet.mjs --registry examples/character-spine/character-registry.json --character ida-north --out .context/scratch/ida-north.html --as-of 2026-11-29 builds the look sheet.",
+    "next": "Copy the spine block into your own registry, then change every fact to your character's. Facts come from CANON.md."
+  },
+  "registry_version": 1,
+  "spine_policy": { "required_for": ["person"] },
+  "characters": {
+    "ida-north": {
+      "name": "Ida",
+      "full_name": "Ida North",
+      "kind": "person",
+      "story": "spine-sample",
+      "role": "Boat repairer and sailing teacher; the sample character for the spine",
+      "sources": ["CANON.md"],
+      "pronouns": { "subject": "she", "object": "her", "possessive": "her", "possessive_pronoun": "hers", "reflexive": "herself", "source": "CANON.md" },
+      "spine": {
+        "identity": { "born": "1988-04-12", "birthplace": "a harbour town", "era": { "label": "late 2020s harbour town", "from": 2026, "to": 2029 } },
+        "body": {
+          "height_cm": 168,
+          "seated_height_cm": 124,
+          "heads_tall": 7.5,
+          "handedness": "left",
+          "build": { "somatotype": "ecto-mesomorph", "lines": ["broad strong shoulders and muscular upper arms", "slim legs", "upright seated posture"] },
+          "skin": { "monk_scale": 8, "undertone": "warm", "hex": "#6b4430", "lines": ["deep brown skin with a warm undertone"] },
+          "hair": { "type": "4C", "hex": "#141110", "lines": ["black coily hair in a short rounded cut"] },
+          "eyes": { "color": "dark brown", "hex": "#3b2416", "lines": ["dark brown eyes"] },
+          "face": ["round tortoiseshell glasses", "a small dark mole on the left cheek", "small silver studs in both earlobes"]
+        },
+        "marks": [
+          { "id": "fern-tattoo", "kind": "tattoo", "region": "forearm", "side": "right", "views": ["front", "side_right", "three_quarter_front_right"], "description": "a black-line fern tattoo down the inside of the forearm", "size_cm": 14, "from_age": 21 },
+          { "id": "back-scar", "kind": "scar", "region": "lower-back", "side": "center", "views": ["back", "three_quarter_back_left", "three_quarter_back_right"], "description": "a straight pale surgical scar down the middle of the lower back", "size_cm": 12, "from_age": 16 },
+          { "id": "cheek-mole", "kind": "mole", "region": "cheek", "side": "left", "views": ["front", "three_quarter_front_left", "side_left"], "description": "a small dark mole" },
+          { "id": "ear-studs", "kind": "piercing", "region": "ear", "side": "both", "views": ["front", "side_left", "side_right", "three_quarter_front_left", "three_quarter_front_right"], "description": "small silver studs in both earlobes" }
+        ],
+        "devices": [
+          { "id": "chair", "kind": "wheelchair-manual", "description": "a manual wheelchair with a rigid teal frame and black push rims", "always_present": false, "absent_when": "in bed or in the water", "seated": true },
+          { "id": "glasses", "kind": "glasses", "description": "round tortoiseshell glasses", "always_present": true }
+        ],
+        "base_figure": { "layer": "underwear", "hex": "#9aa0a6", "pose": "seated-neutral", "background_hex": "#d9d6d0", "lines": ["plain grey sports bra and briefs", "seated upright in the wheelchair, hands resting on the push rims"] },
+        "wardrobe": [
+          { "id": "work", "name": "Boatyard work clothes", "signature": true, "layers": ["navy canvas jacket with brass snaps", "grey crew-neck shirt", "dark green work trousers", "black slip-on shoes"], "palette_hex": ["#1f2a44", "#8a8d91", "#2f4a3a", "#111111"] }
+        ],
+        "never": ["standing or walking", "a wheelchair of any colour but teal", "straight or wavy hair", "glasses of any shape but round", "the fern tattoo on the left arm"],
+        "reference_pack": {
+          "turnarounds": { "base": { "front": { "status": "todo" } }, "work": {} },
+          "expressions": {},
+          "hands": { "status": "todo" },
+          "lineup": { "status": "todo" }
+        }
+      }
+    }
+  }
+}

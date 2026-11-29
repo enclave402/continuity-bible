@@ -1,0 +1,308 @@
+// What this is: the character spine tools. They check a character's full reference, list what is still missing, write the prompt for each reference picture, and build the HTML look sheet.
+// Why it exists: a character's body, marks, devices, outfits and reference pictures must live in one place (the registry entry's spine) and be checked, not scattered in side files.
+// How to use it: check.mjs calls checkSpine for every entry. node scripts/character-sheet.mjs --registry <file> --character <id> --out <file.html> builds the sheet.
+// Next step: read docs/3-reference/CHARACTER-SPINE-FIELDS.md, then fill one character's spine.
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+export const SPINE_CONFIG_PATH = path.join(HERE, "character-spine.config.json");
+const SCHEMA_PATH = path.join(HERE, "character-registry.v1.schema.json");
+const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
+let cache;
+/** The allowed words come from the schema ($defs), the labels and the map from the config: each lives once. */
+export function spineVocabulary() {
+  if (cache) return cache;
+  const defs = readJson(SCHEMA_PATH).$defs;
+  const config = readJson(SPINE_CONFIG_PATH);
+  const spine = defs.character_spine.properties;
+  cache = {
+    config,
+    views: defs.view.enum,
+    regions: defs.body_region.enum,
+    expressions: Object.keys(spine.reference_pack.properties.expressions.properties),
+    requiredViews: config.required_views,
+    requiredExpressions: config.required_expressions,
+  };
+  return cache;
+}
+
+/** Old entry fields whose one home becomes the spine. */
+export const MOVED_INTO_SPINE = { born: "spine.identity.born", ages: "worked out from spine.identity.born", height: "spine.body.height_cm and spine.body.heads_tall", turnaround: "spine.reference_pack.turnarounds" };
+
+const slotFilled = (slot) => slot && slot.status && slot.status !== "todo";
+
+/** Every reference picture slot the spine asks for, with its place, so status and checks walk one list. */
+export function referenceSlots(spine) {
+  const { requiredViews, requiredExpressions } = spineVocabulary();
+  const pack = spine.reference_pack || {};
+  const slots = [];
+  const layers = ["base", ...(spine.wardrobe || []).map((w) => w.id)];
+  for (const layer of layers) for (const view of requiredViews) slots.push({ where: `turnarounds.${layer}.${view}`, layer, view, slot: pack.turnarounds?.[layer]?.[view] });
+  for (const [layer, views] of Object.entries(pack.turnarounds || {})) for (const [view, slot] of Object.entries(views)) if (!requiredViews.includes(view)) slots.push({ where: `turnarounds.${layer}.${view}`, layer, view, slot, optional: true });
+  for (const e of requiredExpressions) slots.push({ where: `expressions.${e}`, expression: e, slot: pack.expressions?.[e] });
+  slots.push({ where: "hands", sheet: "hands", slot: pack.hands });
+  slots.push({ where: "lineup", sheet: "lineup", slot: pack.lineup });
+  return slots;
+}
+
+/** Is the spine complete? missing lists every required slot not yet made and approved. */
+export function spineStatus(entry) {
+  if (!entry.spine) return { present: false, complete: false, missing: ["spine"], approved: 0, total: 0 };
+  const slots = referenceSlots(entry.spine).filter((s) => !s.optional);
+  const missing = slots.filter((s) => s.slot?.status !== "approved").map((s) => s.where);
+  return { present: true, complete: missing.length === 0, missing, approved: slots.length - missing.length, total: slots.length };
+}
+
+/** Failures stop the build; gaps print and do not. Every message says what failed and the one fix. */
+export function checkSpine(id, entry, { root, file, policy: registryPolicy } = {}) {
+  const failures = [], gaps = [];
+  const spine = entry.spine;
+  const policy = registryPolicy || {};
+  const pending = policy.pending || {};
+  if (pending[id] !== undefined && spine) failures.push(`${file}: ${id} has a spine but is still listed in spine_policy.pending. Fix: remove ${id} from the pending list`);
+  if (!spine || typeof spine !== "object") {
+    if ((policy.required_for || []).includes(entry.kind) && !entry.prose_only) {
+      if (pending[id] !== undefined) gaps.push(`gap: ${id} has no spine yet (pending: ${pending[id]})`);
+      else failures.push(`${file}: ${id} is a ${entry.kind} with no spine (full character reference), and spine_policy requires one. Fix: add a spine (docs/3-reference/CHARACTER-SPINE-FIELDS.md), or list ${id} in spine_policy.pending with the reason`);
+    }
+    return { failures, gaps };
+  }
+  const { config } = spineVocabulary();
+  const at = `${file}: ${id}.spine`;
+  for (const [old, home] of Object.entries(MOVED_INTO_SPINE)) if (entry[old] !== undefined) failures.push(`${file}: ${id}.${old} sits beside a spine. Its one home is ${home}. Fix: move the value there and delete ${id}.${old}`);
+  const ids = (list, what) => { const seen = new Set(); for (const x of list || []) { if (seen.has(x.id)) failures.push(`${at}.${what}: id ${x.id} is used twice. Fix: give each one its own id`); seen.add(x.id); } return seen; };
+  ids(spine.marks, "marks");
+  ids(spine.devices, "devices");
+  const outfits = ids(spine.wardrobe, "wardrobe");
+  if (outfits.has("base")) failures.push(`${at}.wardrobe: an outfit may not be called base; base is the base figure. Fix: rename the outfit`);
+  for (const layer of Object.keys(spine.reference_pack?.turnarounds || {})) if (layer !== "base" && !outfits.has(layer)) failures.push(`${at}.reference_pack.turnarounds.${layer}: no outfit has this id. Fix: add it to spine.wardrobe or rename the turnaround to base or an outfit id`);
+  const era = spine.identity?.era;
+  if (era) {
+    const bornYear = Number(String(spine.identity.born).slice(0, 4));
+    if (era.to < era.from) failures.push(`${at}.identity.era: to ${era.to} is before from ${era.from}. Fix: swap or correct the years`);
+    if (bornYear > era.to) failures.push(`${at}.identity.era: born in ${bornYear}, after the era ends in ${era.to}. Fix: correct born or the era`);
+  }
+  const hidden = new Set(config.layer_hides[spine.base_figure?.layer] || []);
+  for (const m of spine.marks || []) {
+    if (hidden.has(m.region)) failures.push(`${at}.marks.${m.id}: the base figure's ${spine.base_figure.layer} hides the ${m.region}, so this mark could never be checked. Fix: set base_figure.layer to underwear or swimwear`);
+    if (m.from_age !== undefined && m.to_age !== undefined && m.to_age < m.from_age) failures.push(`${at}.marks.${m.id}: to_age ${m.to_age} is before from_age ${m.from_age}. Fix: swap or correct them`);
+  }
+  for (const d of spine.devices || []) {
+    if (d.always_present === false && !d.absent_when) failures.push(`${at}.devices.${d.id}: not always present, but absent_when does not say when it is missing. Fix: add absent_when`);
+    if (d.seated && spine.body?.seated_height_cm === undefined) failures.push(`${at}.devices.${d.id}: they sit in it, but body.seated_height_cm is missing, so the lineup cannot be drawn to scale. Fix: add seated_height_cm`);
+  }
+  for (const s of referenceSlots(spine)) {
+    const slot = s.slot;
+    if (!slotFilled(slot)) { if (!s.optional) gaps.push(`gap: ${id}.spine.reference_pack.${s.where} is not made yet`); continue; }
+    if (!slot.image) { failures.push(`${at}.reference_pack.${s.where}: status ${slot.status} but no image. Fix: add the image path or set status to todo`); continue; }
+    const full = path.resolve(root, slot.image);
+    if (!fs.existsSync(full)) { failures.push(`${at}.reference_pack.${s.where}: ${slot.image} does not exist. Fix: correct the path or set status to todo`); continue; }
+    if (slot.sha256 && crypto.createHash("sha256").update(fs.readFileSync(full)).digest("hex") !== slot.sha256) failures.push(`${at}.reference_pack.${s.where}: ${slot.image} is not the file that was checked (sha256 differs). Fix: check the new file and record its sha256`);
+    if (slot.status === "approved") {
+      if (!slot.made_by || !slot.checked_by) failures.push(`${at}.reference_pack.${s.where}: approved, but made_by or checked_by is missing. Fix: name both the maker and the judge`);
+      else if (slot.made_by === slot.checked_by) failures.push(`${at}.reference_pack.${s.where}: made and checked by ${slot.made_by}. The maker does not grade its own work. Fix: have a different tool check it`);
+      if (!slot.sha256) failures.push(`${at}.reference_pack.${s.where}: approved without a sha256, so a swapped file would pass. Fix: record the sha256 of the checked file`);
+    }
+    if (slot.status === "draft") gaps.push(`gap: ${id}.spine.reference_pack.${s.where} is a draft, not yet checked`);
+    if (slot.status === "rejected") gaps.push(`gap: ${id}.spine.reference_pack.${s.where} was rejected; make a new picture from the spine`);
+  }
+  return { failures, gaps };
+}
+
+/** Age in whole years on a date. born may be YYYY, YYYY-MM or YYYY-MM-DD; a partial date gives the youngest age it could be. */
+export function ageOn(born, asOf) {
+  const [by, bm = 12, bd = 31] = String(born).split("-").map(Number);
+  const [ay, am, ad] = String(asOf).split("-").map(Number);
+  let age = ay - by;
+  if (am < bm || (am === bm && (ad || 1) < bd)) age -= 1;
+  return age;
+}
+
+const where = (m) => `${m.side === "center" ? "middle of the" : m.side === "both" ? "both sides,"  : `their ${m.side}`} ${m.region.replace(/-/g, " ")}`;
+const marksInView = (spine, view) => (spine.marks || []).filter((m) => m.views.includes(view));
+const layerLines = (spine, layer) => layer === "base"
+  ? [`base figure in a plain ${spine.base_figure.layer.replace(/-/g, " ")} layer, ${spine.base_figure.hex}`, ...(spine.base_figure.lines || [])]
+  : (spine.wardrobe.find((w) => w.id === layer)?.layers || []);
+
+/**
+ * The prompt for one reference picture, built only from the spine. Vendor-neutral: plain sentences any image model reads.
+ * It never holds a name, so it can be pasted anywhere.
+ */
+export function referencePrompt(entry, { layer = "base", view = "front", expression } = {}) {
+  const s = entry.spine, b = s.body;
+  const { config } = spineVocabulary();
+  const seated = (s.devices || []).some((d) => d.seated);
+  // the face cannot be seen from behind, so its lines would only invite the model to turn the head
+  const faceSeen = expression || !/back/.test(view);
+  const shot = expression
+    ? `Character reference, expression sheet: head and shoulders, front view, expression ${expression}, same face as every other view.`
+    : `Character reference turnaround, ${config.view_labels[view].toLowerCase()} view, full body head to toe, ${s.base_figure.pose}, orthographic camera at mid-height, no perspective tilt, flat even light, plain ${s.base_figure.background_hex} background, same scale and baseline as the other views.`;
+  const lines = [
+    shot,
+    `Height ${b.height_cm} cm${seated && b.seated_height_cm ? ` (${b.seated_height_cm} cm seated)` : ""}, ${b.heads_tall} heads tall, ${b.build.somatotype} build: ${b.build.lines.join("; ")}.`,
+    `Skin: Monk Skin Tone ${b.skin.monk_scale} of 10, ${b.skin.undertone} undertone, ${b.skin.hex}; ${b.skin.lines.join("; ")}.`,
+    `Hair: type ${b.hair.type}, ${b.hair.hex}; ${b.hair.lines.join("; ")}.`,
+    ...(faceSeen ? [`Eyes: ${b.eyes.color} ${b.eyes.hex}; ${b.eyes.lines.join("; ")}.`, `Face: ${b.face.join("; ")}.`] : []),
+    `Wearing: ${layerLines(s, layer).join("; ")}.`,
+  ];
+  const marks = expression ? (s.marks || []).filter((m) => ["scalp", "forehead", "face", "cheek", "ear", "nose", "lip", "chin", "neck"].includes(m.region)) : marksInView(s, view);
+  if (marks.length) lines.push(`Visible marks: ${marks.map((m) => `${m.description} (${where(m)})`).join("; ")}.`);
+  // a reference picture shows every device; absent_when is for scenes, not for the reference
+  const devices = s.devices || [];
+  if (devices.length) lines.push(`Devices, shown exactly: ${devices.map((d) => d.description).join("; ")}.`);
+  lines.push(`Keep the genitals and nipples covered by the clothing layer; nothing explicit.`);
+  if ((s.never || []).length) lines.push(`AVOID: ${s.never.join("; ")}.`);
+  return lines.join("\n");
+}
+
+// ---- the HTML look sheet ----
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tag = (term) => `<span class="term">Also called: ${esc(term)}</span>`;
+const swatch = (hex, label) => `<div class="sw"><i style="background:${esc(hex)}"></i><b>${esc(label)}</b><code>${esc(hex)}</code></div>`;
+
+function slotCard(entry, s, relTo) {
+  const slot = s.slot || { status: "todo" };
+  const prompt = referencePrompt(entry, s.expression ? { expression: s.expression } : { layer: s.layer || "base", view: s.view || "front" });
+  const label = s.view ? spineVocabulary().config.view_labels[s.view] : s.expression || s.sheet;
+  const img = slot.image ? `<img src="${esc(relTo(slot.image))}" alt="${esc(label)}">` : `<div class="empty">Not made yet</div>`;
+  const who = slot.status === "approved" ? `<small>made by ${esc(slot.made_by)}, checked by ${esc(slot.checked_by)}</small>` : "";
+  const ask = s.sheet ? "" : `<details><summary>Prompt for this picture</summary><pre>${esc(prompt)}</pre></details>`;
+  return `<figure class="slot ${esc(slot.status)}">${img}<figcaption><span>${esc(label)}</span><em class="st">${esc(slot.status)}</em>${who}</figcaption>${ask}</figure>`;
+}
+
+function bodyMap(spine) {
+  const { config } = spineVocabulary();
+  const figure = (cx) => `<g class="fig"><ellipse cx="${cx}" cy="20" rx="13" ry="16"/><rect x="${cx - 5}" y="34" width="10" height="8"/><path d="M${cx - 22} 44 h44 l-4 58 h-36z"/><path d="M${cx - 18} 102 h36 l-2 10 h-32z"/><path d="M${cx - 17} 112 h15 l-2 98 h-10z"/><path d="M${cx + 2} 112 h15 l-3 98 h-10z"/><path d="M${cx - 22} 44 l-14 70 h8 l12 -58z"/><path d="M${cx + 22} 44 l14 70 h-8 l-12 -58z"/></g>`;
+  const pins = [];
+  (spine.marks || []).forEach((m, i) => {
+    const p = config.body_map[m.region];
+    if (!p) return;
+    // a pin goes only on a map whose side the mark's own views show: an inner-forearm tattoo is not seen from behind
+    const seenFrom = { front: m.views.some((v) => !v.includes("back")), back: m.views.some((v) => v.includes("back")) };
+    for (const map of ["front", "back"]) {
+      if ((p.map !== "both" && p.map !== map) || !seenFrom[map]) continue;
+      const sides = m.side === "both" ? ["left", "right"] : [m.side];
+      for (const side of sides) {
+        // front map: their left is the viewer's right; back map: their left is the viewer's left
+        const sign = side === "center" ? 0 : (map === "front") === (side === "left") ? 1 : -1;
+        const cx = map === "front" ? 60 : 180;
+        pins.push(`<g class="pin"><circle cx="${cx + sign * p.x}" cy="${p.y}" r="5"/><text x="${cx + sign * p.x}" y="${p.y + 3}">${i + 1}</text></g>`);
+      }
+    }
+  });
+  return `<svg viewBox="0 0 240 230" class="map" role="img" aria-label="Body map of marks, front and back">${figure(60)}${figure(180)}<text class="cap" x="60" y="228">front</text><text class="cap" x="180" y="228">back</text>${pins.join("")}</svg>`;
+}
+
+function proportion(spine) {
+  const b = spine.body, H = 200, head = H / b.heads_tall;
+  const ticks = Array.from({ length: Math.ceil(b.heads_tall) + 1 }, (_, i) => `<line x1="0" x2="60" y1="${10 + i * head}" y2="${10 + i * head}"/><text x="64" y="${14 + i * head}">${i}</text>`).join("");
+  return `<svg viewBox="0 0 90 220" class="prop" role="img" aria-label="${b.heads_tall} heads tall">${ticks}<rect x="20" y="10" width="20" height="${H}" rx="6"/></svg>`;
+}
+
+/** The whole sheet as one self-contained HTML page. relTo maps a registry-relative image path to the page's own path. */
+export function renderSheet(entry, { id, asOf, relTo = (p) => p } = {}) {
+  const s = entry.spine, b = s.body;
+  const st = spineStatus(entry);
+  const { requiredViews, config } = spineVocabulary();
+  const slots = referenceSlots(s);
+  const era = s.identity.era;
+  // ages come from the birth date and the era's years, never typed (end of each year, so the age they reach that year)
+  const age = asOf ? `${ageOn(s.identity.born, asOf)} on ${esc(asOf)}` : era ? `${ageOn(s.identity.born, `${era.from}-12-31`)} to ${ageOn(s.identity.born, `${era.to}-12-31`)} across the era` : "add identity.era or --as-of";
+  const turnLayers = ["base", ...(s.wardrobe || []).map((w) => w.id)];
+  const turn = turnLayers.map((layer) => {
+    const name = layer === "base" ? `Base figure (no costume, ${s.base_figure.layer.replace(/-/g, " ")})` : (s.wardrobe.find((w) => w.id === layer).name);
+    const cards = slots.filter((x) => x.layer === layer).map((x) => slotCard(entry, x, relTo)).join("");
+    return `<h3>${esc(name)}</h3><div class="grid views">${cards}</div>`;
+  }).join("");
+  const marks = (s.marks || []).map((m, i) => `<tr><td class="n">${i + 1}</td><td>${esc(m.kind)}</td><td>${esc(where(m))}</td><td>${esc(m.description)}${m.size_cm ? ` <small>${esc(m.size_cm)} cm</small>` : ""}${m.from_age !== undefined ? ` <small>from age ${esc(m.from_age)}</small>` : ""}</td><td>${m.views.map((v) => esc(config.view_labels[v])).join(", ")}</td></tr>`).join("");
+  const devices = (s.devices || []).map((d) => `<li><b>${esc(d.kind.replace(/-/g, " "))}</b>: ${esc(d.description)} <small>${d.always_present ? "in every picture" : `not when ${esc(d.absent_when)}`}</small></li>`).join("") || "<li>None.</li>";
+  const wardrobe = (s.wardrobe || []).map((w) => `<li><b>${esc(w.name)}</b>${w.signature ? " <small>signature look</small>" : ""}<ul>${w.layers.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>${(w.palette_hex || []).map((h) => `<i class="chip" style="background:${esc(h)}" title="${esc(h)}"></i>`).join("")}</li>`).join("") || "<li>None yet.</li>";
+  const lines = (list) => `<ul>${list.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`;
+  const expr = slots.filter((x) => x.expression).map((x) => slotCard(entry, x, relTo)).join("");
+  const extra = slots.filter((x) => x.sheet).map((x) => slotCard(entry, x, relTo)).join("");
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(entry.name)}: character look sheet</title>
+<!-- What this is: one character's look sheet, built from the spine in the character registry. -->
+<!-- Why it exists: so anyone can see the character from every angle, with every mark and device, before drawing a scene. -->
+<!-- How to use it: rebuild it with node scripts/character-sheet.mjs; never edit this file by hand. -->
+<!-- Next step: make each picture marked "Not made yet" from its prompt, have a different tool check it, and record it in the registry. -->
+<style>
+:root{--bg:#f7f5f1;--ink:#1d1b18;--soft:#6b655c;--line:#ddd6cb;--card:#fff;--ok:#2f7d4f;--warn:#a86b00;--bad:#b3261e;--accent:#3a5ba0}
+@media (prefers-color-scheme:dark){:root{--bg:#161513;--ink:#eeeae3;--soft:#a49d92;--line:#36322c;--card:#201e1b;--accent:#8fa9e0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:32px 24px 64px}
+header.top{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:16px}
+h1{font-size:40px;line-height:1.1;margin:0}h2{font-size:22px;margin:40px 0 4px}h3{font-size:16px;margin:24px 0 8px;color:var(--soft)}
+.role{color:var(--soft);margin:4px 0 0}.meter{min-width:220px;text-align:right}.meter b{font-size:28px}.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ok)}
+.about{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 0;font-size:14px}.about div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}.about b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--soft)}
+.term{display:block;font-size:13px;color:var(--soft);font-style:italic;margin-bottom:12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.facts div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}.facts b{display:block;font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}.facts span{font-size:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.sws{display:flex;flex-wrap:wrap;gap:12px}.sw{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}.sw i{width:28px;height:28px;border-radius:50%;border:1px solid var(--line)}.sw code{color:var(--soft);font-size:13px}
+.chip{display:inline-block;width:18px;height:18px;border-radius:4px;margin:6px 4px 0 0;border:1px solid var(--line)}
+.grid{display:grid;gap:12px}.views{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.slot{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}.slot img{display:block;width:100%;aspect-ratio:1/2;object-fit:contain;background:#e9e5de}
+.empty{aspect-ratio:1/2;display:grid;place-items:center;color:var(--soft);font-size:14px;background:repeating-linear-gradient(45deg,transparent 0 10px,var(--line) 10px 11px);border-bottom:1px dashed var(--line)}
+.expr .slot img,.expr .empty{aspect-ratio:1/1}
+figcaption{padding:8px 10px;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}figcaption span{font-weight:600;flex:1 1 100%}
+.st{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:1px 6px;border-radius:4px;background:var(--line)}
+.approved .st{background:var(--ok);color:#fff}.draft .st{background:var(--warn);color:#fff}.rejected .st{background:var(--bad);color:#fff}
+figcaption small{color:var(--soft)}details{padding:0 10px 10px;font-size:12px}summary{cursor:pointer;color:var(--accent)}pre{white-space:pre-wrap;font-size:11px;background:var(--bg);padding:8px;border-radius:6px;max-height:240px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;text-transform:uppercase;color:var(--soft)}td.n{font-weight:700;color:var(--accent)}
+svg .fig *{fill:var(--line);stroke:var(--soft);stroke-width:.6}svg .pin circle{fill:var(--accent)}svg .pin text{fill:#fff;font-size:7px;text-anchor:middle;font-weight:700}svg .cap{fill:var(--soft);font-size:9px;text-anchor:middle}
+svg.map{width:100%;max-width:420px}svg.prop{height:240px}svg.prop line{stroke:var(--soft);stroke-width:.5}svg.prop text{fill:var(--soft);font-size:8px}svg.prop rect{fill:var(--accent);opacity:.25}
+ul{margin:4px 0;padding-left:20px}.never li{color:var(--bad)}
+@media (max-width:760px){.two,.about{grid-template-columns:1fr}h1{font-size:30px}}
+</style></head><body><main>
+<header class="top"><div><h1>${esc(entry.name)}</h1><p class="role">${esc(entry.role)}</p></div>
+<div class="meter">Reference pictures approved<br><b>${st.approved} of ${st.total}</b><div class="bar"><i style="width:${st.total ? Math.round((100 * st.approved) / st.total) : 0}%"></i></div></div></header>
+<section class="about">
+<div><b>What this is</b>The look sheet for one character: body, marks, devices, outfits and every angle.</div>
+<div><b>Why it exists</b>Every picture of them is drawn and checked from this one page, so they never drift.</div>
+<div><b>How to use it</b>Make each empty picture from its prompt. A different tool checks it. Record it in the registry.</div>
+<div><b>Next step</b>${st.complete ? "Nothing missing. Draw scenes from this sheet." : `${st.missing.length} picture(s) still to make, starting with ${esc(st.missing[0])}.`}</div>
+</section>
+
+<h2>Who they are</h2>${tag("character bible, character breakdown")}
+<div class="facts"><div><b>Born</b><span>${esc(s.identity.born)}</span></div><div><b>Age</b><span>${age}</span></div>${era ? `<div><b>Era</b><span>${esc(era.label)}, ${esc(era.from)} to ${esc(era.to)}</span></div>` : ""}<div><b>Stories</b><span>${esc([entry.story, ...(entry.also_in || [])].join(", "))}</span></div>${s.identity.birthplace ? `<div><b>Birthplace</b><span>${esc(s.identity.birthplace)}</span></div>` : ""}${b.handedness ? `<div><b>Hand they use</b><span>${esc(b.handedness)}</span></div>` : ""}</div>
+
+<h2>Body numbers</h2>${tag("construction sheet, proportion sheet, anthropometry (ISO 7250-1)")}
+<div class="two"><div class="facts">
+<div><b>Height</b><span>${esc(b.height_cm)} cm</span></div>${b.seated_height_cm ? `<div><b>Seated height</b><span>${esc(b.seated_height_cm)} cm</span></div>` : ""}
+<div><b>Heads tall</b><span>${esc(b.heads_tall)}</span></div>${b.weight_kg ? `<div><b>Weight</b><span>${esc(b.weight_kg)} kg</span></div>` : ""}
+<div><b>Build</b><span>${esc(b.build.somatotype)}</span></div>
+${Object.entries(b.measurements_cm || {}).map(([k, v]) => `<div><b>${esc(k.replace(/_/g, " "))}</b><span>${esc(v)} cm</span></div>`).join("")}
+</div><div class="card" style="display:flex;gap:16px;align-items:center">${proportion(s)}<div>${lines(b.build.lines)}</div></div></div>
+
+<h2>Colours</h2>${tag("colour model, colour callouts; skin by the Monk Skin Tone scale")}
+<div class="sws">${swatch(b.skin.hex, `Skin, Monk ${b.skin.monk_scale}, ${b.skin.undertone}`)}${swatch(b.hair.hex, `Hair, type ${b.hair.type}`)}${swatch(b.eyes.hex, `Eyes, ${b.eyes.color}`)}${swatch(s.base_figure.hex, "Base layer")}${swatch(s.base_figure.background_hex, "Backdrop")}</div>
+<div class="two" style="margin-top:16px"><div class="card"><b>Face</b>${lines(b.face)}<b>Eyes</b>${lines(b.eyes.lines)}</div><div class="card"><b>Skin</b>${lines(b.skin.lines)}<b>Hair</b>${lines(b.hair.lines)}</div></div>
+
+<h2>Marks on the body</h2>${tag("scars, marks and tattoos (SMT), body map")}
+<div class="two"><div class="card">${bodyMap(s)}</div><div class="card"><table><tr><th>#</th><th>Kind</th><th>Where</th><th>Looks like</th><th>Seen in</th></tr>${marks || `<tr><td colspan="5">No marks.</td></tr>`}</table></div></div>
+
+<h2>Devices they use</h2>${tag("assistive devices, mobility aids")}
+<div class="card"><ul>${devices}</ul></div>
+
+<h2>Every angle</h2>${tag("turnaround, orthographic views, model sheet")}
+<p class="role">Pose: ${esc(s.base_figure.pose)}. Each view uses the same scale, baseline and flat light. Left and right are the character's own. Required views: ${requiredViews.length}.</p>
+${turn}
+
+<h2>Faces</h2>${tag("expression sheet")}
+<div class="grid views expr">${expr}</div>
+
+<h2>Hands and size</h2>${tag("hand sheet, cast lineup, size comparison")}
+<div class="grid views">${extra}</div>
+
+<h2>Outfits</h2>${tag("costume plot, wardrobe bible")}
+<div class="card"><ul>${wardrobe}</ul></div>
+
+<h2>Never draw</h2>${tag("negative prompt, off-model list")}
+<div class="card never">${(s.never || []).length ? lines(s.never) : "<p>Nothing listed.</p>"}</div>
+</main></body></html>
+`;
+}
