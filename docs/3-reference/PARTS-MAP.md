@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-368 parts. 319 explain themselves. The rest are in the baseline and get their header when next changed.
+369 parts. 320 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -346,6 +346,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/character-art-log.test.mjs](../../test/character-art-log.test.mjs) | tests for the character art log schema and its sample log. |
 | [test/character-record-page.test.mjs](../../test/character-record-page.test.mjs) | a test that the character record explainer page and ADR-015 show the same map. |
 | [test/character-registry-migration.test.mjs](../../test/character-registry-migration.test.mjs) | proof for the version 1 to version 2 character registry migration. |
+| [test/character-registry-v2-reader.test.mjs](../../test/character-registry-v2-reader.test.mjs) | tests for the v1 and v2 character registry reader. |
 | [test/character-spine.test.mjs](../../test/character-spine.test.mjs) | tests for the character spine and its look sheet. |
 | [test/character-state.test.mjs](../../test/character-state.test.mjs) | tests for the character state and knowledge ledger gate. |
 | [test/check-panel-spec.test.mjs](../../test/check-panel-spec.test.mjs) | the tests for the panel spec check (scripts/check-panel-spec.mjs). |

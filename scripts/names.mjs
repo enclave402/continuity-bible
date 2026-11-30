@@ -48,7 +48,35 @@ export const labelRegExp = (label, flags = "g") => new RegExp(`(^|[^A-Za-z{])${e
  * label naming two or more other entries ("Sam & Theo") is left out: the labels inside it are the tokens. A label with
  * fewer than two letters is ignored.
  */
+/**
+ * Normalize a v1 (flat) or v2 (nested identity/spine/derived/legacy) character entry into a uniform flat view
+ * while preserving v2 blocks (`identity`, `spine`, `derived`, `legacy`).
+ */
+export function normalizeEntry(entry) {
+  if (!entry || typeof entry !== "object") return entry;
+  if (!entry.identity || typeof entry.identity !== "object") return entry;
+  const id = entry.identity;
+  return {
+    ...id,
+    ...(id.stories?.story !== undefined ? { story: id.stories.story } : {}),
+    ...(id.stories?.also_in !== undefined ? { also_in: id.stories.also_in } : {}),
+    ...(entry.derived?.prompt_tokens !== undefined ? { prompt_tokens: entry.derived.prompt_tokens } : entry.legacy?.prompt_tokens !== undefined ? { prompt_tokens: entry.legacy.prompt_tokens } : {}),
+    ...(entry.derived?.negative_tokens !== undefined ? { negative_tokens: entry.derived.negative_tokens } : entry.legacy?.negative_tokens !== undefined ? { negative_tokens: entry.legacy.negative_tokens } : {}),
+    ...(entry.legacy?.anchor !== undefined ? { anchor: entry.legacy.anchor } : {}),
+    identity: entry.identity,
+    ...(entry.spine !== undefined ? { spine: entry.spine } : {}),
+    ...(entry.derived !== undefined ? { derived: entry.derived } : {}),
+    ...(entry.legacy !== undefined ? { legacy: entry.legacy } : {}),
+  };
+}
+
+export function normalizeCharacters(characters) {
+  if (!characters || typeof characters !== "object") return {};
+  return Object.fromEntries(Object.entries(characters).map(([id, entry]) => [id, normalizeEntry(entry)]));
+}
+
 export function atomicLabels(characters, cards = []) {
+  const normalized = normalizeCharacters(characters);
   const owners = new Map(); // label -> Map(id -> [token, ...]), in the order added: name, full_name, forms
   const add = (label, id, token) => {
     if (typeof label !== "string" || label.replace(/[^A-Za-z]/g, "").length < 2) return;
@@ -57,7 +85,7 @@ export function atomicLabels(characters, cards = []) {
     if (!ids.has(id)) ids.set(id, []);
     ids.get(id).push(token);
   };
-  for (const [id, e] of Object.entries(characters || {})) {
+  for (const [id, e] of Object.entries(normalized)) {
     add(e.name, id, `{{${id}}}`);
     if (e.full_name) add(e.full_name, id, `{{${id}:full}}`);
     for (const [form, value] of Object.entries(e.forms || {})) {
@@ -119,7 +147,7 @@ export function parseJson(text, file = "this file", firstLine = 1) {
 export function loadNames(root) {
   const read = (f) => parseJson(fs.readFileSync(path.join(root, f), "utf8"), f);
   const registry = read("character-registry.json");
-  const characters = registry.characters || {};
+  const characters = normalizeCharacters(registry.characters || {});
   const cards = new Map();
   const manifestFile = path.join(root, registry.visual_continuity || "visual-continuity.json");
   if (fs.existsSync(manifestFile)) {
@@ -166,7 +194,7 @@ export function loadNames(root) {
     if (!m && !entry) return null;
     const name = entry ? entry.name : m.scene_name; // the registry wins for an id; a card-only key (young-sam) renders its scene_name
     if (!form) return name;
-    const declared = entry?.forms?.[form];
+    const declared = entry?.forms?.[form] ?? entry?.derived?.forms?.[form];
     if (typeof declared === "string") return declared;
     if (declared && typeof declared === "object") {
       const picked = context ? context[declared.by] : undefined;

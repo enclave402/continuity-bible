@@ -19,12 +19,13 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadNames, TOKEN, atomicLabels, labelRegExp, parseJson, PRONOUN_SLOTS } from "./names.mjs";
+import { loadNames, TOKEN, atomicLabels, labelRegExp, parseJson, PRONOUN_SLOTS, normalizeEntry, normalizeCharacters } from "./names.mjs";
 import { explainSchemaProblem, lightingClash, shotWarnings, withPresets } from "./film-terms.mjs";
 import { checkSpine } from "./character-spine.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const SCHEMA_PATH = path.join(HERE, "character-registry.v1.schema.json");
+export const SCHEMA_V2_PATH = path.join(HERE, "character-registry.v2.schema.json");
 export const DEFAULT_FIELDS = ["characters", "props", "speaker", "marginAuthor", "dialogue[].speaker"];
 export const DEFAULT_SPLIT = ["&", "+", " and "];
 export const DEFAULT_HEADING = "^###\\s+(?:\\d+\\.\\s+)?([^(\\n]+?)\\s*\\(";
@@ -87,6 +88,7 @@ export function validate(schema, value, at = "$", root = schema) {
     problems.push(`${at}: expected ${type}, got ${kind}`);
     return problems;
   }
+  if (schema.const !== undefined && value !== schema.const) problems.push(`${at}: must be ${JSON.stringify(schema.const)}`);
   if (schema.enum && !schema.enum.includes(value)) problems.push(`${at}: must be one of ${schema.enum.join(", ")}`);
   if (schema.minimum !== undefined && value < schema.minimum) problems.push(`${at}: below ${schema.minimum}`);
   if (schema.exclusiveMinimum !== undefined && kind === "number" && value <= schema.exclusiveMinimum) problems.push(`${at}: must be above ${schema.exclusiveMinimum}`);
@@ -95,6 +97,7 @@ export function validate(schema, value, at = "$", root = schema) {
   if (typeof schema.pattern === "string" && kind === "string" && !new RegExp(schema.pattern).test(value)) problems.push(`${at}: "${value}" does not match the expected form${schema.description ? ` (${schema.description.split(". ")[0]})` : ""}`);
   if (schema.minLength !== undefined && String(value).length < schema.minLength) problems.push(`${at}: empty`);
   if (kind === "object") {
+    if (schema.minProperties !== undefined && Object.keys(value).length < schema.minProperties) problems.push(`${at}: needs at least ${schema.minProperties} field(s)`);
     for (const key of schema.required || []) if (!(key in value)) problems.push(`${at}: missing ${key}`);
     for (const [key, child] of Object.entries(value)) {
       const prop = schema.properties?.[key];
@@ -144,7 +147,8 @@ export function buildIndex(registry) {
     if (have && have.id === id && have.label !== label) failures.push(`${registry._file}: ${id} lists "${label}" twice with different case`);
     index.set(key, { id, label });
   };
-  for (const [id, entry] of Object.entries(registry.characters || {})) {
+  for (const [id, rawEntry] of Object.entries(registry.characters || {})) {
+    const entry = normalizeEntry(rawEntry);
     put(entry.name, id, "name");
     for (const alias of entry.aliases || []) {
       if (alias.toLowerCase() === entry.name.toLowerCase()) failures.push(`${registry._file}: ${id} lists its own name "${alias}" as an alias. Fix: remove it from aliases`);
@@ -293,7 +297,8 @@ function headingLabels(surface, text) {
   return { labels: out };
 }
 
-function allowed(entry, storyId) {
+function allowed(rawEntry, storyId) {
+  const entry = normalizeEntry(rawEntry);
   if (!entry) return false;
   if (entry.story === storyId) return true;
   const also = entry.also_in || [];
@@ -325,7 +330,7 @@ function labelsOf(entry) {
 /** Problems in one story's text: a retired name; a species no companion of the story has; a name nobody allowed in the story;
  *  a companion called by another species. Each returns one line without a file prefix. */
 export function storyTextProblems(registry, text, storyId, liveLabelsSorted) {
-  const characters = registry.characters || {};
+  const characters = normalizeCharacters(registry.characters || {});
   const out = [];
   const liveLabels = liveLabelsSorted || Object.values(characters).flatMap((e) => [e.name, ...(e.aliases || [])]).sort((a, b) => b.length - a.length);
   for (const [id, entry] of Object.entries(characters)) for (const form of entry.retired || []) {
@@ -357,7 +362,8 @@ export function storyTextProblems(registry, text, storyId, liveLabelsSorted) {
 function companionSpeciesProblems(registry, text) {
   const out = [];
   const species = registry.species || {};
-  for (const [id, entry] of Object.entries(registry.characters || {})) {
+  for (const [id, rawEntry] of Object.entries(registry.characters || {})) {
+    const entry = normalizeEntry(rawEntry);
     if (entry.kind !== "companion" || !entry.species) continue;
     const names = [...new Set([entry.name, entry.name.split(/\s+/)[0]].filter((n) => n.replace(/[^A-Za-z]/g, "").length >= 3))];
     for (const [other, words] of Object.entries(species)) {
@@ -376,10 +382,13 @@ function companionSpeciesProblems(registry, text) {
 /** One line of a file that is not story-scoped: a retired name is allowed only beside a live name of the same entry (a history note). */
 function repoLineProblems(registry, line) {
   const out = [];
-  for (const [id, entry] of Object.entries(registry.characters || {})) for (const form of entry.retired || []) {
-    if (!wordRe(form).test(line)) continue;
-    const beside = [entry.name, ...(entry.aliases || [])].some((l) => wordRe(l).test(line));
-    if (!beside) out.push(`retired name "${form}" (${id}) with no ${entry.name} beside it. Fix: use ${entry.name}; a history note names both; dated history goes under records in ${path.basename(registry._file)}`);
+  for (const [id, rawEntry] of Object.entries(registry.characters || {})) {
+    const entry = normalizeEntry(rawEntry);
+    for (const form of entry.retired || []) {
+      if (!wordRe(form).test(line)) continue;
+      const beside = [entry.name, ...(entry.aliases || [])].some((l) => wordRe(l).test(line));
+      if (!beside) out.push(`retired name "${form}" (${id}) with no ${entry.name} beside it. Fix: use ${entry.name}; a history note names both; dated history goes under records in ${path.basename(registry._file)}`);
+    }
   }
   out.push(...companionSpeciesProblems(registry, line));
   return out;
@@ -433,10 +442,11 @@ function scanRepo(registry, surfaceFiles = []) {
   const root = registry._root;
   const records = (registry.records || []).map(globToRegExp);
   // the registry, its schema and every declared surface (those get the story-scoped rules instead) are not scanned here
-  const self = new Set([path.relative(root, registry._file), path.relative(root, SCHEMA_PATH), ...surfaceFiles.map((f) => path.relative(root, f))]);
+  const self = new Set([path.relative(root, registry._file), path.relative(root, SCHEMA_PATH), path.relative(root, SCHEMA_V2_PATH), ...surfaceFiles.map((f) => path.relative(root, f))]);
   let scanned = 0;
   const watchwords = [];
-  for (const entry of Object.values(registry.characters || {})) {
+  for (const rawEntry of Object.values(registry.characters || {})) {
+    const entry = normalizeEntry(rawEntry);
     for (const r of entry.retired || []) watchwords.push(r.toLowerCase());
     if (entry.kind === "companion" && entry.species) {
       watchwords.push(entry.name.toLowerCase());
@@ -509,7 +519,7 @@ const PLACEHOLDER = /\{\{([^{}\n]*)\}\}/g;
  */
 function tokenSourceContext(registry, surfaces, root) {
   const failures = [];
-  const characters = registry.characters || {};
+  const characters = normalizeCharacters(registry.characters || {});
   const cards = surfaces.filter((s) => s.type === "continuity" && !s.error).map((s) => fromRoot(root, s.file)).filter((f) => fs.existsSync(f)).map((f) => { try { return readJson(f); } catch { return null; } }).filter(Boolean);
   const { list } = atomicLabels(characters, cards);
   const cardKeys = new Set(cards.flatMap((c) => Object.keys(c?.characters || {})));
@@ -574,7 +584,7 @@ function tokenProblemsIn(text, where, ctx, { explicit = false, other = false } =
     }
     if (form) {
       // a pronoun slot ({{id:subject}}) is a form of every entry: names.mjs reads its word from the entry, or stops the build
-      const forms = [...new Set([...Object.keys(entry?.forms || {}), ...BUILT_IN_FORMS, ...Object.keys(PRONOUN_SLOTS)])];
+      const forms = [...new Set([...Object.keys(entry?.forms || {}), ...Object.keys(entry?.derived?.forms || {}), ...BUILT_IN_FORMS, ...Object.keys(PRONOUN_SLOTS)])];
       if (!forms.includes(form)) out.push(`${where}: ${whole}: ${id} has no form "${form}". Fix: use one of ${forms.map((x) => `{{${id}:${x}}}`).join(", ")}`);
     }
   }
@@ -649,11 +659,11 @@ function tokenSourceProblems(registry, surfaces, root) {
  */
 function coverageProblems(registry, surfaces, root) {
   const problems = [];
-  const characters = registry.characters || {};
+  const characters = normalizeCharacters(registry.characters || {});
   const { list } = atomicLabels(characters, []);
   if (!list.length) return { problems, unclassified: 0 };
   const tracked = textFiles(root);
-  const classified = new Set([path.relative(root, registry._file), path.relative(root, SCHEMA_PATH)]);
+  const classified = new Set([path.relative(root, registry._file), path.relative(root, SCHEMA_PATH), path.relative(root, SCHEMA_V2_PATH)]);
   for (const s of surfaces) if (!s.error) classified.add(s.file.replace(/^\.\//, ""));
   const globs = [
     ...(registry.records || []),
@@ -865,7 +875,8 @@ function registryPromptText(registry) {
     if (id.startsWith("_") || !s || typeof s !== "object") continue;
     for (const field of ["style_lock", "must_keep", "exclude", "hands_rule", "no_text"]) listOf(s[field]).forEach((text) => out.push({ where: `render_surfaces.${id}.${field}`, text }));
   }
-  for (const [id, c] of Object.entries(registry.characters || {})) {
+  for (const [id, rawC] of Object.entries(registry.characters || {})) {
+    const c = normalizeEntry(rawC);
     for (const [form, value] of Object.entries(c?.forms || {})) {
       if (typeof value === "string") out.push({ where: `characters.${id}.forms.${form}`, text: value });
       else for (const [k, text] of Object.entries(value?.values || {})) if (typeof text === "string") out.push({ where: `characters.${id}.forms.${form}.values.${k}`, text });
@@ -1021,6 +1032,7 @@ const wholeFigure = (size) => new RegExp(`^(?:${WHOLE_FIGURE_SIZES.map(escapeRe)
  * shot's own) and overlays (ids resolved, the line's words when copyOf finds them). result.film has the cut and runtime_s.
  */
 export function carryContinuity({ cards, sheet, characters = {}, index, story, cardsFile = "the cards file", sheetFile = "the shot sheet", cardRequired = CARD_REQUIRED, sceneRequired = SCENE_REQUIRED, renderSurfaces = null, registryFile = "character-registry.json", outfits = {}, copyOf = null }) {
+  characters = normalizeCharacters(characters);
   const failures = [];
   // a shot that names a preset (ADR-010) gets the preset's values under its own, before any check reads the shot
   const preset = withPresets(sheet, undefined, sheetFile);
@@ -1370,7 +1382,8 @@ export function checkRegistry(registry) {
   const failures = [];
   const gaps = [];
   const root = registry._root;
-  const schema = readJson(SCHEMA_PATH);
+  const schemaPath = registry.registry_version === 2 ? SCHEMA_V2_PATH : SCHEMA_PATH;
+  const schema = readJson(schemaPath);
   const bare = Object.fromEntries(Object.entries(registry).filter(([k]) => !k.startsWith("_") || k === "_about"));
   const plainSchema = (p) => {
     const bad = p.match(/^\$\.characters: unknown field (.+?) \(ids are lower-case, digits and hyphens\)$/);
@@ -1378,13 +1391,13 @@ export function checkRegistry(registry) {
       const fixed = bad[1].trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       return `character id "${bad[1]}" is not allowed: an id uses only lower-case letters, digits and hyphens. Fix: change it to "${fixed}" in the registry, and write {{${fixed}}} in your scenes`;
     }
-    const m = p.match(/^\$\.characters\.([^.\[]+)\.([A-Za-z_]+): (.*)$/);
+    const m = p.match(/^\$\.characters\.([^.\[]+)(?:\.identity)?\.([A-Za-z_]+): (.*)$/);
     if (!m) return p.startsWith("$.render_surfaces.") ? explainSchemaProblem(p, { schema, data: bare }) : p;
     const hint = m[2] === "kind" ? ' Most characters are "person", animals and robots included; "companion" also needs a species list in the registry' : "";
     return `character "${m[1]}", field "${m[2]}": ${m[3]}.${hint}`;
   };
   for (const problem of validate(schema, bare)) failures.push(`${registry._file}: ${plainSchema(problem)}`);
-  const characters = registry.characters || {};
+  const characters = normalizeCharacters(registry.characters || {});
   const { index, failures: indexFailures, retired } = buildIndex(registry);
   failures.push(...indexFailures);
   const liveLabels = [...index.values()].map((v) => v.label).sort((a, b) => b.length - a.length);
