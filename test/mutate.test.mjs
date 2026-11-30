@@ -128,6 +128,19 @@ test("names are tokens: a typed name fails with its token; people are tokens of 
   assert.match(propIdProblems(registry, "cracked-phon", "main-story", "p").join(), /did you mean "cracked-phone"/);
 });
 
+test("v2 nested character-registry records work in castProblems and propIdProblems", () => {
+  const v2Registry = {
+    registry_version: 2,
+    characters: {
+      "alex-rivera": { identity: { name: "Alex", kind: "person", stories: { story: "main-story" } } },
+      "brass-key": { identity: { name: "the brass key", kind: "prop", aliases: ["key"], stories: { story: "main-story" } } },
+    },
+  };
+  assert.deepEqual(castProblems(v2Registry, { characters: ["{{alex-rivera}}"], props: ["brass-key"] }, "main-story", "s"), []);
+  assert.match(castProblems(v2Registry, { characters: ["{{brass-key}}"] }, "main-story", "s").join(), /is a prop, not a person/);
+  assert.match(propIdProblems(v2Registry, "the brass key", "main-story", "p").join(), /write its id brass-key/);
+});
+
 test("the laterality check: a wrong screen side, a wrist against the canon, a missing profile direction and a mixed-up picture line all fail", () => {
   const wardrobe = { file: "wardrobe-and-props.json", json: WARDROBE };
   assert.deepEqual(canonicalWrist(wardrobe, "alex-tonneau-watch"), { wrist: "left", owner: "alex-rivera" });
