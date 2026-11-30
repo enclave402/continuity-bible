@@ -143,6 +143,7 @@
       "additionalProperties": false,
       "properties": {
         "character_id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Registry id of the character." },
+        "outfit_id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Optional outfit id from the character spine worn in this scene." },
         "scene_id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Scene id or slug." },
         "provenance": { "$ref": "#/$defs/Provenance", "description": "Source status of this record." },
         "continuity_reset": { "type": "boolean", "description": "True when a large time jump resets entry state from prior exit state." },

@@ -16,7 +16,7 @@
     "schemas": [
       "schemas/candidate.schema.json",
       "schemas/judge-rubric.schema.json",
-      "schemas/model-sheet.schema.json",
+      "scripts/character-registry.v2.schema.json",
       "schemas/verification-receipt.schema.json",
       "schemas/image-check-contract.v1.schema.json"
     ],
@@ -53,7 +53,7 @@
   "files": [
     "schemas/candidate.schema.json",
     "schemas/judge-rubric.schema.json",
-    "schemas/model-sheet.schema.json",
+    "scripts/character-registry.v2.schema.json",
     "schemas/verification-receipt.schema.json",
     "schemas/image-check-contract.v1.schema.json",
     "scripts/gates/check-portrait-vision.mjs",

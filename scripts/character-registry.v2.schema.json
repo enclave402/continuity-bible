@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/narrative-token-ssot/blob/main/scripts/character-registry.v2.schema.json",
+  "title": "Character registry (one record), version 2",
+  "description": "What this is: the version 2 registry shape. Why it exists: identity facts have one home and the character spine is the one visual record. How to use it: run scripts/migrate-character-registry.mjs on a version 1 registry, then fill every pending spine from canon. Next step: run the registry gate after the migration is reviewed.",
+  "type": "object",
+  "required": ["registry_version", "characters"],
+  "additionalProperties": true,
+  "properties": {
+    "$schema": { "type": "string", "description": "The schema file used by this registry." },
+    "registry_version": { "const": 2, "description": "The shape version of this registry." },
+    "spine_policy": {
+      "type": "object",
+      "description": "The kinds that need a full spine, plus entries still waiting for one.",
+      "required": ["required_for"],
+      "additionalProperties": false,
+      "properties": {
+        "required_for": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["person", "companion", "voice", "group", "prop"], "description": "An entry kind that needs a spine." },
+          "description": "Kinds that need a spine."
+        },
+        "pending": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1, "description": "Why this entry still needs a spine." },
+          "description": "Entries that still need a spine."
+        }
+      }
+    },
+    "characters": {
+      "type": "object",
+      "description": "One record for each character, companion, voice, group or prop.",
+      "patternProperties": {
+        "^[a-z0-9][a-z0-9-]*$": { "$ref": "#/$defs/character" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "character": {
+      "type": "object",
+      "required": ["identity"],
+      "description": "One character record, with identity, visual spine and any old fields awaiting later moves.",
+      "additionalProperties": false,
+      "properties": {
+        "identity": { "$ref": "#/$defs/identity", "description": "The one home for names, forms, pronouns, kind and story membership." },
+        "spine": {
+          "type": "object",
+          "description": "The one visual record. Its detailed field rules remain in the shared character spine schema until the v2 gate lands.",
+          "minProperties": 1
+        },
+        "derived": {
+          "type": "object",
+          "description": "Build output derived from spine by scripts/build-derived-fields.mjs. Never hand-edit.",
+          "additionalProperties": true
+        },
+        "legacy": {
+          "type": "object",
+          "description": "Fields not yet moved by B1/B2. This is a quarantine for review, not a second source of truth.",
+          "additionalProperties": true
+        }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "required": ["name", "kind", "stories"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "The canonical display name." },
+        "full_name": { "type": "string", "minLength": 1, "description": "The full written name, when canon gives one." },
+        "forms": { "type": "object", "additionalProperties": true, "description": "Written forms resolved by name tokens." },
+        "pronouns": { "type": ["object", "string"], "description": "Pronouns copied from canon, or unknown." },
+        "kind": { "type": "string", "enum": ["person", "companion", "voice", "group", "prop"], "description": "What kind of registry entry this is." },
+        "stories": {
+          "type": "object",
+          "required": ["story"],
+          "additionalProperties": false,
+          "description": "The stories where this entry may appear.",
+          "properties": {
+            "story": { "type": "string", "minLength": 1, "description": "The main story for this entry." },
+            "also_in": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Other stories where this entry may appear." }
+          }
+        },
+        "role": { "type": "string", "minLength": 1, "description": "The entry's role in the story." },
+        "aliases": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Other live labels for the same entry." },
+        "left_story": { "type": "string", "minLength": 1, "description": "The story this entry left, when recorded." },
+        "retired": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Old labels that must not return." },
+        "first_appearance": { "type": "string", "minLength": 1, "description": "The first story appearance id." },
+        "continuity_ids": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Ids used by continuity cards." },
+        "sources": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Canon files that state these identity facts." },
+        "members": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Entry ids that belong to a group." },
+        "questions": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Questions still open about this entry." },
+        "prose_only": { "type": "boolean", "description": "Whether this entry is prose-only." },
+        "notes": { "type": "string", "minLength": 1, "description": "A note about the entry." },
+        "species": { "type": "string", "minLength": 1, "description": "The species key for a companion." },
+        "generic": { "type": "boolean", "description": "Whether this entry is a generic extra." },
+        "todo": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Facts that need a canon source or a later migration step." }
+      }
+    }
+  }
+}
