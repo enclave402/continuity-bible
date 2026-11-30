@@ -116,6 +116,11 @@
       "kind": "schema"
     },
     {
+      "source": "scripts/character-registry.v2.schema.json",
+      "target": "scripts/continuity-bible/character-registry.v2.schema.json",
+      "kind": "schema"
+    },
+    {
       "source": "scripts/compile-shot.mjs",
       "target": "scripts/continuity-bible/compile-shot.mjs",
       "kind": "check"

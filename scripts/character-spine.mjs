@@ -62,18 +62,20 @@ export function checkSpine(id, entry, { root, file, policy: registryPolicy } = {
   const spine = entry.spine;
   const policy = registryPolicy || {};
   const pending = policy.pending || {};
+  const kind = entry.kind ?? entry.identity?.kind;
+  const proseOnly = entry.prose_only ?? entry.identity?.prose_only;
   if (pending[id] !== undefined && spine) failures.push(`${file}: ${id} has a spine but is still listed in spine_policy.pending. Fix: remove ${id} from the pending list`);
   if (!spine || typeof spine !== "object") {
-    if ((policy.required_for || []).includes(entry.kind) && !entry.prose_only) {
+    if ((policy.required_for || []).includes(kind) && !proseOnly) {
       if (pending[id] !== undefined) gaps.push(`gap: ${id} has no spine yet (pending: ${pending[id]})`);
-      else failures.push(`${file}: ${id} is a ${entry.kind} with no spine (full character reference), and spine_policy requires one. Fix: add a spine (docs/3-reference/CHARACTER-SPINE-FIELDS.md), or list ${id} in spine_policy.pending with the reason`);
+      else failures.push(`${file}: ${id} is a ${kind} with no spine (full character reference), and spine_policy requires one. Fix: add a spine (docs/3-reference/CHARACTER-SPINE-FIELDS.md), or list ${id} in spine_policy.pending with the reason`);
     }
     return { failures, gaps };
   }
   const { config } = spineVocabulary();
   const at = `${file}: ${id}.spine`;
   for (const [old, home] of Object.entries(MOVED_INTO_SPINE)) if (entry[old] !== undefined) failures.push(`${file}: ${id}.${old} sits beside a spine. Its one home is ${home}. Fix: move the value there and delete ${id}.${old}`);
-  const ids = (list, what) => { const seen = new Set(); for (const x of list || []) { if (seen.has(x.id)) failures.push(`${at}.${what}: id ${x.id} is used twice. Fix: give each one its own id`); seen.add(x.id); } return seen; };
+  const ids = (list, what) => { const seen = new Set(); for (const x of list || []) { if (x?.id === undefined) continue; if (seen.has(x.id)) failures.push(`${at}.${what}: id ${x.id} is used twice. Fix: give each one its own id`); seen.add(x.id); } return seen; };
   ids(spine.marks, "marks");
   ids(spine.devices, "devices");
   const outfits = ids(spine.wardrobe, "wardrobe");
