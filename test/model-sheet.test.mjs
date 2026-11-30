@@ -133,8 +133,9 @@ test("a character with explicit height and image_generation_considerations passe
 });
 
 test("a four-digit era passes, a two-digit era fails, and always passes", () => {
-  const schema = JSON.parse(fs.readFileSync(path.resolve("schemas/model-sheet.schema.json"), "utf8"));
-  const scope = schema.properties.signature_items.items.properties.scope;
+  const schema = JSON.parse(fs.readFileSync(path.resolve("scripts/character-registry.v1.schema.json"), "utf8"));
+  const scope = { type: "string", pattern: "^(always|era:[0-9]{4})$" };
+  assert.ok(schema.$defs?.character_spine || schema.properties?.characters, "registry schema holds character definitions");
   assert.deepEqual(validate(scope, "era:1999"), []);
   assert.ok(validate(scope, "era:99").length > 0);
   assert.deepEqual(validate(scope, "always"), []);

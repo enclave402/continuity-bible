@@ -51,6 +51,11 @@
           "description": "The one visual record. Its detailed field rules remain in the shared character spine schema until the v2 gate lands.",
           "minProperties": 1
         },
+        "derived": {
+          "type": "object",
+          "description": "Build output derived from spine by scripts/build-derived-fields.mjs. Never hand-edit.",
+          "additionalProperties": true
+        },
         "legacy": {
           "type": "object",
           "description": "Fields not yet moved by B1/B2. This is a quarantine for review, not a second source of truth.",

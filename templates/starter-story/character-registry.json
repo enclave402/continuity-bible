@@ -1,0 +1,43 @@
+{
+  "_about": {
+    "what": "Starter version 2 character registry for a new story universe.",
+    "why": "Every character fact lives in one record so prompts, pages, and art checks never disagree.",
+    "how": "Replace the sample lead-one entry with your own characters, then run npx continuity-bible check.",
+    "next": "Run npx continuity-bible build-derived --in-place after editing a spine."
+  },
+  "registry_version": 2,
+  "spine_policy": {
+    "required_for": ["person", "companion"],
+    "pending": {}
+  },
+  "characters": {
+    "lead-one": {
+      "identity": {
+        "name": "Lead",
+        "kind": "person",
+        "stories": {
+          "story": "book-one"
+        },
+        "pronouns": {
+          "subject": "they",
+          "object": "them",
+          "possessive": "their"
+        }
+      },
+      "spine": {
+        "identity": {
+          "born": "1995"
+        },
+        "body": {
+          "height_cm": 172,
+          "heads_tall": 7.5,
+          "build": "lean build",
+          "face": ["oval face", "brown eyes"],
+          "skin": ["warm medium brown skin"],
+          "hair": ["short dark curls"]
+        },
+        "never": ["straight blonde hair"]
+      }
+    }
+  }
+}

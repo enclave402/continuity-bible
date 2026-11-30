@@ -1,0 +1,9 @@
+{
+  "_about": {
+    "what": "Starter visual continuity manifest for a new story universe.",
+    "why": "It lists each story in the universe so the Continuity Bible CLI can check them all.",
+    "how": "Add each story file under stories, then run npx continuity-bible check.",
+    "next": "Create your first story file under stories/book-one/."
+  },
+  "stories": {}
+}

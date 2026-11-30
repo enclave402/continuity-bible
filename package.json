@@ -13,8 +13,12 @@
   "description": "Continuity bible for AI story characters: keep them the same from the first picture to the last. One file says who they are; a checker catches the slip.",
   "type": "module",
   "main": "scripts/names.mjs",
+  "bin": {
+    "continuity-bible": "./bin/continuity-bible.mjs"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:derived": "node scripts/build-derived-fields.mjs",
     "check": "node scripts/check.mjs",
     "check:boundary": "node scripts/guard-engine-boundary.mjs",
     "test": "node --test && node scripts/check-art-ledger.mjs --test",
@@ -97,8 +101,10 @@
     "node": ">=18"
   },
   "files": [
+    "bin/",
     "scripts/",
     "schemas/",
+    "templates/",
     "character-registry.json",
     "examples/",
     "research/research.config.json",

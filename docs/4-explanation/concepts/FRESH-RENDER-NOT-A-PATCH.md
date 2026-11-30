@@ -13,15 +13,21 @@ canonical: true
 
 *Also called:* destructive editing, clean render, inpainting, re-render from the master, non-destructive editing
 
-**What it is:** A picture is wrong, so you make a new one from the character's card. You do not paint over part of the old one.
+**What it is:** A rule for when to make a new picture from the character's card and when one native edit is allowed.
 
-**Why it matters:** Each edit of an edit drifts further from the card. A new render starts from the truth.
+**Why it matters:** Each edit of an edit drifts further from the card. Local patching leaves seams. Starting from the card keeps faces and clothes true.
 
-**The rule here:** We do not paint over part of a picture. Every fix is a new render from the card. One exception: a restage is one edit of an approved master, never an edit of an edit ([how to restage](../../2-how-to/HOW-TO-RESTAGE-AN-APPROVED-PANEL.md)).
+**The rule here:** Pick the path by what you are changing:
 
-**How to use it:** Go back to the [character card](CHARACTER-CARD.md). Go back to the brief. Render again. Record it as new in the [made-by record](MADE-BY-RECORD.md).
+- **New shot, angle, pose, or scene:** make a fresh render.
+- **Small room, background, or window fix (surgical environment or regional correction):** one native image edit of the approved master is allowed. Never edit an edit ([how to restage](../../2-how-to/HOW-TO-RESTAGE-AN-APPROVED-PANEL.md)).
+- **Character face, body, hair, clothes, or identity change:** make a fresh render from the [character card](CHARACTER-CARD.md).
+- **Never** use local cut-and-paste, collage assembly, raster patching, fake see-through tricks, or overwrite an approved picture.
+- **Always** save each result as a new version, check it for seams and drift, and log it in the [made-by record](MADE-BY-RECORD.md).
 
-**Next step:** Find one patched picture. Plan its new render.
+**How to use it:** Check the five rules above before you run a tool. Go back to the [character card](CHARACTER-CARD.md) and the brief for any new shot or character change. Use one native edit only for a small scene fix on an approved master. Record every new file in the [made-by record](MADE-BY-RECORD.md).
+
+**Next step:** Check your next picture request against the five rules above before you render.
 
 ## How it connects
 

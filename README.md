@@ -80,7 +80,7 @@ Run `npm run check` to verify your new entry.
 
 | Schema | Plain explanation (ELI8) |
 | :--- | :--- |
-| `schemas/model-sheet.schema.json` | Sets the shape for what each character looks like. |
+| `scripts/character-registry.v2.schema.json` | Sets the one-record shape for each character (identity and spine). |
 | `schemas/candidate.schema.json` | Checks candidate picture records before they are saved. |
 | `schemas/verification-receipt.schema.json` | Rules for digital receipts that prove a picture passed machine checks. |
 

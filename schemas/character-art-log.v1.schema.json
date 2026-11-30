@@ -110,6 +110,16 @@
           "enum": ["live", "reference", "candidate", "retired"],
           "description": "live is shown to readers; reference guides new art; candidate waits for a choice; retired is kept but no longer used."
         },
+        "reference_slot": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+$",
+          "description": "Optional spine.reference_pack slot id this picture fills, such as turnarounds.base.front."
+        },
+        "outfit_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Optional outfit id from spine.wardrobe shown in this picture."
+        },
         "note": {
           "type": "string",
           "minLength": 1,

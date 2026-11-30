@@ -59,7 +59,7 @@ One line each. Plain words lead; the trade terms are in the *Also called* list b
 6. **Two masters.** Master 1 is the product: the story a reader sees. Master 2 is the framework: this repo, the method anyone can reuse. Every change says what it does for each. See `PRODUCT.md`.
 7. **Any vendor.** Rules name roles, such as maker and judge, plus small adapters. They never name one company or model. `CLAUDE.md` and `GEMINI.md` just load this file.
 8. **Every character stays on-model.** Each character has one card that sets their look. Every new picture is checked against that card, fact by fact. This holds for every character, not just the lead.
-9. **New pictures, not patched ones.** To fix a picture, make a new one from the card. Never paint over part of a picture. Never edit someone else's art.
+9. **Fresh render for shots and identity; one native edit only for small scene fixes.** Make a new picture from the card for any new shot, pose, or character change (face, body, hair, clothes). One native image edit of an approved master is allowed for a small room or background fix. Never use local cut-and-paste, collage, raster patching, fake transparency, or overwrite an approved picture. Save a new version, check for seams and drift, and log it.
 10. **One picture, one place.** A scene or character picture is used in one spot only. Small interface parts, like icons, may repeat.
 11. **The maker does not grade its own work.** A different tool or model checks what one made.
 12. **Proof from outside.** Back each best practice with an outside source. Look for what would prove you wrong, not just what agrees. Mark anything you did not check as UNVERIFIED. Never point to a file that does not exist.
