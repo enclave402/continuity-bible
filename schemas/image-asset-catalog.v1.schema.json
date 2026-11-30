@@ -1,0 +1,575 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "image-asset-catalog.v1.schema.json",
+  "title": "Image Asset Catalog v1 (IPTC / OpenAssetIO aligned)",
+  "description": "What this is: The schema for the image asset catalog in a story repo. Why it exists: Teams keep one image asset catalog so agents do not make the same art twice. How to use it: Check a catalog file against this shape. Next step: Run asset-catalog.mjs check on your catalog.",
+  "type": "object",
+  "required": [
+    "catalog_version",
+    "generated_at",
+    "summary",
+    "exact_duplicate_groups",
+    "similarity_candidates",
+    "assets"
+  ],
+  "properties": {
+    "_about": {
+      "type": "object",
+      "properties": {
+        "what": {
+          "type": "string",
+          "description": "Field what in this record."
+        },
+        "why": {
+          "type": "string",
+          "description": "Field why in this record."
+        },
+        "how": {
+          "type": "string",
+          "description": "Field how in this record."
+        },
+        "next": {
+          "type": "string",
+          "description": "Field next in this record."
+        }
+      },
+      "description": "Field _about in this record."
+    },
+    "catalog_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Field catalog_version in this record."
+    },
+    "standards": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Field standards in this record."
+    },
+    "generated_at": {
+      "type": "string",
+      "description": "Field generated_at in this record."
+    },
+    "repo_root": {
+      "type": "string",
+      "description": "Field repo_root in this record."
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "total_files",
+        "unique_sha256",
+        "exact_duplicate_groups",
+        "exact_duplicate_extra_copies",
+        "similarity_candidate_pairs",
+        "reconciled_registries"
+      ],
+      "properties": {
+        "total_files": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Field total_files in this record."
+        },
+        "total_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Field total_bytes in this record."
+        },
+        "unique_sha256": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Field unique_sha256 in this record."
+        },
+        "exact_duplicate_groups": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Field exact_duplicate_groups in this record."
+        },
+        "exact_duplicate_extra_copies": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Field exact_duplicate_extra_copies in this record."
+        },
+        "similarity_candidate_pairs": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Field similarity_candidate_pairs in this record."
+        },
+        "by_approval_status": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "Field by_approval_status in this record."
+        },
+        "reconciled_registries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Field reconciled_registries in this record."
+        }
+      },
+      "description": "Field summary in this record."
+    },
+    "exact_duplicate_groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sha256",
+          "canonical_asset_id",
+          "canonical_path",
+          "copies",
+          "copy_count"
+        ],
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Field sha256 in this record."
+          },
+          "canonical_asset_id": {
+            "type": "string",
+            "description": "Field canonical_asset_id in this record."
+          },
+          "canonical_path": {
+            "type": "string",
+            "description": "Field canonical_path in this record."
+          },
+          "copies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "description": "Field copies in this record."
+          },
+          "copy_count": {
+            "type": "integer",
+            "minimum": 2,
+            "description": "Field copy_count in this record."
+          }
+        }
+      },
+      "description": "Field exact_duplicate_groups in this record."
+    },
+    "similarity_candidates": {
+      "type": "array",
+      "description": "Visually similar candidates detected by perceptual hash (dHash). Distinct from exact duplicates; requires human review.",
+      "items": {
+        "type": "object",
+        "required": [
+          "asset_id_a",
+          "asset_id_b",
+          "path_a",
+          "path_b",
+          "hamming_distance",
+          "review_status"
+        ],
+        "properties": {
+          "asset_id_a": {
+            "type": "string",
+            "description": "Field asset_id_a in this record."
+          },
+          "asset_id_b": {
+            "type": "string",
+            "description": "Field asset_id_b in this record."
+          },
+          "path_a": {
+            "type": "string",
+            "description": "Field path_a in this record."
+          },
+          "path_b": {
+            "type": "string",
+            "description": "Field path_b in this record."
+          },
+          "hamming_distance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64,
+            "description": "Field hamming_distance in this record."
+          },
+          "review_status": {
+            "type": "string",
+            "enum": [
+              "pending_review",
+              "confirmed_variant",
+              "confirmed_duplicate",
+              "distinct"
+            ],
+            "description": "Field review_status in this record."
+          }
+        }
+      }
+    },
+    "unresolved_conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "registry",
+          "detail"
+        ],
+        "properties": {
+          "registry": {
+            "type": "string",
+            "description": "Field registry in this record."
+          },
+          "path": {
+            "type": "string",
+            "description": "Field path in this record."
+          },
+          "detail": {
+            "type": "string",
+            "description": "Field detail in this record."
+          }
+        }
+      },
+      "description": "Field unresolved_conflicts in this record."
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/asset_record"
+      },
+      "description": "Field assets in this record."
+    }
+  },
+  "$defs": {
+    "asset_record": {
+      "type": "object",
+      "required": [
+        "asset_id",
+        "sha256",
+        "canonical_path",
+        "format",
+        "mime_type",
+        "bytes",
+        "category",
+        "role",
+        "approval_status",
+        "provenance",
+        "subject_refs",
+        "relationships",
+        "history"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "minLength": 4,
+          "description": "Field asset_id in this record."
+        },
+        "entity_reference": {
+          "type": "string",
+          "description": "Field entity_reference in this record."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Field sha256 in this record."
+        },
+        "phash": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Field phash in this record."
+        },
+        "canonical_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Field canonical_path in this record."
+        },
+        "format": {
+          "type": "string",
+          "description": "Field format in this record."
+        },
+        "mime_type": {
+          "type": "string",
+          "description": "Field mime_type in this record."
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Field bytes in this record."
+        },
+        "width": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Field width in this record."
+        },
+        "height": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Field height in this record."
+        },
+        "aspect_ratio": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Field aspect_ratio in this record."
+        },
+        "category": {
+          "type": "string",
+          "description": "Field category in this record."
+        },
+        "role": {
+          "type": "string",
+          "description": "Field role in this record."
+        },
+        "approval_status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "candidate",
+            "approved",
+            "published",
+            "retired",
+            "rejected",
+            "not_reviewed",
+            "unclassified"
+          ],
+          "description": "Field approval_status in this record."
+        },
+        "iptc": {
+          "type": "object",
+          "properties": {
+            "headline": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Field headline in this record."
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Field description in this record."
+            },
+            "creator": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Field creator in this record."
+            },
+            "digital_source_type": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Field digital_source_type in this record."
+            },
+            "ai_prompt_information": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Field ai_prompt_information in this record."
+            },
+            "ai_system_used": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Field ai_system_used in this record."
+            }
+          },
+          "description": "Field iptc in this record."
+        },
+        "provenance": {
+          "type": "object",
+          "required": [
+            "registries"
+          ],
+          "properties": {
+            "registries": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Field registries in this record."
+            },
+            "source_file": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Field source_file in this record."
+            },
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Field model in this record."
+            },
+            "tool": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Field tool in this record."
+            },
+            "created_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Field created_at in this record."
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Field notes in this record."
+            }
+          },
+          "description": "Field provenance in this record."
+        },
+        "subject_refs": {
+          "type": "object",
+          "required": [
+            "characters",
+            "locations",
+            "scenes"
+          ],
+          "properties": {
+            "characters": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Field characters in this record."
+            },
+            "locations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Field locations in this record."
+            },
+            "scenes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Field scenes in this record."
+            }
+          },
+          "description": "Field subject_refs in this record."
+        },
+        "placements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "registry",
+              "slot"
+            ],
+            "properties": {
+              "registry": {
+                "type": "string",
+                "description": "Field registry in this record."
+              },
+              "slot": {
+                "type": "string",
+                "description": "Field slot in this record."
+              },
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Field status in this record."
+              }
+            }
+          },
+          "description": "Field placements in this record."
+        },
+        "relationships": {
+          "type": "object",
+          "required": [
+            "exact_duplicates",
+            "similar_candidates",
+            "approved_alternatives"
+          ],
+          "properties": {
+            "exact_duplicates": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Field exact_duplicates in this record."
+            },
+            "similar_candidates": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Field similar_candidates in this record."
+            },
+            "variant_of": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Field variant_of in this record."
+            },
+            "approved_alternatives": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Field approved_alternatives in this record."
+            }
+          },
+          "description": "Field relationships in this record."
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "event",
+              "by"
+            ],
+            "properties": {
+              "at": {
+                "type": "string",
+                "description": "Field at in this record."
+              },
+              "event": {
+                "type": "string",
+                "description": "Field event in this record."
+              },
+              "by": {
+                "type": "string",
+                "description": "Field by in this record."
+              },
+              "detail": {
+                "type": "string",
+                "description": "Field detail in this record."
+              }
+            }
+          },
+          "description": "Field history in this record."
+        }
+      }
+    }
+  }
+}

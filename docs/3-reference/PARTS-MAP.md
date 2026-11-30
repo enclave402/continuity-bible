@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-369 parts. 321 explain themselves. The rest are in the baseline and get their header when next changed.
+372 parts. 324 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -185,6 +185,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [schemas/design-canon.v1.schema.json](../../schemas/design-canon.v1.schema.json) | The shape of a design canon, one entry for each design rule of a site. |
 | [schemas/diegetic-chronology.v1.schema.json](../../schemas/diegetic-chronology.v1.schema.json) | the chronology rule book for story time and order. |
 | [schemas/human-audio-review.v1.schema.json](../../schemas/human-audio-review.v1.schema.json) | A form for a sound review. |
+| [schemas/image-asset-catalog.v1.schema.json](../../schemas/image-asset-catalog.v1.schema.json) | The schema for the image asset catalog in a story repo. |
 | [schemas/image-check-contract.v1.schema.json](../../schemas/image-check-contract.v1.schema.json) | Shared shapes for image checks. |
 | [schemas/judge-rubric.schema.json](../../schemas/judge-rubric.schema.json) | the judge rubric schema for single questions. |
 | [schemas/narrative-semantic-contract.v1.schema.json](../../schemas/narrative-semantic-contract.v1.schema.json) | The narrative semantic contract schema for story scenes. |
@@ -202,6 +203,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/anchor.mjs](../../scripts/anchor.mjs) | *no header yet (in the baseline)* |
 | [scripts/art-manifest-slot.v1.schema.json](../../scripts/art-manifest-slot.v1.schema.json) | the shape of one slot in an art manifest. A slot is one place a picture goes, and the manifest lists every slot under 'slots'. |
 | [scripts/art-manifest.mjs](../../scripts/art-manifest.mjs) | the art list builder. It reads an art manifest (one slot per picture) and writes the list people read. |
+| [scripts/asset-catalog.mjs](../../scripts/asset-catalog.mjs) | A tool that checks, searches, and logs files in an asset catalog. |
 | [scripts/build-derived-fields.mjs](../../scripts/build-derived-fields.mjs) | a builder that derives summary fields from each character's spine. |
 | [scripts/build-story-audit.mjs](../../scripts/build-story-audit.mjs) | the tool that builds the story audit review console HTML page. |
 | [scripts/build.mjs](../../scripts/build.mjs) | *no header yet (in the baseline)* |
@@ -342,6 +344,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/art-ledger-append.test.mjs](../../test/art-ledger-append.test.mjs) | the tests for the art ledger's append-only mode (check-art-ledger.mjs --base --head). |
 | [test/art-ledger.test.mjs](../../test/art-ledger.test.mjs) | Tests that a valid art ledger passes and a bad art ledger fails with a clear error. |
 | [test/art-manifest.test.mjs](../../test/art-manifest.test.mjs) | tests for scripts/art-manifest.mjs, the builder that writes an art list from an art manifest. |
+| [test/asset-catalog.test.mjs](../../test/asset-catalog.test.mjs) | Unit tests for scripts/asset-catalog.mjs. |
 | [test/balloons.test.mjs](../../test/balloons.test.mjs) | the proof that the balloon rule page cites real findings, and that the reference check fails each broken case by name. |
 | [test/character-art-log.test.mjs](../../test/character-art-log.test.mjs) | tests for the character art log schema and its sample log. |
 | [test/character-record-page.test.mjs](../../test/character-record-page.test.mjs) | a test that the character record explainer page and ADR-015 show the same map. |

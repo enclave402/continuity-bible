@@ -210,20 +210,25 @@ export function checkTokens(labels, value, where = "payload") {
 
 const PERSON_KINDS = new Set(["person", "companion"]);
 const ONE_TOKEN = /^\{\{([a-z0-9][a-z0-9-]*)(?::[a-z]+)?\}\}$/;
+const entryKind = (e) => e?.identity?.kind ?? e?.kind;
+const entryStory = (e) => e?.identity?.stories?.story ?? e?.identity?.story ?? e?.story;
+const entryAlsoIn = (e) => e?.identity?.stories?.also_in ?? e?.identity?.also_in ?? e?.also_in ?? [];
+const entryName = (e) => e?.identity?.name ?? e?.name;
+const entryAliases = (e) => e?.identity?.aliases ?? e?.aliases ?? [];
 
 /** Who and what a scene record names, checked against the registry: people as tokens, props as ids. */
 export function castProblems(registry, scene, storyId, where) {
   const entries = registry.characters || {};
   const out = [];
-  const inStory = (e) => !storyId || e.story === storyId || (e.also_in || []).includes(storyId);
+  const inStory = (e) => !storyId || entryStory(e) === storyId || entryAlsoIn(e).includes(storyId);
   const person = (value, field) => {
     if (typeof value !== "string") return;
     const m = value.match(ONE_TOKEN);
-    if (!m) { out.push(`${where}: ${field} "${value}" is not a token. Fix: write one token such as {{${Object.keys(entries).find((k) => PERSON_KINDS.has(entries[k].kind)) || "id"}}}`); return; }
+    if (!m) { out.push(`${where}: ${field} "${value}" is not a token. Fix: write one token such as {{${Object.keys(entries).find((k) => PERSON_KINDS.has(entryKind(entries[k]))) || "id"}}}`); return; }
     const e = entries[m[1]];
     if (!e) out.push(`${where}: ${field} ${value} is not in the registry${closest(m[1], Object.keys(entries))}. Fix: add the entry first; an id is never guessed`);
-    else if (!PERSON_KINDS.has(e.kind)) out.push(`${where}: ${field} ${value} is a ${e.kind}, not a person. Fix: a prop goes under props, by id`);
-    else if (!inStory(e)) out.push(`${where}: ${field} ${value} belongs to ${e.story}, not ${storyId}. Fix: add "${storyId}" to its also_in, or use a character of this story`);
+    else if (!PERSON_KINDS.has(entryKind(e))) out.push(`${where}: ${field} ${value} is a ${entryKind(e)}, not a person. Fix: a prop goes under props, by id`);
+    else if (!inStory(e)) out.push(`${where}: ${field} ${value} belongs to ${entryStory(e)}, not ${storyId}. Fix: add "${storyId}" to its also_in, or use a character of this story`);
   };
   (scene.characters || []).forEach((c, i) => person(c, `characters[${i}]`));
   if (scene.narrator !== undefined) person(scene.narrator, "narrator");
@@ -236,18 +241,18 @@ export function castProblems(registry, scene, storyId, where) {
 /** A prop reference must be a registry id of kind prop in the story; a prop's name in its place is refused with the id to write. */
 export function propIdProblems(registry, value, storyId, where) {
   const entries = registry.characters || {};
-  const props = Object.entries(entries).filter(([, e]) => e.kind === "prop");
+  const props = Object.entries(entries).filter(([, e]) => entryKind(e) === "prop");
   if (typeof value !== "string" || !value) return [`${where}: a prop is named by its registry id`];
   const tokenized = value.match(ONE_TOKEN);
   const id = tokenized ? tokenized[1] : value;
   const e = entries[id];
-  if (e && e.kind === "prop") {
+  if (e && entryKind(e) === "prop") {
     if (tokenized) return [`${where}: "${value}" is a token; a prop is listed by its bare id. Fix: write ${id}`];
-    if (storyId && e.story !== storyId && !(e.also_in || []).includes(storyId)) return [`${where}: prop ${id} belongs to ${e.story}, not ${storyId}. Fix: add "${storyId}" to its also_in`];
+    if (storyId && entryStory(e) !== storyId && !entryAlsoIn(e).includes(storyId)) return [`${where}: prop ${id} belongs to ${entryStory(e)}, not ${storyId}. Fix: add "${storyId}" to its also_in`];
     return [];
   }
-  if (e) return [`${where}: ${id} is a ${e.kind}, not a prop. Fix: people go under characters, as tokens`];
-  const byName = props.find(([, p]) => [p.name, ...(p.aliases || [])].some((l) => typeof l === "string" && l.toLowerCase() === value.toLowerCase()));
+  if (e) return [`${where}: ${id} is a ${entryKind(e)}, not a prop. Fix: people go under characters, as tokens`];
+  const byName = props.find(([, p]) => [entryName(p), ...entryAliases(p)].some((l) => typeof l === "string" && l.toLowerCase() === value.toLowerCase()));
   if (byName) return [`${where}: "${value}" is the name of a prop. Fix: write its id ${byName[0]}; a prop is tracked by id, never by its name`];
   return [`${where}: "${value}" is not a prop in the registry${closest(value, props.map(([k]) => k))}. Fix: add the prop to the registry first; an id is never guessed`];
 }
@@ -828,13 +833,13 @@ export function layoutCastProblems(registry, scene, L, where) {
   const entries = registry.characters || {};
   const { index } = buildIndex(registry);
   const out = [];
-  const inStory = (e) => e.story === L.story || (e.also_in || []).includes(L.story);
+  const inStory = (e) => entryStory(e) === L.story || entryAlsoIn(e).includes(L.story);
   const tokens = (value, field) => {
     for (const id of [...value.matchAll(TOKEN)].map((m) => m[1])) {
       const e = entries[id];
       if (!e) out.push(`${where}: ${field} names {{${id}}}, which is not in the registry${closest(id, Object.keys(entries))}. Fix: add the entry first; an id is never guessed`);
-      else if (!L.cast.kinds.has(e.kind)) out.push(`${where}: ${field} names {{${id}}}, a ${e.kind}, not a person`);
-      else if (!inStory(e)) out.push(`${where}: ${field} names {{${id}}}, which belongs to ${e.story}, not ${L.story}. Fix: add "${L.story}" to its also_in, or use a character of this story`);
+      else if (!L.cast.kinds.has(entryKind(e))) out.push(`${where}: ${field} names {{${id}}}, a ${entryKind(e)}, not a person`);
+      else if (!inStory(e)) out.push(`${where}: ${field} names {{${id}}}, which belongs to ${entryStory(e)}, not ${L.story}. Fix: add "${L.story}" to its also_in, or use a character of this story`);
     }
   };
   const cast = (value, field) => {
@@ -945,7 +950,7 @@ export function layoutSetProp(story, flags) {
   const before = story.state;
   if (!recordsOf(story)[slug]) throw new Refusal(`${slug} is not a scene${closest(slug, Object.keys(recordsOf(story)))}`);
   const entry = story.registry.characters?.[flags.character];
-  if (!entry || !story.layout.cast.kinds.has(entry.kind)) throw new Refusal(`--character ${flags.character} is not a person in the registry${closest(flags.character, Object.keys(story.registry.characters || {}))}`);
+  if (!entry || !story.layout.cast.kinds.has(entryKind(entry))) throw new Refusal(`--character ${flags.character} is not a person in the registry${closest(flags.character, Object.keys(story.registry.characters || {}))}`);
   const idProblems = wardrobePropProblems(story.wardrobe, flags.prop, flags.character, "--prop");
   if (idProblems.length) throw new Refusal(idProblems);
   const blocking = { character: flags.character, ...blockingFor(flags["intrinsic-wrist"], flags["camera-facing"], flags.toward) };
