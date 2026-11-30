@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-369 parts. 320 explain themselves. The rest are in the baseline and get their header when next changed.
+369 parts. 321 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -222,7 +222,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/check-prop-continuity.mjs](../../scripts/check-prop-continuity.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-rules-on.mjs](../../scripts/check-rules-on.mjs) | the check that keeps every story rule on. A story may add rules, but it may never turn one off. |
 | [scripts/check-self-explaining.mjs](../../scripts/check-self-explaining.mjs) | a check that every part of the repo explains itself. A part is a script, schema, data file or doc. |
-| [scripts/check-signature-lock.mjs](../../scripts/check-signature-lock.mjs) | *no header yet (in the baseline)* |
+| [scripts/check-signature-lock.mjs](../../scripts/check-signature-lock.mjs) | A signature lock check that keeps each lead's item off other cast. |
 | [scripts/check-story-art.mjs](../../scripts/check-story-art.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-story-built.mjs](../../scripts/check-story-built.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-story-coherence.mjs](../../scripts/check-story-coherence.mjs) | check scene coherence and wardrobe ownership across story panels. |

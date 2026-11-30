@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-// WHAT THIS IS: the gate for SIG-LOCK-001: no character wears, carries or styles another lead's signature item.
-// WHY IT MATTERS (MONEY / SEO / SPEED): the leads are the brand; a borrowed boot or bear on another doll dilutes it.
-// HOW TO USE IT (1 LINE): node scripts/check-signature-lock.mjs <config.json>   (config path relative to the repo root)
-// WHERE ITS DATA LIVES (COLLOCATION): the config names where each lead's signature_lock lives and what to scan.
-// WHERE ITS AUTH LIVES (ENV SSOT): none.
+// What this is: A signature lock check that keeps each lead's item off other cast.
+// Why it exists: Each lead's look is the brand, so a lock stops others from wearing it.
+// How to use it: Run node scripts/check-signature-lock.mjs with a config path.
+// Next step: Fix any listed match, or update the hash in the config after a sync.
 //
 // ONE ENGINE, TWO REPOS: this file is byte-identical in the public continuity repo (enclave402/continuity-bible,
 // scripts/check-signature-lock.mjs, the source) and in each product repo that vendors it. The config records the
@@ -41,7 +40,8 @@ const config = read(CONFIG)
 const registry = read('character-registry.json').characters || {}
 /** continuity id or upper-case pack name -> registry id */
 const idOf = new Map()
-for (const [rid, e] of Object.entries(registry)) {
+for (const [rid, raw] of Object.entries(registry)) {
+  const e = raw?.identity && typeof raw.identity === 'object' ? raw.identity : raw
   idOf.set(rid, rid)
   for (const c of e.continuity_ids || []) idOf.set(c, rid)
   if (e.name) idOf.set(String(e.name).toUpperCase(), rid)
