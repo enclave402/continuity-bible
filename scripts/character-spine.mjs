@@ -83,18 +83,21 @@ export function checkSpine(id, entry, { root, file, policy: registryPolicy } = {
   for (const layer of Object.keys(spine.reference_pack?.turnarounds || {})) if (layer !== "base" && !outfits.has(layer)) failures.push(`${at}.reference_pack.turnarounds.${layer}: no outfit has this id. Fix: add it to spine.wardrobe or rename the turnaround to base or an outfit id`);
   const era = spine.identity?.era;
   if (era) {
-    const bornYear = Number(String(spine.identity.born).slice(0, 4));
+    const bornStr = String(spine.identity?.born ?? "");
     if (era.to < era.from) failures.push(`${at}.identity.era: to ${era.to} is before from ${era.from}. Fix: swap or correct the years`);
-    if (bornYear > era.to) failures.push(`${at}.identity.era: born in ${bornYear}, after the era ends in ${era.to}. Fix: correct born or the era`);
+    if (/^\d{4}/.test(bornStr)) {
+      const bornYear = Number(bornStr.slice(0, 4));
+      if (bornYear > era.to) failures.push(`${at}.identity.era: born in ${bornYear}, after the era ends in ${era.to}. Fix: correct born or the era`);
+    }
   }
   const hidden = new Set(config.layer_hides[spine.base_figure?.layer] || []);
   for (const m of spine.marks || []) {
-    if (hidden.has(m.region)) failures.push(`${at}.marks.${m.id}: the base figure's ${spine.base_figure.layer} hides the ${m.region}, so this mark could never be checked. Fix: set base_figure.layer to underwear or swimwear`);
-    if (m.from_age !== undefined && m.to_age !== undefined && m.to_age < m.from_age) failures.push(`${at}.marks.${m.id}: to_age ${m.to_age} is before from_age ${m.from_age}. Fix: swap or correct them`);
+    if (m?.region && hidden.has(m.region)) failures.push(`${at}.marks.${m.id}: the base figure's ${spine.base_figure.layer} hides the ${m.region}, so this mark could never be checked. Fix: set base_figure.layer to underwear or swimwear`);
+    if (m?.from_age !== undefined && m?.to_age !== undefined && m.to_age < m.from_age) failures.push(`${at}.marks.${m.id}: to_age ${m.to_age} is before from_age ${m.from_age}. Fix: swap or correct them`);
   }
   for (const d of spine.devices || []) {
-    if (d.always_present === false && !d.absent_when) failures.push(`${at}.devices.${d.id}: not always present, but absent_when does not say when it is missing. Fix: add absent_when`);
-    if (d.seated && spine.body?.seated_height_cm === undefined) failures.push(`${at}.devices.${d.id}: they sit in it, but body.seated_height_cm is missing, so the lineup cannot be drawn to scale. Fix: add seated_height_cm`);
+    if (d?.always_present === false && !d.absent_when) failures.push(`${at}.devices.${d.id}: not always present, but absent_when does not say when it is missing. Fix: add absent_when`);
+    if (d?.seated && spine.body?.seated_height_cm === undefined) failures.push(`${at}.devices.${d.id}: they sit in it, but body.seated_height_cm is missing, so the lineup cannot be drawn to scale. Fix: add seated_height_cm`);
   }
   for (const s of referenceSlots(spine)) {
     const slot = s.slot;
@@ -123,38 +126,101 @@ export function ageOn(born, asOf) {
   return age;
 }
 
-const where = (m) => `${m.side === "center" ? "middle of the" : m.side === "both" ? "both sides,"  : `their ${m.side}`} ${m.region.replace(/-/g, " ")}`;
-const marksInView = (spine, view) => (spine.marks || []).filter((m) => m.views.includes(view));
-const layerLines = (spine, layer) => layer === "base"
-  ? [`base figure in a plain ${spine.base_figure.layer.replace(/-/g, " ")} layer, ${spine.base_figure.hex}`, ...(spine.base_figure.lines || [])]
-  : (spine.wardrobe.find((w) => w.id === layer)?.layers || []);
+const identOf = (entry) => (entry?.identity && typeof entry.identity === "object" ? entry.identity : entry) || {};
+const storiesOf = (entry) => {
+  const primary = entry?.identity?.stories?.story ?? entry?.story;
+  const also = entry?.identity?.stories?.also_in ?? entry?.also_in ?? [];
+  return [primary, ...also].filter(Boolean);
+};
+const baseFigureOf = (spine) => {
+  const bf = spine?.base_figure && typeof spine.base_figure === "object" ? spine.base_figure : null;
+  const seated = (spine?.devices || []).some((d) => d?.seated);
+  return {
+    layer: bf?.layer || "underwear",
+    hex: bf?.hex || "#808080",
+    pose: bf?.pose || (seated ? "seated-neutral" : "A-pose"),
+    background_hex: bf?.background_hex || "#e6e6e6",
+    lines: Array.isArray(bf?.lines) ? bf.lines : [],
+    present: Boolean(bf),
+  };
+};
+const listOf = (val) => Array.isArray(val) ? val.filter((x) => typeof x === "string" && x) : (typeof val === "string" && val && val !== "unknown" ? [val] : []);
+const firstHex = (list) => {
+  for (const s of list) { const m = String(s).match(/#[0-9a-fA-F]{6}\b/); if (m) return m[0]; }
+  return null;
+};
+const where = (m) => {
+  if (!m?.region) return "";
+  const side = m.side === "center" ? "middle of the" : m.side === "both" ? "both sides," : m.side ? `their ${m.side}` : "";
+  return `${side} ${m.region.replace(/-/g, " ")}`.trim();
+};
+const marksInView = (spine, view) => (spine.marks || []).filter((m) => Array.isArray(m?.views) && m.views.includes(view));
+const layerLines = (spine, layer) => {
+  if (layer === "base") {
+    const bf = baseFigureOf(spine);
+    return [`base figure in a plain ${bf.layer.replace(/-/g, " ")} layer, ${bf.hex}`, ...bf.lines];
+  }
+  return (spine.wardrobe || []).find((w) => w.id === layer)?.layers || [];
+};
 
 /**
  * The prompt for one reference picture, built only from the spine. Vendor-neutral: plain sentences any image model reads.
- * It never holds a name, so it can be pasted anywhere.
+ * It never holds a name, so it can be pasted anywhere. Supports both v1 structured body objects and v2 flat arrays/strings.
  */
 export function referencePrompt(entry, { layer = "base", view = "front", expression } = {}) {
-  const s = entry.spine, b = s.body;
+  const s = entry.spine, b = s.body || {};
   const { config } = spineVocabulary();
-  const seated = (s.devices || []).some((d) => d.seated);
+  const bf = baseFigureOf(s);
+  const seated = (s.devices || []).some((d) => d?.seated);
   // the face cannot be seen from behind, so its lines would only invite the model to turn the head
   const faceSeen = expression || !/back/.test(view);
+  const viewLabel = config.view_labels[view] || view;
   const shot = expression
     ? `Character reference, expression sheet: head and shoulders, front view, expression ${expression}, same face as every other view.`
-    : `Character reference turnaround, ${config.view_labels[view].toLowerCase()} view, full body head to toe, ${s.base_figure.pose}, orthographic camera at mid-height, no perspective tilt, flat even light, plain ${s.base_figure.background_hex} background, same scale and baseline as the other views.`;
-  const lines = [
-    shot,
-    `Height ${b.height_cm} cm${seated && b.seated_height_cm ? ` (${b.seated_height_cm} cm seated)` : ""}, ${b.heads_tall} heads tall, ${b.build.somatotype} build: ${b.build.lines.join("; ")}.`,
-    `Skin: Monk Skin Tone ${b.skin.monk_scale} of 10, ${b.skin.undertone} undertone, ${b.skin.hex}; ${b.skin.lines.join("; ")}.`,
-    `Hair: type ${b.hair.type}, ${b.hair.hex}; ${b.hair.lines.join("; ")}.`,
-    ...(faceSeen ? [`Eyes: ${b.eyes.color} ${b.eyes.hex}; ${b.eyes.lines.join("; ")}.`, `Face: ${b.face.join("; ")}.`] : []),
-    `Wearing: ${layerLines(s, layer).join("; ")}.`,
-  ];
-  const marks = expression ? (s.marks || []).filter((m) => ["scalp", "forehead", "face", "cheek", "ear", "nose", "lip", "chin", "neck"].includes(m.region)) : marksInView(s, view);
-  if (marks.length) lines.push(`Visible marks: ${marks.map((m) => `${m.description} (${where(m)})`).join("; ")}.`);
+    : `Character reference turnaround, ${viewLabel.toLowerCase()} view, full body head to toe, ${bf.pose}, orthographic camera at mid-height, no perspective tilt, flat even light, plain ${bf.background_hex} background, same scale and baseline as the other views.`;
+  const lines = [shot];
+  const bodyParts = [];
+  if (b.height_cm !== undefined) bodyParts.push(`Height ${b.height_cm} cm${seated && b.seated_height_cm ? ` (${b.seated_height_cm} cm seated)` : ""}`);
+  if (b.heads_tall !== undefined) bodyParts.push(`${b.heads_tall} heads tall`);
+  if (b.build && typeof b.build === "object" && !Array.isArray(b.build)) {
+    const buildLines = listOf(b.build.lines);
+    bodyParts.push(`${b.build.somatotype} build${buildLines.length ? `: ${buildLines.join("; ")}` : ""}`);
+  } else {
+    const buildLines = [...listOf(b.build), ...listOf(b.somatotype_directives)];
+    if (buildLines.length) bodyParts.push(`build: ${buildLines.join("; ")}`);
+  }
+  if (bodyParts.length) lines.push(`${bodyParts.join(", ")}.`);
+  if (b.skin && typeof b.skin === "object" && !Array.isArray(b.skin)) {
+    lines.push(`Skin: Monk Skin Tone ${b.skin.monk_scale} of 10, ${b.skin.undertone} undertone, ${b.skin.hex}; ${listOf(b.skin.lines).join("; ")}.`);
+  } else {
+    const skinLines = listOf(b.skin);
+    if (skinLines.length) lines.push(`Skin: ${skinLines.join("; ")}.`);
+  }
+  if (b.hair && typeof b.hair === "object" && !Array.isArray(b.hair)) {
+    lines.push(`Hair: type ${b.hair.type}, ${b.hair.hex}; ${listOf(b.hair.lines).join("; ")}.`);
+  } else {
+    const hairLines = listOf(b.hair);
+    if (hairLines.length) lines.push(`Hair: ${hairLines.join("; ")}.`);
+  }
+  if (faceSeen) {
+    if (b.eyes && typeof b.eyes === "object" && !Array.isArray(b.eyes)) {
+      lines.push(`Eyes: ${b.eyes.color} ${b.eyes.hex}; ${listOf(b.eyes.lines).join("; ")}.`);
+    } else {
+      const eyeLines = listOf(b.eyes);
+      if (eyeLines.length) lines.push(`Eyes: ${eyeLines.join("; ")}.`);
+    }
+    const faceLines = listOf(b.face);
+    if (faceLines.length) lines.push(`Face: ${faceLines.join("; ")}.`);
+  }
+  const wearing = layerLines(s, layer);
+  if (wearing.length) lines.push(`Wearing: ${wearing.join("; ")}.`);
+  const marks = expression
+    ? (s.marks || []).filter((m) => m?.region && ["scalp", "forehead", "face", "cheek", "ear", "nose", "lip", "chin", "neck"].includes(m.region))
+    : marksInView(s, view);
+  if (marks.length) lines.push(`Visible marks: ${marks.map((m) => `${m.description}${where(m) ? ` (${where(m)})` : ""}`).join("; ")}.`);
   // a reference picture shows every device; absent_when is for scenes, not for the reference
-  const devices = s.devices || [];
-  if (devices.length) lines.push(`Devices, shown exactly: ${devices.map((d) => d.description).join("; ")}.`);
+  const devices = (s.devices || []).map((d) => d?.description || d?.name).filter(Boolean);
+  if (devices.length) lines.push(`Devices, shown exactly: ${devices.join("; ")}.`);
   lines.push(`Keep the genitals and nipples covered by the clothing layer; nothing explicit.`);
   if ((s.never || []).length) lines.push(`AVOID: ${s.never.join("; ")}.`);
   return lines.join("\n");
@@ -168,7 +234,7 @@ const swatch = (hex, label) => `<div class="sw"><i style="background:${esc(hex)}
 function slotCard(entry, s, relTo) {
   const slot = s.slot || { status: "todo" };
   const prompt = referencePrompt(entry, s.expression ? { expression: s.expression } : { layer: s.layer || "base", view: s.view || "front" });
-  const label = s.view ? spineVocabulary().config.view_labels[s.view] : s.expression || s.sheet;
+  const label = s.view ? (spineVocabulary().config.view_labels[s.view] || s.view) : s.expression || s.sheet;
   const img = slot.image ? `<img src="${esc(relTo(slot.image))}" alt="${esc(label)}">` : `<div class="empty">Not made yet</div>`;
   const who = slot.status === "approved" ? `<small>made by ${esc(slot.made_by)}, checked by ${esc(slot.checked_by)}</small>` : "";
   const ask = s.sheet ? "" : `<details><summary>Prompt for this picture</summary><pre>${esc(prompt)}</pre></details>`;
@@ -180,13 +246,14 @@ function bodyMap(spine) {
   const figure = (cx) => `<g class="fig"><ellipse cx="${cx}" cy="20" rx="13" ry="16"/><rect x="${cx - 5}" y="34" width="10" height="8"/><path d="M${cx - 22} 44 h44 l-4 58 h-36z"/><path d="M${cx - 18} 102 h36 l-2 10 h-32z"/><path d="M${cx - 17} 112 h15 l-2 98 h-10z"/><path d="M${cx + 2} 112 h15 l-3 98 h-10z"/><path d="M${cx - 22} 44 l-14 70 h8 l12 -58z"/><path d="M${cx + 22} 44 l14 70 h-8 l-12 -58z"/></g>`;
   const pins = [];
   (spine.marks || []).forEach((m, i) => {
+    if (!m?.region || !Array.isArray(m?.views)) return;
     const p = config.body_map[m.region];
     if (!p) return;
     // a pin goes only on a map whose side the mark's own views show: an inner-forearm tattoo is not seen from behind
     const seenFrom = { front: m.views.some((v) => !v.includes("back")), back: m.views.some((v) => v.includes("back")) };
     for (const map of ["front", "back"]) {
       if ((p.map !== "both" && p.map !== map) || !seenFrom[map]) continue;
-      const sides = m.side === "both" ? ["left", "right"] : [m.side];
+      const sides = m.side === "both" ? ["left", "right"] : [m.side || "center"];
       for (const side of sides) {
         // front map: their left is the viewer's right; back map: their left is the viewer's left
         const sign = side === "center" ? 0 : (map === "front") === (side === "left") ? 1 : -1;
@@ -199,35 +266,72 @@ function bodyMap(spine) {
 }
 
 function proportion(spine) {
-  const b = spine.body, H = 200, head = H / b.heads_tall;
+  const b = spine.body || {};
+  if (!b.heads_tall) return "";
+  const H = 200, head = H / b.heads_tall;
   const ticks = Array.from({ length: Math.ceil(b.heads_tall) + 1 }, (_, i) => `<line x1="0" x2="60" y1="${10 + i * head}" y2="${10 + i * head}"/><text x="64" y="${14 + i * head}">${i}</text>`).join("");
   return `<svg viewBox="0 0 90 220" class="prop" role="img" aria-label="${b.heads_tall} heads tall">${ticks}<rect x="20" y="10" width="20" height="${H}" rx="6"/></svg>`;
 }
 
 /** The whole sheet as one self-contained HTML page. relTo maps a registry-relative image path to the page's own path. */
 export function renderSheet(entry, { id, asOf, relTo = (p) => p } = {}) {
-  const s = entry.spine, b = s.body;
+  const ident = identOf(entry);
+  const name = ident.name || id || "Character";
+  const role = ident.role || "";
+  const stories = storiesOf(entry);
+  const s = entry.spine, b = s.body || {};
+  const bf = baseFigureOf(s);
   const st = spineStatus(entry);
   const { requiredViews, config } = spineVocabulary();
   const slots = referenceSlots(s);
-  const era = s.identity.era;
+  const born = s.identity?.born ?? "unknown";
+  const era = s.identity?.era;
+  const hasBornYear = typeof born === "string" && /^\d{4}/.test(born);
   // ages come from the birth date and the era's years, never typed (end of each year, so the age they reach that year)
-  const age = asOf ? `${ageOn(s.identity.born, asOf)} on ${esc(asOf)}` : era ? `${ageOn(s.identity.born, `${era.from}-12-31`)} to ${ageOn(s.identity.born, `${era.to}-12-31`)} across the era` : "add identity.era or --as-of";
+  const age = !hasBornYear
+    ? "unknown"
+    : asOf
+      ? `${ageOn(born, asOf)} on ${esc(asOf)}`
+      : era
+        ? `${ageOn(born, `${era.from}-12-31`)} to ${ageOn(born, `${era.to}-12-31`)} across the era`
+        : "add identity.era or --as-of";
   const turnLayers = ["base", ...(s.wardrobe || []).map((w) => w.id)];
   const turn = turnLayers.map((layer) => {
-    const name = layer === "base" ? `Base figure (no costume, ${s.base_figure.layer.replace(/-/g, " ")})` : (s.wardrobe.find((w) => w.id === layer).name);
+    const labelName = layer === "base" ? `Base figure (no costume, ${bf.layer.replace(/-/g, " ")})` : (s.wardrobe.find((w) => w.id === layer)?.name || layer);
     const cards = slots.filter((x) => x.layer === layer).map((x) => slotCard(entry, x, relTo)).join("");
-    return `<h3>${esc(name)}</h3><div class="grid views">${cards}</div>`;
+    return `<h3>${esc(labelName)}</h3><div class="grid views">${cards}</div>`;
   }).join("");
-  const marks = (s.marks || []).map((m, i) => `<tr><td class="n">${i + 1}</td><td>${esc(m.kind)}</td><td>${esc(where(m))}</td><td>${esc(m.description)}${m.size_cm ? ` <small>${esc(m.size_cm)} cm</small>` : ""}${m.from_age !== undefined ? ` <small>from age ${esc(m.from_age)}</small>` : ""}</td><td>${m.views.map((v) => esc(config.view_labels[v])).join(", ")}</td></tr>`).join("");
-  const devices = (s.devices || []).map((d) => `<li><b>${esc(d.kind.replace(/-/g, " "))}</b>: ${esc(d.description)} <small>${d.always_present ? "in every picture" : `not when ${esc(d.absent_when)}`}</small></li>`).join("") || "<li>None.</li>";
-  const wardrobe = (s.wardrobe || []).map((w) => `<li><b>${esc(w.name)}</b>${w.signature ? " <small>signature look</small>" : ""}<ul>${w.layers.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>${(w.palette_hex || []).map((h) => `<i class="chip" style="background:${esc(h)}" title="${esc(h)}"></i>`).join("")}</li>`).join("") || "<li>None yet.</li>";
+  const marks = (s.marks || []).map((m, i) => `<tr><td class="n">${i + 1}</td><td>${esc(m.kind || "mark")}</td><td>${esc(where(m) || "unspecified")}</td><td>${esc(m.description)}${m.size_cm ? ` <small>${esc(m.size_cm)} cm</small>` : ""}${m.from_age !== undefined ? ` <small>from age ${esc(m.from_age)}</small>` : ""}</td><td>${(m.views || []).map((v) => esc(config.view_labels[v] || v)).join(", ")}</td></tr>`).join("");
+  const devices = (s.devices || []).map((d) => {
+    const kind = (d.kind || "device").replace(/-/g, " ");
+    const desc = d.description || d.name || "";
+    const note = d.always_present === undefined ? "" : ` <small>${d.always_present ? "in every picture" : `not when ${esc(d.absent_when)}`}</small>`;
+    return `<li><b>${esc(kind)}</b>: ${esc(desc)}${note}</li>`;
+  }).join("") || "<li>None.</li>";
+  const wardrobe = (s.wardrobe || []).map((w) => `<li><b>${esc(w.name)}</b>${w.signature ? " <small>signature look</small>" : ""}<ul>${(w.layers || []).map((l) => `<li>${esc(l)}</li>`).join("")}</ul>${(w.palette_hex || []).map((h) => `<i class="chip" style="background:${esc(h)}" title="${esc(h)}"></i>`).join("")}</li>`).join("") || "<li>None yet.</li>";
   const lines = (list) => `<ul>${list.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`;
+  const buildObj = b.build && typeof b.build === "object" && !Array.isArray(b.build) ? b.build : null;
+  const buildLines = buildObj ? listOf(buildObj.lines) : [...listOf(b.build), ...listOf(b.somatotype_directives)];
+  const skinObj = b.skin && typeof b.skin === "object" && !Array.isArray(b.skin) ? b.skin : null;
+  const skinLines = skinObj ? listOf(skinObj.lines) : listOf(b.skin);
+  const hairObj = b.hair && typeof b.hair === "object" && !Array.isArray(b.hair) ? b.hair : null;
+  const hairLines = hairObj ? listOf(hairObj.lines) : listOf(b.hair);
+  const eyesObj = b.eyes && typeof b.eyes === "object" && !Array.isArray(b.eyes) ? b.eyes : null;
+  const eyeLines = eyesObj ? listOf(eyesObj.lines) : listOf(b.eyes);
+  const faceLines = listOf(b.face);
+  const swatches = [];
+  if (skinObj?.hex) swatches.push(swatch(skinObj.hex, `Skin, Monk ${skinObj.monk_scale}, ${skinObj.undertone}`));
+  else { const h = firstHex(skinLines); if (h) swatches.push(swatch(h, "Skin")); }
+  if (hairObj?.hex) swatches.push(swatch(hairObj.hex, `Hair, type ${hairObj.type}`));
+  else { const h = firstHex(hairLines); if (h) swatches.push(swatch(h, "Hair")); }
+  if (eyesObj?.hex) swatches.push(swatch(eyesObj.hex, `Eyes, ${eyesObj.color}`));
+  swatches.push(swatch(bf.hex, "Base layer"));
+  swatches.push(swatch(bf.background_hex, "Backdrop"));
   const expr = slots.filter((x) => x.expression).map((x) => slotCard(entry, x, relTo)).join("");
   const extra = slots.filter((x) => x.sheet).map((x) => slotCard(entry, x, relTo)).join("");
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(entry.name)}: character look sheet</title>
+<title>${esc(name)}: character look sheet</title>
 <!-- What this is: one character's look sheet, built from the spine in the character registry. -->
 <!-- Why it exists: so anyone can see the character from every angle, with every mark and device, before drawing a scene. -->
 <!-- How to use it: rebuild it with node scripts/character-sheet.mjs; never edit this file by hand. -->
@@ -260,7 +364,7 @@ svg.map{width:100%;max-width:420px}svg.prop{height:240px}svg.prop line{stroke:va
 ul{margin:4px 0;padding-left:20px}.never li{color:var(--bad)}
 @media (max-width:760px){.two,.about{grid-template-columns:1fr}h1{font-size:30px}}
 </style></head><body><main>
-<header class="top"><div><h1>${esc(entry.name)}</h1><p class="role">${esc(entry.role)}</p></div>
+<header class="top"><div><h1>${esc(name)}</h1><p class="role">${esc(role)}</p></div>
 <div class="meter">Reference pictures approved<br><b>${st.approved} of ${st.total}</b><div class="bar"><i style="width:${st.total ? Math.round((100 * st.approved) / st.total) : 0}%"></i></div></div></header>
 <section class="about">
 <div><b>What this is</b>The look sheet for one character: body, marks, devices, outfits and every angle.</div>
@@ -270,19 +374,19 @@ ul{margin:4px 0;padding-left:20px}.never li{color:var(--bad)}
 </section>
 
 <h2>Who they are</h2>${tag("character bible, character breakdown")}
-<div class="facts"><div><b>Born</b><span>${esc(s.identity.born)}</span></div><div><b>Age</b><span>${age}</span></div>${era ? `<div><b>Era</b><span>${esc(era.label)}, ${esc(era.from)} to ${esc(era.to)}</span></div>` : ""}<div><b>Stories</b><span>${esc([entry.story, ...(entry.also_in || [])].join(", "))}</span></div>${s.identity.birthplace ? `<div><b>Birthplace</b><span>${esc(s.identity.birthplace)}</span></div>` : ""}${b.handedness ? `<div><b>Hand they use</b><span>${esc(b.handedness)}</span></div>` : ""}</div>
+<div class="facts"><div><b>Born</b><span>${esc(born)}</span></div><div><b>Age</b><span>${age}</span></div>${era ? `<div><b>Era</b><span>${esc(era.label)}, ${esc(era.from)} to ${esc(era.to)}</span></div>` : ""}<div><b>Stories</b><span>${esc(stories.join(", "))}</span></div>${s.identity?.birthplace ? `<div><b>Birthplace</b><span>${esc(s.identity.birthplace)}</span></div>` : ""}${b.handedness ? `<div><b>Hand they use</b><span>${esc(b.handedness)}</span></div>` : ""}</div>
 
 <h2>Body numbers</h2>${tag("construction sheet, proportion sheet, anthropometry (ISO 7250-1)")}
 <div class="two"><div class="facts">
-<div><b>Height</b><span>${esc(b.height_cm)} cm</span></div>${b.seated_height_cm ? `<div><b>Seated height</b><span>${esc(b.seated_height_cm)} cm</span></div>` : ""}
-<div><b>Heads tall</b><span>${esc(b.heads_tall)}</span></div>${b.weight_kg ? `<div><b>Weight</b><span>${esc(b.weight_kg)} kg</span></div>` : ""}
-<div><b>Build</b><span>${esc(b.build.somatotype)}</span></div>
+${b.height_cm !== undefined ? `<div><b>Height</b><span>${esc(b.height_cm)} cm</span></div>` : ""}${b.seated_height_cm ? `<div><b>Seated height</b><span>${esc(b.seated_height_cm)} cm</span></div>` : ""}
+${b.heads_tall !== undefined ? `<div><b>Heads tall</b><span>${esc(b.heads_tall)}</span></div>` : ""}${b.weight_kg ? `<div><b>Weight</b><span>${esc(b.weight_kg)} kg</span></div>` : ""}
+${buildObj?.somatotype ? `<div><b>Build</b><span>${esc(buildObj.somatotype)}</span></div>` : ""}
 ${Object.entries(b.measurements_cm || {}).map(([k, v]) => `<div><b>${esc(k.replace(/_/g, " "))}</b><span>${esc(v)} cm</span></div>`).join("")}
-</div><div class="card" style="display:flex;gap:16px;align-items:center">${proportion(s)}<div>${lines(b.build.lines)}</div></div></div>
+</div><div class="card" style="display:flex;gap:16px;align-items:center">${proportion(s)}<div>${buildLines.length ? lines(buildLines) : "<p>Not specified.</p>"}</div></div></div>
 
 <h2>Colours</h2>${tag("colour model, colour callouts; skin by the Monk Skin Tone scale")}
-<div class="sws">${swatch(b.skin.hex, `Skin, Monk ${b.skin.monk_scale}, ${b.skin.undertone}`)}${swatch(b.hair.hex, `Hair, type ${b.hair.type}`)}${swatch(b.eyes.hex, `Eyes, ${b.eyes.color}`)}${swatch(s.base_figure.hex, "Base layer")}${swatch(s.base_figure.background_hex, "Backdrop")}</div>
-<div class="two" style="margin-top:16px"><div class="card"><b>Face</b>${lines(b.face)}<b>Eyes</b>${lines(b.eyes.lines)}</div><div class="card"><b>Skin</b>${lines(b.skin.lines)}<b>Hair</b>${lines(b.hair.lines)}</div></div>
+<div class="sws">${swatches.join("")}</div>
+<div class="two" style="margin-top:16px"><div class="card"><b>Face</b>${faceLines.length ? lines(faceLines) : "<p>Not specified.</p>"}${eyeLines.length ? `<b>Eyes</b>${lines(eyeLines)}` : ""}</div><div class="card"><b>Skin</b>${skinLines.length ? lines(skinLines) : "<p>Not specified.</p>"}<b>Hair</b>${hairLines.length ? lines(hairLines) : "<p>Not specified.</p>"}</div></div>
 
 <h2>Marks on the body</h2>${tag("scars, marks and tattoos (SMT), body map")}
 <div class="two"><div class="card">${bodyMap(s)}</div><div class="card"><table><tr><th>#</th><th>Kind</th><th>Where</th><th>Looks like</th><th>Seen in</th></tr>${marks || `<tr><td colspan="5">No marks.</td></tr>`}</table></div></div>
@@ -291,7 +395,7 @@ ${Object.entries(b.measurements_cm || {}).map(([k, v]) => `<div><b>${esc(k.repla
 <div class="card"><ul>${devices}</ul></div>
 
 <h2>Every angle</h2>${tag("turnaround, orthographic views, model sheet")}
-<p class="role">Pose: ${esc(s.base_figure.pose)}. Each view uses the same scale, baseline and flat light. Left and right are the character's own. Required views: ${requiredViews.length}.</p>
+<p class="role">Pose: ${esc(bf.pose)}. Each view uses the same scale, baseline and flat light. Left and right are the character's own. Required views: ${requiredViews.length}.</p>
 ${turn}
 
 <h2>Faces</h2>${tag("expression sheet")}
