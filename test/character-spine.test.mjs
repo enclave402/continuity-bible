@@ -158,3 +158,61 @@ test("the command writes the sheet, prints a prompt, and names the fix when the 
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /nobody is not in .* Fix: use an id/);
 });
+
+test("v2 registry entries (entry.identity, flat body strings/arrays, optional eyes/base_figure) render prompts, sheets, and pass checkSpine", () => {
+  const v2Entry = {
+    identity: {
+      name: "Nora Park",
+      kind: "person",
+      role: "Harbour surveyor",
+      stories: { story: "harbour-log", also_in: ["dockside"] },
+    },
+    spine: {
+      identity: { born: "unknown" },
+      body: {
+        height_cm: 174,
+        heads_tall: 7.5,
+        build: "lean athletic build",
+        somatotype_directives: ["narrow shoulders"],
+        skin: ["warm olive skin, hex #c89d7c"],
+        hair: ["short wavy dark hair"],
+        face: ["oval face", "dark brown eyes"],
+      },
+      marks: [
+        { id: "star-ink", kind: "tattoo", region: "shoulder", side: "right", views: ["front", "side_right"], description: "small black compass star" },
+      ],
+      devices: [
+        { name: "silver rimmed spectacles" },
+      ],
+      wardrobe: [
+        { id: "signature", name: "Signature look", signature: true, layers: ["yellow rain slicker", "dark trousers"] },
+      ],
+      never: ["blonde hair"],
+    },
+  };
+  assert.deepEqual(checkSpine("nora-park", v2Entry, { root: ".", file: "v2.json" }).failures, []);
+  const front = referencePrompt(v2Entry, { layer: "base", view: "front" });
+  assert.match(front, /front view, full body head to toe, A-pose/);
+  assert.match(front, /Height 174 cm, 7\.5 heads tall, build: lean athletic build; narrow shoulders\./);
+  assert.match(front, /Skin: warm olive skin, hex #c89d7c\./);
+  assert.match(front, /Hair: short wavy dark hair\./);
+  assert.match(front, /Face: oval face; dark brown eyes\./);
+  assert.match(front, /Visible marks: small black compass star \(their right shoulder\)\./);
+  assert.match(front, /Devices, shown exactly: silver rimmed spectacles\./);
+  assert.match(front, /AVOID: blonde hair\./);
+  assert.doesNotMatch(front, /Nora|Park/);
+
+  const sig = referencePrompt(v2Entry, { layer: "signature", view: "front" });
+  assert.match(sig, /Wearing: yellow rain slicker; dark trousers\./);
+
+  const expr = referencePrompt(v2Entry, { expression: "joy" });
+  assert.match(expr, /expression joy/);
+
+  const html = renderSheet(v2Entry, { id: "nora-park" });
+  assert.match(html, /<h1>Nora Park<\/h1>/);
+  assert.match(html, /<p class="role">Harbour surveyor<\/p>/);
+  assert.match(html, /<b>Stories<\/b><span>harbour-log, dockside<\/span>/);
+  assert.match(html, /<b>Age<\/b><span>unknown<\/span>/);
+  assert.match(html, /#c89d7c/);
+  assert.match(html, /silver rimmed spectacles/);
+});
