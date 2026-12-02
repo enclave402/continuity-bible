@@ -216,3 +216,49 @@ test("v2 registry entries (entry.identity, flat body strings/arrays, optional ey
   assert.match(html, /#c89d7c/);
   assert.match(html, /silver rimmed spectacles/);
 });
+
+test("checkSpine flags removable accessories in marks[] and outfits lacking a body garment layer", () => {
+  const e = sample();
+  e.spine.marks = [{ id: "ear-piercings", kind: "piercing", region: "ear", side: "both", views: ["front"], description: "pierced earlobes worn with pink heart earrings" }];
+  e.spine.wardrobe = [{ id: "work", name: "Work", signature: true, layers: ["cropped jacket", "boots", "necklace"] }];
+  const r = run(e);
+  assert.deepEqual(r.failures, []);
+  assert.ok(r.gaps.some((g) => /marks\.ear-piercings: description mentions removable styling\/jewelry/.test(g)));
+  assert.ok(r.gaps.some((g) => /wardrobe\.work: outfit lacks a body garment layer/.test(g)));
+});
+
+test("referencePrompt includes presentation anchor and cleans {{token}} syntax in wardrobe layers", () => {
+  const e = {
+    identity: { name: "Alex", kind: "person", pronouns: { subject: "she", object: "her" } },
+    spine: {
+      identity: { born: "unknown" },
+      body: { height_cm: 175, build: "tall athletic build" },
+      wardrobe: [{ id: "signature", name: "Signature", signature: true, layers: ["{{plush-companion}}, a pink bear", "blue shirt"] }],
+    },
+  };
+  const prompt = referencePrompt(e, { layer: "signature", view: "front" });
+  assert.match(prompt, /adult woman\./);
+  assert.match(prompt, /Wearing: plush companion, a pink bear; blue shirt\./);
+  assert.doesNotMatch(prompt, /\{\{/);
+});
+
+test("referencePrompt emits Outfit palette when wardrobe[].palette_hex is set and omits it on base", () => {
+  const e = sample();
+  e.spine.wardrobe[0].palette_hex = ["#1f2a44", "#d9c8b4", "#3b3b3f"];
+  const dressed = referencePrompt(e, { layer: "work", view: "front" });
+  assert.match(dressed, /^Outfit palette: #1f2a44, #d9c8b4, #3b3b3f \(dominant garment colors; keep accents within this palette\)\.$/m);
+  const base = referencePrompt(e, { layer: "base", view: "front" });
+  assert.doesNotMatch(base, /^Outfit palette:/m);
+});
+
+test("checkSpine emits a gap when a wardrobe outfit on a spine with reference_pack lacks palette_hex", () => {
+  const e = sample();
+  delete e.spine.wardrobe[0].palette_hex;
+  const r = run(e);
+  assert.deepEqual(r.failures, []);
+  assert.ok(r.gaps.some((g) => g === "gap: ida-north.spine.wardrobe.work: outfit has no palette_hex; add dominant garment hex colors so prompt generation stays color-locked"));
+
+  e.spine.wardrobe[0].palette_hex = ["#1f2a44"];
+  const rOk = run(e);
+  assert.ok(!rOk.gaps.some((g) => g.includes("outfit has no palette_hex")));
+});

@@ -90,10 +90,26 @@ export function checkSpine(id, entry, { root, file, policy: registryPolicy } = {
       if (bornYear > era.to) failures.push(`${at}.identity.era: born in ${bornYear}, after the era ends in ${era.to}. Fix: correct born or the era`);
     }
   }
+  const REMOVABLE_ACCESSORY_RE = /\b(worn with|earrings?|necklace|bracelet|watch|ring|hat|glasses|studs?)\b/i;
+  const BODY_GARMENT_RE = /\b(top|bottom|dress|sweater|shirt|blouse|tee|t-shirt|camisole|tank|cardigan|hoodie|sweatshirt|trousers|pants|jeans|shorts|skirt|leggings|tights|jumpsuit|romper|suit|bodysuit|scrub|pyjamas|pajamas|gown|tunic|henley)\b/i;
   const hidden = new Set(config.layer_hides[spine.base_figure?.layer] || []);
   for (const m of spine.marks || []) {
     if (m?.region && hidden.has(m.region)) failures.push(`${at}.marks.${m.id}: the base figure's ${spine.base_figure.layer} hides the ${m.region}, so this mark could never be checked. Fix: set base_figure.layer to underwear or swimwear`);
     if (m?.from_age !== undefined && m?.to_age !== undefined && m.to_age < m.from_age) failures.push(`${at}.marks.${m.id}: to_age ${m.to_age} is before from_age ${m.from_age}. Fix: swap or correct them`);
+    if (m?.description && REMOVABLE_ACCESSORY_RE.test(m.description)) gaps.push(`gap: ${id}.spine.marks.${m.id ?? "item"}: description mentions removable styling/jewelry ("${m.description}"). Base turnarounds hold only the permanent anatomical mark; move removable accessories to wardrobe[]`);
+  }
+  const baseLayer = spine.base_figure?.layer;
+  if (baseLayer === "swimwear" || baseLayer === "underwear") {
+    for (const w of spine.wardrobe || []) {
+      const layersText = (w?.layers || []).join(" ");
+      if (!BODY_GARMENT_RE.test(layersText)) gaps.push(`gap: ${id}.spine.wardrobe.${w?.id ?? "outfit"}: outfit lacks a body garment layer (top/bottom/dress/sweater/shirt) while base_figure.layer is ${baseLayer}`);
+    }
+  }
+  if (spine.reference_pack || spine.base_figure) {
+    for (const w of spine.wardrobe || []) {
+      const palette = Array.isArray(w?.palette_hex) ? w.palette_hex.filter((h) => typeof h === "string" && h.trim()) : [];
+      if (!palette.length) gaps.push(`gap: ${id}.spine.wardrobe.${w?.id ?? "outfit"}: outfit has no palette_hex; add dominant garment hex colors so prompt generation stays color-locked`);
+    }
   }
   for (const d of spine.devices || []) {
     if (d?.always_present === false && !d.absent_when) failures.push(`${at}.devices.${d.id}: not always present, but absent_when does not say when it is missing. Fix: add absent_when`);
@@ -163,6 +179,19 @@ const layerLines = (spine, layer) => {
   return (spine.wardrobe || []).find((w) => w.id === layer)?.layers || [];
 };
 
+const presentationOf = (entry, buildText = "") => {
+  const s = entry?.spine, b = s?.body || {}, ident = identOf(entry);
+  if (typeof b.presentation === "string" && b.presentation.trim()) return b.presentation.trim();
+  const kind = ident.kind || "person";
+  if (kind !== "person") return null;
+  if (/\b(woman|female|feminine|man|male|masculine|non-binary|nonbinary)\b/i.test(buildText)) return null;
+  const subj = typeof ident.pronouns === "string" ? ident.pronouns : ident.pronouns?.subject;
+  if (subj === "she") return "adult woman";
+  if (subj === "he") return "adult man";
+  return null;
+};
+const cleanPromptTokens = (text) => String(text).replace(/\{\{([a-z0-9-]+)(?::[^}]+)?\}\}/gi, (_, tok) => tok.replace(/-/g, " "));
+
 /**
  * The prompt for one reference picture, built only from the spine. Vendor-neutral: plain sentences any image model reads.
  * It never holds a name, so it can be pasted anywhere. Supports both v1 structured body objects and v2 flat arrays/strings.
@@ -182,13 +211,20 @@ export function referencePrompt(entry, { layer = "base", view = "front", express
   const bodyParts = [];
   if (b.height_cm !== undefined) bodyParts.push(`Height ${b.height_cm} cm${seated && b.seated_height_cm ? ` (${b.seated_height_cm} cm seated)` : ""}`);
   if (b.heads_tall !== undefined) bodyParts.push(`${b.heads_tall} heads tall`);
+  let buildSummary = "";
   if (b.build && typeof b.build === "object" && !Array.isArray(b.build)) {
     const buildLines = listOf(b.build.lines);
-    bodyParts.push(`${b.build.somatotype} build${buildLines.length ? `: ${buildLines.join("; ")}` : ""}`);
+    buildSummary = `${b.build.somatotype} build${buildLines.length ? `: ${buildLines.join("; ")}` : ""}`;
+    bodyParts.push(buildSummary);
   } else {
     const buildLines = [...listOf(b.build), ...listOf(b.somatotype_directives)];
-    if (buildLines.length) bodyParts.push(`build: ${buildLines.join("; ")}`);
+    if (buildLines.length) {
+      buildSummary = `build: ${buildLines.join("; ")}`;
+      bodyParts.push(buildSummary);
+    }
   }
+  const presentation = presentationOf(entry, buildSummary);
+  if (presentation) bodyParts.push(presentation);
   if (bodyParts.length) lines.push(`${bodyParts.join(", ")}.`);
   if (b.skin && typeof b.skin === "object" && !Array.isArray(b.skin)) {
     lines.push(`Skin: Monk Skin Tone ${b.skin.monk_scale} of 10, ${b.skin.undertone} undertone, ${b.skin.hex}; ${listOf(b.skin.lines).join("; ")}.`);
@@ -212,8 +248,13 @@ export function referencePrompt(entry, { layer = "base", view = "front", express
     const faceLines = listOf(b.face);
     if (faceLines.length) lines.push(`Face: ${faceLines.join("; ")}.`);
   }
-  const wearing = layerLines(s, layer);
+  const wearing = layerLines(s, layer).map(cleanPromptTokens);
   if (wearing.length) lines.push(`Wearing: ${wearing.join("; ")}.`);
+  if (layer !== "base") {
+    const outfit = (s.wardrobe || []).find((w) => w.id === layer);
+    const palette = Array.isArray(outfit?.palette_hex) ? outfit.palette_hex.filter((h) => typeof h === "string" && h.trim()) : [];
+    if (palette.length) lines.push(`Outfit palette: ${palette.join(", ")} (dominant garment colors; keep accents within this palette).`);
+  }
   const marks = expression
     ? (s.marks || []).filter((m) => m?.region && ["scalp", "forehead", "face", "cheek", "ear", "nose", "lip", "chin", "neck"].includes(m.region))
     : marksInView(s, view);

@@ -106,11 +106,13 @@ A wheelchair, cane, prosthesis, hearing aid, cochlear implant, glasses, insulin 
 
 The character in a plain base layer, so the build, the proportions and every mark can be seen and checked. The layer is `underwear`, `swimwear` or `fitted-bodysuit`. It always covers the genitals and nipples, and nothing explicit is ever drawn. The gate fails a mark that the chosen layer would hide. A fitted bodysuit hides the torso and limbs, so a character with marks there needs underwear or swimwear. `pose` is `A-pose`, `T-pose` or `seated-neutral`. `hex` and `background_hex` set the layer colour and the plain backdrop.
 
+**Base-layer purity invariant:** `base` turnarounds hold only the undressed body (in its plain base layer), permanent anatomical marks (`marks[]` such as `pierced earlobes`, scars, or tattoos), and `always_present: true` assistive devices. Removable accessories, jewelry, and styling (such as earrings, necklaces, watches, hats, or non-assistive glasses) belong in `wardrobe[]`, never in `marks[]` or `base`.
+
 ### Outfits: `wardrobe[]`
 
 *Costume plot, wardrobe bible.*
 
-Each outfit goes on top of the base figure: `id`, `name`, `layers` (one line per garment, top layer first), `palette_hex`, and `signature: true` for the look readers know. Continuity cards point at an outfit by its id.
+Each outfit goes on top of the base figure: `id`, `name`, `layers` (one line per garment, top layer first), `palette_hex`, and `signature: true` for the look readers know. Continuity cards point at an outfit by its id. When `palette_hex` is set, `referencePrompt()` adds an `Outfit palette:` line so the picture tool locks the main clothes to those colours. If a spine with a `reference_pack` or `base_figure` leaves `palette_hex` empty, `checkSpine()` prints a gap warning.
 
 ### Never draw: `never`
 
