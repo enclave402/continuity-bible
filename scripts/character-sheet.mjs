@@ -21,7 +21,8 @@ if (!entry.spine) { console.error(`${id} has no spine, so there is nothing to dr
 const prompt = opt("prompt");
 if (prompt) {
   const [layer, view] = prompt.split(":");
-  process.stdout.write(referencePrompt(entry, view ? { layer, view } : { expression: layer }) + "\n");
+  const spec = view ? { layer, view } : (layer === "lineup" || layer === "hands" ? { sheet: layer } : { expression: layer });
+  process.stdout.write(referencePrompt(entry, spec) + "\n");
   process.exit(0);
 }
 const out = opt("out");
