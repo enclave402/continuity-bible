@@ -100,7 +100,7 @@ It fails the picture when any of these is true:
 
 **Correct file, face, and clothes are not enough.** A picture that passes every other layer still fails if its shape is out of value. Out of value means the body does not match the card's numbers, even if it looks finished.
 
-**Who checks:** the judge role, not the maker. The judge is a different model family from the maker ([second checker](../4-explanation/concepts/SECOND-CHECKER.md)). Unsure fails. A refusal fails. The check sends the full picture plus close crops of the head, hands, and joints, and records the model id, the measured values, and the cut-offs in the picture's made-by record.
+**Who checks:** the judge role, not the maker. The judge is a different model family from the maker ([second checker](../4-explanation/concepts/SECOND-CHECKER.md)). Unsure fails. A refusal fails. The check sends the full picture plus close crops of the head, hands, and joints, and records the model id, the measured values, and the cut-offs in the picture's [made-by record](../4-explanation/concepts/MADE-BY-RECORD.md).
 
 **Calibration:** the check is tested on the project's [golden set](../4-explanation/concepts/GOLDEN-SET.md) before it is trusted. Every known shape mistake joins the golden set as a bad, with its file hash. A check that cannot catch a known bad is not a check ([backslide](../4-explanation/concepts/BACKSLIDE.md)).
 
