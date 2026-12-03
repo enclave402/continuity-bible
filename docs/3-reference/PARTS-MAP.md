@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-372 parts. 324 explain themselves. The rest are in the baseline and get their header when next changed.
+376 parts. 328 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -191,6 +191,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [schemas/narrative-semantic-contract.v1.schema.json](../../schemas/narrative-semantic-contract.v1.schema.json) | The narrative semantic contract schema for story scenes. |
 | [schemas/panel-contract.v1.schema.json](../../schemas/panel-contract.v1.schema.json) | The shape of one story chapter as panels, with one field for each job a panel does. |
 | [schemas/panel-prompt-spec.v1.schema.json](../../schemas/panel-prompt-spec.v1.schema.json) | The compiled panel prompt specification for an image run. |
+| [schemas/reference-pack-slot-specs.v1.schema.json](../../schemas/reference-pack-slot-specs.v1.schema.json) | The schema for the 21 art pack slots. |
 | [schemas/scene-context.v1.schema.json](../../schemas/scene-context.v1.schema.json) | the schema for one resolved scene context. |
 | [schemas/speaker-anchors.v1.schema.json](../../schemas/speaker-anchors.v1.schema.json) | the shape of site-src/speaker-anchors.json. |
 | [schemas/story-audit.v1.schema.json](../../schemas/story-audit.v1.schema.json) | A story review receipt with checkbox checks for each spread. |
@@ -225,6 +226,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/check-rules-on.mjs](../../scripts/check-rules-on.mjs) | the check that keeps every story rule on. A story may add rules, but it may never turn one off. |
 | [scripts/check-self-explaining.mjs](../../scripts/check-self-explaining.mjs) | a check that every part of the repo explains itself. A part is a script, schema, data file or doc. |
 | [scripts/check-signature-lock.mjs](../../scripts/check-signature-lock.mjs) | A signature lock check that keeps each lead's item off other cast. |
+| [scripts/check-slot-specs.mjs](../../scripts/check-slot-specs.mjs) | Checks the 21 art pack slot rules against the schema. |
 | [scripts/check-story-art.mjs](../../scripts/check-story-art.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-story-built.mjs](../../scripts/check-story-built.mjs) | *no header yet (in the baseline)* |
 | [scripts/check-story-coherence.mjs](../../scripts/check-story-coherence.mjs) | check scene coherence and wardrobe ownership across story panels. |
@@ -302,6 +304,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/reading-grade.mjs](../../scripts/reading-grade.mjs) | the shared reading grade tool. It gives a school grade for a piece of text. |
 | [scripts/receipts/chain-lint.mjs](../../scripts/receipts/chain-lint.mjs) | The chain lint check. It reads the receipt chain and says if every link is sound. |
 | [scripts/receipts/mint-receipt.mjs](../../scripts/receipts/mint-receipt.mjs) | The mint receipt tool. It writes a receipt for a picture and adds it to the chain. |
+| [scripts/reference-pack-slot-specs.v1.json](../../scripts/reference-pack-slot-specs.v1.json) | The 21 art pack slot rules in one file. |
 | [scripts/remotes.config.json](../../scripts/remotes.config.json) | The two remotes of this repo and the job each one has. The record is GitLab origin. The publish target is GitHub. |
 | [scripts/render.mjs](../../scripts/render.mjs) | *no header yet (in the baseline)* |
 | [scripts/research/ask.mjs](../../scripts/research/ask.mjs) | *no header yet (in the baseline)* |
@@ -415,6 +418,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/showcase.test.mjs](../../test/showcase.test.mjs) | *no header yet (in the baseline)* |
 | [test/signature-lock.test.mjs](../../test/signature-lock.test.mjs) | *no header yet (in the baseline)* |
 | [test/skills-manifest.test.mjs](../../test/skills-manifest.test.mjs) | Tests for the continuity-bible essential skills and manifest. |
+| [test/slot-specs.test.mjs](../../test/slot-specs.test.mjs) | Tests for the 21 art pack slot rules and checker. |
 | [test/story-audit.test.mjs](../../test/story-audit.test.mjs) | tests for the story audit console, builder, and receipt schema. |
 | [test/story-variants.test.mjs](../../test/story-variants.test.mjs) | tests for scripts/story-variants.mjs, the way to try a change to the words before you make it. |
 | [test/story.test.mjs](../../test/story.test.mjs) | tests for story editions and scene files. |
