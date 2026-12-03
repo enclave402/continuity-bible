@@ -5,7 +5,7 @@ triadic_leg: diataxis
 diataxis_mode: lookup
 canonical_path: docs/3-reference/CHARACTER-SPINE-FIELDS.md
 status: active
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-03
 canonical: true
 what: Every field of the character spine, the full reference for one character, with the plain word first and the trade term after it.
 why: A character's body, marks, devices, outfits and reference pictures must live in one place and be checked, so any tool draws the same person.
@@ -79,6 +79,8 @@ Which stories a character is in stays where it already is, at the top of the ent
 | `seated_height_cm` | Head to floor while seated in their own chair. Required when a device has `seated: true`. |
 | `heads_tall` | Height divided by head height (*proportion canon*). Most adults are 7 to 8. |
 | `weight_kg`, `handedness` | Only if canon states them. |
+| `somatotype` | Primary Heath-Carter body type: `ectomorph`, `mesomorph` or `endomorph`. Applies to every character, men and women (owner decision `INT-20261203-001`, 2026-12-03). |
+| `somatotype_rating` | Optional three-number Heath-Carter rating `[endomorphy, mesomorphy, ectomorphy]`, each number above zero. |
 | `build` | `somatotype` (*body type*: ectomorph is slim, mesomorph is muscular, endomorph is soft and round, or a mix) and `lines`. |
 | `skin` | `monk_scale` 1 to 10 (*Monk Skin Tone scale*), `undertone`, `hex`, `lines`. |
 | `hair` | `type` 1A to 4C (*hair typing chart*: 1 straight, 2 wavy, 3 curly, 4 coily), `hex`, `lines`. |
@@ -87,6 +89,14 @@ Which stories a character is in stays where it already is, at the top of the ent
 | `measurements_cm` | Extra measures named as in ISO 7250-1 (`shoulder_breadth`, `hip_breadth`). |
 
 A *line* is one fact a judge can answer yes or no to from a picture, at most 220 characters. A colour is a six-digit *sRGB hex* code, like `#6b4430`.
+
+### Anatomy flags: `anatomy`
+
+*Anatomical contour flags.*
+
+| Field | What to write |
+|---|---|
+| `front_bulge` | Boolean (`true` or `false`), default `false`, present on every character record (owner decision `INT-20261203-001`, 2026-12-03). For female characters it defaults to `false` and must never surface as a question or blocker in any prompt, gate or checklist. Only the owner may set it proactively. |
 
 ### Marks on the body: `marks[]`
 

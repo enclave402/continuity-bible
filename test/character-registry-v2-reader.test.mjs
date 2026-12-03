@@ -166,3 +166,24 @@ test("normalizeEntry leaves v1 flat entries unchanged and flattens v2 entries", 
   assert.equal(v2.forms.surname, "Hayes");
   assert.equal(v2.spine.identity.born, "unknown");
 });
+
+test("v2 schema validates spine.body.somatotype, spine.body.somatotype_rating, and spine.anatomy.front_bulge", () => {
+  const okReg = v2Fixture();
+  okReg.characters["sam-hayes"].spine.body.somatotype = "mesomorph";
+  okReg.characters["sam-hayes"].spine.body.somatotype_rating = [2.5, 5.0, 2.0];
+  okReg.characters["sam-hayes"].spine.anatomy = { front_bulge: false };
+  const dirOk = makeTempStory(okReg, sampleScenes());
+  const okReport = checkRegistry(loadRegistry(path.join(dirOk, "character-registry.json")));
+  assert.deepEqual(okReport.failures, []);
+  assert.ok(!okReport.gaps.some((g) => g.includes("front_bulge")), "front_bulge never surfaces as a gap or blocker");
+
+  const badReg = v2Fixture();
+  badReg.characters["sam-hayes"].spine.body.somatotype = "athletic";
+  badReg.characters["sam-hayes"].spine.body.somatotype_rating = [2, 5];
+  badReg.characters["sam-hayes"].spine.anatomy = { front_bulge: "yes" };
+  const dirBad = makeTempStory(badReg, sampleScenes());
+  const badOut = checkRegistry(loadRegistry(path.join(dirBad, "character-registry.json"))).failures.join("\n");
+  assert.match(badOut, /somatotype/);
+  assert.match(badOut, /somatotype_rating/);
+  assert.match(badOut, /front_bulge/);
+});

@@ -1488,6 +1488,25 @@
               ],
               "description": "Which hand they write and hold things with."
             },
+            "somatotype": {
+              "type": "string",
+              "enum": [
+                "ectomorph",
+                "mesomorph",
+                "endomorph"
+              ],
+              "description": "Primary Heath-Carter body type: ectomorph, mesomorph or endomorph. Applies to every character, men and women."
+            },
+            "somatotype_rating": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "description": "Optional three-number Heath-Carter somatotype rating in order [endomorphy, mesomorphy, ectomorphy]."
+            },
             "build": {
               "type": "object",
               "required": [
@@ -1623,6 +1642,18 @@
                 }
               },
               "additionalProperties": false
+            }
+          }
+        },
+        "anatomy": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Anatomical contour flags used for base-layer and fitted-garment accuracy.",
+          "properties": {
+            "front_bulge": {
+              "type": "boolean",
+              "default": false,
+              "description": "Whether a visible front crotch contour is rendered on the base figure and fitted garments. Defaults to false on every character record. For female characters it defaults to false and must never surface as a question or blocker in any prompt, gate or checklist; only the owner may set it proactively."
             }
           }
         },

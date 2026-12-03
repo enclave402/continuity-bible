@@ -41,6 +41,7 @@ export function spineVocabulary() {
     config,
     views: defs.view.enum,
     regions: defs.body_region.enum,
+    somatotypes: spine.body.properties.somatotype.enum,
     expressions: Object.keys(spine.reference_pack.properties.expressions.properties),
     requiredViews: config.required_views,
     requiredExpressions: config.required_expressions,
@@ -91,8 +92,30 @@ export function checkSpine(id, entry, { root, file, policy: registryPolicy } = {
     }
     return { failures, gaps };
   }
-  const { config } = spineVocabulary();
+  const { config, somatotypes } = spineVocabulary();
   const at = `${file}: ${id}.spine`;
+  if (spine.body && typeof spine.body === "object" && !Array.isArray(spine.body)) {
+    if (spine.body.somatotype !== undefined && !somatotypes.includes(spine.body.somatotype)) {
+      failures.push(`${at}.body.somatotype: "${spine.body.somatotype}" must be one of ${somatotypes.join(", ")} (Heath-Carter). Fix: set spine.body.somatotype to one of ${somatotypes.join(", ")}`);
+    }
+    if (spine.body.somatotype_rating !== undefined) {
+      const r = spine.body.somatotype_rating;
+      const valid = Array.isArray(r) && r.length === 3 && r.every((n) => typeof n === "number" && Number.isFinite(n) && n > 0);
+      if (!valid) failures.push(`${at}.body.somatotype_rating: must be a three-number array [endomorphy, mesomorphy, ectomorphy] with numbers above 0. Fix: write three positive numbers or remove somatotype_rating`);
+    }
+  }
+  if (spine.anatomy !== undefined) {
+    if (!spine.anatomy || typeof spine.anatomy !== "object" || Array.isArray(spine.anatomy)) {
+      failures.push(`${at}.anatomy: must be an object. Fix: write { "front_bulge": false } or remove anatomy`);
+    } else {
+      for (const k of Object.keys(spine.anatomy)) {
+        if (k !== "front_bulge") failures.push(`${at}.anatomy: unknown field ${k}. Fix: remove ${k}`);
+      }
+      if (spine.anatomy.front_bulge !== undefined && typeof spine.anatomy.front_bulge !== "boolean") {
+        failures.push(`${at}.anatomy.front_bulge: expected boolean (default false), got ${typeof spine.anatomy.front_bulge}. Fix: set front_bulge to true or false`);
+      }
+    }
+  }
   for (const [old, home] of Object.entries(MOVED_INTO_SPINE)) if (entry[old] !== undefined) failures.push(`${file}: ${id}.${old} sits beside a spine. Its one home is ${home}. Fix: move the value there and delete ${id}.${old}`);
   const ids = (list, what) => { const seen = new Set(); for (const x of list || []) { if (x?.id === undefined) continue; if (seen.has(x.id)) failures.push(`${at}.${what}: id ${x.id} is used twice. Fix: give each one its own id`); seen.add(x.id); } return seen; };
   ids(spine.marks, "marks");
@@ -237,6 +260,10 @@ export function referencePrompt(entry, { layer = "base", view = "front", express
   const bodyParts = [];
   if (b.height_cm !== undefined) bodyParts.push(`Height ${b.height_cm} cm${seated && b.seated_height_cm ? ` (${b.seated_height_cm} cm seated)` : ""}`);
   if (b.heads_tall !== undefined) bodyParts.push(`${b.heads_tall} heads tall`);
+  if (typeof b.somatotype === "string" && b.somatotype) {
+    const rating = Array.isArray(b.somatotype_rating) && b.somatotype_rating.length === 3 ? ` (${b.somatotype_rating.join("-")})` : "";
+    bodyParts.push(`${b.somatotype} somatotype${rating}`);
+  }
   let buildSummary = "";
   if (b.build && typeof b.build === "object" && !Array.isArray(b.build)) {
     const buildLines = listOf(b.build.lines);
@@ -288,6 +315,10 @@ export function referencePrompt(entry, { layer = "base", view = "front", express
   // a reference picture shows every device; absent_when is for scenes, not for the reference
   const devices = (s.devices || []).map((d) => d?.description || d?.name).filter(Boolean);
   if (devices.length) lines.push(`Devices, shown exactly: ${devices.join("; ")}.`);
+  // front_bulge defaults false and is only emitted when proactively set to true by the owner; never surfaced for default-false records
+  if (s.anatomy?.front_bulge === true && !expression && sheet !== "hands" && !/back/.test(view)) {
+    lines.push(`Anatomy: natural clothed front crotch contour visible under the fitted base layer or trousers.`);
+  }
   lines.push(`Keep the genitals and nipples covered by the clothing layer; nothing explicit.`);
   const avoid = [...(s.never || [])];
   if (spec?.forbidden_elements?.length && !avoid.length) {
@@ -451,7 +482,7 @@ ul{margin:4px 0;padding-left:20px}.never li{color:var(--bad)}
 <div class="two"><div class="facts">
 ${b.height_cm !== undefined ? `<div><b>Height</b><span>${esc(b.height_cm)} cm</span></div>` : ""}${b.seated_height_cm ? `<div><b>Seated height</b><span>${esc(b.seated_height_cm)} cm</span></div>` : ""}
 ${b.heads_tall !== undefined ? `<div><b>Heads tall</b><span>${esc(b.heads_tall)}</span></div>` : ""}${b.weight_kg ? `<div><b>Weight</b><span>${esc(b.weight_kg)} kg</span></div>` : ""}
-${buildObj?.somatotype ? `<div><b>Build</b><span>${esc(buildObj.somatotype)}</span></div>` : ""}
+${b.somatotype ? `<div><b>Somatotype</b><span>${esc(b.somatotype)}${Array.isArray(b.somatotype_rating) && b.somatotype_rating.length === 3 ? ` (${esc(b.somatotype_rating.join("-"))})` : ""}</span></div>` : buildObj?.somatotype ? `<div><b>Build</b><span>${esc(buildObj.somatotype)}</span></div>` : ""}
 ${Object.entries(b.measurements_cm || {}).map(([k, v]) => `<div><b>${esc(k.replace(/_/g, " "))}</b><span>${esc(v)} cm</span></div>`).join("")}
 </div><div class="card" style="display:flex;gap:16px;align-items:center">${proportion(s)}<div>${buildLines.length ? lines(buildLines) : "<p>Not specified.</p>"}</div></div></div>
 

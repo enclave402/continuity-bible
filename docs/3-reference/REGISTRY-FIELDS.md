@@ -5,7 +5,7 @@ triadic_leg: diataxis
 diataxis_mode: lookup
 canonical_path: docs/3-reference/REGISTRY-FIELDS.md
 status: active
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-03
 canonical: true
 ---
 
@@ -78,7 +78,7 @@ Ids: lower-case letters, digits, hyphens.
 | `image_generation_considerations` | `{ scale_anchors[], camera_defaults[], somatotype_directives[], attention_bleed_traps[], signature_hardware[] }`: directives that prevent model training bias (superhero/bodybuilder inflation, token attention bleed, low-angle perspective warping) |
 | `model_sheet` | `{ anchors, face, skin, hair, body, signature_items, never, sources, todo?, by_age[]? }`: what a judge model must see, or must never see, in every picture of this character. Each fact field is a list of one-line visible facts, or the word `unknown`. A missing field fails; a line with a mood word from `scripts/model-sheet.config.json` (`confident`, `vulnerable`), a written-out name (write `{{id}}`) or over `max_chars` fails; a `sources` file that does not exist fails; an unknown field without a `todo` line fails and is listed as a gap; an anchor that is not on disk is a gap. An entry with a sheet must also carry `pronouns`. `by_age` lines are true only for an age range. Each item has `field` and `line` and may have `from_age` and `to_age`. Old lists stay always true. `modelSheetStatus(entry)` in `scripts/lib.mjs` says whether a sheet is complete, for a repo that tracks the rest as a shrinking list |
 | `drift_resolution` | per-entry override of the top-level defaults |
-| `spine` | the full character reference: `identity`, `body`, `marks`, `devices`, `base_figure`, `wardrobe`, `never`, `reference_pack`. While it is present, `born`, `ages`, `height` and `turnaround` may not sit beside it. Fields and rules: [CHARACTER-SPINE-FIELDS.md](CHARACTER-SPINE-FIELDS.md) |
+| `spine` | the full character reference: `identity`, `body` (including `somatotype` and optional `somatotype_rating`), `anatomy` (`front_bulge`, default `false`), `marks`, `devices`, `base_figure`, `wardrobe`, `never`, `reference_pack`. While it is present, `born`, `ages`, `height` and `turnaround` may not sit beside it. Fields and rules: [CHARACTER-SPINE-FIELDS.md](CHARACTER-SPINE-FIELDS.md) |
 
 ## Tokens
 
