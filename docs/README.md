@@ -61,7 +61,9 @@ It stays private until the owner opens it (Owner, 2026-11-02: "I'm not ready to 
 - [Art run ledger and prompt audit](3-reference/ART-RUN-LEDGER-AND-PROMPT-AUDIT-SSOT.md). The field list. The status steps from pending to wired. The rules the check enforces.
 - [Registry fields](3-reference/REGISTRY-FIELDS.md). Every key of `character-registry.json`. Also what the gate does with it.
 - [Character spine fields](3-reference/CHARACTER-SPINE-FIELDS.md). The full reference for one character: body, marks, devices, base figure, outfits and every angle.
-- [Vision calibration](3-reference/VISION-CALIBRATION-SSOT.md). How the gate finds a face, where it measures, and how every limit is computed from real pictures instead of guessed.
+- [Vision calibration](3-reference/VISION-CALIBRATION-SSOT.md). How the gate finds a face, where it measures, and how every limit is 
+computed from real pictures instead of guessed.
+- [Normative base-front template](3-reference/NORMATIVE-BASE-FRONT-TEMPLATE-SSOT.md). The first picture of a character pack: its three references, its head-unit measure, its proportion gate, and its hard stop for owner approval.
 - [Picture check layers](3-reference/ON-MODEL-CHECK-LAYERS.md). This is the generic [on-model check](4-explanation/concepts/ON-MODEL-CHECK.md). It runs on a new picture. It works layer by layer. The judge role is described. So is its adapter interface. The calibration method.
 - [Cross-modal semantic concordance](3-reference/CROSS-MODAL-SEMANTIC-CONCORDANCE.md). This is the standard. It keeps story prose and art in agreement. It enforces the 100-word density ceiling.
 - [Continuity issue classes](3-reference/CONTINUITY-ISSUE-CLASSES.md). These are eight ways. A continuity system can go silent. The mechanism that answers each one.

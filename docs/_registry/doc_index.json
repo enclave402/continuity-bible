@@ -796,6 +796,14 @@
       "status": "active"
     },
     {
+      "doc_id": "ref-normative-base-front-template",
+      "title": "Normative base-front template",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "lookup",
+      "canonical_path": "docs/3-reference/NORMATIVE-BASE-FRONT-TEMPLATE-SSOT.md",
+      "status": "active"
+    },
+    {
       "doc_id": "how-to-restage-an-approved-panel",
       "title": "How to restage an approved panel",
       "triadic_leg": "diataxis",

@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-376 parts. 328 explain themselves. The rest are in the baseline and get their header when next changed.
+377 parts. 329 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -96,6 +96,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md](LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md) | How the 38 film words for light, color, on-screen words and delivery were checked, with a link to each entry. |
 | [docs/3-reference/MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md](MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md) | One rule book for one art look across many picture tools. |
 | [docs/3-reference/NAMING.md](NAMING.md) | The record of the project name, what was rejected, and the parked domain. |
+| [docs/3-reference/NORMATIVE-BASE-FRONT-TEMPLATE-SSOT.md](NORMATIVE-BASE-FRONT-TEMPLATE-SSOT.md) | The rulebook for the first picture of a character pack. It proves the body is built right, before any other picture is made. |
 | [docs/3-reference/ON-MODEL-CHECK-LAYERS.md](ON-MODEL-CHECK-LAYERS.md) | the steps of the [on-model check](../4-explanation/concepts/ON-MODEL-CHECK.md) for a new picture: its layers, the judge role, and how the check is tested. |
 | [docs/3-reference/operator/CONTINUITY-ISSUE-CLASSES.md](operator/CONTINUITY-ISSUE-CLASSES.md) | The four classes of continuity break that a story with panels must guard against. |
 | [docs/3-reference/operator/TICKET-BURN-DOWN-2026-11-24.md](operator/TICKET-BURN-DOWN-2026-11-24.md) | the full list of open Continuity Bible tickets, the order to work them, and the reason for each choice. |
