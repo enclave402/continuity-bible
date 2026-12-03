@@ -11,10 +11,10 @@ canonical: true
 
 # Normative base-front template
 
-**What this is:** The rulebook for the first picture of a character pack: one front-facing, full-body picture that proves the character's body is built right, before any other picture is made.
-**Why it exists:** Words like "tall" and "slender" do not hold a picture's shape. A maker can read them and still draw a head that is too big, arms that are too long, or a neck that is out of scale. File checks pass those pictures, because a file check only sees size and format. This rulebook makes shape a measured fact, not a feeling.
-**How to use it:** Read this before you start a character pack. Build the three references, then the base-front template, then stop for approval. Do not start the other slots until the template passes.
-**Next step:** Read "The three references" below, then build the geometry reference.
+**What this is:** The rulebook for the first picture of a character pack. It proves the body is built right, before any other picture is made.
+**Why it exists:** Words like "tall" do not hold a shape. A maker can read them and still draw a head too big or arms too long. File checks pass those pictures. They only see size and format. This book makes shape a measured fact, not a feeling.
+**How to use it:** Read this first. Build the three references. Then build the base-front template. Then stop for approval. Make no other slot until the template passes.
+**Next step:** Read "The three references" below. Then build the geometry reference.
 **Governance:** continuity-bible framework [SSOT](../4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md).
 
 ROLE: Single source of truth for the first picture of a character pack: its references, its measure, its gate, and its stop.
