@@ -101,6 +101,21 @@
       "kind": "check"
     },
     {
+      "source": "schemas/reference-pack-slot-specs.v1.schema.json",
+      "target": "scripts/continuity-bible/reference-pack-slot-specs.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "scripts/reference-pack-slot-specs.v1.json",
+      "target": "scripts/continuity-bible/reference-pack-slot-specs.v1.json",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/check-slot-specs.mjs",
+      "target": "scripts/continuity-bible/check-slot-specs.mjs",
+      "kind": "check"
+    },
+    {
       "source": "scripts/character-sheet.mjs",
       "target": "scripts/continuity-bible/character-sheet.mjs",
       "kind": "check"

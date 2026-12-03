@@ -1,0 +1,594 @@
+{
+  "_about": {
+    "what": "The 21 art pack slot rules in one file.",
+    "why": "Every prompt tool and review sheet reads the same slot rules.",
+    "how": "Run node scripts/check-slot-specs.mjs to check this file.",
+    "next": "Run npm run verify after any edit."
+  },
+  "schema_version": "1.0.0",
+  "slots": [
+    {
+      "slot_id": "turnarounds.base.front",
+      "cli_alias": "base:front",
+      "category": "turnarounds.base",
+      "required": true,
+      "camera_angle": "front_orthographic_eye_level_50mm",
+      "framing": "full_body_head_to_toe",
+      "layer": "base",
+      "pose": "A-pose",
+      "aspect_ratio": "2:3",
+      "min_width_px": 1024,
+      "min_height_px": 1536,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": true,
+      "required_elements": [
+        "full_body_visible_head_to_bare_feet",
+        "base_figure_layer_only",
+        "visible_collector_doll_ball_joints",
+        "character_face_skin_hair_dna"
+      ],
+      "forbidden_elements": [
+        "signature_outerwear",
+        "removable_jewelry",
+        "companions_or_props",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ],
+      "example_character_binding": {
+        "character_id": "milo",
+        "base_layer_summary": "plain matte charcoal swim shorts (#3a3a3f), bare feet flat on groundline, pierced right earlobe with no jewelry",
+        "height_cm": 170
+      }
+    },
+    {
+      "slot_id": "turnarounds.base.three_quarter_front_left",
+      "cli_alias": "base:three_quarter_front_left",
+      "category": "turnarounds.base",
+      "required": true,
+      "camera_angle": "three_quarter_front_left_orthographic_50mm",
+      "framing": "full_body_head_to_toe",
+      "layer": "base",
+      "pose": "A-pose",
+      "aspect_ratio": "2:3",
+      "min_width_px": 1024,
+      "min_height_px": 1536,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": true,
+      "required_elements": [
+        "full_body_visible_head_to_bare_feet",
+        "base_figure_layer_only",
+        "visible_collector_doll_ball_joints",
+        "character_face_skin_hair_dna"
+      ],
+      "forbidden_elements": [
+        "signature_outerwear",
+        "removable_jewelry",
+        "companions_or_props",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "turnarounds.base.side_left",
+      "cli_alias": "base:side_left",
+      "category": "turnarounds.base",
+      "required": true,
+      "camera_angle": "side_left_profile_orthographic_50mm",
+      "framing": "full_body_head_to_toe",
+      "layer": "base",
+      "pose": "A-pose",
+      "aspect_ratio": "2:3",
+      "min_width_px": 1024,
+      "min_height_px": 1536,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": true,
+      "required_elements": [
+        "full_body_visible_head_to_bare_feet",
+        "base_figure_layer_only",
+        "visible_collector_doll_ball_joints",
+        "character_profile_silhouette_and_hair_dna"
+      ],
+      "forbidden_elements": [
+        "signature_outerwear",
+        "removable_jewelry",
+        "companions_or_props",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "turnarounds.base.three_quarter_back_left",
+      "cli_alias": "base:three_quarter_back_left",
+      "category": "turnarounds.base",
+      "required": true,
+      "camera_angle": "three_quarter_back_left_orthographic_50mm",
+      "framing": "full_body_head_to_toe",
+      "layer": "base",
+      "pose": "A-pose",
+      "aspect_ratio": "2:3",
+      "min_width_px": 1024,
+      "min_height_px": 1536,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": true,
+      "required_elements": [
+        "full_body_visible_head_to_bare_feet",
+        "base_figure_layer_only",
+        "visible_collector_doll_ball_joints",
+        "back_of_head_hair_and_body_marks"
+      ],
+      "forbidden_elements": [
+        "turned_head_showing_full_face",
+        "signature_outerwear",
+        "removable_jewelry",
+        "companions_or_props",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "turnarounds.base.back",
+      "cli_alias": "base:back",
+      "category": "turnarounds.base",
+      "required": true,
+      "camera_angle": "back_orthographic_eye_level_50mm",
+      "framing": "full_body_head_to_toe",
+      "layer": "base",
+      "pose": "A-pose",
+      "aspect_ratio": "2:3",
+      "min_width_px": 1024,
+      "min_height_px": 1536,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": true,
+      "required_elements": [
+        "full_body_visible_head_to_bare_feet",
+        "base_figure_layer_only",
+        "visible_collector_doll_ball_joints",
+        "back_of_head_hair_and_dorsal_marks"
+      ],
+      "forbidden_elements": [
+        "turned_head_showing_face",
+        "signature_outerwear",
+        "removable_jewelry",
+        "companions_or_props",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "turnarounds.base.side_right",
+      "cli_alias": "base:side_right",
+      "category": "turnarounds.base",
+      "required": true,
+      "camera_angle": "side_right_profile_orthographic_50mm",
+      "framing": "full_body_head_to_toe",
+      "layer": "base",
+      "pose": "A-pose",
+      "aspect_ratio": "2:3",
+      "min_width_px": 1024,
+      "min_height_px": 1536,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": true,
+      "required_elements": [
+        "full_body_visible_head_to_bare_feet",
+        "base_figure_layer_only",
+        "visible_collector_doll_ball_joints",
+        "character_profile_silhouette_and_hair_dna"
+      ],
+      "forbidden_elements": [
+        "signature_outerwear",
+        "removable_jewelry",
+        "companions_or_props",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "turnarounds.signature.front",
+      "cli_alias": "signature:front",
+      "category": "turnarounds.signature",
+      "required": true,
+      "camera_angle": "front_orthographic_eye_level_50mm",
+      "framing": "full_body_head_to_toe",
+      "layer": "signature",
+      "pose": "A-pose",
+      "aspect_ratio": "2:3",
+      "min_width_px": 1024,
+      "min_height_px": 1536,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": true,
+      "required_elements": [
+        "full_body_visible_head_to_footwear",
+        "signature_wardrobe_layers_and_palette_hex",
+        "required_signature_companions_or_devices",
+        "character_face_skin_hair_dna"
+      ],
+      "forbidden_elements": [
+        "other_characters_signature_items",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "turnarounds.signature.three_quarter_front_left",
+      "cli_alias": "signature:three_quarter_front_left",
+      "category": "turnarounds.signature",
+      "required": true,
+      "camera_angle": "three_quarter_front_left_orthographic_50mm",
+      "framing": "full_body_head_to_toe",
+      "layer": "signature",
+      "pose": "A-pose",
+      "aspect_ratio": "2:3",
+      "min_width_px": 1024,
+      "min_height_px": 1536,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": true,
+      "required_elements": [
+        "full_body_visible_head_to_footwear",
+        "signature_wardrobe_layers_and_palette_hex",
+        "required_signature_companions_or_devices",
+        "character_face_skin_hair_dna"
+      ],
+      "forbidden_elements": [
+        "other_characters_signature_items",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "turnarounds.signature.side_left",
+      "cli_alias": "signature:side_left",
+      "category": "turnarounds.signature",
+      "required": true,
+      "camera_angle": "side_left_profile_orthographic_50mm",
+      "framing": "full_body_head_to_toe",
+      "layer": "signature",
+      "pose": "A-pose",
+      "aspect_ratio": "2:3",
+      "min_width_px": 1024,
+      "min_height_px": 1536,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": true,
+      "required_elements": [
+        "full_body_visible_head_to_footwear",
+        "signature_wardrobe_layers_and_palette_hex",
+        "required_signature_companions_or_devices",
+        "character_profile_silhouette_and_hair_dna"
+      ],
+      "forbidden_elements": [
+        "other_characters_signature_items",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "turnarounds.signature.three_quarter_back_left",
+      "cli_alias": "signature:three_quarter_back_left",
+      "category": "turnarounds.signature",
+      "required": true,
+      "camera_angle": "three_quarter_back_left_orthographic_50mm",
+      "framing": "full_body_head_to_toe",
+      "layer": "signature",
+      "pose": "A-pose",
+      "aspect_ratio": "2:3",
+      "min_width_px": 1024,
+      "min_height_px": 1536,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": true,
+      "required_elements": [
+        "full_body_visible_head_to_footwear",
+        "signature_wardrobe_layers_and_palette_hex",
+        "required_signature_companions_or_devices",
+        "back_of_head_hair_and_garment_back_details"
+      ],
+      "forbidden_elements": [
+        "turned_head_showing_full_face",
+        "other_characters_signature_items",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "turnarounds.signature.back",
+      "cli_alias": "signature:back",
+      "category": "turnarounds.signature",
+      "required": true,
+      "camera_angle": "back_orthographic_eye_level_50mm",
+      "framing": "full_body_head_to_toe",
+      "layer": "signature",
+      "pose": "A-pose",
+      "aspect_ratio": "2:3",
+      "min_width_px": 1024,
+      "min_height_px": 1536,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": true,
+      "required_elements": [
+        "full_body_visible_head_to_footwear",
+        "signature_wardrobe_layers_and_palette_hex",
+        "required_signature_companions_or_devices",
+        "back_of_head_hair_and_garment_back_details"
+      ],
+      "forbidden_elements": [
+        "turned_head_showing_face",
+        "other_characters_signature_items",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "turnarounds.signature.side_right",
+      "cli_alias": "signature:side_right",
+      "category": "turnarounds.signature",
+      "required": true,
+      "camera_angle": "side_right_profile_orthographic_50mm",
+      "framing": "full_body_head_to_toe",
+      "layer": "signature",
+      "pose": "A-pose",
+      "aspect_ratio": "2:3",
+      "min_width_px": 1024,
+      "min_height_px": 1536,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": true,
+      "required_elements": [
+        "full_body_visible_head_to_footwear",
+        "signature_wardrobe_layers_and_palette_hex",
+        "required_signature_companions_or_devices",
+        "character_profile_silhouette_and_hair_dna"
+      ],
+      "forbidden_elements": [
+        "other_characters_signature_items",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "expressions.neutral",
+      "cli_alias": "neutral",
+      "category": "expressions",
+      "required": true,
+      "camera_angle": "front_eye_level_50mm",
+      "framing": "head_and_shoulders_portrait",
+      "layer": "base",
+      "pose": "neutral_relaxed_expression",
+      "aspect_ratio": "1:1",
+      "min_width_px": 1024,
+      "min_height_px": 1024,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": false,
+      "required_elements": [
+        "head_and_shoulders_centered",
+        "neutral_expression_clear_read",
+        "character_face_skin_hair_eye_dna"
+      ],
+      "forbidden_elements": [
+        "multiple_faces_or_grid",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "expressions.joy",
+      "cli_alias": "joy",
+      "category": "expressions",
+      "required": true,
+      "camera_angle": "front_eye_level_50mm",
+      "framing": "head_and_shoulders_portrait",
+      "layer": "base",
+      "pose": "joy_expression",
+      "aspect_ratio": "1:1",
+      "min_width_px": 1024,
+      "min_height_px": 1024,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": false,
+      "required_elements": [
+        "head_and_shoulders_centered",
+        "joy_expression_clear_read",
+        "character_face_skin_hair_eye_dna"
+      ],
+      "forbidden_elements": [
+        "multiple_faces_or_grid",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "expressions.sadness",
+      "cli_alias": "sadness",
+      "category": "expressions",
+      "required": true,
+      "camera_angle": "front_eye_level_50mm",
+      "framing": "head_and_shoulders_portrait",
+      "layer": "base",
+      "pose": "sadness_expression",
+      "aspect_ratio": "1:1",
+      "min_width_px": 1024,
+      "min_height_px": 1024,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": false,
+      "required_elements": [
+        "head_and_shoulders_centered",
+        "sadness_expression_clear_read",
+        "character_face_skin_hair_eye_dna"
+      ],
+      "forbidden_elements": [
+        "multiple_faces_or_grid",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "expressions.anger",
+      "cli_alias": "anger",
+      "category": "expressions",
+      "required": true,
+      "camera_angle": "front_eye_level_50mm",
+      "framing": "head_and_shoulders_portrait",
+      "layer": "base",
+      "pose": "anger_expression",
+      "aspect_ratio": "1:1",
+      "min_width_px": 1024,
+      "min_height_px": 1024,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": false,
+      "required_elements": [
+        "head_and_shoulders_centered",
+        "anger_expression_clear_read",
+        "character_face_skin_hair_eye_dna"
+      ],
+      "forbidden_elements": [
+        "multiple_faces_or_grid",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "expressions.fear",
+      "cli_alias": "fear",
+      "category": "expressions",
+      "required": true,
+      "camera_angle": "front_eye_level_50mm",
+      "framing": "head_and_shoulders_portrait",
+      "layer": "base",
+      "pose": "fear_expression",
+      "aspect_ratio": "1:1",
+      "min_width_px": 1024,
+      "min_height_px": 1024,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": false,
+      "required_elements": [
+        "head_and_shoulders_centered",
+        "fear_expression_clear_read",
+        "character_face_skin_hair_eye_dna"
+      ],
+      "forbidden_elements": [
+        "multiple_faces_or_grid",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "expressions.surprise",
+      "cli_alias": "surprise",
+      "category": "expressions",
+      "required": true,
+      "camera_angle": "front_eye_level_50mm",
+      "framing": "head_and_shoulders_portrait",
+      "layer": "base",
+      "pose": "surprise_expression",
+      "aspect_ratio": "1:1",
+      "min_width_px": 1024,
+      "min_height_px": 1024,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": false,
+      "required_elements": [
+        "head_and_shoulders_centered",
+        "surprise_expression_clear_read",
+        "character_face_skin_hair_eye_dna"
+      ],
+      "forbidden_elements": [
+        "multiple_faces_or_grid",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "expressions.disgust",
+      "cli_alias": "disgust",
+      "category": "expressions",
+      "required": true,
+      "camera_angle": "front_eye_level_50mm",
+      "framing": "head_and_shoulders_portrait",
+      "layer": "base",
+      "pose": "disgust_expression",
+      "aspect_ratio": "1:1",
+      "min_width_px": 1024,
+      "min_height_px": 1024,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": false,
+      "required_elements": [
+        "head_and_shoulders_centered",
+        "disgust_expression_clear_read",
+        "character_face_skin_hair_eye_dna"
+      ],
+      "forbidden_elements": [
+        "multiple_faces_or_grid",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "hands",
+      "cli_alias": "hands",
+      "category": "hands",
+      "required": true,
+      "camera_angle": "orthographic_flat_macro_sheet",
+      "framing": "multi_pose_hand_sheet",
+      "layer": "base",
+      "pose": "palm_open_back_three_quarter_fist_pinching",
+      "aspect_ratio": "4:3",
+      "min_width_px": 1024,
+      "min_height_px": 768,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": false,
+      "required_elements": [
+        "five_hand_poses_palm_back_three_quarter_fist_pinching",
+        "matching_skin_tone_and_nail_finish",
+        "collector_doll_wrist_ball_joints"
+      ],
+      "forbidden_elements": [
+        "extra_or_fused_fingers",
+        "full_face_or_torso",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    },
+    {
+      "slot_id": "lineup",
+      "cli_alias": "lineup",
+      "category": "lineup",
+      "required": true,
+      "camera_angle": "front_orthographic_eye_level_50mm",
+      "framing": "single_character_true_height_scale_reference",
+      "layer": "base",
+      "pose": "A-pose",
+      "aspect_ratio": "2:3",
+      "min_width_px": 1024,
+      "min_height_px": 1536,
+      "background_hex": "#e6e6e6",
+      "allow_text": false,
+      "seated_override_supported": true,
+      "required_elements": [
+        "single_character_only_full_body_head_to_toe",
+        "neutral_base_layer",
+        "horizontal_baseline",
+        "unlabelled_horizontal_measurement_grid"
+      ],
+      "forbidden_elements": [
+        "multiple_characters_or_cast_lineup",
+        "labelled_height_numbers_or_ruler_text",
+        "signature_outerwear",
+        "text_letters_numerals_watermarks",
+        "packaging_or_scenic_background"
+      ]
+    }
+  ]
+}

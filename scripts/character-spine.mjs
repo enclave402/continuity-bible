@@ -9,9 +9,28 @@ import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const SPINE_CONFIG_PATH = path.join(HERE, "character-spine.config.json");
+export const SLOT_SPECS_PATH = path.join(HERE, "reference-pack-slot-specs.v1.json");
 const SCHEMA_PATH = path.join(HERE, "character-registry.v1.schema.json");
 const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 let cache;
+let slotSpecsCache;
+
+/** Canonical typed slot specifications loaded once from reference-pack-slot-specs.v1.json. */
+export function slotSpecs() {
+  if (slotSpecsCache) return slotSpecsCache;
+  slotSpecsCache = fs.existsSync(SLOT_SPECS_PATH) ? readJson(SLOT_SPECS_PATH) : { schema_version: "1.0.0", slots: [] };
+  return slotSpecsCache;
+}
+
+/** Look up the canonical typed slot spec for a turnaround, expression, or sheet call. */
+export function slotSpecFor({ layer = "base", view = "front", expression, sheet } = {}) {
+  const slots = slotSpecs().slots || [];
+  let targetId;
+  if (sheet === "hands" || sheet === "lineup") targetId = sheet;
+  else if (expression) targetId = `expressions.${expression}`;
+  else targetId = `turnarounds.${layer === "base" ? "base" : "signature"}.${view}`;
+  return slots.find((s) => s.slot_id === targetId) || null;
+}
 /** The allowed words come from the schema ($defs), the labels and the map from the config: each lives once. */
 export function spineVocabulary() {
   if (cache) return cache;
@@ -200,18 +219,20 @@ export function referencePrompt(entry, { layer = "base", view = "front", express
   const s = entry.spine, b = s.body || {};
   const { config } = spineVocabulary();
   const bf = baseFigureOf(s);
+  const spec = slotSpecFor({ layer, view, expression, sheet });
   const seated = (s.devices || []).some((d) => d?.seated);
-  const effectiveLayer = (sheet === "lineup" || sheet === "hands") ? "base" : layer;
+  const effectiveLayer = (spec?.layer === "base" || sheet === "lineup" || sheet === "hands") ? "base" : layer;
+  const bgHex = bf.present ? bf.background_hex : (spec?.background_hex || bf.background_hex);
   // the face cannot be seen from behind, so its lines would only invite the model to turn the head
   const faceSeen = sheet === "hands" ? false : (sheet === "lineup" || expression || !/back/.test(view));
   const viewLabel = config.view_labels[view] || view;
   const shot = sheet === "lineup"
-    ? `Character reference, single-character true-height scale reference (lineup, single character only): full body head to toe, ${seated ? "seated upright in device" : bf.pose}, neutral base layer, feet${seated ? " and wheels" : ""} flat on a single horizontal baseline, eye-level 50mm orthographic camera with no perspective tilt, flat even light, plain ${bf.background_hex} studio background with an unlabelled horizontal measurement grid. Draw no words, letters, numerals, or timestamps.`
+    ? `Character reference, single-character true-height scale reference (lineup, single character only): full body head to toe, ${seated ? "seated upright in device" : bf.pose}, neutral base layer, feet${seated ? " and wheels" : ""} flat on a single horizontal baseline, eye-level 50mm orthographic camera with no perspective tilt, flat even light, plain ${bgHex} studio background with an unlabelled horizontal measurement grid. Draw no words, letters, numerals, or timestamps.`
     : sheet === "hands"
-    ? `Character reference, hand sheet: multiple views of the character's hands (palm open, back of hand, relaxed three-quarter, fist, pinching), matching skin tone, nail finish, and collector-doll wrist ball joints, flat even light, plain ${bf.background_hex} studio background. Draw no words, letters, numerals, or timestamps.`
+    ? `Character reference, hand sheet: multiple views of the character's hands (palm open, back of hand, relaxed three-quarter, fist, pinching), matching skin tone, nail finish, and collector-doll wrist ball joints, flat even light, plain ${bgHex} studio background. Draw no words, letters, numerals, or timestamps.`
     : expression
     ? `Character reference, expression sheet: head and shoulders, front view, expression ${expression}, same face as every other view.`
-    : `Character reference turnaround, ${viewLabel.toLowerCase()} view, full body head to toe, ${bf.pose}, orthographic camera at mid-height, no perspective tilt, flat even light, plain ${bf.background_hex} background, same scale and baseline as the other views.`;
+    : `Character reference turnaround, ${viewLabel.toLowerCase()} view, full body head to toe, ${bf.pose}, orthographic camera at mid-height, no perspective tilt, flat even light, plain ${bgHex} background, same scale and baseline as the other views.`;
   const lines = [shot];
   const bodyParts = [];
   if (b.height_cm !== undefined) bodyParts.push(`Height ${b.height_cm} cm${seated && b.seated_height_cm ? ` (${b.seated_height_cm} cm seated)` : ""}`);
@@ -268,7 +289,11 @@ export function referencePrompt(entry, { layer = "base", view = "front", express
   const devices = (s.devices || []).map((d) => d?.description || d?.name).filter(Boolean);
   if (devices.length) lines.push(`Devices, shown exactly: ${devices.join("; ")}.`);
   lines.push(`Keep the genitals and nipples covered by the clothing layer; nothing explicit.`);
-  if ((s.never || []).length) lines.push(`AVOID: ${s.never.join("; ")}.`);
+  const avoid = [...(s.never || [])];
+  if (spec?.forbidden_elements?.length && !avoid.length) {
+    avoid.push(...spec.forbidden_elements.map((x) => x.replace(/_/g, " ")));
+  }
+  if (avoid.length) lines.push(`AVOID: ${avoid.join("; ")}.`);
   return lines.join("\n");
 }
 
