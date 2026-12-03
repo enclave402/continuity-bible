@@ -277,3 +277,47 @@ test("lineup prompt and sheet define single-character true-height scale referenc
   assert.doesNotMatch(html, /cast lineup/i);
   assert.match(html, /single-character true-height scale reference/i);
 });
+
+test("spine.body.somatotype, spine.body.somatotype_rating, and spine.anatomy.front_bulge validate cleanly and respect default-false silence", () => {
+  const e = sample();
+  e.spine.body.somatotype = "mesomorph";
+  e.spine.body.somatotype_rating = [2, 5.5, 2];
+  e.spine.anatomy = { front_bulge: false };
+  const rOk = run(e);
+  assert.deepEqual(rOk.failures, []);
+  assert.ok(!rOk.gaps.some((g) => /front_bulge|anatomy/i.test(g)), "default false never surfaces as a gap");
+
+  const frontDefault = referencePrompt(e, { layer: "base", view: "front" });
+  assert.match(frontDefault, /mesomorph somatotype \(2-5\.5-2\)/);
+  assert.doesNotMatch(frontDefault, /front_bulge|crotch contour/i, "default false never surfaces in prompts");
+  const sheetDefault = renderSheet(e, { id: "ida-north" });
+  assert.match(sheetDefault, /<b>Somatotype<\/b><span>mesomorph \(2-5\.5-2\)<\/span>/);
+  assert.doesNotMatch(sheetDefault, /front_bulge/i);
+
+  // Female character with anatomy omitted never gets a failure, gap, or prompt line
+  const eOmitted = sample();
+  delete eOmitted.spine.anatomy;
+  const rOmitted = run(eOmitted);
+  assert.deepEqual(rOmitted.failures, []);
+  assert.ok(!rOmitted.gaps.some((g) => /front_bulge|anatomy/i.test(g)));
+  assert.doesNotMatch(referencePrompt(eOmitted, { layer: "base", view: "front" }), /crotch contour|front_bulge/i);
+
+  // Proactively set front_bulge: true renders on front/side views, not back or expression
+  const eTrue = sample();
+  eTrue.spine.anatomy = { front_bulge: true };
+  assert.deepEqual(run(eTrue).failures, []);
+  assert.match(referencePrompt(eTrue, { layer: "base", view: "front" }), /Anatomy: natural clothed front crotch contour/);
+  assert.doesNotMatch(referencePrompt(eTrue, { layer: "base", view: "back" }), /crotch contour/);
+  assert.doesNotMatch(referencePrompt(eTrue, { expression: "joy" }), /crotch contour/);
+
+  // Invalid values fail checkSpine and v1 schema
+  const eBad = sample();
+  eBad.spine.body.somatotype = "broad";
+  eBad.spine.body.somatotype_rating = [0, 5, 2];
+  eBad.spine.anatomy = { front_bulge: "true", extra: 1 };
+  const badFailures = run(eBad).failures.join("\n");
+  assert.match(badFailures, /body\.somatotype/);
+  assert.match(badFailures, /body\.somatotype_rating/);
+  assert.match(badFailures, /anatomy\.front_bulge/);
+  assert.match(badFailures, /anatomy: unknown field extra/);
+});

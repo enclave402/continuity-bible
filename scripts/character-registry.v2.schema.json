@@ -49,7 +49,44 @@
         "spine": {
           "type": "object",
           "description": "The one visual record. Its detailed field rules remain in the shared character spine schema until the v2 gate lands.",
-          "minProperties": 1
+          "minProperties": 1,
+          "additionalProperties": true,
+          "properties": {
+            "body": {
+              "type": "object",
+              "description": "Body measurements, build, Heath-Carter somatotype, skin, hair, eyes and face.",
+              "additionalProperties": true,
+              "properties": {
+                "somatotype": {
+                  "type": "string",
+                  "enum": ["ectomorph", "mesomorph", "endomorph"],
+                  "description": "Primary Heath-Carter body type: ectomorph, mesomorph or endomorph. Applies to every character, men and women."
+                },
+                "somatotype_rating": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "description": "Optional three-number Heath-Carter somatotype rating in order [endomorphy, mesomorphy, ectomorphy]."
+                }
+              }
+            },
+            "anatomy": {
+              "type": "object",
+              "description": "Anatomical contour flags used for base-layer and fitted-garment accuracy.",
+              "additionalProperties": false,
+              "properties": {
+                "front_bulge": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Whether a visible front crotch contour is rendered on the base figure and fitted garments. Defaults to false on every character record. For female characters it defaults to false and must never surface as a question or blocker in any prompt, gate or checklist; only the owner may set it proactively."
+                }
+              }
+            }
+          }
         },
         "derived": {
           "type": "object",
