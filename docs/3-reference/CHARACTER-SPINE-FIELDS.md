@@ -98,7 +98,7 @@ Every mark a picture could show: tattoo, scar, burn, birthmark, mole, freckles, 
 
 *Assistive devices, mobility aids.*
 
-A wheelchair, cane, prosthesis, hearing aid, cochlear implant, glasses, insulin pump, oxygen, a service animal. A device is part of the character, not a *prop*: a prop can be put down, a device goes where they go. Each has an `id`, a `kind`, a `description` and `always_present`. If it is not always present, `absent_when` must say when it is missing. `seated: true` means they sit in it, so the cast lineup uses `seated_height_cm`.
+A wheelchair, cane, prosthesis, hearing aid, cochlear implant, glasses, insulin pump, oxygen, a service animal. A device is part of the character, not a *prop*: a prop can be put down, a device goes where they go. Each has an `id`, a `kind`, a `description` and `always_present`. If it is not always present, `absent_when` must say when it is missing. `seated: true` means they sit in it, so the single-character lineup uses `seated_height_cm`.
 
 ### The body with no costume: `base_figure`
 
@@ -127,7 +127,7 @@ Each outfit goes on top of the base figure: `id`, `name`, `layers` (one line per
 | `turnarounds.base` and `turnarounds.<outfit id>` | Six required views per layer: `front`, `three_quarter_front_left`, `side_left`, `three_quarter_back_left`, `back`, `side_right`. `three_quarter_back_right` and `three_quarter_front_right` are optional and make the full *8-view turnaround*. Six are required because a mark on one side must be seen from that side. |
 | `expressions` | `neutral` plus the six basic emotions: `joy`, `sadness`, `anger`, `fear`, `surprise`, `disgust` (*expression sheet*). |
 | `hands` | One *hand sheet*. |
-| `lineup` | The cast side by side at true height (*size comparison*). |
+| `lineup` | Single-character full-body true-height scale reference on neutral base layer and baseline with an unlabelled measurement grid (NOT a cast lineup). |
 
 Each slot holds a `status`: `todo`, `draft`, `approved` or `rejected`. A slot that is not `todo` needs an `image` that exists. An `approved` slot also needs its `sha256`, a `made_by` and a different `checked_by` (Ethos 11: the maker does not grade its own work). A `rejected` picture is replaced by a new one made from the spine, never patched (Ethos 9).
 

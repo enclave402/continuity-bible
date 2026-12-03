@@ -262,3 +262,18 @@ test("checkSpine emits a gap when a wardrobe outfit on a spine with reference_pa
   const rOk = run(e);
   assert.ok(!rOk.gaps.some((g) => g.includes("outfit has no palette_hex")));
 });
+
+test("lineup prompt and sheet define single-character true-height scale reference, not cast lineup", () => {
+  const reg = JSON.parse(fs.readFileSync(path.resolve(path.dirname(new URL(import.meta.url).pathname), "..", "examples/character-spine/character-registry.json"), "utf8"));
+  const id = Object.keys(reg.characters)[0];
+  const entry = reg.characters[id];
+  const prompt = referencePrompt(entry, { sheet: "lineup" });
+  assert.match(prompt, /single-character true-height scale reference/i);
+  assert.match(prompt, /baseline/i);
+  assert.match(prompt, /unlabelled horizontal measurement grid/i);
+  assert.match(prompt, /Draw no words, letters, numerals, or timestamps\./);
+  assert.doesNotMatch(prompt, /cast lineup/i);
+  const html = renderSheet(entry, { id, relTo: (p) => p });
+  assert.doesNotMatch(html, /cast lineup/i);
+  assert.match(html, /single-character true-height scale reference/i);
+});

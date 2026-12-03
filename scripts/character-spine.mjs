@@ -196,15 +196,20 @@ const cleanPromptTokens = (text) => String(text).replace(/\{\{([a-z0-9-]+)(?::[^
  * The prompt for one reference picture, built only from the spine. Vendor-neutral: plain sentences any image model reads.
  * It never holds a name, so it can be pasted anywhere. Supports both v1 structured body objects and v2 flat arrays/strings.
  */
-export function referencePrompt(entry, { layer = "base", view = "front", expression } = {}) {
+export function referencePrompt(entry, { layer = "base", view = "front", expression, sheet } = {}) {
   const s = entry.spine, b = s.body || {};
   const { config } = spineVocabulary();
   const bf = baseFigureOf(s);
   const seated = (s.devices || []).some((d) => d?.seated);
+  const effectiveLayer = (sheet === "lineup" || sheet === "hands") ? "base" : layer;
   // the face cannot be seen from behind, so its lines would only invite the model to turn the head
-  const faceSeen = expression || !/back/.test(view);
+  const faceSeen = sheet === "hands" ? false : (sheet === "lineup" || expression || !/back/.test(view));
   const viewLabel = config.view_labels[view] || view;
-  const shot = expression
+  const shot = sheet === "lineup"
+    ? `Character reference, single-character true-height scale reference (lineup, single character only): full body head to toe, ${seated ? "seated upright in device" : bf.pose}, neutral base layer, feet${seated ? " and wheels" : ""} flat on a single horizontal baseline, eye-level 50mm orthographic camera with no perspective tilt, flat even light, plain ${bf.background_hex} studio background with an unlabelled horizontal measurement grid. Draw no words, letters, numerals, or timestamps.`
+    : sheet === "hands"
+    ? `Character reference, hand sheet: multiple views of the character's hands (palm open, back of hand, relaxed three-quarter, fist, pinching), matching skin tone, nail finish, and collector-doll wrist ball joints, flat even light, plain ${bf.background_hex} studio background. Draw no words, letters, numerals, or timestamps.`
+    : expression
     ? `Character reference, expression sheet: head and shoulders, front view, expression ${expression}, same face as every other view.`
     : `Character reference turnaround, ${viewLabel.toLowerCase()} view, full body head to toe, ${bf.pose}, orthographic camera at mid-height, no perspective tilt, flat even light, plain ${bf.background_hex} background, same scale and baseline as the other views.`;
   const lines = [shot];
@@ -248,9 +253,9 @@ export function referencePrompt(entry, { layer = "base", view = "front", express
     const faceLines = listOf(b.face);
     if (faceLines.length) lines.push(`Face: ${faceLines.join("; ")}.`);
   }
-  const wearing = layerLines(s, layer).map(cleanPromptTokens);
+  const wearing = layerLines(s, effectiveLayer).map(cleanPromptTokens);
   if (wearing.length) lines.push(`Wearing: ${wearing.join("; ")}.`);
-  if (layer !== "base") {
+  if (effectiveLayer !== "base") {
     const outfit = (s.wardrobe || []).find((w) => w.id === layer);
     const palette = Array.isArray(outfit?.palette_hex) ? outfit.palette_hex.filter((h) => typeof h === "string" && h.trim()) : [];
     if (palette.length) lines.push(`Outfit palette: ${palette.join(", ")} (dominant garment colors; keep accents within this palette).`);
@@ -274,7 +279,7 @@ const swatch = (hex, label) => `<div class="sw"><i style="background:${esc(hex)}
 
 function slotCard(entry, s, relTo) {
   const slot = s.slot || { status: "todo" };
-  const prompt = referencePrompt(entry, s.expression ? { expression: s.expression } : { layer: s.layer || "base", view: s.view || "front" });
+  const prompt = referencePrompt(entry, s.sheet ? { sheet: s.sheet } : s.expression ? { expression: s.expression } : { layer: s.layer || "base", view: s.view || "front" });
   const label = s.view ? (spineVocabulary().config.view_labels[s.view] || s.view) : s.expression || s.sheet;
   const img = slot.image ? `<img src="${esc(relTo(slot.image))}" alt="${esc(label)}">` : `<div class="empty">Not made yet</div>`;
   const who = slot.status === "approved" ? `<small>made by ${esc(slot.made_by)}, checked by ${esc(slot.checked_by)}</small>` : "";
@@ -442,7 +447,7 @@ ${turn}
 <h2>Faces</h2>${tag("expression sheet")}
 <div class="grid views expr">${expr}</div>
 
-<h2>Hands and size</h2>${tag("hand sheet, cast lineup, size comparison")}
+<h2>Hands and size</h2>${tag("hand sheet, single-character true-height scale reference (neutral base layer, baseline, unlabelled measurement grid)")}
 <div class="grid views">${extra}</div>
 
 <h2>Outfits</h2>${tag("costume plot, wardrobe bible")}
