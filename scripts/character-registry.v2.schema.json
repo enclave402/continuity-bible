@@ -1061,6 +1061,14 @@
           "type": "string",
           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}",
           "description": "When it was checked, ISO 8601."
+        },
+        "dimensions": {
+          "type": "string",
+          "description": "Pixel size of the image, like 1254x1254."
+        },
+        "correction": {
+          "type": "string",
+          "description": "Fix note recorded when this slot was corrected."
         }
       }
     }
