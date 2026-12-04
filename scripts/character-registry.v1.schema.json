@@ -25,7 +25,9 @@
     },
     "spine_policy": {
       "type": "object",
-      "required": ["required_for"],
+      "required": [
+        "required_for"
+      ],
       "additionalProperties": false,
       "description": "Turns the character spine from optional into required. With it, every entry of a listed kind needs a spine, except the ids in pending, which print as gaps. pending may only shrink.",
       "properties": {
@@ -33,12 +35,24 @@
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "type": "string", "enum": ["person", "companion", "voice", "group", "prop"] },
+          "items": {
+            "type": "string",
+            "enum": [
+              "person",
+              "companion",
+              "voice",
+              "group",
+              "prop"
+            ]
+          },
           "description": "The kinds of entry that must carry a spine. Usually person and companion."
         },
         "pending": {
           "type": "object",
-          "additionalProperties": { "type": "string", "minLength": 1 },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
           "description": "Entries still without a spine, each with the reason and the ticket. A listed id that now has a spine fails until it is removed from this list."
         }
       }
@@ -353,12 +367,30 @@
             "left_story": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["on", "reason"],
+              "required": [
+                "on",
+                "reason"
+              ],
               "description": "This character was taken out of the story. Keep the entry; list the name under retired (docs/2-how-to/HOW-TO-RETIRE-A-CHARACTER.md).",
               "properties": {
-                "on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "The date of the decision." },
-                "reason": { "type": "string", "minLength": 1, "description": "Why they left, in the owner's words." },
-                "lines_go_to": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Who now says their lines, as tokens." }
+                "on": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "description": "The date of the decision."
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Why they left, in the owner's words."
+                },
+                "lines_go_to": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Who now says their lines, as tokens."
+                }
               }
             },
             "retired": {
@@ -599,7 +631,9 @@
             "voice_card": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["version"],
+              "required": [
+                "version"
+              ],
               "description": "How this person sounds, written once. It sits next to facial_dna. It is not inside forms. Text may be the word unknown. Only version is required. Any change raises version.",
               "properties": {
                 "heard_as": {
@@ -636,7 +670,9 @@
                 },
                 "always_never": {
                   "type": "array",
-                  "items": { "type": "string" },
+                  "items": {
+                    "type": "string"
+                  },
                   "description": "Rules that hold on every line. Each item is one rule."
                 },
                 "say_as": {
@@ -659,7 +695,9 @@
                 },
                 "label_aliases": {
                   "type": "array",
-                  "items": { "type": "string" },
+                  "items": {
+                    "type": "string"
+                  },
                   "description": "Every script label that means this character."
                 },
                 "variants": {
@@ -675,7 +713,10 @@
                       },
                       "kind": {
                         "type": "string",
-                        "enum": ["age", "medium"],
+                        "enum": [
+                          "age",
+                          "medium"
+                        ],
                         "description": "Why the voice changes: age or medium."
                       },
                       "label_ending": {
@@ -692,7 +733,12 @@
                 "reference_clip": {
                   "description": "The clip that is the voice, or the word unknown when there is no clip yet.",
                   "anyOf": [
-                    { "type": "string", "enum": ["unknown"] },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "unknown"
+                      ]
+                    },
                     {
                       "type": "object",
                       "additionalProperties": false,
@@ -720,7 +766,9 @@
                 },
                 "sources": {
                   "type": "array",
-                  "items": { "type": "string" },
+                  "items": {
+                    "type": "string"
+                  },
                   "description": "The files the facts were copied from."
                 }
               }
@@ -913,11 +961,20 @@
                   "items": {
                     "type": "object",
                     "additionalProperties": false,
-                    "required": ["field", "line"],
+                    "required": [
+                      "field",
+                      "line"
+                    ],
                     "properties": {
                       "field": {
                         "type": "string",
-                        "enum": ["face", "skin", "hair", "body", "never"],
+                        "enum": [
+                          "face",
+                          "skin",
+                          "hair",
+                          "body",
+                          "never"
+                        ],
                         "description": "Which fact this line belongs to: face, skin, hair, body, or never."
                       },
                       "line": {
@@ -2088,6 +2145,14 @@
           "type": "string",
           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}",
           "description": "When it was checked, ISO 8601."
+        },
+        "dimensions": {
+          "type": "string",
+          "description": "Pixel size of the image, like 1254x1254."
+        },
+        "correction": {
+          "type": "string",
+          "description": "Fix note recorded when this slot was corrected."
         }
       }
     },

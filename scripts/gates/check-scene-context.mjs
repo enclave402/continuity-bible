@@ -49,6 +49,16 @@ export function checkSceneContext(ctxOrList, options = {}) {
           errors.push(`ctx[${i}] (${c.character_id}): out-of-range by_age line included for age ${c.age}`);
         }
       }
+      for (const item of c.spine?.by_age || []) {
+        if (c.age !== null && ((Number.isInteger(item.from_age) && c.age < item.from_age) || (Number.isInteger(item.to_age) && c.age > item.to_age))) {
+          errors.push(`ctx[${i}] (${c.character_id}): out-of-range spine.by_age line included for age ${c.age}`);
+        }
+      }
+      for (const m of c.spine?.marks || []) {
+        if (c.age !== null && ((Number.isInteger(m.from_age) && c.age < m.from_age) || (Number.isInteger(m.to_age) && c.age > m.to_age))) {
+          errors.push(`ctx[${i}] (${c.character_id}): out-of-range spine.marks item included for age ${c.age}`);
+        }
+      }
       for (const v of c.voice_card?.variants || []) {
         if (v.medium && v.medium !== ctx.medium) {
           errors.push(`ctx[${i}] (${c.character_id}): voice variant medium "${v.medium}" mismatches "${ctx.medium}"`);

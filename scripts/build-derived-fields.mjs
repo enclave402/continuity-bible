@@ -40,13 +40,32 @@ function buildLookLine(spine) {
   const parts = [];
   if (body.height_cm) parts.push(`${body.height_cm} cm`);
   if (body.heads_tall) parts.push(`${body.heads_tall} heads tall`);
-  if (body.build) parts.push(String(body.build).trim());
+  if (body.build && typeof body.build === "object" && !Array.isArray(body.build)) {
+    const buildLines = extractLines(body.build);
+    const buildText = [body.build.somatotype ? `${body.build.somatotype} build` : "", ...buildLines].filter(Boolean).join("; ");
+    if (buildText) parts.push(buildText);
+  } else {
+    parts.push(...extractLines(body.build));
+  }
   if (body.skin_tone) {
     const tone = typeof body.skin_tone === "string" ? body.skin_tone : [body.skin_tone.monk ? `Monk ${body.skin_tone.monk}` : "", body.skin_tone.undertone || "", body.skin_tone.label || ""].filter(Boolean).join(" ");
     if (tone.trim()) parts.push(tone.trim());
   }
+  if (body.skin && typeof body.skin === "object" && !Array.isArray(body.skin)) {
+    const skinMeta = [body.skin.monk_scale ? `Monk ${body.skin.monk_scale}` : "", body.skin.undertone || "", body.skin.hex || ""].filter(Boolean).join(" ");
+    if (skinMeta) parts.push(skinMeta);
+  }
   parts.push(...extractLines(body.skin));
+  if (body.hair && typeof body.hair === "object" && !Array.isArray(body.hair)) {
+    const hairMeta = [body.hair.type ? `type ${body.hair.type}` : "", body.hair.hex || ""].filter(Boolean).join(" ");
+    if (hairMeta) parts.push(hairMeta);
+  }
   parts.push(...extractLines(body.hair));
+  if (body.eyes && typeof body.eyes === "object" && !Array.isArray(body.eyes)) {
+    const eyesMeta = [body.eyes.color || "", body.eyes.hex || ""].filter(Boolean).join(" ");
+    if (eyesMeta) parts.push(eyesMeta);
+  }
+  parts.push(...extractLines(body.eyes));
   parts.push(...extractLines(body.face));
   for (const mark of Array.isArray(spine?.marks) ? spine.marks : []) {
     if (mark?.kind && mark?.location) parts.push(`${mark.kind} on ${mark.location}`);

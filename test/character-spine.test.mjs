@@ -9,8 +9,8 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { checkSpine, spineStatus, referencePrompt, renderSheet, ageOn, referenceSlots } from "../scripts/character-spine.mjs";
-import { loadRegistry, checkRegistry } from "../scripts/lib.mjs";
+import { checkSpine, spineStatus, referencePrompt, renderSheet, ageOn, referenceSlots, isDevicePresent, filterSpineForContext } from "../scripts/character-spine.mjs";
+import { loadRegistry, checkRegistry, validate, SCHEMA_V2_PATH } from "../scripts/lib.mjs";
 
 const SAMPLE = "examples/character-spine/character-registry.json";
 const sample = () => JSON.parse(fs.readFileSync(SAMPLE, "utf8")).characters["ida-north"];
@@ -263,6 +263,34 @@ test("checkSpine emits a gap when a wardrobe outfit on a spine with reference_pa
   assert.ok(!rOk.gaps.some((g) => g.includes("outfit has no palette_hex")));
 });
 
+test("referencePrompt filters marks, by_age, and devices when asOf and sceneState are provided", () => {
+  const e = sample();
+  e.spine.by_age = [
+    { field: "hair", from_age: 18, to_age: 29, line: "short dark curls" },
+    { field: "hair", from_age: 35, to_age: 60, line: "silver temples" },
+  ];
+  e.spine.marks.push({
+    id: "later-scar",
+    kind: "scar",
+    region: "cheek",
+    side: "left",
+    views: ["front"],
+    from_age: 35,
+    description: "faint scar across left cheek",
+  });
+  // ida-north born 1988 -> age 26 on 2015-03-01, age 37 on 2026-05-01
+  const young = referencePrompt(e, { layer: "base", view: "front", asOf: "2015-03-01", sceneState: { situation: "asleep in bed" } });
+  assert.match(young, /Age-specific \(26\): short dark curls\./);
+  assert.doesNotMatch(young, /silver temples/);
+  assert.doesNotMatch(young, /later-scar|faint scar across left cheek/);
+  assert.doesNotMatch(young, /Devices, shown exactly:.*manual wheelchair/);
+
+  const older = referencePrompt(e, { layer: "base", view: "front", asOf: "2026-05-01", sceneState: { situation: "desk work" } });
+  assert.match(older, /Age-specific \(38\): silver temples\./);
+  assert.match(older, /faint scar across left cheek/);
+  assert.match(older, /Devices, shown exactly:.*manual wheelchair/);
+});
+
 test("lineup prompt and sheet define single-character true-height scale reference, not cast lineup", () => {
   const reg = JSON.parse(fs.readFileSync(path.resolve(path.dirname(new URL(import.meta.url).pathname), "..", "examples/character-spine/character-registry.json"), "utf8"));
   const id = Object.keys(reg.characters)[0];
@@ -320,4 +348,91 @@ test("spine.body.somatotype, spine.body.somatotype_rating, and spine.anatomy.fro
   assert.match(badFailures, /body\.somatotype_rating/);
   assert.match(badFailures, /anatomy\.front_bulge/);
   assert.match(badFailures, /anatomy: unknown field extra/);
+});
+
+test("referencePrompt returns empty string without throwing for non-spine group and voice entries", () => {
+  assert.equal(referencePrompt({ identity: { name: "Peer Tribunal", kind: "group" } }), "");
+  assert.equal(referencePrompt({ identity: { name: "Clinical Radar", kind: "voice" } }), "");
+  assert.equal(referencePrompt(undefined), "");
+});
+
+test("isDevicePresent evaluates structured predicates, fails closed on missing fields, and enforces word boundaries on legacy strings", () => {
+  // eq, in, contains
+  const eqDev = { id: "glasses", always_present: false, absent_when: { field: "activity", op: "eq", value: "sleeping" } };
+  assert.equal(isDevicePresent(eqDev, { activity: "sleeping" }), false);
+  assert.equal(isDevicePresent(eqDev, { activity: "reading" }), true);
+
+  const inDev = { id: "aid", always_present: false, absent_when: { field: "location_type", op: "in", value: ["pool", "shower"] } };
+  assert.equal(isDevicePresent(inDev, { location_type: "shower" }), false);
+  assert.equal(isDevicePresent(inDev, { location_type: "office" }), true);
+
+  const containsDev = { id: "brace", always_present: false, absent_when: { field: "scene_tag", op: "contains", value: "swim" } };
+  assert.equal(isDevicePresent(containsDev, { scene_tag: ["outdoor", "swimming"] }), false);
+  assert.equal(isDevicePresent(containsDev, { scene_tag: ["indoor"] }), true);
+
+  // nested any_of / all_of
+  const nestedDev = {
+    id: "chair",
+    always_present: false,
+    absent_when: {
+      any_of: [
+        { all_of: [{ field: "location_type", op: "eq", value: "bedroom" }, { field: "activity", op: "eq", value: "sleeping" }] },
+        { field: "wardrobe_tag", op: "eq", value: "swimwear" },
+      ],
+    },
+  };
+  assert.equal(isDevicePresent(nestedDev, { location_type: "bedroom", activity: "reading" }), true);
+  assert.equal(isDevicePresent(nestedDev, { location_type: "bedroom", activity: "sleeping" }), false);
+  assert.equal(isDevicePresent(nestedDev, { wardrobe_tag: "swimwear" }), false);
+
+  // fail closed on omitted sceneState or missing field
+  const w1 = [];
+  assert.equal(isDevicePresent(eqDev, undefined, { warnings: w1 }), true);
+  assert.deepEqual(w1, ["MISSING_SCENE_FIELD:activity"]);
+
+  const w2 = [];
+  assert.equal(isDevicePresent(eqDev, { location_type: "bedroom" }, { warnings: w2 }), true);
+  assert.deepEqual(w2, ["MISSING_SCENE_FIELD:activity"]);
+
+  // always_present: true overrides absent_when
+  assert.equal(isDevicePresent({ id: "pacemaker", always_present: true, absent_when: { field: "activity", op: "eq", value: "sleeping" } }, { activity: "sleeping" }), true);
+
+  // legacy string whole-word boundary check + deprecation warning
+  const legacyDev = { id: "glasses", always_present: false, absent_when: "bed" };
+  const w3 = [];
+  assert.equal(isDevicePresent(legacyDev, { situation: "in bed" }, { warnings: w3 }), false);
+  assert.ok(w3.includes("LEGACY_ABSENT_WHEN_STRING"));
+  assert.equal(isDevicePresent(legacyDev, { situation: "standing in bedroom" }), true);
+  assert.equal(isDevicePresent(legacyDev, { situation: "embedded sensor" }), true);
+});
+
+test("v2 schema validates device_absence_predicate and rejects unknown field or op", () => {
+  const schema = JSON.parse(fs.readFileSync(SCHEMA_V2_PATH, "utf8"));
+  const predSchema = { $defs: schema.$defs, ...schema.$defs.device_absence_predicate };
+
+  assert.deepEqual(validate(predSchema, { field: "activity", op: "eq", value: "sleeping" }), []);
+  assert.deepEqual(validate(predSchema, { any_of: [{ field: "location_type", op: "in", value: ["pool", "bath"] }] }), []);
+
+  const badField = validate(predSchema, { field: "mood", op: "eq", value: "happy" });
+  assert.ok(badField.length > 0);
+
+  const badOp = validate(predSchema, { field: "activity", op: "regex", value: "sleep.*" });
+  assert.ok(badOp.length > 0);
+});
+
+test("filterSpineForContext and referencePrompt forward warnings for missing sceneState fields", () => {
+  const e = sample();
+  e.spine.devices = [
+    { id: "glasses", name: "Glasses", description: "round wire glasses", always_present: false, absent_when: { field: "activity", op: "eq", value: "sleeping" } },
+  ];
+  const wFilter = [];
+  const filtered = filterSpineForContext(e.spine, { age: 30, sceneState: {}, warnings: wFilter });
+  assert.equal(filtered.devices.length, 1);
+  assert.deepEqual(wFilter, ["MISSING_SCENE_FIELD:activity"]);
+
+  const wPrompt = [];
+  const prompt = referencePrompt(e, { sceneState: {}, warnings: wPrompt });
+  assert.match(prompt, /round wire glasses/);
+  assert.deepEqual(wPrompt, ["MISSING_SCENE_FIELD:activity"]);
+  assert.doesNotMatch(prompt, /MISSING_SCENE_FIELD/);
 });
