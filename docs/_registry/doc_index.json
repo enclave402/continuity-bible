@@ -850,6 +850,22 @@
       "diataxis_mode": "understand",
       "canonical_path": "docs/4-explanation/decisions/ADR-015-one-character-record.md",
       "status": "active"
+    },
+    {
+      "doc_id": "how-to-ingest-analog-repo",
+      "title": "How to ingest an analog repo",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "solve",
+      "canonical_path": "docs/2-how-to/HOW-TO-INGEST-AN-ANALOG-REPO.md",
+      "status": "active"
+    },
+    {
+      "doc_id": "adr-016-analog-repo-teardown-and-amnesiac-ux",
+      "title": "ADR-016 Analog repo teardown and amnesiac UX",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/decisions/ADR-016-analog-repo-teardown-and-amnesiac-ux.md",
+      "status": "active"
     }
   ]
 }

@@ -347,7 +347,7 @@ export function isDevicePresent(device, sceneState, options = {}) {
 }
 
 /** Project a v2 spine to a specific age and optional scene state. */
-export function filterSpineForContext(spine, { age = null, sceneState = null } = {}) {
+export function filterSpineForContext(spine, { age = null, sceneState = null, warnings = null } = {}) {
   if (!spine || typeof spine !== "object") return {};
   const byAge = Array.isArray(spine.by_age)
     ? spine.by_age.filter((item) => isAgeInRange(item, age))
@@ -356,7 +356,7 @@ export function filterSpineForContext(spine, { age = null, sceneState = null } =
     ? spine.marks.filter((m) => isAgeInRange(m, age))
     : [];
   const devices = Array.isArray(spine.devices)
-    ? spine.devices.filter((d) => isDevicePresent(d, sceneState))
+    ? spine.devices.filter((d) => isDevicePresent(d, sceneState, { warnings }))
     : [];
   return {
     body: spine.body || {},
@@ -390,7 +390,7 @@ function proportionContract(body, { sheet, expression, view, spine } = {}) {
  * The prompt for one reference picture, built only from the spine. Vendor-neutral: plain sentences any image model reads.
  * It never holds a name, so it can be pasted anywhere. Supports both v1 structured body objects and v2 flat arrays/strings.
  */
-export function referencePrompt(entry, { layer = "base", view = "front", expression, sheet, registry, asOf, sceneState } = {}) {
+export function referencePrompt(entry, { layer = "base", view = "front", expression, sheet, registry, asOf, sceneState, warnings } = {}) {
   if (!entry?.spine) return "";
   const s = entry.spine, b = s.body || {};
   const bornStr = String(s.identity?.born ?? "");
@@ -474,7 +474,7 @@ export function referencePrompt(entry, { layer = "base", view = "front", express
     if (ageLines.length) lines.push(`Age-specific (${resolvedAge}): ${ageLines.join("; ")}.`);
   }
   // a reference picture shows every device; absent_when is evaluated only when sceneState is provided
-  const rawDevices = sceneState ? (s.devices || []).filter((d) => isDevicePresent(d, sceneState)) : (s.devices || []);
+  const rawDevices = sceneState ? (s.devices || []).filter((d) => isDevicePresent(d, sceneState, { warnings })) : (s.devices || []);
   const devices = rawDevices.map((d) => d?.description || d?.name).filter(Boolean).map((x) => cleanPromptTokens(x, registry));
   if (devices.length) lines.push(`Devices, shown exactly: ${devices.join("; ")}.`);
   // front_bulge defaults false and is only emitted when proactively set to true by the owner; never surfaced for default-false records
