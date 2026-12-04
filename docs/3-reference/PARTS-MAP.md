@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-377 parts. 329 explain themselves. The rest are in the baseline and get their header when next changed.
+379 parts. 331 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -58,6 +58,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/2-how-to/HOW-TO-EMULATE-ART-STYLES-ACROSS-MODELS.md](../2-how-to/HOW-TO-EMULATE-ART-STYLES-ACROSS-MODELS.md) | A five-step guide to match an art style on any new picture tool. |
 | [docs/2-how-to/HOW-TO-ENFORCE-STORY-INVARIANTS-AND-AFFORDANCES.md](../2-how-to/HOW-TO-ENFORCE-STORY-INVARIANTS-AND-AFFORDANCES.md) | A guide to stopping four common AI story and art mistakes with rules. |
 | [docs/2-how-to/HOW-TO-GATE-A-PLAN.md](../2-how-to/HOW-TO-GATE-A-PLAN.md) | A short guide to turn a written plan into checks that fail until the work is real. |
+| [docs/2-how-to/HOW-TO-INGEST-AN-ANALOG-REPO.md](../2-how-to/HOW-TO-INGEST-AN-ANALOG-REPO.md) | The steps to read an analog repo, take its best ideas, and drop the clone. |
 | [docs/2-how-to/HOW-TO-INGEST-RESEARCH.md](../2-how-to/HOW-TO-INGEST-RESEARCH.md) | The steps that turn a document you were handed into a card, a pack and checked findings. |
 | [docs/2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md](../2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md) | How to keep each character's clothes, props and marks the same from one picture to the next, with cards and a shot sheet. |
 | [docs/2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md](../2-how-to/HOW-TO-LOCK-SIGNATURE-WARDROBES.md) | A guide to locking each lead's signature wardrobe so other characters stop wearing it. |
@@ -158,6 +159,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-013-card-lines-that-know-age.md](../4-explanation/decisions/ADR-013-card-lines-that-know-age.md) | Age lines on a character entry, plus a story year on a scene, so one fact can be true for one age only. |
 | [docs/4-explanation/decisions/ADR-014-character-spine.md](../4-explanation/decisions/ADR-014-character-spine.md) | One required block per character, the spine, that holds the body, marks, devices, base figure, outfits and reference pictures. |
 | [docs/4-explanation/decisions/ADR-015-one-character-record.md](../4-explanation/decisions/ADR-015-one-character-record.md) | Each character's registry entry becomes the one record for that character. Every other home of a character fact moves in, is built from it, or points to it by id. |
+| [docs/4-explanation/decisions/ADR-016-analog-repo-teardown-and-amnesiac-ux.md](../4-explanation/decisions/ADR-016-analog-repo-teardown-and-amnesiac-ux.md) | Why we study analog repos in small steps and turn their best ideas into clear screens. |
 | [docs/4-explanation/OPERATING-CONSTITUTION.md](../4-explanation/OPERATING-CONSTITUTION.md) | The binding rules for code tools in this project. |
 | [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | The principles and rules that govern this public repository. |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | The SEO plan for this repo. It names one search term and the pages that must show it. |

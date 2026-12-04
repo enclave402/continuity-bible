@@ -38,6 +38,7 @@ It stays private until the owner opens it (Owner, 2026-11-02: "I'm not ready to 
 - [How to audit a story](2-how-to/HOW-TO-RUN-A-STORY-AUDIT.md). Run a [story audit](4-explanation/concepts/STORY-AUDIT.md). It takes five minutes. Flag defects. Use standard checkboxes. Export a JSON receipt. Copy fix prompts. They work in any AI chatbot.
 - [Adopt the registry in your repo](2-how-to/HOW-TO-ADOPT-THE-REGISTRY.md). It covers surfaces. It covers token sources. It covers records. Coverage comes next. So do props by id. Contextual forms count too. So do exclusive markers. These fields you may not repeat. You also learn to render built output.
 - [Ingest research](2-how-to/HOW-TO-INGEST-RESEARCH.md). Card a document. Index it. Pack it. Extract candidates. Use a local model. Verify the sources. Merge the findings. Then ask.
+- [Ingest an analog repo](2-how-to/HOW-TO-INGEST-AN-ANALOG-REPO.md). Cap at three repos per gap. Clone only into scratch. Run a one-page teardown. File findings in research. Delete the clone.
 - [Keep continuity from shot to shot](2-how-to/HOW-TO-KEEP-CONTINUITY-SHOT-TO-SHOT.md). Two continuity cards. One shot sheet. Some state carries forward. It does so by itself. Some you decide. You give a reason for those. One block to paste per shot. The gate catches one gap. A reason is missing. It catches a prop. That prop is in the wrong hand. It catches a wrong time. The story contradicts it.
 - [Plan a short film in the shot sheet](2-how-to/HOW-TO-PLAN-A-SHORT-FILM.md). An edit block. A color script. A copy file. Each shot gets camera and timing. It also gets timed words. The gate refuses a caption. The caption is too fast. You cannot read it. It refuses a speaker. That speaker is not in the story. It refuses a gap in the cut. It refuses a prompt. That prompt names a work. The work is reference-only. Each compiled block gets CAMERA and TIMING lines. Those lines are the motion prompt. They feed an image-to-video tool.
 - [Plan a diorama film with speech balloons](2-how-to/HOW-TO-PLAN-A-DIORAMA-FILM.md). A silent tilt-shift doll film, cut by cut. One shot sheet holds it. The sheet brings its own registry. It brings its own cards. Every word sits in one copy file. The words are laid over the frame. They sit there. They look like HTML balloons. One command renders the shot list. It renders the balloon page too. It refuses a film. That film has wrong cuts. It also refuses wrong reading times. And wrong speakers, facing props or history sources.
@@ -116,6 +117,7 @@ computed from real pictures instead of guessed.
   - [ADR-013 Card lines that know age](4-explanation/decisions/ADR-013-card-lines-that-know-age.md).
   - [ADR-014 The character spine](4-explanation/decisions/ADR-014-character-spine.md).
   - [ADR-015 One character record](4-explanation/decisions/ADR-015-one-character-record.md). The map of where every character fact goes, with a [click-through explainer](4-explanation/CHARACTER-RECORD.html).
+  - [ADR-016 Analog repo teardown and amnesiac UX](4-explanation/decisions/ADR-016-analog-repo-teardown-and-amnesiac-ux.md). How we borrow patterns from open-source analogs without scope creep.
 
 ## Not here
 
