@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { ageOn, filterSpineForContext } from "./character-spine.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const VALID_MEDIUMS = new Set(["dialogue", "art", "voice", "playback"]);
@@ -20,7 +21,7 @@ function extractYear(anchor) {
   return m ? Number(m[1]) : null;
 }
 
-function resolveAge(entry, year, characterId, unresolved) {
+function resolveAge(entry, storyTimeAnchor, year, characterId, unresolved) {
   if (!entry || year === null) {
     unresolved.push({
       code: "AGE_UNCERTAIN",
@@ -29,6 +30,23 @@ function resolveAge(entry, year, characterId, unresolved) {
     });
     return { age: null, age_status: "AGE_UNCERTAIN" };
   }
+  const spineBorn = entry.spine?.identity?.born;
+  if (typeof spineBorn === "string" && /^\d{4}/.test(spineBorn)) {
+    const asOf = /^\d{4}-\d{2}(-\d{2})?$/.test(String(storyTimeAnchor || ""))
+      ? String(storyTimeAnchor).slice(0, 10)
+      : `${year}-12-31`;
+    const age = ageOn(spineBorn, asOf);
+    const era = entry.spine?.identity?.era;
+    if (era && (year < era.from || year > era.to)) {
+      unresolved.push({
+        code: "ERA_MISMATCH",
+        character_id: characterId,
+        message: `Scene year ${year} is outside "${characterId}" spine era (${era.from}-${era.to}).`,
+      });
+    }
+    return { age, age_status: "confirmed" };
+  }
+  // Deprecated v1 fallbacks
   if (entry.ages && Object.prototype.hasOwnProperty.call(entry.ages, String(year))) {
     return { age: entry.ages[String(year)], age_status: "confirmed" };
   }
@@ -38,7 +56,7 @@ function resolveAge(entry, year, characterId, unresolved) {
   unresolved.push({
     code: "AGE_UNCERTAIN",
     character_id: characterId,
-    message: `Cannot resolve age for "${characterId}" in ${year}: born and ages[${year}] are missing.`,
+    message: `Cannot resolve age for "${characterId}" in ${year}: spine.identity.born, born, and ages[${year}] are missing.`,
   });
   return { age: null, age_status: "AGE_UNCERTAIN" };
 }
@@ -130,7 +148,7 @@ export function resolveSceneContext({ story_id, scene_slug, medium, edition_id =
   const castIds = extractCastIds(scene);
   const characters = castIds.map((cid) => {
     const regEntry = registryChars[cid];
-    const { age, age_status } = resolveAge(regEntry, year, cid, unresolved);
+    const { age, age_status } = resolveAge(regEntry, storyTimeAnchor, year, cid, unresolved);
     const ledgerRec = ledgerRecords.find((r) => r.character_id === cid && r.scene_id === scene_slug);
     if (!ledgerRec && ledgerRecords.length > 0) {
       unresolved.push({
@@ -140,11 +158,23 @@ export function resolveSceneContext({ story_id, scene_slug, medium, edition_id =
       });
     }
     const visual_state = (storyDay && cardsByChar[cid]?.[storyDay]) || {};
+    const spine = regEntry?.spine ? filterSpineForContext(regEntry.spine, { age, sceneState: scene }) : undefined;
+    const model_sheet = regEntry?.model_sheet
+      ? filterModelSheet(regEntry.model_sheet, age)
+      : (spine ? {
+          face: spine.body?.face || [],
+          skin: spine.body?.skin || [],
+          hair: spine.body?.hair || [],
+          body: spine.body?.build || [],
+          never: spine.never || [],
+          by_age: spine.by_age || [],
+        } : {});
     return {
       character_id: cid,
       age,
       age_status,
-      model_sheet: filterModelSheet(regEntry?.model_sheet, age),
+      ...(spine ? { spine } : {}),
+      model_sheet,
       voice_card: filterVoiceCard(regEntry?.voice_card, age, medium),
       visual_state,
       entry_state: ledgerRec?.entry_state || {},
@@ -173,6 +203,7 @@ export function resolveSceneContext({ story_id, scene_slug, medium, edition_id =
       cast_looks: cleanChars.map((c) => ({
         character_id: c.character_id,
         age: c.age,
+        ...(c.spine ? { spine: c.spine } : {}),
         model_sheet: c.model_sheet,
         visual_state: c.visual_state,
       })),

@@ -91,3 +91,53 @@ test("scene-context: maintains identical chronology, age, and state across all 4
   const res = checkSceneContext(contexts);
   assert.equal(res.ok, true, res.errors.join("\n"));
 });
+
+test("scene-context: resolves v2 spine.identity.born, spine.by_age, spine.marks, and spine.devices", () => {
+  const v2Data = {
+    scenes: {
+      "s-v2": {
+        title: "V2 Scene",
+        story_day: "day-1",
+        time: "2026-06-15",
+        situation: "swimming at pool",
+        characters: ["{{v2-lead}}"],
+      },
+    },
+    chronology: { entries: [{ id: "s-v2", storyTimeAnchor: "2026-06-15", chronologyPosition: 1 }] },
+    registry: {
+      characters: {
+        "v2-lead": {
+          identity: { name: "V2 Lead", kind: "person", stories: { story: "sample" } },
+          spine: {
+            identity: { born: "2000-05-01", era: { label: "2020s", from: 2020, to: 2030 } },
+            body: { height_cm: 170, heads_tall: 7.5, build: "athletic", skin: ["warm"], hair: ["black"], face: ["oval"] },
+            by_age: [
+              { field: "hair", from_age: 20, to_age: 30, line: "shoulder-length curls" },
+              { field: "hair", from_age: 40, to_age: 60, line: "silver streaks" },
+            ],
+            marks: [
+              { id: "child-scar", kind: "scar", region: "chin", side: "center", views: ["front"], from_age: 10, description: "chin scar" },
+              { id: "future-tat", kind: "tattoo", region: "forearm", side: "left", views: ["front"], from_age: 30, description: "future tat" },
+            ],
+            devices: [
+              { id: "glasses", kind: "glasses", description: "round glasses", always_present: false, absent_when: "swimming or sleeping" },
+              { id: "implant", kind: "cochlear-implant", description: "implant", always_present: true },
+            ],
+          },
+        },
+      },
+    },
+  };
+  const ctx = resolveSceneContext({ story_id: "sample", scene_slug: "s-v2", medium: "art", data: v2Data });
+  const c = ctx.characters[0];
+  assert.equal(c.age, 26);
+  assert.equal(c.age_status, "confirmed");
+  assert.equal(c.spine.by_age.length, 1);
+  assert.equal(c.spine.by_age[0].line, "shoulder-length curls");
+  assert.equal(c.spine.marks.length, 1);
+  assert.equal(c.spine.marks[0].id, "child-scar");
+  assert.equal(c.spine.devices.length, 1);
+  assert.equal(c.spine.devices[0].id, "implant");
+  const check = checkSceneContext(ctx);
+  assert.equal(check.ok, true, check.errors.join("\n"));
+});

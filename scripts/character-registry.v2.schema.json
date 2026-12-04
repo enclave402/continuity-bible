@@ -4,27 +4,52 @@
   "title": "Character registry (one record), version 2",
   "description": "What this is: the version 2 registry shape. Why it exists: identity facts have one home and the character spine is the one visual record. How to use it: run scripts/migrate-character-registry.mjs on a version 1 registry, then fill every pending spine from canon. Next step: run the registry gate after the migration is reviewed.",
   "type": "object",
-  "required": ["registry_version", "characters"],
+  "required": [
+    "registry_version",
+    "characters"
+  ],
   "additionalProperties": true,
   "properties": {
-    "$schema": { "type": "string", "description": "The schema file used by this registry." },
-    "registry_version": { "const": 2, "description": "The shape version of this registry." },
+    "$schema": {
+      "type": "string",
+      "description": "The schema file used by this registry."
+    },
+    "registry_version": {
+      "const": 2,
+      "description": "The shape version of this registry."
+    },
     "spine_policy": {
       "type": "object",
       "description": "The kinds that need a full spine, plus entries still waiting for one.",
-      "required": ["required_for"],
+      "required": [
+        "required_for"
+      ],
       "additionalProperties": false,
       "properties": {
         "required_for": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "type": "string", "enum": ["person", "companion", "voice", "group", "prop"], "description": "An entry kind that needs a spine." },
+          "items": {
+            "type": "string",
+            "enum": [
+              "person",
+              "companion",
+              "voice",
+              "group",
+              "prop"
+            ],
+            "description": "An entry kind that needs a spine."
+          },
           "description": "Kinds that need a spine."
         },
         "pending": {
           "type": "object",
-          "additionalProperties": { "type": "string", "minLength": 1, "description": "Why this entry still needs a spine." },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why this entry still needs a spine."
+          },
           "description": "Entries that still need a spine."
         }
       }
@@ -33,7 +58,9 @@
       "type": "object",
       "description": "One record for each character, companion, voice, group or prop.",
       "patternProperties": {
-        "^[a-z0-9][a-z0-9-]*$": { "$ref": "#/$defs/character" }
+        "^[a-z0-9][a-z0-9-]*$": {
+          "$ref": "#/$defs/character"
+        }
       },
       "additionalProperties": false
     }
@@ -41,52 +68,19 @@
   "$defs": {
     "character": {
       "type": "object",
-      "required": ["identity"],
+      "required": [
+        "identity"
+      ],
       "description": "One character record, with identity, visual spine and any old fields awaiting later moves.",
       "additionalProperties": false,
       "properties": {
-        "identity": { "$ref": "#/$defs/identity", "description": "The one home for names, forms, pronouns, kind and story membership." },
+        "identity": {
+          "$ref": "#/$defs/identity",
+          "description": "The one home for names, forms, pronouns, kind and story membership."
+        },
         "spine": {
-          "type": "object",
-          "description": "The one visual record. Its detailed field rules remain in the shared character spine schema until the v2 gate lands.",
-          "minProperties": 1,
-          "additionalProperties": true,
-          "properties": {
-            "body": {
-              "type": "object",
-              "description": "Body measurements, build, Heath-Carter somatotype, skin, hair, eyes and face.",
-              "additionalProperties": true,
-              "properties": {
-                "somatotype": {
-                  "type": "string",
-                  "enum": ["ectomorph", "mesomorph", "endomorph"],
-                  "description": "Primary Heath-Carter body type: ectomorph, mesomorph or endomorph. Applies to every character, men and women."
-                },
-                "somatotype_rating": {
-                  "type": "array",
-                  "minItems": 3,
-                  "maxItems": 3,
-                  "items": {
-                    "type": "number",
-                    "exclusiveMinimum": 0
-                  },
-                  "description": "Optional three-number Heath-Carter somatotype rating in order [endomorphy, mesomorphy, ectomorphy]."
-                }
-              }
-            },
-            "anatomy": {
-              "type": "object",
-              "description": "Anatomical contour flags used for base-layer and fitted-garment accuracy.",
-              "additionalProperties": false,
-              "properties": {
-                "front_bulge": {
-                  "type": "boolean",
-                  "default": false,
-                  "description": "Whether a visible front crotch contour is rendered on the base figure and fitted garments. Defaults to false on every character record. For female characters it defaults to false and must never surface as a question or blocker in any prompt, gate or checklist; only the owner may set it proactively."
-                }
-              }
-            }
-          }
+          "$ref": "#/$defs/character_spine",
+          "description": "The one visual record for this character."
         },
         "derived": {
           "type": "object",
@@ -102,39 +96,1097 @@
     },
     "identity": {
       "type": "object",
-      "required": ["name", "kind", "stories"],
+      "required": [
+        "name",
+        "kind",
+        "stories"
+      ],
       "additionalProperties": false,
       "properties": {
-        "name": { "type": "string", "minLength": 1, "description": "The canonical display name." },
-        "full_name": { "type": "string", "minLength": 1, "description": "The full written name, when canon gives one." },
-        "forms": { "type": "object", "additionalProperties": true, "description": "Written forms resolved by name tokens." },
-        "pronouns": { "type": ["object", "string"], "description": "Pronouns copied from canon, or unknown." },
-        "kind": { "type": "string", "enum": ["person", "companion", "voice", "group", "prop"], "description": "What kind of registry entry this is." },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The canonical display name."
+        },
+        "full_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The full written name, when canon gives one."
+        },
+        "forms": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Written forms resolved by name tokens."
+        },
+        "pronouns": {
+          "type": [
+            "object",
+            "string"
+          ],
+          "description": "Pronouns copied from canon, or unknown."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "person",
+            "companion",
+            "voice",
+            "group",
+            "prop"
+          ],
+          "description": "What kind of registry entry this is."
+        },
         "stories": {
           "type": "object",
-          "required": ["story"],
+          "required": [
+            "story"
+          ],
           "additionalProperties": false,
           "description": "The stories where this entry may appear.",
           "properties": {
-            "story": { "type": "string", "minLength": 1, "description": "The main story for this entry." },
-            "also_in": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Other stories where this entry may appear." }
+            "story": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The main story for this entry."
+            },
+            "also_in": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true,
+              "description": "Other stories where this entry may appear."
+            }
           }
         },
-        "role": { "type": "string", "minLength": 1, "description": "The entry's role in the story." },
-        "aliases": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Other live labels for the same entry." },
-        "left_story": { "type": "string", "minLength": 1, "description": "The story this entry left, when recorded." },
-        "retired": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Old labels that must not return." },
-        "first_appearance": { "type": "string", "minLength": 1, "description": "The first story appearance id." },
-        "continuity_ids": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Ids used by continuity cards." },
-        "sources": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Canon files that state these identity facts." },
-        "members": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Entry ids that belong to a group." },
-        "questions": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Questions still open about this entry." },
-        "prose_only": { "type": "boolean", "description": "Whether this entry is prose-only." },
-        "notes": { "type": "string", "minLength": 1, "description": "A note about the entry." },
-        "species": { "type": "string", "minLength": 1, "description": "The species key for a companion." },
-        "generic": { "type": "boolean", "description": "Whether this entry is a generic extra." },
-        "todo": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Facts that need a canon source or a later migration step." }
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The entry's role in the story."
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Other live labels for the same entry."
+        },
+        "left_story": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The story this entry left, when recorded."
+        },
+        "retired": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Old labels that must not return."
+        },
+        "first_appearance": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The first story appearance id."
+        },
+        "continuity_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Ids used by continuity cards."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Canon files that state these identity facts."
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Entry ids that belong to a group."
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Questions still open about this entry."
+        },
+        "prose_only": {
+          "type": "boolean",
+          "description": "Whether this entry is prose-only."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A note about the entry."
+        },
+        "species": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The species key for a companion."
+        },
+        "generic": {
+          "type": "boolean",
+          "description": "Whether this entry is a generic extra."
+        },
+        "todo": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Facts that need a canon source or a later migration step."
+        }
       }
+    },
+    "character_spine": {
+      "type": "object",
+      "description": "The character spine: everything about how this character looks, in one place. Plain word: full character reference. Also called: character asset bible, model pack, design lock. It holds who they are (birth date), their body (height, build, skin, hair, eyes), every mark on the skin, every device they use (a wheelchair, glasses), the base figure, the outfits, and the reference pictures from every angle. Field help: docs/3-reference/CHARACTER-SPINE-FIELDS.md. While an entry has a spine, the old fields born, ages, height and turnaround may not sit beside it: the spine is their one home.",
+      "required": [],
+      "additionalProperties": true,
+      "properties": {
+        "identity": {
+          "type": "object",
+          "description": "Who they are in time. Ages are worked out from born and never typed.",
+          "required": [
+            "born"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "born": {
+              "type": "string",
+              "pattern": "^([0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?|unknown)$",
+              "description": "Birth date as YYYY, YYYY-MM, YYYY-MM-DD, or unknown when canon does not state it."
+            },
+            "birthplace": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Where they were born, as canon states it."
+            },
+            "era": {
+              "type": "object",
+              "required": [
+                "label",
+                "from",
+                "to"
+              ],
+              "additionalProperties": false,
+              "description": "The span of story-world years the character lives through on the page. Ages are worked out from born and these years, so nothing goes stale.",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A plain name for the era, like late 2020s city life."
+                },
+                "from": {
+                  "type": "integer",
+                  "description": "First story-world year the character appears in (YYYY)."
+                },
+                "to": {
+                  "type": "integer",
+                  "description": "Last story-world year the character appears in (YYYY)."
+                }
+              }
+            }
+          }
+        },
+        "anatomy": {
+          "type": "object",
+          "description": "Anatomical contour flags used for base-layer and fitted-garment accuracy.",
+          "additionalProperties": false,
+          "properties": {
+            "front_bulge": {
+              "type": "boolean",
+              "default": false,
+              "description": "Whether a visible front crotch contour is rendered on the base figure and fitted garments. Defaults to false on every character record. For female characters it defaults to false and must never surface as a question or blocker in any prompt, gate or checklist; only the owner may set it proactively."
+            }
+          }
+        },
+        "body": {
+          "type": "object",
+          "description": "The body: numbers first, then what a picture must show.",
+          "required": [],
+          "additionalProperties": true,
+          "properties": {
+            "somatotype": {
+              "type": "string",
+              "enum": ["ectomorph", "mesomorph", "endomorph"],
+              "description": "Primary Heath-Carter body type: ectomorph, mesomorph or endomorph. Applies to every character, men and women."
+            },
+            "somatotype_rating": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "description": "Optional three-number Heath-Carter somatotype rating in order [endomorphy, mesomorphy, ectomorphy]."
+            },
+            "height_cm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Standing height in centimetres (stature, ISO 7250-1). For a person who does not stand, still the body's length; seated_height_cm gives the height in their chair."
+            },
+            "seated_height_cm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Top of the head to the floor while seated in their own chair, for the cast lineup."
+            },
+            "heads_tall": {
+              "type": "number",
+              "minimum": 3,
+              "maximum": 10,
+              "description": "Height divided by head height (the proportion canon). Most adults are 7 to 8 heads tall."
+            },
+            "weight_kg": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Body mass in kilograms, only if canon states it."
+            },
+            "handedness": {
+              "type": "string",
+              "enum": [
+                "left",
+                "right",
+                "both"
+              ],
+              "description": "Which hand they write and hold things with."
+            },
+            "build": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "somatotype",
+                    "lines"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Body shape.",
+                  "properties": {
+                    "somatotype": {
+                      "type": "string",
+                      "enum": [
+                        "ectomorph",
+                        "ecto-mesomorph",
+                        "mesomorph",
+                        "endo-mesomorph",
+                        "endomorph",
+                        "balanced"
+                      ],
+                      "description": "Body type by the somatotype scale: ectomorph (slim), mesomorph (muscular), endomorph (soft and round), or a mix."
+                    },
+                    "lines": {
+                      "$ref": "#/$defs/visible_lines"
+                    }
+                  }
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "description": "Body build as structured somatotype or plain lines."
+            },
+            "skin": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "monk_scale",
+                    "undertone",
+                    "hex",
+                    "lines"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Skin colour.",
+                  "properties": {
+                    "monk_scale": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10,
+                      "description": "Shade on the Monk Skin Tone scale, 1 (lightest) to 10 (darkest), an open 10-shade scale (CC BY 4.0)."
+                    },
+                    "undertone": {
+                      "type": "string",
+                      "enum": [
+                        "warm",
+                        "cool",
+                        "neutral",
+                        "olive"
+                      ],
+                      "description": "The colour under the surface of the skin."
+                    },
+                    "hex": {
+                      "$ref": "#/$defs/hex"
+                    },
+                    "lines": {
+                      "$ref": "#/$defs/visible_lines"
+                    }
+                  }
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "description": "Skin tone and marks as structured Monk scale or plain lines."
+            },
+            "hair": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "hex",
+                    "lines"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Head hair. Facial hair goes in face lines.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "1A",
+                        "1B",
+                        "1C",
+                        "2A",
+                        "2B",
+                        "2C",
+                        "3A",
+                        "3B",
+                        "3C",
+                        "4A",
+                        "4B",
+                        "4C",
+                        "shaved",
+                        "bald"
+                      ],
+                      "description": "Curl pattern on the hair typing chart: 1 straight, 2 wavy, 3 curly, 4 coily; A to C is loose to tight."
+                    },
+                    "hex": {
+                      "$ref": "#/$defs/hex"
+                    },
+                    "lines": {
+                      "$ref": "#/$defs/visible_lines"
+                    }
+                  }
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "description": "Hair type and colour as structured object or plain lines."
+            },
+            "eyes": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "color",
+                    "hex",
+                    "lines"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Eyes.",
+                  "properties": {
+                    "color": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Iris colour in plain words."
+                    },
+                    "hex": {
+                      "$ref": "#/$defs/hex"
+                    },
+                    "lines": {
+                      "$ref": "#/$defs/visible_lines"
+                    }
+                  }
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "description": "Eye colour and shape as structured object or plain lines."
+            },
+            "face": {
+              "$ref": "#/$defs/visible_lines"
+            },
+            "measurements_cm": {
+              "type": "object",
+              "description": "Extra body measurements in centimetres, named as in ISO 7250-1 in snake case (shoulder_breadth, hip_breadth, arm_length). Only what canon states.",
+              "patternProperties": {
+                "^[a-z][a-z0-9_]*$": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "additionalProperties": false
+            },
+            "face_dna": {
+              "type": "object",
+              "description": "Locked facial structure lines for identity continuity."
+            },
+            "attributes": {
+              "type": "object",
+              "description": "Extra visual attributes for this character."
+            },
+            "somatotype_directives": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Lines that keep body proportions on model."
+            },
+            "scale_anchors": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Known size references for scale checks."
+            },
+            "notes": {
+              "type": "string",
+              "description": "Plain note about the body."
+            }
+          }
+        },
+        "marks": {
+          "type": "array",
+          "description": "Every mark on the body that a picture could show. Also called: scars, marks and tattoos (SMT), the category law-enforcement identity records use.",
+          "items": {
+            "type": "object",
+            "required": [
+              "description"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$",
+                "description": "Short id, unique within this character."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "tattoo",
+                  "scar",
+                  "burn",
+                  "birthmark",
+                  "mole",
+                  "freckles",
+                  "vitiligo",
+                  "stretch-marks",
+                  "piercing",
+                  "implant",
+                  "amputation",
+                  "limb-difference",
+                  "other"
+                ],
+                "description": "What sort of mark it is."
+              },
+              "region": {
+                "$ref": "#/$defs/body_region"
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "center",
+                  "both"
+                ],
+                "description": "The character's own left or right, never the viewer's."
+              },
+              "views": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/view"
+                },
+                "description": "Every turnaround view in which the mark can be seen."
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 220,
+                "description": "One visible fact: what it looks like, its colour and size."
+              },
+              "size_cm": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Longest side in centimetres."
+              },
+              "from_age": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "First age at which the mark exists (a tattoo got at 19)."
+              },
+              "to_age": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Last age at which it exists (removed)."
+              }
+            }
+          }
+        },
+        "devices": {
+          "type": "array",
+          "description": "Every device the character uses with their body: wheelchair, cane, prosthesis, hearing aid, glasses. Also called: assistive devices, mobility aids. A device is part of the character, not a prop: it is in every picture unless absent_when names the reason.",
+          "items": {
+            "type": "object",
+            "required": [],
+            "additionalProperties": true,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$",
+                "description": "Short id, unique within this character."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "wheelchair-manual",
+                  "wheelchair-power",
+                  "mobility-scooter",
+                  "cane",
+                  "white-cane",
+                  "crutches",
+                  "walker",
+                  "prosthesis",
+                  "orthosis",
+                  "hearing-aid",
+                  "cochlear-implant",
+                  "glasses",
+                  "insulin-pump",
+                  "cgm-sensor",
+                  "ostomy-bag",
+                  "oxygen",
+                  "service-animal",
+                  "other"
+                ],
+                "description": "What sort of device it is."
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 220,
+                "description": "One visible fact: model, colour, which side, how it is fitted."
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "center",
+                  "both"
+                ],
+                "description": "The character's own side."
+              },
+              "always_present": {
+                "type": "boolean",
+                "description": "true: in every picture. false: only sometimes; absent_when must say when it is not."
+              },
+              "absent_when": {
+                "description": "What this is: When the device is not in the picture. Why it exists: Devices stay on unless a scene rule hides them. How to use it: Use a structured rule, a list of rules, or a legacy text note. Next step: Replace legacy text notes with structured rules.",
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/device_absence_predicate"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Legacy text note telling when the device is not worn."
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/device_absence_predicate"
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Legacy text note telling when the device is not worn."
+                        }
+                      ]
+                    },
+                    "description": "A list of rules where any match hides the device."
+                  }
+                ]
+              },
+              "seated": {
+                "type": "boolean",
+                "description": "true when the character sits in it, so the lineup uses seated_height_cm."
+              }
+            }
+          }
+        },
+        "base_figure": {
+          "type": "object",
+          "description": "The body with no costume on: a plain, close-fitting layer so every mark, the build and the proportions can be seen. Also called: base figure, base model, base mesh. The layer always covers the genitals and nipples; nothing explicit is ever drawn.",
+          "required": [
+            "layer",
+            "hex",
+            "pose",
+            "background_hex"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "layer": {
+              "type": "string",
+              "enum": [
+                "fitted-bodysuit",
+                "underwear",
+                "swimwear"
+              ],
+              "description": "What the base figure wears. Underwear or swimwear shows the most skin. A fitted bodysuit hides the torso, arms and legs, so the gate fails a mark it would hide (the covered regions are in scripts/character-spine.config.json)."
+            },
+            "hex": {
+              "$ref": "#/$defs/hex"
+            },
+            "pose": {
+              "type": "string",
+              "enum": [
+                "A-pose",
+                "T-pose",
+                "seated-neutral"
+              ],
+              "description": "The neutral pose for every turnaround view. A-pose: arms down at about 45 degrees. seated-neutral: for a character who sits in their device."
+            },
+            "background_hex": {
+              "$ref": "#/$defs/hex"
+            },
+            "lines": {
+              "$ref": "#/$defs/visible_lines"
+            }
+          }
+        },
+        "wardrobe": {
+          "type": "array",
+          "description": "Outfits worn on top of the base figure. Also called: costume plot, wardrobe bible. Continuity cards point at an outfit by id.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "layers"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$",
+                "description": "Outfit id, unique within this character. Never base."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A short plain name for the outfit."
+              },
+              "signature": {
+                "type": "boolean",
+                "description": "true for the look readers know them by."
+              },
+              "layers": {
+                "$ref": "#/$defs/visible_lines"
+              },
+              "palette_hex": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/hex"
+                },
+                "description": "The outfit's colours, for the colour callouts."
+              },
+              "fabric_spec": {
+                "type": "string",
+                "description": "Fabric texture and drape notes for this outfit."
+              },
+              "negative_tokens": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Words to avoid when drawing this outfit."
+              }
+            }
+          }
+        },
+        "never": {
+          "$ref": "#/$defs/visible_lines"
+        },
+        "reference_pack": {
+          "type": "object",
+          "description": "The reference pictures, made on purpose before any scene. Also called: model sheet set, turnaround, expression sheet, design lock. Each picture is made from the spine and checked by a different tool than the one that made it.",
+          "additionalProperties": false,
+          "properties": {
+            "turnarounds": {
+              "type": "object",
+              "description": "One turnaround per layer: base (the base figure) and each outfit id.",
+              "patternProperties": {
+                "^[a-z0-9][a-z0-9-]*$": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "The views of one layer. The six required views show both sides, so a mark on one side is always seen.",
+                  "properties": {
+                    "front": {
+                      "$ref": "#/$defs/reference_image"
+                    },
+                    "three_quarter_front_left": {
+                      "$ref": "#/$defs/reference_image"
+                    },
+                    "side_left": {
+                      "$ref": "#/$defs/reference_image"
+                    },
+                    "three_quarter_back_left": {
+                      "$ref": "#/$defs/reference_image"
+                    },
+                    "back": {
+                      "$ref": "#/$defs/reference_image"
+                    },
+                    "three_quarter_back_right": {
+                      "$ref": "#/$defs/reference_image"
+                    },
+                    "side_right": {
+                      "$ref": "#/$defs/reference_image"
+                    },
+                    "three_quarter_front_right": {
+                      "$ref": "#/$defs/reference_image"
+                    }
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "expressions": {
+              "type": "object",
+              "description": "The expression sheet: the same face showing each basic emotion (neutral plus the six basic emotions).",
+              "additionalProperties": false,
+              "properties": {
+                "neutral": {
+                  "$ref": "#/$defs/reference_image"
+                },
+                "joy": {
+                  "$ref": "#/$defs/reference_image"
+                },
+                "sadness": {
+                  "$ref": "#/$defs/reference_image"
+                },
+                "anger": {
+                  "$ref": "#/$defs/reference_image"
+                },
+                "fear": {
+                  "$ref": "#/$defs/reference_image"
+                },
+                "surprise": {
+                  "$ref": "#/$defs/reference_image"
+                },
+                "disgust": {
+                  "$ref": "#/$defs/reference_image"
+                }
+              }
+            },
+            "hands": {
+              "$ref": "#/$defs/reference_image"
+            },
+            "lineup": {
+              "$ref": "#/$defs/reference_image"
+            }
+          }
+        },
+        "by_age": {
+          "type": "array",
+          "description": "Lines true only for an age range. Each item has field and line, and may have from_age and to_age.",
+          "items": {
+            "type": "object",
+            "required": [
+              "field",
+              "line"
+            ],
+            "additionalProperties": false,
+            "description": "One age-bounded trait line.",
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Which trait this line updates, like hair or face."
+              },
+              "from_age": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "First age in whole years where this line applies."
+              },
+              "to_age": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Last age in whole years where this line applies."
+              },
+              "line": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Visible fact for this age range."
+              }
+            }
+          }
+        }
+      }
+    },
+    "visible_lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 220
+      },
+      "description": "One visible fact per line: something a judge can answer yes or no to from a picture."
+    },
+    "hex": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "description": "A colour as a six-digit sRGB hex code, like #8d5524."
+    },
+    "view": {
+      "type": "string",
+      "enum": [
+        "front",
+        "three_quarter_front_left",
+        "side_left",
+        "three_quarter_back_left",
+        "back",
+        "three_quarter_back_right",
+        "side_right",
+        "three_quarter_front_right"
+      ],
+      "description": "A turnaround view. Left and right are the character's own: side_left shows their left side."
+    },
+    "body_region": {
+      "type": "string",
+      "enum": [
+        "scalp",
+        "forehead",
+        "face",
+        "cheek",
+        "ear",
+        "nose",
+        "lip",
+        "chin",
+        "neck",
+        "shoulder",
+        "chest",
+        "breast",
+        "abdomen",
+        "navel",
+        "upper-back",
+        "lower-back",
+        "upper-arm",
+        "elbow",
+        "forearm",
+        "wrist",
+        "hand",
+        "finger",
+        "hip",
+        "buttock",
+        "thigh",
+        "knee",
+        "lower-leg",
+        "calf",
+        "ankle",
+        "foot",
+        "toe",
+        "whole-body"
+      ],
+      "description": "Where on the body, following the body-location list used for scars, marks and tattoos in identity records."
+    },
+    "reference_image": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "description": "One reference picture slot.",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "todo",
+            "draft",
+            "approved",
+            "rejected"
+          ],
+          "description": "todo: not made yet. draft: made, not yet checked. approved: a different tool checked it against the spine. rejected: checked and wrong; make a new one, never patch it."
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path of the picture, relative to the registry."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "sha256 of the picture file, so a swapped file is caught."
+        },
+        "made_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The role or tool that made it (maker)."
+        },
+        "checked_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The role or tool that checked it (judge). Must differ from made_by."
+        },
+        "checked_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}",
+          "description": "When it was checked, ISO 8601."
+        },
+        "dimensions": {
+          "type": "string",
+          "description": "Pixel size of the image, like 1254x1254."
+        },
+        "correction": {
+          "type": "string",
+          "description": "Fix note recorded when this slot was corrected."
+        }
+      }
+    },
+    "device_absence_predicate": {
+      "description": "What this is: A rule that tells when a character is not wearing or carrying a device. Why it exists: Free text breaks prompt filters when scene words vary. How to use it: Attach one rule or a list of rules to a device's absent_when field. Next step: Evaluate each rule against sceneState in isDevicePresent().",
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field",
+            "op",
+            "value"
+          ],
+          "properties": {
+            "field": {
+              "type": "string",
+              "enum": [
+                "activity",
+                "location_type",
+                "wardrobe_tag",
+                "scene_tag",
+                "time_of_day",
+                "regulation_state"
+              ],
+              "description": "The sceneState key to check."
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "eq",
+                "in",
+                "contains"
+              ],
+              "description": "How to compare the sceneState value against value."
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "One token that hides this device."
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A token in the match list."
+                  },
+                  "minItems": 1,
+                  "description": "A list of tokens that hides this device."
+                }
+              ],
+              "description": "The exact token or list of tokens that hides this device."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "any_of"
+          ],
+          "properties": {
+            "any_of": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/device_absence_predicate"
+              },
+              "description": "Hide the device if at least one child rule matches."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "all_of"
+          ],
+          "properties": {
+            "all_of": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/device_absence_predicate"
+              },
+              "description": "Hide the device only when every child rule matches."
+            }
+          }
+        }
+      ]
     }
   }
 }

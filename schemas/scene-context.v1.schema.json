@@ -37,6 +37,7 @@
           "character_id": { "type": "string", "description": "Registry id of the character." },
           "age": { "anyOf": [{ "type": "integer" }, { "type": "null" }], "description": "Resolved age in this scene's year, or null." },
           "age_status": { "type": "string", "enum": ["confirmed", "AGE_UNCERTAIN"], "description": "Whether age was resolved or uncertain." },
+          "spine": { "type": "object", "description": "Age- and state-filtered character spine." },
           "model_sheet": { "type": "object", "description": "Age-filtered model sheet lines." },
           "voice_card": { "type": "object", "description": "Age- and medium-filtered voice card." },
           "visual_state": { "type": "object", "description": "Visual starting state from continuity cards." },

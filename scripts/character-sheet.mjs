@@ -22,7 +22,7 @@ const prompt = opt("prompt");
 if (prompt) {
   const [layer, view] = prompt.split(":");
   const spec = view ? { layer, view } : (layer === "lineup" || layer === "hands" ? { sheet: layer } : { expression: layer });
-  process.stdout.write(referencePrompt(entry, spec) + "\n");
+  process.stdout.write(referencePrompt(entry, { ...spec, registry }) + "\n");
   process.exit(0);
 }
 const out = opt("out");
@@ -30,7 +30,7 @@ const asOf = opt("as-of");
 if (asOf && !/^\d{4}-\d{2}-\d{2}$/.test(asOf)) { console.error(`--as-of ${asOf} is not a date. Fix: write it as YYYY-MM-DD`); process.exit(2); }
 const registryDir = path.dirname(path.resolve(registryPath));
 const relTo = (p) => out ? path.relative(path.dirname(path.resolve(out)), path.resolve(registryDir, p)).split(path.sep).join("/") : p;
-const html = renderSheet(entry, { id, asOf, relTo });
+const html = renderSheet(entry, { id, asOf, relTo, registry });
 if (out) {
   fs.writeFileSync(out, html);
   const st = spineStatus(entry);
