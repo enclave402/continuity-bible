@@ -436,3 +436,24 @@ test("filterSpineForContext and referencePrompt forward warnings for missing sce
   assert.deepEqual(wPrompt, ["MISSING_SCENE_FIELD:activity"]);
   assert.doesNotMatch(prompt, /MISSING_SCENE_FIELD/);
 });
+
+test("filterSpineForContext and referencePrompt filter devices by from_age/to_age and parse prose asOf years", () => {
+  const e = sample();
+  e.spine.identity = { born: "2001" };
+  e.spine.devices = [
+    { name: "in 2061: reading monocle", from_age: 60 },
+    { name: "everyday watch" },
+  ];
+  const filtered25 = filterSpineForContext(e.spine, { age: 25, sceneState: {} });
+  assert.deepEqual(filtered25.devices.map((d) => d.name), ["everyday watch"]);
+
+  const filteredNull = filterSpineForContext(e.spine, { age: null, sceneState: {} });
+  assert.deepEqual(filteredNull.devices.map((d) => d.name), ["everyday watch"]);
+
+  const prompt2026 = referencePrompt(e, { asOf: "Thursday, Late October 2026 — 7:00 AM", sceneState: {} });
+  assert.doesNotMatch(prompt2026, /reading monocle/);
+  assert.match(prompt2026, /everyday watch/);
+
+  const prompt2061 = referencePrompt(e, { asOf: "2061", sceneState: {} });
+  assert.match(prompt2061, /reading monocle/);
+});

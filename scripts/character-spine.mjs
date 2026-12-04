@@ -178,9 +178,15 @@ export function checkSpine(id, entry, { root, file, policy: registryPolicy } = {
 /** Age in whole years on a date. born may be YYYY, YYYY-MM or YYYY-MM-DD; a partial date gives the youngest age it could be. */
 export function ageOn(born, asOf) {
   const [by, bm = 12, bd = 31] = String(born).split("-").map(Number);
-  const [ay, am, ad] = String(asOf).split("-").map(Number);
+  const asOfStr = String(asOf ?? "");
+  const isoMatch = asOfStr.match(/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/);
+  const yearMatch = isoMatch || asOfStr.match(/\b((?:19|20)\d{2})\b/);
+  if (!yearMatch) return NaN;
+  const ay = Number(yearMatch[1]);
+  const am = isoMatch && isoMatch[2] ? Number(isoMatch[2]) : undefined;
+  const ad = isoMatch && isoMatch[3] ? Number(isoMatch[3]) : undefined;
   let age = ay - by;
-  if (am < bm || (am === bm && (ad || 1) < bd)) age -= 1;
+  if (am !== undefined && (am < bm || (am === bm && (ad || 1) < bd))) age -= 1;
   return age;
 }
 
@@ -356,7 +362,7 @@ export function filterSpineForContext(spine, { age = null, sceneState = null, wa
     ? spine.marks.filter((m) => isAgeInRange(m, age))
     : [];
   const devices = Array.isArray(spine.devices)
-    ? spine.devices.filter((d) => isDevicePresent(d, sceneState, { warnings }))
+    ? spine.devices.filter((d) => isAgeInRange(d, age) && isDevicePresent(d, sceneState, { warnings }))
     : [];
   return {
     body: spine.body || {},
@@ -473,8 +479,11 @@ export function referencePrompt(entry, { layer = "base", view = "front", express
     const ageLines = s.by_age.filter((item) => isAgeInRange(item, resolvedAge)).map((item) => cleanPromptTokens(item.line, registry));
     if (ageLines.length) lines.push(`Age-specific (${resolvedAge}): ${ageLines.join("; ")}.`);
   }
-  // a reference picture shows every device; absent_when is evaluated only when sceneState is provided
-  const rawDevices = sceneState ? (s.devices || []).filter((d) => isDevicePresent(d, sceneState, { warnings })) : (s.devices || []);
+  // a reference picture shows every device; absent_when and from_age/to_age are evaluated when sceneState/asOf are provided
+  const ageDevices = resolvedAge !== null && Number.isFinite(resolvedAge)
+    ? (s.devices || []).filter((d) => isAgeInRange(d, resolvedAge))
+    : (s.devices || []);
+  const rawDevices = sceneState ? ageDevices.filter((d) => isDevicePresent(d, sceneState, { warnings })) : ageDevices;
   const devices = rawDevices.map((d) => d?.description || d?.name).filter(Boolean).map((x) => cleanPromptTokens(x, registry));
   if (devices.length) lines.push(`Devices, shown exactly: ${devices.join("; ")}.`);
   // front_bulge defaults false and is only emitted when proactively set to true by the owner; never surfaced for default-false records
