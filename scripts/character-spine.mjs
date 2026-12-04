@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const SPINE_CONFIG_PATH = path.join(HERE, "character-spine.config.json");
 export const SLOT_SPECS_PATH = path.join(HERE, "reference-pack-slot-specs.v1.json");
-const SCHEMA_PATH = path.join(HERE, "character-registry.v1.schema.json");
+const SCHEMA_PATH = path.join(HERE, "character-registry.v2.schema.json");
 const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 let cache;
 let slotSpecsCache;
@@ -232,14 +232,112 @@ const presentationOf = (entry, buildText = "") => {
   if (subj === "he") return "adult man";
   return null;
 };
-const cleanPromptTokens = (text) => String(text).replace(/\{\{([a-z0-9-]+)(?::[^}]+)?\}\}/gi, (_, tok) => tok.replace(/-/g, " "));
+/** Resolve character tokens while the prompt is compiled, never in a downstream render wrapper. */
+function resolvePromptTokens(text, registry) {
+  const source = String(text);
+  if (!source.includes("{{")) return source;
+  return source.replace(/\{\{([a-z0-9][a-z0-9-]*)(?::([a-z]+))?\}\}/gi, (whole, id, form) => {
+    const raw = registry?.characters?.[id];
+    const identity = raw?.identity && typeof raw.identity === "object" ? raw.identity : raw;
+    const name = identity?.name;
+    if (typeof name !== "string" || !name.trim()) throw new Error(`TOKEN_UNRESOLVED: ${whole} has no registry identity.name for ${id}`);
+    if (!form) return name;
+    const declared = identity.forms?.[form] ?? raw?.derived?.forms?.[form];
+    if (typeof declared === "string" && declared.trim()) return declared;
+    if (form === "first") return name.split(/\s+/)[0];
+    if (form === "short") return name;
+    if (form === "full") return identity.full_name || declared || name;
+    if (form === "initial") return name.trim()[0];
+    const pronounSlot = { subject: "subject", object: "object", possessive: "possessive", independent: "possessive_pronoun", reflexive: "reflexive" }[form];
+    const pronoun = pronounSlot ? identity.pronouns?.[pronounSlot] : undefined;
+    if (typeof pronoun === "string" && pronoun.trim() && !pronoun.includes("/")) return pronoun;
+    throw new Error(`TOKEN_UNRESOLVED: ${whole} is not declared in the registry forms or pronouns for ${id}`);
+  });
+}
+
+const cleanPromptTokens = (text, registry) => registry
+  ? resolvePromptTokens(text, registry)
+  : String(text).replace(/\{\{([a-z0-9-]+)(?::[^}]+)?\}\}/gi, (_, tok) => tok.replace(/-/g, " "));
+
+const isAgeInRange = (item, age) => {
+  if (age === null || age === undefined) return item?.from_age === undefined && item?.to_age === undefined;
+  const fromOk = item?.from_age === undefined || age >= item.from_age;
+  const toOk = item?.to_age === undefined || age <= item.to_age;
+  return fromOk && toOk;
+};
+
+/** Deterministic fail-closed device presence check for scene contexts. */
+export function isDevicePresent(device, sceneState) {
+  if (!device || typeof device !== "object") return false;
+  if (device.always_present !== false) return true;
+  if (!sceneState || typeof sceneState !== "object") return true;
+  const absentIds = Array.isArray(sceneState.absent_devices) ? sceneState.absent_devices : [];
+  if (device.id && absentIds.includes(device.id)) return false;
+  const absentWhen = String(device.absent_when || "").trim().toLowerCase();
+  if (!absentWhen) return true;
+  const haystack = [
+    sceneState.situation,
+    sceneState.activity,
+    sceneState.location,
+    ...(Array.isArray(sceneState.tags) ? sceneState.tags : []),
+  ].filter(Boolean).join(" ").toLowerCase();
+  if (!haystack) return true;
+  const STOP = new Set(["in", "on", "at", "the", "a", "an", "and", "or", "when", "while", "during"]);
+  const clauses = absentWhen.split(/\s*(?:\bor\b|,|;)\s*/).filter(Boolean);
+  return !clauses.some((clause) => {
+    const words = clause.split(/[^a-z0-9]+/).filter((w) => w.length >= 2 && !STOP.has(w));
+    return words.length > 0 && words.every((w) => haystack.includes(w));
+  });
+}
+
+/** Project a v2 spine to a specific age and optional scene state. */
+export function filterSpineForContext(spine, { age = null, sceneState = null } = {}) {
+  if (!spine || typeof spine !== "object") return {};
+  const byAge = Array.isArray(spine.by_age)
+    ? spine.by_age.filter((item) => isAgeInRange(item, age))
+    : [];
+  const marks = Array.isArray(spine.marks)
+    ? spine.marks.filter((m) => isAgeInRange(m, age))
+    : [];
+  const devices = Array.isArray(spine.devices)
+    ? spine.devices.filter((d) => isDevicePresent(d, sceneState))
+    : [];
+  return {
+    body: spine.body || {},
+    base_figure: spine.base_figure || {},
+    never: spine.never || [],
+    by_age: byAge,
+    marks,
+    devices,
+  };
+}
+
+/** The same measurable proportion contract is emitted into every reference prompt. */
+function proportionContract(body, { sheet, expression, view, spine } = {}) {
+  const headCount = body?.heads_tall;
+  if (typeof headCount !== "number" || !Number.isFinite(headCount) || headCount <= 0) {
+    if (spine?.reference_pack || spine?.base_figure) {
+      throw new Error("NO_PROPORTION_MEASUREMENT: spine.body.heads_tall is required before compiling a reference prompt");
+    }
+    return null;
+  }
+  const scope = sheet ? `${sheet} sheet` : expression ? `${expression} expression view` : `${view || "front"} turnaround view`;
+  return [
+    `PROPORTION CONTRACT (${scope}): head_count=${headCount} equal head units, measured against the approved normative geometry template; do not infer proportions from the blister-pack style reference.`,
+    "Landmarks to preserve and measure: crown/top of head; chin/head-unit end; narrow neck base; shoulder line; elbows; wrists; hands; upper chest; navel/waist; crotch/hip center; knee centers; ankles; feet/groundline.",
+    "Preserve the character's recorded build, normal head size, proportionate neck, torso, upper arms, forearms, hands, thighs, lower legs and feet; youthful refers to age or face presentation, not thinness; mirrored left/right joint heights and lengths; no oversized head, long arms, warped hands, twisted limbs, or collapsed joints.",
+    "For any landmark visible in this view, its position must agree with the approved template's head-unit ruler; if a required visible landmark fails, stop and report the exact failed landmark rather than rerolling silently.",
+  ].join("\n");
+}
 
 /**
  * The prompt for one reference picture, built only from the spine. Vendor-neutral: plain sentences any image model reads.
  * It never holds a name, so it can be pasted anywhere. Supports both v1 structured body objects and v2 flat arrays/strings.
  */
-export function referencePrompt(entry, { layer = "base", view = "front", expression, sheet } = {}) {
+export function referencePrompt(entry, { layer = "base", view = "front", expression, sheet, registry, asOf, sceneState } = {}) {
   const s = entry.spine, b = s.body || {};
+  const bornStr = String(s.identity?.born ?? "");
+  const resolvedAge = asOf && /^\d{4}/.test(bornStr) ? ageOn(bornStr, asOf) : null;
   const { config } = spineVocabulary();
   const bf = baseFigureOf(s);
   const spec = slotSpecFor({ layer, view, expression, sheet });
@@ -256,7 +354,8 @@ export function referencePrompt(entry, { layer = "base", view = "front", express
     : expression
     ? `Character reference, expression sheet: head and shoulders, front view, expression ${expression}, same face as every other view.`
     : `Character reference turnaround, ${viewLabel.toLowerCase()} view, full body head to toe, ${bf.pose}, orthographic camera at mid-height, no perspective tilt, flat even light, plain ${bgHex} background, same scale and baseline as the other views.`;
-  const lines = [shot];
+  const propBlock = proportionContract(b, { sheet, expression, view, spine: s });
+  const lines = [shot, ...(propBlock ? [propBlock] : [])];
   const bodyParts = [];
   if (b.height_cm !== undefined) bodyParts.push(`Height ${b.height_cm} cm${seated && b.seated_height_cm ? ` (${b.seated_height_cm} cm seated)` : ""}`);
   if (b.heads_tall !== undefined) bodyParts.push(`${b.heads_tall} heads tall`);
@@ -280,47 +379,53 @@ export function referencePrompt(entry, { layer = "base", view = "front", express
   if (presentation) bodyParts.push(presentation);
   if (bodyParts.length) lines.push(`${bodyParts.join(", ")}.`);
   if (b.skin && typeof b.skin === "object" && !Array.isArray(b.skin)) {
-    lines.push(`Skin: Monk Skin Tone ${b.skin.monk_scale} of 10, ${b.skin.undertone} undertone, ${b.skin.hex}; ${listOf(b.skin.lines).join("; ")}.`);
+    lines.push(`Skin: Monk Skin Tone ${b.skin.monk_scale} of 10, ${b.skin.undertone} undertone, ${b.skin.hex}; ${listOf(b.skin.lines).map((x) => resolvePromptTokens(x, registry)).join("; ")}.`);
   } else {
     const skinLines = listOf(b.skin);
-    if (skinLines.length) lines.push(`Skin: ${skinLines.join("; ")}.`);
+    if (skinLines.length) lines.push(`Skin: ${skinLines.map((x) => resolvePromptTokens(x, registry)).join("; ")}.`);
   }
   if (b.hair && typeof b.hair === "object" && !Array.isArray(b.hair)) {
-    lines.push(`Hair: type ${b.hair.type}, ${b.hair.hex}; ${listOf(b.hair.lines).join("; ")}.`);
+    lines.push(`Hair: type ${b.hair.type}, ${b.hair.hex}; ${listOf(b.hair.lines).map((x) => resolvePromptTokens(x, registry)).join("; ")}.`);
   } else {
     const hairLines = listOf(b.hair);
-    if (hairLines.length) lines.push(`Hair: ${hairLines.join("; ")}.`);
+    if (hairLines.length) lines.push(`Hair: ${hairLines.map((x) => resolvePromptTokens(x, registry)).join("; ")}.`);
   }
   if (faceSeen) {
     if (b.eyes && typeof b.eyes === "object" && !Array.isArray(b.eyes)) {
-      lines.push(`Eyes: ${b.eyes.color} ${b.eyes.hex}; ${listOf(b.eyes.lines).join("; ")}.`);
+      lines.push(`Eyes: ${b.eyes.color} ${b.eyes.hex}; ${listOf(b.eyes.lines).map((x) => resolvePromptTokens(x, registry)).join("; ")}.`);
     } else {
       const eyeLines = listOf(b.eyes);
-      if (eyeLines.length) lines.push(`Eyes: ${eyeLines.join("; ")}.`);
+      if (eyeLines.length) lines.push(`Eyes: ${eyeLines.map((x) => resolvePromptTokens(x, registry)).join("; ")}.`);
     }
     const faceLines = listOf(b.face);
-    if (faceLines.length) lines.push(`Face: ${faceLines.join("; ")}.`);
+    if (faceLines.length) lines.push(`Face: ${faceLines.map((x) => resolvePromptTokens(x, registry)).join("; ")}.`);
   }
-  const wearing = layerLines(s, effectiveLayer).map(cleanPromptTokens);
+  const wearing = layerLines(s, effectiveLayer).map((x) => cleanPromptTokens(x, registry));
   if (wearing.length) lines.push(`Wearing: ${wearing.join("; ")}.`);
   if (effectiveLayer !== "base") {
     const outfit = (s.wardrobe || []).find((w) => w.id === layer);
     const palette = Array.isArray(outfit?.palette_hex) ? outfit.palette_hex.filter((h) => typeof h === "string" && h.trim()) : [];
     if (palette.length) lines.push(`Outfit palette: ${palette.join(", ")} (dominant garment colors; keep accents within this palette).`);
   }
-  const marks = expression
+  const rawMarks = expression
     ? (s.marks || []).filter((m) => m?.region && ["scalp", "forehead", "face", "cheek", "ear", "nose", "lip", "chin", "neck"].includes(m.region))
     : marksInView(s, view);
-  if (marks.length) lines.push(`Visible marks: ${marks.map((m) => `${m.description}${where(m) ? ` (${where(m)})` : ""}`).join("; ")}.`);
-  // a reference picture shows every device; absent_when is for scenes, not for the reference
-  const devices = (s.devices || []).map((d) => d?.description || d?.name).filter(Boolean);
+  const marks = resolvedAge !== null ? rawMarks.filter((m) => isAgeInRange(m, resolvedAge)) : rawMarks;
+  if (marks.length) lines.push(`Visible marks: ${marks.map((m) => `${cleanPromptTokens(m.description, registry)}${where(m) ? ` (${where(m)})` : ""}`).join("; ")}.`);
+  if (resolvedAge !== null && Array.isArray(s.by_age)) {
+    const ageLines = s.by_age.filter((item) => isAgeInRange(item, resolvedAge)).map((item) => cleanPromptTokens(item.line, registry));
+    if (ageLines.length) lines.push(`Age-specific (${resolvedAge}): ${ageLines.join("; ")}.`);
+  }
+  // a reference picture shows every device; absent_when is evaluated only when sceneState is provided
+  const rawDevices = sceneState ? (s.devices || []).filter((d) => isDevicePresent(d, sceneState)) : (s.devices || []);
+  const devices = rawDevices.map((d) => d?.description || d?.name).filter(Boolean).map((x) => cleanPromptTokens(x, registry));
   if (devices.length) lines.push(`Devices, shown exactly: ${devices.join("; ")}.`);
   // front_bulge defaults false and is only emitted when proactively set to true by the owner; never surfaced for default-false records
   if (s.anatomy?.front_bulge === true && !expression && sheet !== "hands" && !/back/.test(view)) {
     lines.push(`Anatomy: natural clothed front crotch contour visible under the fitted base layer or trousers.`);
   }
   lines.push(`Keep the genitals and nipples covered by the clothing layer; nothing explicit.`);
-  const avoid = [...(s.never || [])];
+  const avoid = [...(s.never || [])].map((x) => cleanPromptTokens(x, registry));
   if (spec?.forbidden_elements?.length && !avoid.length) {
     avoid.push(...spec.forbidden_elements.map((x) => x.replace(/_/g, " ")));
   }
@@ -333,9 +438,9 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const tag = (term) => `<span class="term">Also called: ${esc(term)}</span>`;
 const swatch = (hex, label) => `<div class="sw"><i style="background:${esc(hex)}"></i><b>${esc(label)}</b><code>${esc(hex)}</code></div>`;
 
-function slotCard(entry, s, relTo) {
+function slotCard(entry, s, relTo, registry) {
   const slot = s.slot || { status: "todo" };
-  const prompt = referencePrompt(entry, s.sheet ? { sheet: s.sheet } : s.expression ? { expression: s.expression } : { layer: s.layer || "base", view: s.view || "front" });
+  const prompt = referencePrompt(entry, s.sheet ? { sheet: s.sheet, registry } : s.expression ? { expression: s.expression, registry } : { layer: s.layer || "base", view: s.view || "front", registry });
   const label = s.view ? (spineVocabulary().config.view_labels[s.view] || s.view) : s.expression || s.sheet;
   const img = slot.image ? `<img src="${esc(relTo(slot.image))}" alt="${esc(label)}">` : `<div class="empty">Not made yet</div>`;
   const who = slot.status === "approved" ? `<small>made by ${esc(slot.made_by)}, checked by ${esc(slot.checked_by)}</small>` : "";
@@ -376,7 +481,7 @@ function proportion(spine) {
 }
 
 /** The whole sheet as one self-contained HTML page. relTo maps a registry-relative image path to the page's own path. */
-export function renderSheet(entry, { id, asOf, relTo = (p) => p } = {}) {
+export function renderSheet(entry, { id, asOf, relTo = (p) => p, registry } = {}) {
   const ident = identOf(entry);
   const name = ident.name || id || "Character";
   const role = ident.role || "";
@@ -400,7 +505,7 @@ export function renderSheet(entry, { id, asOf, relTo = (p) => p } = {}) {
   const turnLayers = ["base", ...(s.wardrobe || []).map((w) => w.id)];
   const turn = turnLayers.map((layer) => {
     const labelName = layer === "base" ? `Base figure (no costume, ${bf.layer.replace(/-/g, " ")})` : (s.wardrobe.find((w) => w.id === layer)?.name || layer);
-    const cards = slots.filter((x) => x.layer === layer).map((x) => slotCard(entry, x, relTo)).join("");
+    const cards = slots.filter((x) => x.layer === layer).map((x) => slotCard(entry, x, relTo, registry)).join("");
     return `<h3>${esc(labelName)}</h3><div class="grid views">${cards}</div>`;
   }).join("");
   const marks = (s.marks || []).map((m, i) => `<tr><td class="n">${i + 1}</td><td>${esc(m.kind || "mark")}</td><td>${esc(where(m) || "unspecified")}</td><td>${esc(m.description)}${m.size_cm ? ` <small>${esc(m.size_cm)} cm</small>` : ""}${m.from_age !== undefined ? ` <small>from age ${esc(m.from_age)}</small>` : ""}</td><td>${(m.views || []).map((v) => esc(config.view_labels[v] || v)).join(", ")}</td></tr>`).join("");
@@ -429,8 +534,8 @@ export function renderSheet(entry, { id, asOf, relTo = (p) => p } = {}) {
   if (eyesObj?.hex) swatches.push(swatch(eyesObj.hex, `Eyes, ${eyesObj.color}`));
   swatches.push(swatch(bf.hex, "Base layer"));
   swatches.push(swatch(bf.background_hex, "Backdrop"));
-  const expr = slots.filter((x) => x.expression).map((x) => slotCard(entry, x, relTo)).join("");
-  const extra = slots.filter((x) => x.sheet).map((x) => slotCard(entry, x, relTo)).join("");
+  const expr = slots.filter((x) => x.expression).map((x) => slotCard(entry, x, relTo, registry)).join("");
+  const extra = slots.filter((x) => x.sheet).map((x) => slotCard(entry, x, relTo, registry)).join("");
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(name)}: character look sheet</title>

@@ -263,6 +263,34 @@ test("checkSpine emits a gap when a wardrobe outfit on a spine with reference_pa
   assert.ok(!rOk.gaps.some((g) => g.includes("outfit has no palette_hex")));
 });
 
+test("referencePrompt filters marks, by_age, and devices when asOf and sceneState are provided", () => {
+  const e = sample();
+  e.spine.by_age = [
+    { field: "hair", from_age: 18, to_age: 29, line: "short dark curls" },
+    { field: "hair", from_age: 35, to_age: 60, line: "silver temples" },
+  ];
+  e.spine.marks.push({
+    id: "later-scar",
+    kind: "scar",
+    region: "cheek",
+    side: "left",
+    views: ["front"],
+    from_age: 35,
+    description: "faint scar across left cheek",
+  });
+  // ida-north born 1988 -> age 26 on 2015-03-01, age 37 on 2026-05-01
+  const young = referencePrompt(e, { layer: "base", view: "front", asOf: "2015-03-01", sceneState: { situation: "asleep in bed" } });
+  assert.match(young, /Age-specific \(26\): short dark curls\./);
+  assert.doesNotMatch(young, /silver temples/);
+  assert.doesNotMatch(young, /later-scar|faint scar across left cheek/);
+  assert.doesNotMatch(young, /Devices, shown exactly:.*manual wheelchair/);
+
+  const older = referencePrompt(e, { layer: "base", view: "front", asOf: "2026-05-01", sceneState: { situation: "desk work" } });
+  assert.match(older, /Age-specific \(38\): silver temples\./);
+  assert.match(older, /faint scar across left cheek/);
+  assert.match(older, /Devices, shown exactly:.*manual wheelchair/);
+});
+
 test("lineup prompt and sheet define single-character true-height scale reference, not cast lineup", () => {
   const reg = JSON.parse(fs.readFileSync(path.resolve(path.dirname(new URL(import.meta.url).pathname), "..", "examples/character-spine/character-registry.json"), "utf8"));
   const id = Object.keys(reg.characters)[0];
