@@ -2233,6 +2233,18 @@
    "finding_used": "Animation pre-production artifacts: visual development, style guide, model sheets and turnarounds, color keys, approval steps, rights and clearances",
    "caveat": "A producer's view of the pipeline; it names the artifacts and who approves them, not how to draw them"
   },
+  "wolfden-repo": {
+   "kind": "url",
+   "id": "https://github.com/gavin-wolfe/wolfden",
+   "url": "https://github.com/gavin-wolfe/wolfden",
+   "title": "GitHub - gavin-wolfe/wolfden: A story bible for writers of long, interconnected fiction: characters, worlds, timelines and canon over time, in plain markdown + git. · GitHub",
+   "authors": [],
+   "year": "",
+   "venue": "github.com",
+   "abstract_excerpt": "A story bible for writers of long, interconnected fiction: characters, worlds, timelines and canon over time, in plain markdown + git. - gavin-wolfe/wolfden",
+   "checked_how": "http 200",
+   "checked_at": "2026-12-04T14:45:57.252Z"
+  },
   "writethedocs-docs-as-code": {
    "kind": "url",
    "id": "https://www.writethedocs.org/guide/docs-as-code/",
