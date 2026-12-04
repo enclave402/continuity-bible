@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { checkSpine, spineStatus, referencePrompt, renderSheet, ageOn, referenceSlots, isDevicePresent } from "../scripts/character-spine.mjs";
+import { checkSpine, spineStatus, referencePrompt, renderSheet, ageOn, referenceSlots, isDevicePresent, filterSpineForContext } from "../scripts/character-spine.mjs";
 import { loadRegistry, checkRegistry, validate, SCHEMA_V2_PATH } from "../scripts/lib.mjs";
 
 const SAMPLE = "examples/character-spine/character-registry.json";
@@ -418,4 +418,21 @@ test("v2 schema validates device_absence_predicate and rejects unknown field or 
 
   const badOp = validate(predSchema, { field: "activity", op: "regex", value: "sleep.*" });
   assert.ok(badOp.length > 0);
+});
+
+test("filterSpineForContext and referencePrompt forward warnings for missing sceneState fields", () => {
+  const e = sample();
+  e.spine.devices = [
+    { id: "glasses", name: "Glasses", description: "round wire glasses", always_present: false, absent_when: { field: "activity", op: "eq", value: "sleeping" } },
+  ];
+  const wFilter = [];
+  const filtered = filterSpineForContext(e.spine, { age: 30, sceneState: {}, warnings: wFilter });
+  assert.equal(filtered.devices.length, 1);
+  assert.deepEqual(wFilter, ["MISSING_SCENE_FIELD:activity"]);
+
+  const wPrompt = [];
+  const prompt = referencePrompt(e, { sceneState: {}, warnings: wPrompt });
+  assert.match(prompt, /round wire glasses/);
+  assert.deepEqual(wPrompt, ["MISSING_SCENE_FIELD:activity"]);
+  assert.doesNotMatch(prompt, /MISSING_SCENE_FIELD/);
 });
