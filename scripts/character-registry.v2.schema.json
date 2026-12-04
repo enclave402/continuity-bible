@@ -732,9 +732,34 @@
                 "description": "true: in every picture. false: only sometimes; absent_when must say when it is not."
               },
               "absent_when": {
-                "type": "string",
-                "minLength": 1,
-                "description": "When the device is not in the picture (asleep, swimming)."
+                "description": "What this is: When the device is not in the picture. Why it exists: Devices stay on unless a scene rule hides them. How to use it: Use a structured rule, a list of rules, or a legacy text note. Next step: Replace legacy text notes with structured rules.",
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/device_absence_predicate"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Legacy text note telling when the device is not worn."
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/device_absence_predicate"
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Legacy text note telling when the device is not worn."
+                        }
+                      ]
+                    },
+                    "description": "A list of rules where any match hides the device."
+                  }
+                ]
               },
               "seated": {
                 "type": "boolean",
@@ -1071,6 +1096,97 @@
           "description": "Fix note recorded when this slot was corrected."
         }
       }
+    },
+    "device_absence_predicate": {
+      "description": "What this is: A rule that tells when a character is not wearing or carrying a device. Why it exists: Free text breaks prompt filters when scene words vary. How to use it: Attach one rule or a list of rules to a device's absent_when field. Next step: Evaluate each rule against sceneState in isDevicePresent().",
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field",
+            "op",
+            "value"
+          ],
+          "properties": {
+            "field": {
+              "type": "string",
+              "enum": [
+                "activity",
+                "location_type",
+                "wardrobe_tag",
+                "scene_tag",
+                "time_of_day",
+                "regulation_state"
+              ],
+              "description": "The sceneState key to check."
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "eq",
+                "in",
+                "contains"
+              ],
+              "description": "How to compare the sceneState value against value."
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "One token that hides this device."
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A token in the match list."
+                  },
+                  "minItems": 1,
+                  "description": "A list of tokens that hides this device."
+                }
+              ],
+              "description": "The exact token or list of tokens that hides this device."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "any_of"
+          ],
+          "properties": {
+            "any_of": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/device_absence_predicate"
+              },
+              "description": "Hide the device if at least one child rule matches."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "all_of"
+          ],
+          "properties": {
+            "all_of": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/device_absence_predicate"
+              },
+              "description": "Hide the device only when every child rule matches."
+            }
+          }
+        }
+      ]
     }
   }
 }

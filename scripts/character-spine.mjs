@@ -266,28 +266,84 @@ const isAgeInRange = (item, age) => {
   return fromOk && toOk;
 };
 
+const escapeRegExp = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function evaluateAbsencePredicate(rule, sceneState, warnings) {
+  if (!rule) return false;
+  if (Array.isArray(rule)) {
+    return rule.some((item) => evaluateAbsencePredicate(item, sceneState, warnings));
+  }
+  if (typeof rule === "string") {
+    const absentWhen = rule.trim().toLowerCase();
+    if (!absentWhen) return false;
+    if (Array.isArray(warnings)) warnings.push("LEGACY_ABSENT_WHEN_STRING");
+    if (!sceneState || typeof sceneState !== "object") return false;
+    const haystack = [
+      sceneState.situation,
+      sceneState.activity,
+      sceneState.location,
+      sceneState.location_type,
+      ...(Array.isArray(sceneState.tags) ? sceneState.tags : []),
+      ...(Array.isArray(sceneState.scene_tag) ? sceneState.scene_tag : []),
+    ].filter(Boolean).join(" ").toLowerCase();
+    if (!haystack) return false;
+    const STOP = new Set(["in", "on", "at", "the", "a", "an", "and", "or", "when", "while", "during"]);
+    const clauses = absentWhen.split(/\s*(?:\bor\b|,|;)\s*/).filter(Boolean);
+    return clauses.some((clause) => {
+      const words = clause.split(/[^a-z0-9]+/).filter((w) => w.length >= 2 && !STOP.has(w));
+      return words.length > 0 && words.every((w) => new RegExp(`\\b${escapeRegExp(w)}\\b`, "i").test(haystack));
+    });
+  }
+  if (typeof rule !== "object") return false;
+  if (Array.isArray(rule.any_of)) {
+    return rule.any_of.some((child) => evaluateAbsencePredicate(child, sceneState, warnings));
+  }
+  if (Array.isArray(rule.all_of)) {
+    return rule.all_of.every((child) => evaluateAbsencePredicate(child, sceneState, warnings));
+  }
+  const { field, op, value } = rule;
+  if (!field || !op || value === undefined || value === null) return false;
+  const raw = sceneState && typeof sceneState === "object" ? sceneState[field] : undefined;
+  const hasValue = Array.isArray(raw)
+    ? raw.length > 0
+    : raw !== undefined && raw !== null && String(raw).trim() !== "";
+  if (!hasValue) {
+    if (Array.isArray(warnings)) warnings.push(`MISSING_SCENE_FIELD:${field}`);
+    return false;
+  }
+  const sceneVals = Array.isArray(raw)
+    ? raw.map((v) => String(v).trim().toLowerCase()).filter(Boolean)
+    : [String(raw).trim().toLowerCase()];
+  const targetVals = (Array.isArray(value) ? value : [value])
+    .map((v) => String(v).trim().toLowerCase())
+    .filter(Boolean);
+  if (!targetVals.length) return false;
+  if (op === "eq") {
+    return sceneVals.some((sv) => sv === targetVals[0]);
+  }
+  if (op === "in") {
+    return sceneVals.some((sv) => targetVals.includes(sv));
+  }
+  if (op === "contains") {
+    return targetVals.some((tv) => sceneVals.some((sv) => sv === tv || sv.includes(tv)));
+  }
+  return false;
+}
+
 /** Deterministic fail-closed device presence check for scene contexts. */
-export function isDevicePresent(device, sceneState) {
+export function isDevicePresent(device, sceneState, options = {}) {
   if (!device || typeof device !== "object") return false;
-  if (device.always_present !== false) return true;
-  if (!sceneState || typeof sceneState !== "object") return true;
-  const absentIds = Array.isArray(sceneState.absent_devices) ? sceneState.absent_devices : [];
-  if (device.id && absentIds.includes(device.id)) return false;
-  const absentWhen = String(device.absent_when || "").trim().toLowerCase();
-  if (!absentWhen) return true;
-  const haystack = [
-    sceneState.situation,
-    sceneState.activity,
-    sceneState.location,
-    ...(Array.isArray(sceneState.tags) ? sceneState.tags : []),
-  ].filter(Boolean).join(" ").toLowerCase();
-  if (!haystack) return true;
-  const STOP = new Set(["in", "on", "at", "the", "a", "an", "and", "or", "when", "while", "during"]);
-  const clauses = absentWhen.split(/\s*(?:\bor\b|,|;)\s*/).filter(Boolean);
-  return !clauses.some((clause) => {
-    const words = clause.split(/[^a-z0-9]+/).filter((w) => w.length >= 2 && !STOP.has(w));
-    return words.length > 0 && words.every((w) => haystack.includes(w));
-  });
+  if (device.always_present === true) return true;
+  const warnings = Array.isArray(options?.warnings) ? options.warnings : null;
+  if (sceneState && typeof sceneState === "object") {
+    const absentIds = Array.isArray(sceneState.absent_devices) ? sceneState.absent_devices : [];
+    if (device.id && absentIds.includes(device.id)) return false;
+  }
+  const rule = device.absent_when;
+  if (!rule || (typeof rule === "string" && !rule.trim()) || (Array.isArray(rule) && rule.length === 0)) {
+    return true;
+  }
+  return !evaluateAbsencePredicate(rule, sceneState, warnings);
 }
 
 /** Project a v2 spine to a specific age and optional scene state. */
@@ -335,6 +391,7 @@ function proportionContract(body, { sheet, expression, view, spine } = {}) {
  * It never holds a name, so it can be pasted anywhere. Supports both v1 structured body objects and v2 flat arrays/strings.
  */
 export function referencePrompt(entry, { layer = "base", view = "front", expression, sheet, registry, asOf, sceneState } = {}) {
+  if (!entry?.spine) return "";
   const s = entry.spine, b = s.body || {};
   const bornStr = String(s.identity?.born ?? "");
   const resolvedAge = asOf && /^\d{4}/.test(bornStr) ? ageOn(bornStr, asOf) : null;
