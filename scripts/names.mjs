@@ -31,6 +31,12 @@
 //   names.castOf(story, scene)                      -> the scene's cast as names
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SCHEMA_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "character-registry.v1.schema.json");
+const DEFAULT_KIND = fs.existsSync(SCHEMA_FILE)
+  ? JSON.parse(fs.readFileSync(SCHEMA_FILE, "utf8")).properties?.characters?.patternProperties?.["^[a-z0-9][a-z0-9-]*$"]?.properties?.kind?.default
+  : undefined;
 
 export const TOKEN = /\{\{([a-z0-9][a-z0-9-]*)(?::([a-z]+))?\}\}/g;
 
@@ -54,9 +60,12 @@ export const labelRegExp = (label, flags = "g") => new RegExp(`(^|[^A-Za-z{])${e
  */
 export function normalizeEntry(entry) {
   if (!entry || typeof entry !== "object") return entry;
-  if (!entry.identity || typeof entry.identity !== "object") return entry;
+  if (!entry.identity || typeof entry.identity !== "object") {
+    return entry.kind === undefined && DEFAULT_KIND !== undefined ? { kind: DEFAULT_KIND, ...entry } : entry;
+  }
   const id = entry.identity;
   return {
+    ...(DEFAULT_KIND !== undefined ? { kind: id.kind ?? DEFAULT_KIND } : {}),
     ...id,
     ...(id.stories?.story !== undefined ? { story: id.stories.story } : {}),
     ...(id.stories?.also_in !== undefined ? { also_in: id.stories.also_in } : {}),

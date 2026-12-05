@@ -61,6 +61,7 @@ Before any borrowed idea enters a doc, script, or screen, check four things:
 - **Fixable errors:** Every error says what failed, why it failed, and the one fix.
 - **One home:** Every fact lives in [one home for each fact](../4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md). Never duplicate rules across prompts or views.
 - **Zero-package UI:** New user screens build as plain HTML and Node scripts, like the [story audit](../4-explanation/concepts/STORY-AUDIT.md) console.
+- **Review loop ceiling:** Cap AI review loops at 1 to 2 rounds in CI and 3 to 5 rounds in live review. Stop once `npm run verify` passes, or stop and report if the same failure repeats twice.
 
 ## 5. Delete the clone and verify
 

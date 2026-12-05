@@ -69,7 +69,26 @@
                           "action": { "type": "string", "description": "What this person does in the shot." },
                           "eyeline": { "type": "string", "description": "Where this person looks." },
                           "position": { "type": "string", "description": "Where this person is in the frame." },
-                          "holding": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Prop ids visibly in hand in this shot. Each must be carried at this moment: given by the card, added, or handed over earlier." }
+                          "holding": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Prop ids visibly in hand in this shot. Each must be carried at this moment: given by the card, added, or handed over earlier." },
+                          "overrides": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "description": "Sparse per-shot visual overrides for this character in this shot only; never mutates carried state or the master record.",
+                            "properties": {
+                              "hair": { "type": "string", "minLength": 1, "description": "Temporary hair look for this shot only." },
+                              "wardrobe": {
+                                "description": "Temporary wardrobe layer overrides or full-line replacement for this shot only.",
+                                "anyOf": [
+                                  { "type": "string", "minLength": 1 },
+                                  { "type": "object", "additionalProperties": { "type": "string" } }
+                                ]
+                              },
+                              "accessories": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Temporary accessories list for this shot only." },
+                              "marks": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Temporary marks list for this shot only." },
+                              "expression": { "type": "string", "minLength": 1, "description": "Temporary expression note for this shot only." },
+                              "note": { "type": "string", "minLength": 1, "description": "Why this temporary override applies in this shot." }
+                            }
+                          }
                         }
                       }
                     ],

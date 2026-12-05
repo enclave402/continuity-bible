@@ -866,6 +866,14 @@
       "diataxis_mode": "understand",
       "canonical_path": "docs/4-explanation/decisions/ADR-016-analog-repo-teardown-and-amnesiac-ux.md",
       "status": "active"
+    },
+    {
+      "doc_id": "adr-017-analog-synthesis-and-temporal-spine",
+      "title": "ADR-017 Analog synthesis and temporal spine",
+      "triadic_leg": "diataxis",
+      "diataxis_mode": "understand",
+      "canonical_path": "docs/4-explanation/decisions/ADR-017-analog-synthesis-and-temporal-spine.md",
+      "status": "active"
     }
   ]
 }

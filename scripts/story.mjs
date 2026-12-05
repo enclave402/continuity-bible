@@ -2,6 +2,11 @@
 /**
  * story.mjs: the story as records and reading orders. The loader and the renderer behind the three story gates.
  *
+ * What this is: the loader and check tool for story scenes and reading orders.
+ * Why it exists: it keeps scenes, spreads, and art files in sync without losing work.
+ * How to use it: run list, render, build, or check on a story folder.
+ * Next step: run node scripts/story.mjs check examples/story to test it.
+ *
  *   node scripts/story.mjs list   <story-folder>              every scene with its spread number in each edition
  *   node scripts/story.mjs render <story-folder> <edition>    one edition as a reader meets it, to stdout
  *   node scripts/story.mjs build  <story-folder>              writes <story-folder>/built/<edition>.txt for every edition
@@ -30,8 +35,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { loadNames } from "./names.mjs";
+import { loadNames, normalizeEntry } from "./names.mjs";
 import { loadRegistry, readJson, registryPath, validate } from "./lib.mjs";
+import { resolveSceneContext } from "./resolve-scene-context.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const SCENE_SCHEMA_PATH = path.join(HERE, "scene.v1.schema.json");
@@ -66,6 +72,9 @@ export function loadStory(dir, { registry: registryFile } = {}) {
   if (!fs.existsSync(sceneFile)) throw new StoryError([`${shown}/scenes.json is missing. Fix: the story folder holds scenes.json (the records) and editions/ (the reading orders)`]);
   const scenesJson = readJson(sceneFile);
   const sceneShown = `${shown}/scenes.json`;
+  if (Array.isArray(scenesJson.scenes)) {
+    throw new StoryError([`${sceneShown}: scenes must be an ID-keyed object (map by slug), not a positional array. Fix: key each scene by its slug`]);
+  }
   // a slot (new-*) holds notes only; it is checked here in plain words, and the schema sees the scenes without it
   const slotProblems = [];
   const allScenes = scenesJson.scenes && typeof scenesJson.scenes === "object" && !Array.isArray(scenesJson.scenes) ? scenesJson.scenes : {};
@@ -201,6 +210,150 @@ export function positionsOf(story) {
     for (const slug of edition.retired) out.get(slug)[id] = "retired";
   }
   return out;
+}
+
+/**
+ * Project canonical story and character spine state as of a specific spread slug or 1-based spread number.
+ * Delegates per-spread character/spine/age/device resolution to resolveSceneContext() (SSOT spine).
+ * Strictly view-only: never emits file write hashes, ETags, or mutation tokens (ADR-017 / Wolfden #317).
+ */
+export function projectAtSpread(story, registry, spreadId, options = {}) {
+  const editionIds = Object.keys(story.editions || {});
+  const editionId = options.editionId && story.editions[options.editionId] ? options.editionId : editionIds[0];
+  if (!editionId) throw new StoryError([`${story.shown}: no edition available for projectAtSpread`]);
+
+  const edition = story.editions[editionId];
+  const order = edition.order;
+  const mode = options.mode === "author" ? "author" : "reader";
+  const medium = options.medium || "art";
+
+  let targetIndex;
+  if (spreadId === "everything" || spreadId === undefined || spreadId === null) {
+    targetIndex = order.length - 1;
+  } else if (typeof spreadId === "number") {
+    targetIndex = spreadId - 1;
+  } else {
+    targetIndex = order.indexOf(String(spreadId));
+  }
+  if (targetIndex < 0 || targetIndex >= order.length) {
+    throw new StoryError([`${story.shown}: spread "${spreadId}" is not in edition "${editionId}" (1..${order.length}). Fix: pass a valid slug or 1-based spread number`]);
+  }
+
+  const targetSlug = order[targetIndex];
+  const futureSlugs = order.slice(targetIndex + 1);
+  const retiredSlugs = edition.retired || [];
+
+  const sceneContext = isSlot(targetSlug)
+    ? null
+    : resolveSceneContext({
+        story_id: story.story,
+        scene_slug: targetSlug,
+        medium,
+        edition_id: editionId,
+        data: {
+          scenes: story.scenes,
+          edition,
+          registry,
+          ...(options.chronology ? { chronology: options.chronology } : {}),
+          ...(options.ledger ? { ledger: options.ledger } : {}),
+          ...(options.continuityCards ? { continuityCards: options.continuityCards } : {}),
+        },
+      });
+
+  const tokenRe = /\{\{([a-z0-9][a-z0-9-]*)(?::[^}]+)?\}\}/g;
+  const extractIdsFromScene = (scene) => {
+    const ids = new Set();
+    const walk = (v) => {
+      if (typeof v === "string") {
+        for (const m of v.matchAll(tokenRe)) ids.add(m[1]);
+        if (registry.characters?.[v]) ids.add(v);
+      } else if (Array.isArray(v)) v.forEach(walk);
+      else if (v && typeof v === "object") {
+        for (const [k, val] of Object.entries(v)) if (!k.startsWith("_")) walk(val);
+      }
+    };
+    walk(scene);
+    return ids;
+  };
+
+  const firstSeenIndex = new Map();
+  order.forEach((slug, idx) => {
+    const raw = story.scenes[slug];
+    if (!raw || isSlot(slug)) return;
+    for (const cid of extractIdsFromScene(raw)) {
+      if (!firstSeenIndex.has(cid)) firstSeenIndex.set(cid, idx);
+    }
+  });
+
+  const ctxById = new Map((sceneContext?.characters || []).map((c) => [c.character_id, c]));
+  const visibleCharacters = {};
+  const knownOfStubs = {};
+  let hiddenCharacterCount = 0;
+
+  for (const [cid, rawEntry] of Object.entries(registry.characters || {})) {
+    const entry = normalizeEntry(rawEntry);
+    const seenAt = firstSeenIndex.get(cid);
+    const firstAppIdx = entry.first_appearance ? order.indexOf(entry.first_appearance) : -1;
+    const introIdx = firstAppIdx !== -1 ? firstAppIdx : seenAt;
+
+    if (seenAt !== undefined && seenAt <= targetIndex) {
+      const resolvedChar = ctxById.get(cid);
+      visibleCharacters[cid] = {
+        id: cid,
+        name: entry.name,
+        full_name: entry.full_name || entry.name,
+        kind: entry.kind,
+        role: entry.role || "",
+        status: "whole",
+        first_spread: seenAt + 1,
+        ...(resolvedChar ? { scene_context: resolvedChar } : {}),
+      };
+    } else if (introIdx !== undefined && introIdx > targetIndex) {
+      const stub = entry.known_of;
+      if (stub && typeof stub === "object" && (stub.from_spread || 1) <= targetIndex + 1) {
+        const stubKey = stub.stub_id || `known-of-${Object.keys(knownOfStubs).length + 1}`;
+        knownOfStubs[stubKey] = { status: "known_of", label: stub.label };
+      } else {
+        hiddenCharacterCount += 1;
+      }
+    }
+  }
+
+  const visibleSpreads = order.slice(0, targetIndex + 1).map((slug, i) => ({
+    number: i + 1,
+    of: order.length,
+    slug,
+    edition: editionId,
+    ...story.resolved[slug],
+  }));
+
+  const projection = {
+    read_only: true,
+    edition_id: editionId,
+    mode,
+    as_of_spread: targetIndex + 1,
+    as_of_slug: targetSlug,
+    total_spreads: order.length,
+    spread: visibleSpreads[targetIndex],
+    scene_context: sceneContext,
+    visible_spreads: visibleSpreads,
+    characters: visibleCharacters,
+    known_of: knownOfStubs,
+    hidden: {
+      future_spreads_count: futureSlugs.length,
+      retired_spreads_count: retiredSlugs.length,
+      future_characters_count: hiddenCharacterCount,
+    },
+  };
+
+  if (mode === "author") {
+    projection.author_meta = {
+      future_slugs: [...futureSlugs],
+      retired_slugs: [...retiredSlugs],
+    };
+  }
+
+  return Object.freeze(projection);
 }
 
 /** The line a slot prints under its SLOT line: the one sentence that says whose the words are. */

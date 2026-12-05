@@ -2,6 +2,11 @@
 /**
  * check.mjs: every name on every surface resolves to exactly one character. One line per problem, with the file and the fix.
  *
+ * What this is: the main check script for character names and surfaces.
+ * Why it exists: it stops wrong names and broken links before you commit.
+ * How to use it: run node scripts/check.mjs in your repo folder.
+ * Next step: fix each line it prints, then run it again.
+ *
  *   node check.mjs [--registry <path>] [--suggest]
  *
  * Registry: --registry, or CHARACTER_REGISTRY, or ./character-registry.json. Exit 1 on any failure. Gaps print and pass.
@@ -29,10 +34,17 @@ if (!process.argv.includes("--registry") && !process.env.CHARACTER_REGISTRY) {
   const stories = fs.readdirSync(here, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith(".") && d.name !== "node_modules" && fs.existsSync(path.join(here, d.name, "character-registry.json"))).map((d) => d.name);
   if (stories.length) process.stdout.write(`note: this checked ${path.basename(registry._file)} in this folder. ${stories.map((s) => `${s}/`).join(" and ")} ${stories.length === 1 ? "has its own registry" : "have their own registries"}: to check your story, cd ${stories[0]} and run node ../scripts/check.mjs\n`);
 }
-const { failures, gaps, stats } = checkRegistry(registry);
+const { failures, gaps, stats, diagnostics } = checkRegistry(registry);
+if (process.argv.includes("--json")) {
+  process.stdout.write(JSON.stringify({ ok: !failures.length, failures, diagnostics, gaps, stats }, null, 2) + "\n");
+  process.exit(failures.length ? 1 : 0);
+}
 for (const gap of gaps) process.stdout.write(`${gap}\n`);
 if (failures.length) {
   for (const failure of failures) process.stderr.write(`${failure}\n`);
+  const reachCounts = (diagnostics || []).reduce((acc, d) => { acc[d.reach] = (acc[d.reach] || 0) + 1; return acc; }, {});
+  const reachSummary = Object.entries(reachCounts).map(([k, v]) => `${k}=${v}`).join(", ");
+  if (reachSummary) process.stderr.write(`reach summary: ${reachSummary}\n`);
   process.stderr.write(`character registry: fail (${failures.length} problem(s))\n`);
   process.exit(1);
 }

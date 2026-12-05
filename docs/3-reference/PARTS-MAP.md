@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-379 parts. 331 explain themselves. The rest are in the baseline and get their header when next changed.
+383 parts. 338 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -160,6 +160,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-014-character-spine.md](../4-explanation/decisions/ADR-014-character-spine.md) | One required block per character, the spine, that holds the body, marks, devices, base figure, outfits and reference pictures. |
 | [docs/4-explanation/decisions/ADR-015-one-character-record.md](../4-explanation/decisions/ADR-015-one-character-record.md) | Each character's registry entry becomes the one record for that character. Every other home of a character fact moves in, is built from it, or points to it by id. |
 | [docs/4-explanation/decisions/ADR-016-analog-repo-teardown-and-amnesiac-ux.md](../4-explanation/decisions/ADR-016-analog-repo-teardown-and-amnesiac-ux.md) | Why we study analog repos in small steps and turn their best ideas into clear screens. |
+| [docs/4-explanation/decisions/ADR-017-analog-synthesis-and-temporal-spine.md](../4-explanation/decisions/ADR-017-analog-synthesis-and-temporal-spine.md) | Which ideas from outside tools and research we keep or drop. |
 | [docs/4-explanation/OPERATING-CONSTITUTION.md](../4-explanation/OPERATING-CONSTITUTION.md) | The binding rules for code tools in this project. |
 | [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | The principles and rules that govern this public repository. |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | The SEO plan for this repo. It names one search term and the pages that must show it. |
@@ -235,7 +236,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/check-story-coherence.mjs](../../scripts/check-story-coherence.mjs) | check scene coherence and wardrobe ownership across story panels. |
 | [scripts/check-story-invariants.mjs](../../scripts/check-story-invariants.mjs) | a gate that checks story files for banned lore and scene contracts. |
 | [scripts/check-story-retired.mjs](../../scripts/check-story-retired.mjs) | *no header yet (in the baseline)* |
-| [scripts/check.mjs](../../scripts/check.mjs) | *no header yet (in the baseline)* |
+| [scripts/check.mjs](../../scripts/check.mjs) | the main check script for character names and surfaces. |
 | [scripts/cleanup_scratch.sh](../../scripts/cleanup_scratch.sh) | *no header yet (in the baseline)* |
 | [scripts/cleanup-context-scratch.mjs](../../scripts/cleanup-context-scratch.mjs) | *no header yet (in the baseline)* |
 | [scripts/compile-panel.mjs](../../scripts/compile-panel.mjs) | the tool that turns one story panel into a clear prompt for an art tool. |
@@ -328,8 +329,8 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/shot-sheet.v1.schema.json](../../scripts/shot-sheet.v1.schema.json) | the shape of a shot sheet. It lists a story's scenes and shots in order. |
 | [scripts/showcase.mjs](../../scripts/showcase.mjs) | *no header yet (in the baseline)* |
 | [scripts/signature-lock.v1.schema.json](../../scripts/signature-lock.v1.schema.json) | *no header yet (in the baseline)* |
-| [scripts/story-variants.mjs](../../scripts/story-variants.mjs) | *no header yet (in the baseline)* |
-| [scripts/story.mjs](../../scripts/story.mjs) | *no header yet (in the baseline)* |
+| [scripts/story-variants.mjs](../../scripts/story-variants.mjs) | the tool that tests story variants and writes the winner back. |
+| [scripts/story.mjs](../../scripts/story.mjs) | the loader and check tool for story scenes and reading orders. |
 | [scripts/sync-continuity-ssot.config.json](../../scripts/sync-continuity-ssot.config.json) | The settings for the sync check: where the bible lists its whole engine, and how the check tells a forked copy from a file that only shares a name. |
 | [scripts/sync-continuity-ssot.mjs](../../scripts/sync-continuity-ssot.mjs) | the sync check. It keeps a product repo's copies of bible files the same as one pinned bible version. |
 | [scripts/sync-manifest.json](../../scripts/sync-manifest.json) | The framework surface sync manifest file. |
@@ -344,6 +345,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 | Part | What this is |
 |---|---|
+| [test/adr-017-gates.test.mjs](../../test/adr-017-gates.test.mjs) | tests for the new ADR-017 safety and file checks. |
 | [test/affordance.test.mjs](../../test/affordance.test.mjs) | tests for the affordance gate, which checks that phones, screens and writing face the character. |
 | [test/age-lines.test.mjs](../../test/age-lines.test.mjs) | tests that age lines fit the character registry and that a scene may name a story year. |
 | [test/anchor.test.mjs](../../test/anchor.test.mjs) | *no header yet (in the baseline)* |
@@ -399,6 +401,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/judge-rubric.test.mjs](../../test/judge-rubric.test.mjs) | tests for the judge rubric and foreign item questions builder. |
 | [test/lessons-feed.test.mjs](../../test/lessons-feed.test.mjs) | *no header yet (in the baseline)* |
 | [test/log-id-references.test.mjs](../../test/log-id-references.test.mjs) | tests for log ID references in art logs and state logs. |
+| [test/minimal-floor.test.mjs](../../test/minimal-floor.test.mjs) | tests for the small id and name floor in the registry. |
 | [test/model-agnostic-art-style.test.mjs](../../test/model-agnostic-art-style.test.mjs) | Tests for the model-agnostic art style documents, rules and Jev gate. |
 | [test/model-sheet.test.mjs](../../test/model-sheet.test.mjs) | the tests for the model sheet and pronoun slots of a registry entry (scripts/lib.mjs checkModelSheet). |
 | [test/motion.test.mjs](../../test/motion.test.mjs) | tests for the motion and film blocks. They must fit the schemas, pass each gate that reads them, and fail by name. |
@@ -409,6 +412,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/panel-contract.test.mjs](../../test/panel-contract.test.mjs) | tests for the panel contract schema, its check and the sample chapter. |
 | [test/panel.test.mjs](../../test/panel.test.mjs) | tests for panel.mjs, checking simulated reader panels and quotes. |
 | [test/pixel-readings.test.mjs](../../test/pixel-readings.test.mjs) | tests for the Inspector port and the pixel check of worn props. |
+| [test/projection-invariant.test.mjs](../../test/projection-invariant.test.mjs) | tests for the spread projection invariant and shot checks. |
 | [test/pronoun-tokens.test.mjs](../../test/pronoun-tokens.test.mjs) | tests for pronoun tokens such as {{alex-rivera:subject}}, which names.mjs fills from the registry. |
 | [test/prop-continuity.test.mjs](../../test/prop-continuity.test.mjs) | tests for prop side checks and prompt continuity. |
 | [test/prop-index.test.mjs](../../test/prop-index.test.mjs) | tests for the prop index schema and chirality checks. |

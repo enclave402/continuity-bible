@@ -47,6 +47,14 @@ Neither one is a blocker. Each is a step in fixing the problem.
 6. After a timeout, check whether the call went through before you send it again.
 7. Each new try carries the change the diagnosis called for. The same error twice means the cause is something else: go back to step 1 with what you now know.
 
+### Review loop limits
+
+Cap automated AI review and fix loops so they never spin without end:
+
+1. **CI runs:** at most 1 to 2 review rounds. Stop as soon as `npm run verify` passes.
+2. **Live review:** at most 3 to 5 rounds. Stop when `npm run verify` passes or when the same failure repeats twice.
+3. **Hard stop:** if a loop hits its ceiling without a clean `npm run verify`, stop editing, record the exact failing check, and escalate.
+
 ## Ethos
 
 One line each. Plain words lead; the trade terms are in the *Also called* list below.

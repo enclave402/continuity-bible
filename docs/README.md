@@ -118,6 +118,7 @@ computed from real pictures instead of guessed.
   - [ADR-014 The character spine](4-explanation/decisions/ADR-014-character-spine.md).
   - [ADR-015 One character record](4-explanation/decisions/ADR-015-one-character-record.md). The map of where every character fact goes, with a [click-through explainer](4-explanation/CHARACTER-RECORD.html).
   - [ADR-016 Analog repo teardown and amnesiac UX](4-explanation/decisions/ADR-016-analog-repo-teardown-and-amnesiac-ux.md). How we borrow patterns from open-source analogs without scope creep.
+  - [ADR-017 Analog synthesis and temporal spine](4-explanation/decisions/ADR-017-analog-synthesis-and-temporal-spine.md). Which ideas from Wolfden, OnlyWorlds, Kitsu, and deep research we adopt, adapt, defer, or reject.
 
 ## Not here
 
