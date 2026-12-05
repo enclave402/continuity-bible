@@ -315,10 +315,7 @@
         "^[a-z0-9][a-z0-9-]*$": {
           "type": "object",
           "required": [
-            "name",
-            "kind",
-            "story",
-            "role"
+            "name"
           ],
           "additionalProperties": false,
           "properties": {
@@ -329,6 +326,7 @@
             },
             "kind": {
               "type": "string",
+              "default": "person",
               "enum": [
                 "person",
                 "companion",
@@ -337,6 +335,17 @@
                 "prop"
               ],
               "description": "person; companion (an animal or a named companion object); voice (a device or document that speaks); group (members listed); prop (a named object a scene lists by id and a prompt describes from this entry, never by matching its name in prose)."
+            },
+            "known_of": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label"],
+              "description": "Reader-safe stub shown before first appearance without leaking the canonical name.",
+              "properties": {
+                "from_spread": { "type": "integer", "minimum": 1, "description": "First 1-based spread where the stub is visible." },
+                "label": { "type": "string", "minLength": 1, "description": "Reader-safe label shown before first appearance." },
+                "stub_id": { "type": "string", "minLength": 1, "description": "Optional stable key for this stub." }
+              }
             },
             "story": {
               "type": "string",

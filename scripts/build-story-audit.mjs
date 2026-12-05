@@ -16,8 +16,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadStory } from "./story.mjs";
-import { loadRegistry, registryPath } from "./lib.mjs";
+import { artState, loadStory, projectAtSpread } from "./story.mjs";
+import { checkRegistry, loadRegistry, pathExistsFailClosed, registryPath } from "./lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -98,6 +98,8 @@ export function compileAuditData(storyDir, { registryFile, editionId } = {}, out
   }
 
   const spreadsList = story.spreads(targetEdition);
+  const diskArt = artState(story);
+  const gate = checkRegistry(registry);
   const outDir = outputHtmlPath ? path.dirname(path.resolve(outputHtmlPath)) : process.cwd();
 
   // Build character lookup map
@@ -117,13 +119,22 @@ export function compileAuditData(storyDir, { registryFile, editionId } = {}, out
   const spreadsData = spreadsList.map((spread) => {
     const rawScene = story.scenes[spread.slug] || {};
     const charIds = extractCharacterIds(rawScene.characters || []);
+    const proj = projectAtSpread(story, registry, spread.slug, { editionId: targetEdition, mode: "reader" });
 
-    // Resolve relative path to art images from output HTML location
+    // Resolve relative path to art images from output HTML location and derive file_status via artState SSOT
+    let hasMissing = (spread.art || []).length === 0;
+    let hasBroken = false;
     const artPaths = (spread.art || []).map((artFile) => {
       const absArt = path.resolve(storyDir, story.artFolder, artFile);
+      if (!diskArt.onDisk.has(artFile) || !pathExistsFailClosed(absArt)) {
+        hasMissing = true;
+      } else if (fs.statSync(absArt).size === 0) {
+        hasBroken = true;
+      }
       const relToHtml = path.relative(outDir, absArt).split(path.sep).join("/");
       return relToHtml.startsWith(".") ? relToHtml : `./${relToHtml}`;
     });
+    const fileStatus = hasMissing ? "missing" : hasBroken ? "broken" : "ready";
 
     return {
       spread_num: spread.number,
@@ -141,7 +152,16 @@ export function compileAuditData(storyDir, { registryFile, editionId } = {}, out
       footnote: spread.footnote || "",
       picture: spread.picture || "",
       layout: spread.layout || "single",
-      art_paths: artPaths
+      art_paths: artPaths,
+      file_status: fileStatus,
+      default_validation_status: "neutral",
+      projection: {
+        read_only: true,
+        as_of_spread: proj.as_of_spread,
+        visible_character_ids: Object.keys(proj.characters),
+        known_of: proj.known_of,
+        hidden: proj.hidden,
+      },
     };
   });
 
@@ -152,6 +172,7 @@ export function compileAuditData(storyDir, { registryFile, editionId } = {}, out
     editions: availableEditions,
     categories: DEFECT_CATEGORIES,
     characters: charactersMap,
+    diagnostics: gate.diagnostics || [],
     spreads: spreadsData
   };
 }
@@ -632,6 +653,63 @@ export function renderAuditHtml(auditData) {
       font-weight: 600;
       color: var(--text-bright);
     }
+    .gallery-grid.big-mode {
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+    }
+    .gallery-grid.big-mode .gallery-thumb-wrap {
+      height: 320px;
+    }
+    .gallery-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .gallery-text-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: 90px 1fr 90px 110px 1fr;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+    }
+    .anchor-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .problem-drawer {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      font-size: 12px;
+    }
+    .reader-tag {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-bright);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .reader-legend {
+      display: flex;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
 
     /* Toast Notification */
     #toast {
@@ -669,10 +747,12 @@ export function renderAuditHtml(auditData) {
   <div class="header-center">
     <button class="view-btn active" id="btn-split" onclick="setViewMode('split')">Split View</button>
     <button class="view-btn" id="btn-gallery" onclick="setViewMode('gallery')">Gallery Grid</button>
+    <button class="view-btn" id="btn-reader-view" onclick="toggleReaderView()">Reader's View</button>
+    <button class="view-btn" id="btn-problems" onclick="toggleProblemDrawer()">Problems</button>
     <div style="width: 1px; height: 16px; background: var(--border); margin: 0 4px;"></div>
     <button class="filter-btn active" id="filter-all" onclick="setFilter('all')">All</button>
-    <button class="filter-btn" id="filter-flagged" onclick="setFilter('flagged')">Flagged</button>
-    <button class="filter-btn" id="filter-clean" onclick="setFilter('clean')">Clean</button>
+    <button class="filter-btn" id="filter-flagged" onclick="setFilter('flagged')">Needs a look</button>
+    <button class="filter-btn" id="filter-clean" onclick="setFilter('clean')">Ready</button>
   </div>
 
   <div class="header-right">
@@ -681,6 +761,13 @@ export function renderAuditHtml(auditData) {
     <button class="action-btn primary" onclick="exportReceipt()" title="Download JSON receipt">Export Receipt (JSON)</button>
   </div>
 </header>
+
+<div class="anchor-bar" id="anchor-bar">
+  <span id="entity-breadcrumb">${auditData.story_title} / Act 1 / Spread 1</span>
+  <span id="entity-summary">Review one spread at a time and note anything that needs a fix.</span>
+</div>
+
+<div class="problem-drawer" id="problem-drawer" style="display: none;"></div>
 
 <main id="app-container">
   <!-- Split View -->
@@ -718,6 +805,13 @@ export function renderAuditHtml(auditData) {
           <div class="chips-row" id="chips-row">
             <!-- Chips -->
           </div>
+          <div class="reader-legend" id="reader-legend">
+            <span>Legend:</span>
+            <span>Whole = introduced</span>
+            <span>Known-of = teaser stub</span>
+            <span>Hidden = future count only</span>
+          </div>
+          <div id="reader-tag-detail" style="font-size: 12px; color: var(--text-muted); margin-top: 6px;"></div>
         </div>
 
         <!-- Defect Checklist -->
@@ -748,6 +842,17 @@ export function renderAuditHtml(auditData) {
 
   <!-- Gallery View -->
   <div class="gallery-view" id="gallery-view">
+    <div class="gallery-toolbar">
+      <div style="display: flex; gap: 8px;">
+        <button class="view-btn" id="btn-text-mode" onclick="toggleTextMode()">Text Mode</button>
+        <button class="view-btn" id="btn-big-mode" onclick="toggleBigMode()">Big Thumbnails</button>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="action-btn" onclick="bulkSetStatus('validated')">Bulk Mark Ready</button>
+        <button class="action-btn" onclick="bulkSetStatus('rejected')">Bulk Needs a Look</button>
+        <button class="action-btn" id="btn-bulk-undo" onclick="undoBulkAction()">Undo Bulk</button>
+      </div>
+    </div>
     <div class="gallery-grid" id="gallery-grid">
       <!-- Cards rendered here -->
     </div>
@@ -767,6 +872,11 @@ ${jsonBlob}
   let currentSpreadIdx = 0;
   let viewMode = "split";
   let activeFilter = "all";
+  let isReaderView = false;
+  let isTextMode = false;
+  let isBigMode = false;
+  let isProblemDrawerOpen = false;
+  let bulkUndoStack = [];
 
   // State store initialized from local storage or defaults
   let auditState = {
@@ -841,15 +951,78 @@ ${jsonBlob}
     }
   }
 
+  function toggleReaderView() {
+    isReaderView = !isReaderView;
+    const btn = document.getElementById("btn-reader-view");
+    if (btn) btn.className = "view-btn" + (isReaderView ? " active" : "");
+    renderCurrentSpread();
+  }
+
+  function toggleProblemDrawer() {
+    isProblemDrawerOpen = !isProblemDrawerOpen;
+    const drawer = document.getElementById("problem-drawer");
+    if (!drawer) return;
+    drawer.style.display = isProblemDrawerOpen ? "block" : "none";
+    if (isProblemDrawerOpen) renderProblemDrawer();
+  }
+
+  function renderProblemDrawer() {
+    const drawer = document.getElementById("problem-drawer");
+    if (!drawer) return;
+    const diags = storyData.diagnostics || [];
+    if (diags.length === 0) {
+      drawer.textContent = "0 continuity problems. Run npm run verify after your next edit.";
+      return;
+    }
+    const order = ["registry_wide", "character_scene", "shot_field"];
+    const sorted = [...diags].sort((a, b) => order.indexOf(a.reach) - order.indexOf(b.reach));
+    drawer.innerHTML = "";
+    sorted.forEach(d => {
+      const row = document.createElement("div");
+      row.style.display = "flex";
+      row.style.justifyContent = "space-between";
+      row.style.gap = "8px";
+      row.style.padding = "4px 0";
+      const label = document.createElement("span");
+      label.textContent = "[" + d.reach + "] " + (d.file || "(unknown)") + (d.line ? ":" + d.line : "") + " — " + d.message;
+      const btn = document.createElement("button");
+      btn.className = "action-btn";
+      btn.textContent = "Copy Fix";
+      btn.onclick = function() {
+        if (navigator.clipboard) navigator.clipboard.writeText(d.copy_fix || "");
+        showToast("Copied fix to clipboard");
+      };
+      row.appendChild(label);
+      row.appendChild(btn);
+      drawer.appendChild(row);
+    });
+  }
+
+  function updateAnchorBar() {
+    const bc = document.getElementById("entity-breadcrumb");
+    const sum = document.getElementById("entity-summary");
+    if (!bc || !sum) return;
+    if (viewMode === "gallery") {
+      bc.textContent = storyData.story_title + " / Gallery (" + storyData.spreads.length + " spreads)";
+      sum.textContent = "Scan all spreads at once, toggle text or big thumbnails, or run bulk review actions.";
+    } else {
+      const spread = storyData.spreads[currentSpreadIdx];
+      if (!spread) return;
+      bc.textContent = storyData.story_title + " / " + spread.act + " / Spread " + spread.spread_num;
+      sum.textContent = "Inspecting " + spread.title + " (" + (spread.file_status || "ready") + " on disk).";
+    }
+  }
+
   function renderCurrentSpread() {
     const spread = storyData.spreads[currentSpreadIdx];
     if (!spread) return;
 
     const state = getSpreadState(spread.spread_num);
+    updateAnchorBar();
 
     // Nav
     document.getElementById("spread-indicator").textContent =
-      "Spread " + spread.spread_num + " of " + spread.total_spreads + (state.flagged ? " [FLAGGED]" : " [CLEAN]");
+      "Spread " + spread.spread_num + " of " + spread.total_spreads + (state.flagged ? " [NEEDS A LOOK]" : " [READY]");
     document.getElementById("scene-act").textContent = spread.act;
     document.getElementById("scene-title").textContent = spread.title;
     document.getElementById("scene-slug").textContent = spread.scene_slug;
@@ -869,20 +1042,54 @@ ${jsonBlob}
 
     // Characters
     const chipsRow = document.getElementById("chips-row");
+    const tagDetail = document.getElementById("reader-tag-detail");
+    if (tagDetail) tagDetail.textContent = "";
     chipsRow.innerHTML = "";
-    if (spread.character_ids.length === 0) {
-      chipsRow.innerHTML = '<span style="font-size: 12px; color: var(--text-muted);">None registered</span>';
+    const visibleIds = isReaderView && spread.projection ? spread.projection.visible_character_ids : spread.character_ids;
+    if (visibleIds.length === 0) {
+      chipsRow.innerHTML = '<span style="font-size: 12px; color: var(--text-muted);">None visible yet</span>';
     } else {
-      spread.character_ids.forEach(cid => {
+      visibleIds.forEach(cid => {
         const char = storyData.characters[cid] || { name: cid };
-        const chip = document.createElement("button");
-        const isAffected = state.affected_characters.includes(cid);
-        chip.className = "chip" + (isAffected ? " affected" : "");
-        chip.textContent = char.name + (isAffected ? " (Drifted)" : "");
-        chip.title = (char.role ? char.role + " · " : "") + (char.look || cid);
-        chip.onclick = function() { toggleCharacter(cid); };
-        chipsRow.appendChild(chip);
+        if (isReaderView) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "reader-tag";
+          btn.textContent = char.name + " [whole]";
+          btn.onclick = function() {
+            if (tagDetail) tagDetail.textContent = char.name + (char.role ? " — " + char.role : "");
+          };
+          chipsRow.appendChild(btn);
+        } else {
+          const chip = document.createElement("button");
+          const isAffected = state.affected_characters.includes(cid);
+          chip.className = "chip" + (isAffected ? " affected" : "");
+          chip.textContent = char.name + (isAffected ? " (Needs a look)" : "");
+          chip.title = (char.role ? char.role + " · " : "") + (char.look || cid);
+          chip.onclick = function() { toggleCharacter(cid); };
+          chipsRow.appendChild(chip);
+        }
       });
+    }
+    if (isReaderView && spread.projection) {
+      Object.values(spread.projection.known_of || {}).forEach(stub => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "reader-tag";
+        btn.textContent = stub.label + " [known-of]";
+        btn.onclick = function() {
+          if (tagDetail) tagDetail.textContent = "Reader stub only — canonical identity stays hidden until first appearance.";
+        };
+        chipsRow.appendChild(btn);
+      });
+      const hiddenCount = spread.projection.hidden ? spread.projection.hidden.future_characters_count : 0;
+      if (hiddenCount > 0) {
+        const hiddenBadge = document.createElement("span");
+        hiddenBadge.style.fontSize = "12px";
+        hiddenBadge.style.color = "var(--text-muted)";
+        hiddenBadge.textContent = "+" + hiddenCount + " hidden";
+        chipsRow.appendChild(hiddenBadge);
+      }
     }
 
     // Defect Checklist
@@ -1004,8 +1211,59 @@ ${jsonBlob}
     } else {
       document.getElementById("split-view").style.display = "none";
       document.getElementById("gallery-view").style.display = "block";
+      updateAnchorBar();
       renderGallery();
     }
+  }
+
+  function toggleTextMode() {
+    isTextMode = !isTextMode;
+    const btn = document.getElementById("btn-text-mode");
+    if (btn) btn.className = "view-btn" + (isTextMode ? " active" : "");
+    renderGallery();
+  }
+
+  function toggleBigMode() {
+    isBigMode = !isBigMode;
+    const btn = document.getElementById("btn-big-mode");
+    if (btn) btn.className = "view-btn" + (isBigMode ? " active" : "");
+    renderGallery();
+  }
+
+  function bulkSetStatus(status) {
+    const targets = storyData.spreads.filter(s => {
+      const st = getSpreadState(s.spread_num);
+      if (activeFilter === "flagged") return st.flagged;
+      if (activeFilter === "clean") return !st.flagged;
+      return true;
+    });
+    if (!targets.length) return;
+    if (!window.confirm("Update validation status to '" + status + "' for " + targets.length + " spread(s)?")) return;
+    const snapshot = targets.map(s => ({
+      spread_num: s.spread_num,
+      flagged: getSpreadState(s.spread_num).flagged,
+      validation_status: getSpreadState(s.spread_num).validation_status || "neutral"
+    }));
+    bulkUndoStack.push(snapshot);
+    targets.forEach(s => {
+      const st = getSpreadState(s.spread_num);
+      st.validation_status = status;
+      st.flagged = status === "rejected";
+    });
+    saveState();
+    renderGallery();
+  }
+
+  function undoBulkAction() {
+    const last = bulkUndoStack.pop();
+    if (!last) return;
+    last.forEach(item => {
+      const st = getSpreadState(item.spread_num);
+      st.flagged = item.flagged;
+      st.validation_status = item.validation_status;
+    });
+    saveState();
+    renderGallery();
   }
 
   function setFilter(filter) {
@@ -1018,12 +1276,30 @@ ${jsonBlob}
 
   function renderGallery() {
     const grid = document.getElementById("gallery-grid");
+    grid.className = "gallery-grid" + (isBigMode ? " big-mode" : "");
     grid.innerHTML = "";
 
     storyData.spreads.forEach((spread, idx) => {
       const state = getSpreadState(spread.spread_num);
       if (activeFilter === "flagged" && !state.flagged) return;
       if (activeFilter === "clean" && state.flagged) return;
+
+      const valStatus = state.validation_status || (state.flagged ? "rejected" : "neutral");
+      if (isTextMode) {
+        const row = document.createElement("div");
+        row.className = "gallery-text-row";
+        row.onclick = function() {
+          currentSpreadIdx = idx;
+          setViewMode("split");
+        };
+        row.innerHTML = "<strong>Spread " + spread.spread_num + "</strong>" +
+          "<span>" + spread.title + "</span>" +
+          "<span>" + (spread.file_status || "ready") + "</span>" +
+          "<span>" + valStatus + "</span>" +
+          "<span style='color:var(--text-muted)'>" + (state.notes || "—") + "</span>";
+        grid.appendChild(row);
+        return;
+      }
 
       const card = document.createElement("div");
       card.className = "gallery-card" + (state.flagged ? " flagged" : "");
@@ -1107,6 +1383,8 @@ ${jsonBlob}
         title: spread.title,
         act: spread.act,
         art_path: spread.art_paths[0] || "",
+        file_status: spread.file_status || "missing",
+        validation_status: state.validation_status || (state.flagged ? "rejected" : "neutral"),
         flagged: state.flagged,
         categories: state.categories,
         affected_characters: state.affected_characters,

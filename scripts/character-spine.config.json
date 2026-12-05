@@ -56,5 +56,31 @@
     "foot": { "map": "both", "x": 11, "y": 208 },
     "toe": { "map": "front", "x": 12, "y": 214 },
     "whole-body": { "map": "both", "x": 0, "y": 110 }
+  },
+  "idempotency": {
+    "uuid_v5_namespace": "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+  },
+  "boundary": {
+    "forbidden_master_keys": [
+      "api_key", "api_token", "auth_token", "session_id",
+      "ui_state", "audit_receipts", "run_log", "generation_log",
+      "render_history", "compiled_prompts", "derived_index"
+    ],
+    "forbidden_derived_log_keys": ["audit_log", "run_log"],
+    "private_path_prefixes": [".context/scratch/"]
+  },
+  "diagnostics": {
+    "default_reach": "character_scene",
+    "default_fix": "Inspect the file and line named above and re-run npm run check.",
+    "reach_rules": [
+      {
+        "reach": "registry_wide",
+        "pattern": "character-registry\\.json|registry missing|spine_policy|render_surfaces|token_sources|species map|unknown field|cannot read"
+      },
+      {
+        "reach": "shot_field",
+        "pattern": "shot\\s+[a-z0-9-]+|overlay|timing|camera|paragraphs\\[\\d+\\]|dialogue\\[\\d+\\]|field \""
+      }
+    ]
   }
 }

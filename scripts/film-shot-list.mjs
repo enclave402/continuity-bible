@@ -71,7 +71,7 @@ export function filmProblems({ sheet, copy, registry, sources }, dir = "<film di
   sheet = presetRun.sheet;
   const chars = registry.characters || {};
   const lines = copy.lines || {};
-  const wps = sheet.edit?.reading_wps || copy.film?.reading_wps || 3;
+  const wps = sheet.edit?.reading_wps ?? copy.film?.reading_wps;
   const surfaces = registry.render_surfaces || {};
 
   for (const id of tokensIn({ sheet, copy })) if (!chars[id]) problems.push(`${dir}: token {{${id}}} is not an id in character-registry.json. Fix: add the entry first, or correct the id.`);
@@ -118,9 +118,13 @@ export function filmProblems({ sheet, copy, registry, sources }, dir = "<film di
         if (!(OVERLAY_KINDS[ov.type] || []).includes(line.kind)) at(cut, `overlay ${ov.id} is a ${ov.type} but line ${m[1]} is a ${line.kind}`, "make the overlay type and the line kind agree");
         if (ov.in_s >= ov.out_s) at(cut, `overlay ${ov.id} leaves at ${ov.out_s} s, before it appears at ${ov.in_s} s`, "set out_s after in_s");
         if (ov.out_s > dur + 1e-9) at(cut, `overlay ${ov.id} leaves at ${ov.out_s} s but the cut lasts ${dur} s`, "shorten the overlay or lengthen the cut");
-        const need = words(line.text) / wps;
-        const shown = ov.out_s - ov.in_s;
-        if (shown + 1e-9 < need) at(cut, `overlay ${ov.id} shows ${words(line.text)} words for ${shown} s; at ${wps} words a second it needs ${need.toFixed(1)} s`, "hold it longer, or cut the line");
+        if (!(wps > 0)) {
+          at(cut, `overlay ${ov.id} has words but reading_wps is not configured in edit.reading_wps or copy.film.reading_wps`, "set edit.reading_wps (words per second) in shot-sheet.json; never rely on a hardcoded rate");
+        } else {
+          const need = words(line.text) / wps;
+          const shown = ov.out_s - ov.in_s;
+          if (shown + 1e-9 < need) at(cut, `overlay ${ov.id} shows ${words(line.text)} words for ${shown} s; at ${wps} words a second it needs ${need.toFixed(1)} s`, "hold it longer, or cut the line");
+        }
         if (ov.speaker && line.speaker && ov.speaker !== line.speaker) at(cut, `overlay ${ov.id} says ${ov.speaker} speaks but the line says ${line.speaker}`, "give the line one speaker in both places");
         const speaker = tokensIn(ov.speaker || line.speaker || "")[0];
         if (["bubble", "thought"].includes(ov.type) && !speaker) at(cut, `overlay ${ov.id} is a ${ov.type} with no speaker`, "name the speaker as a token");

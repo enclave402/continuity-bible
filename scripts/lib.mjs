@@ -16,6 +16,7 @@
  * Next step: run npm run verify after any change here, since every gate leans on it.
  */
 import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,9 +27,63 @@ import { checkSpine } from "./character-spine.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const SCHEMA_PATH = path.join(HERE, "character-registry.v1.schema.json");
 export const SCHEMA_V2_PATH = path.join(HERE, "character-registry.v2.schema.json");
+export const SPINE_CONFIG_PATH = path.join(HERE, "character-spine.config.json");
 export const DEFAULT_FIELDS = ["characters", "props", "speaker", "marginAuthor", "dialogue[].speaker"];
 export const DEFAULT_SPLIT = ["&", "+", " and "];
 export const DEFAULT_HEADING = "^###\\s+(?:\\d+\\.\\s+)?([^(\\n]+?)\\s*\\(";
+
+function readSpineConfig() {
+  return readJson(SPINE_CONFIG_PATH);
+}
+
+/** Fail-closed existence check: returns false only for ENOENT/ENOTDIR, throws exitCode 1 on EACCES/EPERM/EBUSY. */
+export function pathExistsFailClosed(file, statFn = fs.statSync) {
+  try {
+    statFn(file);
+    return true;
+  } catch (err) {
+    if (err && (err.code === "ENOENT" || err.code === "ENOTDIR")) return false;
+    const wrapped = new Error(`cannot read ${file} (${err.code || err.message}): unreadable or locked files halt the check instead of counting as absent. Fix: check file permissions or close the program locking it`);
+    wrapped.exitCode = 1;
+    wrapped.cause = err;
+    throw wrapped;
+  }
+}
+
+/** Deterministic RFC 4122 UUIDv5 in pure Node SHA-1, reading default namespace from character-spine.config.json. */
+export function uuidV5(name, namespace = readSpineConfig().idempotency?.uuid_v5_namespace) {
+  if (typeof namespace !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(namespace)) {
+    const err = new Error(`invalid or missing idempotency.uuid_v5_namespace in ${SPINE_CONFIG_PATH}. Fix: set a valid RFC 4122 UUID`);
+    err.exitCode = 1;
+    throw err;
+  }
+  const nsBytes = Buffer.from(namespace.replace(/-/g, ""), "hex");
+  const hash = crypto.createHash("sha1").update(nsBytes).update(String(name), "utf8").digest();
+  hash[6] = (hash[6] & 0x0f) | 0x50;
+  hash[8] = (hash[8] & 0x3f) | 0x80;
+  const hex = hash.subarray(0, 16).toString("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+
+/** Deterministic retry ID for a slot or record key. */
+export function keyedId(baseKey, index = 0, namespace) {
+  return uuidV5(`${baseKey}:${index}`, namespace);
+}
+
+/** Classify a raw gate failure by blast radius using rules from character-spine.config.json. */
+export function classifyFailure(raw, cfg = readSpineConfig().diagnostics) {
+  const text = String(raw || "");
+  const m = text.match(/^([^:\s]+?)(?::(\d+))?:\s*(.*)$/);
+  const file = m ? m[1] : "";
+  const line = m && m[2] ? Number(m[2]) : null;
+  const rest = m ? m[3] : text;
+  const fixMatch = rest.match(/\bFix:\s*(.+)$/);
+  const fix = fixMatch ? fixMatch[1].trim() : cfg.default_fix;
+  const matched = (cfg.reach_rules || []).find((r) => new RegExp(r.pattern, "i").test(text));
+  const reach = matched ? matched.reach : cfg.default_reach;
+  const location = line ? `${file}:${line}` : file || "(unknown file)";
+  return { reach, file, line, message: rest, fix, copy_fix: `${location} — ${fix}` };
+}
 
 export function readJson(file) {
   const shown = path.relative(process.cwd(), file);
@@ -48,7 +103,7 @@ export function registryPath(argv = process.argv, env = process.env, cwd = proce
 }
 
 export function loadRegistry(file) {
-  if (!fs.existsSync(file)) {
+  if (!pathExistsFailClosed(file)) {
     // the usual beginner causes: the editor added an ending (.txt, .rtf), or the command was run from the wrong folder
     const dir = path.dirname(file), base = path.basename(file), stem = base.toLowerCase().replace(/\.json$/, "");
     const near = fs.existsSync(dir) ? [...new Set([...nearbyFiles(file), ...fs.readdirSync(dir).filter((n) => n !== base && n.toLowerCase().startsWith(stem))])] : [];
@@ -520,11 +575,11 @@ const PLACEHOLDER = /\{\{([^{}\n]*)\}\}/g;
 function tokenSourceContext(registry, surfaces, root) {
   const failures = [];
   const characters = normalizeCharacters(registry.characters || {});
-  const cards = surfaces.filter((s) => s.type === "continuity" && !s.error).map((s) => fromRoot(root, s.file)).filter((f) => fs.existsSync(f)).map((f) => { try { return readJson(f); } catch { return null; } }).filter(Boolean);
+  const cards = surfaces.filter((s) => s.type === "continuity" && !s.error).map((s) => fromRoot(root, s.file)).filter((f) => pathExistsFailClosed(f)).map((f) => readJson(f)).filter(Boolean);
   const { list } = atomicLabels(characters, cards);
   const cardKeys = new Set(cards.flatMap((c) => Object.keys(c?.characters || {})));
   const sources = new Map();
-  const declare = (rel, skip = [], explicit = false, other = false) => { const abs = fromRoot(root, rel); if (fs.existsSync(abs) && fs.statSync(abs).isFile()) sources.set(abs, { rel, skip: new Set(skip), explicit: explicit || sources.get(abs)?.explicit || false, other }); };
+  const declare = (rel, skip = [], explicit = false, other = false) => { const abs = fromRoot(root, rel); if (pathExistsFailClosed(abs) && fs.statSync(abs).isFile()) sources.set(abs, { rel, skip: new Set(skip), explicit: explicit || sources.get(abs)?.explicit || false, other }); };
   for (const s of surfaces) {
     if (s.error) continue;
     if (s.type === "scenes") declare(s.file, s.skip_keys || []);
@@ -536,7 +591,7 @@ function tokenSourceContext(registry, surfaces, root) {
   for (const t of registry.token_sources || []) {
     const re = globToRegExp(t.file);
     const hits = tracked.filter((rel) => re.test(rel));
-    if (!hits.length && !fs.existsSync(fromRoot(root, t.file))) {
+    if (!hits.length && !pathExistsFailClosed(fromRoot(root, t.file))) {
       const ci = new RegExp(re.source, re.flags.includes("i") ? re.flags : re.flags + "i");
       const almost = tracked.filter((rel) => ci.test(rel) || re.test(rel.replace(/(\.(txt|rtf))+$/i, "")) || ci.test(rel.replace(/(\.(txt|rtf))+$/i, "")));
       const near = almost.length ? ` There is ${almost.slice(0, 3).map((n) => `"${n}"`).join(", ")} here: rename it so it matches exactly (an editor may have added .txt, or a capital letter crept in).` : "";
@@ -749,7 +804,7 @@ export const WARDROBE_SCHEMA_PATH = path.join(HERE, "wardrobe-and-props.v1.schem
 export function readWardrobe(root, cardsSurface) {
   if (!cardsSurface || !filled(cardsSurface.wardrobe)) return null;
   const file = fromRoot(root, cardsSurface.wardrobe);
-  if (!fs.existsSync(file)) throw new Error(`${cardsSurface.file}: its surface links wardrobe "${cardsSurface.wardrobe}", which does not exist. Fix: correct the path in the registry, or remove the wardrobe key`);
+  if (!pathExistsFailClosed(file)) throw new Error(`${cardsSurface.file}: its surface links wardrobe "${cardsSurface.wardrobe}", which does not exist. Fix: correct the path in the registry, or remove the wardrobe key`);
   return { file: cardsSurface.wardrobe, data: readJson(file) };
 }
 
@@ -901,12 +956,12 @@ function renderPhraseProblems(registry, surfaces, root) {
   for (const { where, text } of registryPromptText(registry)) namesWork(registry._file, where, text, failures);
   const tracked = textFiles(root);
   const files = new Map(); // abs -> { rel, skip }
-  const declare = (rel, skip = []) => { const abs = fromRoot(root, rel); if (fs.existsSync(abs) && fs.statSync(abs).isFile()) files.set(abs, { rel, skip: new Set(skip) }); };
+  const declare = (rel, skip = []) => { const abs = fromRoot(root, rel); if (pathExistsFailClosed(abs) && fs.statSync(abs).isFile()) files.set(abs, { rel, skip: new Set(skip) }); };
   let templates = 0;
   for (const g of registry.render_templates || []) {
     const re = globToRegExp(g);
     const hits = tracked.filter((rel) => re.test(rel));
-    if (!hits.length && !fs.existsSync(fromRoot(root, g))) failures.push(`${registry._file}: render_templates "${g}" matches no tracked file. Fix: correct the glob or remove it`);
+    if (!hits.length && !pathExistsFailClosed(fromRoot(root, g))) failures.push(`${registry._file}: render_templates "${g}" matches no tracked file. Fix: correct the glob or remove it`);
     for (const rel of hits.length ? hits : [g]) { declare(rel); templates += 1; }
   }
   const count = Object.keys(registry.render_surfaces || {}).filter((k) => !k.startsWith("_")).length;
@@ -1276,7 +1331,25 @@ export function carryContinuity({ cards, sheet, characters = {}, index, story, c
           if (!propOk(p, where, "holding")) continue;
           if (!s.carries.includes(p)) failures.push(`${where}: ${nameOf(c.id)} holds "${p}", which the card for ${day} does not give ${nameOf(c.id)} and no earlier change handed over. Fix: add "${p}" to cards.${c.id}.${day}.carries in ${cardsFile}, or add a change { "who": "{{<id>}}", "hands": "${p}", "to": "{{${c.id}}}", "reason": "..." } in an earlier shot`);
         }
-        return { id: c.id, ...scalarsOf(Object.fromEntries(Object.entries(c.entry).filter(([k]) => k !== "who"))), holding, state: cloneState(s) };
+        const shotState = cloneState(s);
+        const ov = c.entry.overrides;
+        if (ov && typeof ov === "object" && !Array.isArray(ov)) {
+          if (filled(ov.hair)) shotState.hair = String(ov.hair).trim();
+          if (typeof ov.wardrobe === "string") {
+            const found = outfitOf(ov.wardrobe, outfitsOf(c.id));
+            shotState.wardrobe = found ? { ...found.layers } : isNone(ov.wardrobe) ? {} : { outfit: ov.wardrobe.trim() };
+            shotState.outfit = found ? found.id : "";
+          } else if (ov.wardrobe && typeof ov.wardrobe === "object") {
+            for (const [layer, val] of Object.entries(ov.wardrobe)) {
+              if (isNone(val)) delete shotState.wardrobe[layer];
+              else shotState.wardrobe[layer] = String(val).trim();
+            }
+          }
+          if (Array.isArray(ov.accessories)) shotState.accessories = listOf(ov.accessories);
+          if (Array.isArray(ov.marks)) shotState.marks = listOf(ov.marks);
+          if (filled(ov.expression)) shotState.expression = String(ov.expression).trim();
+        }
+        return { id: c.id, ...scalarsOf(Object.fromEntries(Object.entries(c.entry).filter(([k]) => k !== "who" && k !== "overrides"))), holding, state: shotState };
       });
       const props = listOf(shot?.props).filter((p) => propOk(p, where, "props"));
       const film = filmOf(shot, where, inShot);
@@ -1377,11 +1450,83 @@ export function checkModelSheet(id, entry, { root, file, labels = [], config } =
   return { failures, gaps };
 }
 
+/** Enforce spine vs. log vs. derived boundary using forbidden-key lists from character-spine.config.json (T-014). */
+export function checkSpineLogDerivedBoundary(registry, cfg = readSpineConfig().boundary) {
+  const failures = [];
+  const file = registry?._file || "character-registry.json";
+  const forbiddenMaster = new Set(cfg?.forbidden_master_keys || []);
+  const forbiddenDerived = new Set(cfg?.forbidden_derived_log_keys || []);
+  for (const key of Object.keys(registry || {})) {
+    if (!key.startsWith("_") && forbiddenMaster.has(key)) {
+      failures.push(`${file}: top-level key "${key}" belongs to logs or derived runtime state, not the master registry. Fix: move "${key}" to its own log or derived file`);
+    }
+  }
+  for (const [id, rawEntry] of Object.entries(registry?.characters || {})) {
+    if (!rawEntry || typeof rawEntry !== "object") continue;
+    for (const key of Object.keys(rawEntry)) {
+      if (forbiddenMaster.has(key)) {
+        failures.push(`${file}: ${id}.${key} belongs to logs or derived runtime state, not the master record. Fix: remove "${key}" from character-registry.json`);
+      }
+    }
+    if (rawEntry.identity && typeof rawEntry.identity === "object") {
+      for (const key of Object.keys(rawEntry.identity)) {
+        if (forbiddenMaster.has(key)) {
+          failures.push(`${file}: ${id}.identity.${key} belongs to logs or derived runtime state, not the master identity. Fix: remove "${key}" from identity`);
+        }
+      }
+    }
+    if (rawEntry.derived && typeof rawEntry.derived === "object") {
+      for (const key of Object.keys(rawEntry.derived)) {
+        if (forbiddenDerived.has(key)) {
+          failures.push(`${file}: ${id}.derived.${key} is a runtime log key inside derived. Fix: keep logs separate from derived spine fields`);
+        }
+      }
+    }
+  }
+  return failures;
+}
+
+/** Check tracked files for Unicode NFC + case-folding collisions and block private paths on live surfaces (T-018). */
+export function checkPathSafetyAndPrivateRecords(root, registry, surfaces, cfg = readSpineConfig().boundary) {
+  const failures = [];
+  const file = registry?._file || "character-registry.json";
+  const tracked = textFiles(root);
+  const seenFolded = new Map();
+  for (const rel of tracked) {
+    const folded = rel.normalize("NFC").toLowerCase();
+    const prev = seenFolded.get(folded);
+    if (prev && prev !== rel) {
+      failures.push(`${file}: path collision under Unicode NFC/case-folding between "${prev}" and "${rel}". Fix: rename one file so paths are distinct on case-insensitive filesystems`);
+    } else {
+      seenFolded.set(folded, rel);
+    }
+  }
+  const privatePrefixes = (cfg?.private_path_prefixes || []).map((p) => String(p).replace(/\\/g, "/"));
+  const privateRecords = new Set();
+  if (Array.isArray(registry?.records)) {
+    for (const r of registry.records) if (typeof r === "string") privateRecords.add(r.replace(/\\/g, "/"));
+  } else if (registry?.records && typeof registry.records === "object") {
+    for (const r of Object.values(registry.records)) if (typeof r === "string") privateRecords.add(r.replace(/\\/g, "/"));
+  }
+  const checkLivePath = (rel, label) => {
+    const norm = String(rel || "").replace(/\\/g, "/");
+    if (privatePrefixes.some((p) => norm.startsWith(p)) || privateRecords.has(norm)) {
+      failures.push(`${file}: ${label} "${rel}" points into a private or scratch path. Fix: move public data out of private/scratch storage or remove it from live surfaces`);
+    }
+  };
+  for (const s of surfaces || []) {
+    if (!s.error && s.file) checkLivePath(s.file, "surface");
+  }
+  for (const t of registry?.render_templates || []) checkLivePath(t, "render_templates");
+  return failures;
+}
+
 // ---- the check ----
 export function checkRegistry(registry) {
   const failures = [];
   const gaps = [];
   const root = registry._root;
+  const spineCfg = readSpineConfig();
   const schemaPath = registry.registry_version === 2 ? SCHEMA_V2_PATH : SCHEMA_PATH;
   const schema = readJson(schemaPath);
   const bare = Object.fromEntries(Object.entries(registry).filter(([k]) => !k.startsWith("_") || k === "_about"));
@@ -1397,6 +1542,7 @@ export function checkRegistry(registry) {
     return `character "${m[1]}", field "${m[2]}": ${m[3]}.${hint}`;
   };
   for (const problem of validate(schema, bare)) failures.push(`${registry._file}: ${plainSchema(problem)}`);
+  failures.push(...checkSpineLogDerivedBoundary(registry, spineCfg.boundary));
   const characters = normalizeCharacters(registry.characters || {});
   const { index, failures: indexFailures, retired } = buildIndex(registry);
   failures.push(...indexFailures);
@@ -1440,6 +1586,11 @@ export function checkRegistry(registry) {
   }
 
   const surfaces = surfacesOf(registry);
+  failures.push(...checkPathSafetyAndPrivateRecords(root, registry, surfaces, spineCfg.boundary));
+  const schemaSurfaceTypes = new Set([
+    ...(readJson(SCHEMA_PATH).properties?.surfaces?.items?.properties?.type?.enum || []),
+    "continuity",
+  ]);
   const sceneSlugs = new Map(); // story -> Set(slug)
   const resolvedBy = []; // { id, surface }
   // a story's continuity card, for cast fields that hold card keys (the look units of a story) instead of names
@@ -1464,8 +1615,12 @@ export function checkRegistry(registry) {
   const storyText = (text, storyId, where) => { for (const p of storyTextProblems(registry, text, storyId, liveLabels)) failures.push(`${where}: ${p}`); };
   for (const surface of surfaces) {
     if (surface.error) { failures.push(surface.error); continue; }
+    if (!schemaSurfaceTypes.has(surface.type)) {
+      failures.push(`${registry._file}: surface "${surface.file}" has unknown type "${surface.type}". Fix: use one of ${[...schemaSurfaceTypes].join(", ")}`);
+      continue;
+    }
     const file = fromRoot(root, surface.file);
-    if (!fs.existsSync(file)) { failures.push(`${registry._file}: surface ${surface.file} does not exist. Fix: correct the path`); continue; }
+    if (!pathExistsFailClosed(file)) { failures.push(`${registry._file}: surface ${surface.file} does not exist. Fix: correct the path`); continue; }
     stats.surfaces += 1;
     const extraSplit = surface.split || [];
     const seen = (label, where) => {
@@ -1636,7 +1791,8 @@ export function checkRegistry(registry) {
     if (k) { matched.add(k); gaps.push(`gap (known, ${k.owner}, ${k.task}, ${k.date}): ${f}`); } else kept.push(f);
   }
   for (const k of registry.known || []) if (!matched.has(k)) gaps.push(`gap: known entry ${k.file} "${k.text}" matches nothing now; remove it from known`);
-  return { failures: kept, gaps, stats, index };
+  const diagnostics = kept.map((f) => classifyFailure(f, spineCfg.diagnostics));
+  return { failures: kept, gaps, stats, index, diagnostics };
 }
 
 /** Stub entries for every label the registry cannot resolve, for a repo adopting the skill. */

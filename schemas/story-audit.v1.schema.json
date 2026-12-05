@@ -165,6 +165,16 @@
           "notes": {
             "type": "string",
             "description": "Notes on what to fix on this spread."
+          },
+          "file_status": {
+            "type": "string",
+            "enum": ["ready", "broken", "missing"],
+            "description": "Disk readiness of the spread art file, derived from artState."
+          },
+          "validation_status": {
+            "type": "string",
+            "enum": ["validated", "rejected", "neutral"],
+            "description": "Reviewer or checker approval status, kept separate from file readiness."
           }
         }
       }

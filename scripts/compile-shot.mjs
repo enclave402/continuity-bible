@@ -41,6 +41,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadNames } from "./names.mjs";
 import { CARD_REQUIRED, SCENE_REQUIRED, WARDROBE_LAYERS, avoidWords, buildIndex, carryContinuity, checkRegistry, continuityStories, copyReader, loadRegistry, outfitOf, readJson, readWardrobe, registryPath, surfacesOf } from "./lib.mjs";
+import { loadStory, projectAtSpread } from "./story.mjs";
 
 const filled = (v) => v !== null && v !== undefined && String(v).trim() !== "";
 const scalarsOf = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => !k.startsWith("_") && ["string", "number", "boolean"].includes(typeof v)));
@@ -248,6 +249,21 @@ export function formatShot(scene, shot, { names, story, surface, characters, lea
   };
 }
 
+/**
+ * Enforce that every character in a compiled shot is visible in the given spread projection (ADR-017 / T-004).
+ * Throws a problem error (exitCode 1) if any character has not yet been introduced at the projected spread.
+ */
+export function assertShotWithinSpreadProjection(compiledShot, projection) {
+  if (!projection || typeof projection !== "object") return compiledShot;
+  const visible = projection.characters || {};
+  for (const person of compiledShot?.characters || []) {
+    if (!visible[person.id]) {
+      throw problem(`shot "${compiledShot.id || "?"}" references "${person.id}", which is not visible as of spread ${projection.as_of_spread} (${projection.as_of_slug}). Fix: advance --as-of to a spread where ${person.id} has appeared, or remove them from this shot`);
+    }
+  }
+  return compiledShot;
+}
+
 /** The compiled shots of one scene (or one shot of it): the carry engine's result rendered through names.mjs. */
 export function compileContinuity(registry, { story, scene: slug, shot: shotId } = {}) {
   const root = registry._root;
@@ -279,10 +295,10 @@ export function compileContinuity(registry, { story, scene: slug, shot: shotId }
 const isMain = (() => { try { return fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url); } catch { return false; } })();
 if (isMain) {
   const argv = process.argv.slice(2);
-  const VALUE_FLAGS = new Set(["--shot", "--story", "--out", "--registry"]);
+  const VALUE_FLAGS = new Set(["--shot", "--story", "--out", "--registry", "--as-of", "--story-dir", "--edition"]);
   const flag = (n) => { const i = argv.indexOf(n); return i === -1 ? "" : argv[i + 1] || ""; };
   const slug = argv.find((a, i) => !a.startsWith("--") && !VALUE_FLAGS.has(argv[i - 1]));
-  if (!slug) { console.error("usage: node scripts/compile-shot.mjs <scene> [--shot <id>] [--story <id>] [--out <file>] [--json] [--registry <path>]"); process.exit(2); }
+  if (!slug) { console.error("usage: node scripts/compile-shot.mjs <scene> [--shot <id>] [--story <id>] [--as-of <spread>] [--story-dir <dir>] [--edition <id>] [--out <file>] [--json] [--registry <path>]"); process.exit(2); }
   let registry;
   try { registry = loadRegistry(registryPath(process.argv)); } catch (e) { console.error(`compile-shot: ${e.message}`); process.exit(e.exitCode || 1); }
   const gate = checkRegistry(registry);
@@ -292,7 +308,17 @@ if (isMain) {
     process.exit(1);
   }
   let result;
-  try { result = compileContinuity(registry, { story: flag("--story") || undefined, scene: slug, shot: flag("--shot") || undefined }); }
+  try {
+    result = compileContinuity(registry, { story: flag("--story") || undefined, scene: slug, shot: flag("--shot") || undefined });
+    const asOf = flag("--as-of");
+    if (asOf) {
+      const storyDir = flag("--story-dir") || path.join(registry._root, "examples", "story");
+      const loadedStory = loadStory(storyDir, { registry: registry._file });
+      const spreadArg = /^\d+$/.test(asOf) ? Number(asOf) : asOf;
+      const projection = projectAtSpread(loadedStory, registry, spreadArg, { editionId: flag("--edition") || undefined, mode: "reader" });
+      for (const shot of result.shots) assertShotWithinSpreadProjection(shot, projection);
+    }
+  }
   catch (e) { console.error(`compile-shot: ${e.message}`); process.exit(e.exitCode || 1); }
   const text = argv.includes("--json") ? JSON.stringify({ story: result.story, scene: result.scene, shots: result.shots }, null, 2) + "\n" : result.shots.map((s) => s.block).join("\n\n") + "\n";
   const dest = flag("--out");

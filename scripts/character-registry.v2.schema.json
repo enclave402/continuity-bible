@@ -193,6 +193,17 @@
           "minLength": 1,
           "description": "The first story appearance id."
         },
+        "known_of": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label"],
+          "description": "Reader-safe stub shown before first appearance without leaking the canonical name.",
+          "properties": {
+            "from_spread": { "type": "integer", "minimum": 1, "description": "First 1-based spread where the stub is visible." },
+            "label": { "type": "string", "minLength": 1, "description": "Reader-safe label shown before first appearance." },
+            "stub_id": { "type": "string", "minLength": 1, "description": "Optional stable key for this stub." }
+          }
+        },
         "continuity_ids": {
           "type": "array",
           "items": {

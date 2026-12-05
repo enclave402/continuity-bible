@@ -2,6 +2,11 @@
 /**
  * story-variants.mjs: test a change to the words before it is made, and let the machine that measured it write the winner back.
  *
+ * What this is: the tool that tests story variants and writes the winner back.
+ * Why it exists: it lets you try new words safely and keep tokens intact.
+ * How to use it: run list, render, diff, or apply with a story folder.
+ * Next step: run npm run verify after you apply a change.
+ *
  *   node scripts/story-variants.mjs list   <story-folder>                        every variant in variants.json and what it tests
  *   node scripts/story-variants.mjs render <story-folder> <edition> <variant>    the edition's text with the variant applied, to stdout
  *   node scripts/story-variants.mjs diff   <story-folder> <edition> <variant>    what the variant changes, spread by spread
@@ -23,12 +28,13 @@
  * the names gate on the result. If any of that fails, every file is put back as it was. What it did and what it left is
  * appended to <story-folder>/variants-applied.json. Exit 1 on a named problem, 2 on usage.
  */
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { TOKEN, atomicLabels, labelRegExp } from "./names.mjs";
-import { readJson, validate } from "./lib.mjs";
+import { keyedId, pathExistsFailClosed, readJson, validate } from "./lib.mjs";
 import { StoryError, TEXT_FIELDS, isSlot, closest, loadStory, spreadsOf, renderSpread, renderHeader, joinEdition, renderEdition, buildStory } from "./story.mjs";
 import { park } from "./check-story-art.mjs";
 
@@ -57,7 +63,7 @@ export function stamp(d = new Date()) {
 export function loadVariants(story) {
   const file = path.join(story.dir, "variants.json");
   const shown = `${story.shown}/variants.json`;
-  if (!fs.existsSync(file)) throw new StoryError([`${shown} is missing. Fix: write it with a "variants" map, one entry per edit to test: "<name>": { "about": "<what it tests>", "steps": [ { "replace": "<phrase>", "with": "<phrase>", "in": "every spread" } ] } (docs/3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md); base needs no file`]);
+  if (!pathExistsFailClosed(file)) throw new StoryError([`${shown} is missing. Fix: write it with a "variants" map, one entry per edit to test: "<name>": { "about": "<what it tests>", "steps": [ { "replace": "<phrase>", "with": "<phrase>", "in": "every spread" } ] } (docs/3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md); base needs no file`]);
   const json = readJson(file);
   const problems = [];
   if (json?.variants && Object.prototype.hasOwnProperty.call(json.variants, BASE)) problems.push(`${shown}: "base" cannot be a variant: it is the name of the text as the records are. Fix: rename it`);
@@ -448,13 +454,38 @@ export function prettyJson(value, depth = 0) {
   return JSON.stringify(value);
 }
 
-const write = (file, json) => fs.writeFileSync(file, `${prettyJson(json)}\n`);
+export function sha256FileIfExists(file) {
+  if (!pathExistsFailClosed(file)) return null;
+  return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+}
+
+export function atomicWriteJsonVerified(file, json, expectedSha256) {
+  const tmp = path.join(path.dirname(file), `.${path.basename(file)}.${process.pid}.${Date.now()}.tmp`);
+  fs.writeFileSync(tmp, `${prettyJson(json)}\n`);
+  try {
+    const actualSha256 = sha256FileIfExists(file);
+    if (actualSha256 !== expectedSha256) {
+      throw new StoryError([`${rel(process.cwd(), file)}: file changed on disk during write (expected sha256 ${expectedSha256 ?? "absent"}, found ${actualSha256 ?? "absent"}). Fix: re-run apply on the updated file`]);
+    }
+    fs.renameSync(tmp, file);
+  } catch (err) {
+    if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+    throw err;
+  }
+}
+
+export function assertCanonicalWriteSource(story) {
+  if (story && (story.read_only === true || story.as_of_spread !== undefined)) {
+    throw new StoryError([`story-variants: cannot write from a read-only as_of projection (spread ${story.as_of_spread ?? "?"}). Fix: pass the canonical loaded story from loadStory(), never a projectAtSpread() view`]);
+  }
+}
 
 /**
  * Plan the write of a composed variant into the records: everything that can be checked without touching a file. Returns
  * { tested, scenes, editions: { id: json }, changed, retired, slots, banner, draft } or throws a StoryError that names every problem.
  */
 export function planApply(story, editionId, composed, { tested } = {}) {
+  assertCanonicalWriteSource(story);
   const problems = checkParser(story);
   if (problems.length) throw new StoryError([...problems, `story-variants: nothing was written: the round trip needs every record to read back from its own built text`]);
   const t = testedEdition(story, editionId, composed);
@@ -532,7 +563,7 @@ export function planApply(story, editionId, composed, { tested } = {}) {
         draft = Object.fromEntries(DRAFT_FIELDS.filter((k) => f[k] !== undefined).map((k) => [k, Array.isArray(f[k]) ? f[k].map((x) => (typeof x === "string" ? tokensFor(x, table) : { speaker: tokensFor(x.speaker, table), text: tokensFor(x.text, table) })) : tokensFor(f[k], table)]));
       } catch { draft = a.draft; }
     }
-    scenes.scenes[a.slug] = { _slot: { from_variant: composed.name, tested_in: editionId, applied: now, ...where, positions: positions[a.slug] }, _draft: draft };
+    scenes.scenes[a.slug] = { _slot: { idempotency_id: keyedId(`${editionId}:${composed.name}:${a.slug}`, 0), from_variant: composed.name, tested_in: editionId, applied: now, ...where, positions: positions[a.slug] }, _draft: draft };
     return { slot: a.slug, ...where, positions: positions[a.slug], draft, why: "the words of a new spread are the author's: the tested draft is the _draft note on its record and nothing is written into its fields; when it is written, rename the slot to a slug without new- here and in every edition" };
   });
   if (problems.length) throw new StoryError([...problems, "story-variants: nothing was written"]);
@@ -546,6 +577,7 @@ export function planApply(story, editionId, composed, { tested } = {}) {
  * variants-applied.json: { variant, edition, applied, changed, retired, parked, banner, left, verified, files }.
  */
 export function applyVariant(story, editionId, composed, { tested, testedFile, dryRun = false } = {}) {
+  assertCanonicalWriteSource(story);
   const plan = planApply(story, editionId, composed, { tested });
   const files = { scenes: story.file, editions: Object.fromEntries(Object.entries(story.editions).map(([id, e]) => [id, e.file])), parked: path.join(story.dir, "parked-art.json"), applied: path.join(story.dir, APPLIED_FILE), built: path.join(story.dir, "built") };
   const report = {
@@ -566,20 +598,28 @@ export function applyVariant(story, editionId, composed, { tested, testedFile, d
 
   // snapshot everything apply may touch, so a failure leaves the folder as it was
   const touched = new Map();
-  const remember = (file) => { if (!touched.has(file)) touched.set(file, fs.existsSync(file) ? fs.readFileSync(file) : null); };
+  const expectedHashes = new Map();
+  const remember = (file) => {
+    if (!touched.has(file)) {
+      const exists = pathExistsFailClosed(file);
+      const buf = exists ? fs.readFileSync(file) : null;
+      touched.set(file, buf);
+      expectedHashes.set(file, buf ? crypto.createHash("sha256").update(buf).digest("hex") : null);
+    }
+  };
   const restore = () => { for (const [file, body] of touched) { if (body === null) { if (fs.existsSync(file)) fs.unlinkSync(file); } else fs.writeFileSync(file, body); } };
   remember(files.scenes); remember(files.parked); remember(files.applied);
   for (const f of Object.values(files.editions)) remember(f);
-  if (fs.existsSync(files.built)) for (const f of fs.readdirSync(files.built)) remember(path.join(files.built, f));
+  if (pathExistsFailClosed(files.built)) for (const f of fs.readdirSync(files.built)) remember(path.join(files.built, f));
   const shownOf = (f) => rel(process.cwd(), f);
   try {
     // a file whose content did not change is left alone, so a diff shows the edit and nothing else
-    const unchanged = (file, json) => fs.existsSync(file) && JSON.stringify(readJson(file)) === JSON.stringify(json);
-    if (!unchanged(files.scenes, plan.scenes)) { write(files.scenes, plan.scenes); report.files.push(shownOf(files.scenes)); }
-    for (const [id, json] of Object.entries(plan.editions)) if (!unchanged(files.editions[id], json)) { write(files.editions[id], json); report.files.push(shownOf(files.editions[id])); }
+    const unchanged = (file, json) => pathExistsFailClosed(file) && JSON.stringify(readJson(file)) === JSON.stringify(json);
+    if (!unchanged(files.scenes, plan.scenes)) { atomicWriteJsonVerified(files.scenes, plan.scenes, expectedHashes.get(files.scenes)); report.files.push(shownOf(files.scenes)); }
+    for (const [id, json] of Object.entries(plan.editions)) if (!unchanged(files.editions[id], json)) { atomicWriteJsonVerified(files.editions[id], json, expectedHashes.get(files.editions[id])); report.files.push(shownOf(files.editions[id])); }
     const after = loadStory(story.dir, { registry: story.registryFile });
     if (plan.retired.length) {
-      const before = new Set(fs.existsSync(files.parked) ? (readJson(files.parked).parked || []).map((e) => e.file) : []);
+      const before = new Set(pathExistsFailClosed(files.parked) ? (readJson(files.parked).parked || []).map((e) => e.file) : []);
       const { parked } = park(after, `retired on ${plan.now.slice(0, 10)} by variant ${composed.name}`);
       report.parked = parked.map((e) => e.file).filter((f) => !before.has(f));
       report.files.push(shownOf(files.parked));
@@ -597,9 +637,9 @@ export function applyVariant(story, editionId, composed, { tested, testedFile, d
     report.verified = `${editionId} renders equal to the tested text: ${spreads} spread${spreads === 1 ? "" : "s"} compared, 0 differences${slots.size ? `; ${slots.size} slot${slots.size === 1 ? "" : "s"} compared by position only (the words are the author's)` : ""}`;
     const gate = spawnSync(process.execPath, [path.join(HERE, "check.mjs")], { cwd: after.registry._root, encoding: "utf8", env: { ...process.env, CHARACTER_REGISTRY: after.registryFile } });
     if (gate.status !== 0) throw new StoryError([...(gate.stderr || gate.stdout || "").trim().split("\n").filter(Boolean), `the names gate fails after the write (above). Every file was put back as it was. Fix: if the lines name the story's records, a phrase in the variant writes a name no token covers; if they name other files, fix those first and apply again`]);
-    const applied = fs.existsSync(files.applied) ? readJson(files.applied) : { _about: `What node scripts/story-variants.mjs apply wrote into this story folder, one entry per run, newest last: the variant and the edition it was tested on, every field it changed (names put back as tokens), the spreads it retired and the pictures it parked, the banner it set, what it left for the author (a slot per added spread, with its position in every edition and the tested draft), and the check that the written records render as the tested text. Written by the apply step; read as a record. A slot's words are never written by this tool.`, applied: [] };
+    const applied = pathExistsFailClosed(files.applied) ? readJson(files.applied) : { _about: `What node scripts/story-variants.mjs apply wrote into this story folder, one entry per run, newest last: the variant and the edition it was tested on, every field it changed (names put back as tokens), the spreads it retired and the pictures it parked, the banner it set, what it left for the author (a slot per added spread, with its position in every edition and the tested draft), and the check that the written records render as the tested text. Written by the apply step; read as a record. A slot's words are never written by this tool.`, applied: [] };
     applied.applied = [...(applied.applied || []), { ...report, files: undefined }];
-    write(files.applied, applied);
+    atomicWriteJsonVerified(files.applied, applied, expectedHashes.get(files.applied));
     report.files.push(shownOf(files.applied));
   } catch (e) {
     restore();
