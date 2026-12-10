@@ -49,6 +49,40 @@ export function spineVocabulary() {
   return cache;
 }
 
+export const GARMENT_TOPOLOGY_JOINTS = ["shoulder", "elbow", "wrist", "knee"];
+export const GARMENT_TOPOLOGY_VALUES = ["exposed", "covered"];
+
+export function validateGarmentTopology(topology) {
+  const errors = [];
+  if (!topology || typeof topology !== "object" || Array.isArray(topology)) {
+    return ["garment_topology must be an object"];
+  }
+  for (const joint of GARMENT_TOPOLOGY_JOINTS) {
+    if (!(joint in topology)) errors.push(`missing joint: ${joint}`);
+    else if (!GARMENT_TOPOLOGY_VALUES.includes(topology[joint])) errors.push(`${joint} must be exposed|covered, got ${JSON.stringify(topology[joint])}`);
+  }
+  for (const key of Object.keys(topology)) {
+    if (!GARMENT_TOPOLOGY_JOINTS.includes(key)) errors.push(`unknown joint: ${key}`);
+  }
+  return errors;
+}
+
+export function garmentTopologyConstraints(topology) {
+  const errors = validateGarmentTopology(topology);
+  if (errors.length) throw new Error(`INVALID_GARMENT_TOPOLOGY: ${errors.join("; ")}`);
+  const keep = [];
+  const avoid = [];
+  for (const joint of GARMENT_TOPOLOGY_JOINTS) {
+    if (topology[joint] === "exposed") {
+      keep.push(`${joint}: exposed bare skin crosses the joint; ball joint may show at the ${joint} only`);
+    } else {
+      keep.push(`${joint}: covered by intact fabric across the joint; no openings, cutouts, slits, or exposed joint balls at the ${joint}`);
+      avoid.push(`opening at ${joint}`, `cutout at ${joint}`, `slit at ${joint}`, `exposed joint ball at ${joint}`);
+    }
+  }
+  return { keep, avoid, lines: keep };
+}
+
 /** Old entry fields whose one home becomes the spine. */
 export const MOVED_INTO_SPINE = { born: "spine.identity.born", ages: "worked out from spine.identity.born", height: "spine.body.height_cm and spine.body.heads_tall", turnaround: "spine.reference_pack.turnarounds" };
 
@@ -145,6 +179,13 @@ export function checkSpine(id, entry, { root, file, policy: registryPolicy } = {
     for (const w of spine.wardrobe || []) {
       const layersText = (w?.layers || []).join(" ");
       if (!BODY_GARMENT_RE.test(layersText)) gaps.push(`gap: ${id}.spine.wardrobe.${w?.id ?? "outfit"}: outfit lacks a body garment layer (top/bottom/dress/sweater/shirt) while base_figure.layer is ${baseLayer}`);
+    }
+  }
+  for (const w of spine.wardrobe || []) {
+    if (w?.garment_topology !== undefined) {
+      for (const err of validateGarmentTopology(w.garment_topology)) {
+        failures.push(`${at}.wardrobe.${w.id ?? "outfit"}.garment_topology: ${err}. Fix: declare shoulder, elbow, wrist, and knee as exposed or covered`);
+      }
     }
   }
   if (spine.reference_pack || spine.base_figure) {
@@ -465,10 +506,16 @@ export function referencePrompt(entry, { layer = "base", view = "front", express
   }
   const wearing = layerLines(s, effectiveLayer).map((x) => cleanPromptTokens(x, registry));
   if (wearing.length) lines.push(`Wearing: ${wearing.join("; ")}.`);
+  let topologyAvoid = [];
   if (effectiveLayer !== "base") {
     const outfit = (s.wardrobe || []).find((w) => w.id === layer);
     const palette = Array.isArray(outfit?.palette_hex) ? outfit.palette_hex.filter((h) => typeof h === "string" && h.trim()) : [];
     if (palette.length) lines.push(`Outfit palette: ${palette.join(", ")} (dominant garment colors; keep accents within this palette).`);
+    if (outfit?.garment_topology) {
+      const topo = garmentTopologyConstraints(outfit.garment_topology);
+      lines.push(`Garment topology: ${topo.lines.join("; ")}.`);
+      topologyAvoid = topo.avoid;
+    }
   }
   const rawMarks = expression
     ? (s.marks || []).filter((m) => m?.region && ["scalp", "forehead", "face", "cheek", "ear", "nose", "lip", "chin", "neck"].includes(m.region))
@@ -491,7 +538,7 @@ export function referencePrompt(entry, { layer = "base", view = "front", express
     lines.push(`Anatomy: natural clothed front crotch contour visible under the fitted base layer or trousers.`);
   }
   lines.push(`Keep the genitals and nipples covered by the clothing layer; nothing explicit.`);
-  const avoid = [...(s.never || [])].map((x) => cleanPromptTokens(x, registry));
+  const avoid = [...(s.never || []).map((x) => cleanPromptTokens(x, registry)), ...topologyAvoid];
   if (spec?.forbidden_elements?.length && !avoid.length) {
     avoid.push(...spec.forbidden_elements.map((x) => x.replace(/_/g, " ")));
   }

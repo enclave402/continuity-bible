@@ -1957,6 +1957,10 @@
                   "$ref": "#/$defs/hex"
                 },
                 "description": "The outfit's colours, for the colour callouts."
+              },
+              "garment_topology": {
+                "$ref": "#/$defs/garment_topology",
+                "description": "Joint coverage contract (shoulder, elbow, wrist, knee: exposed or covered) for prompt compilation and image checks."
               }
             }
           }
@@ -2224,6 +2228,18 @@
         }
       },
       "description": "How a visual anchor is picked after a character has drifted (docs/2-how-to/HOW-TO-RESOLVE-CHARACTER-DRIFT.md): two questions, what must never change (the entry's canon_tags) and, for everything else, which look (prefer). Registry-level defaults; an entry may override."
+    },
+    "garment_topology": {
+      "type": "object",
+      "description": "Joint coverage contract per outfit/look: each joint declared exposed or covered.",
+      "required": ["shoulder", "elbow", "wrist", "knee"],
+      "additionalProperties": false,
+      "properties": {
+        "shoulder": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the shoulder joint is exposed or covered by intact fabric." },
+        "elbow": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the elbow joint is exposed or covered by intact fabric." },
+        "wrist": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the wrist joint is exposed or covered by intact fabric." },
+        "knee": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the knee joint is exposed or covered by intact fabric." }
+      }
     }
   }
 }

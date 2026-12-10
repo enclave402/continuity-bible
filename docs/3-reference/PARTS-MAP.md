@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-383 parts. 338 explain themselves. The rest are in the baseline and get their header when next changed.
+389 parts. 344 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -270,6 +270,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/gates/face-embed.mjs](../../scripts/gates/face-embed.mjs) | Runs the face-embedding tool the settings name, and matches faces to characters. |
 | [scripts/gates/face-locate.mjs](../../scripts/gates/face-locate.mjs) | Finds the face box by running the detector the settings name. |
 | [scripts/gates/face-scope.mjs](../../scripts/gates/face-scope.mjs) | the face-scope gate that picks cast members for face checks. |
+| [scripts/gates/garment_topology.py](../../scripts/gates/garment_topology.py) | Garment topology rules for continuity prompts and image gates. |
 | [scripts/gates/image-check-contract.mjs](../../scripts/gates/image-check-contract.mjs) | Shared shapes for image checks. |
 | [scripts/gates/integrity-rules.json](../../scripts/gates/integrity-rules.json) | What this is: the rules file for picture receipt checks. |
 | [scripts/gates/integrity.mjs](../../scripts/gates/integrity.mjs) | The integrity rules checks for a picture receipt. |
@@ -385,6 +386,9 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/film-sketches.test.mjs](../../test/film-sketches.test.mjs) | the proof that every film word in the glossary has one sketch, that each sketch is safe, plain SVG, and that the lens, easing and distortion math behind the drawings is right. |
 | [test/film-terms.test.mjs](../../test/film-terms.test.mjs) | tests that every film field explains itself: in the schema, in the guided questions and in each error. |
 | [test/film-timing-match.test.mjs](../../test/film-timing-match.test.mjs) | the proof that the reference timing for the time, editing and scale dry run is sound, that the scorer catches each kind of miss, and that the saved runs score the way the record page says. |
+| [test/fixtures/garment-topology/yellow-tracksuit-bad.json](../../test/fixtures/garment-topology/yellow-tracksuit-bad.json) | Bad yellow tracksuit test input. |
+| [test/fixtures/garment-topology/yellow-tracksuit-contract.json](../../test/fixtures/garment-topology/yellow-tracksuit-contract.json) | Yellow tracksuit contract fixture for garment topology tests. |
+| [test/fixtures/garment-topology/yellow-tracksuit-good.json](../../test/fixtures/garment-topology/yellow-tracksuit-good.json) | Good yellow tracksuit observation fixture for garment topology tests. |
 | [test/fixtures/image-check-contract/valid-records.json](../../test/fixtures/image-check-contract/valid-records.json) | Valid records for the image check contract. |
 | [test/fixtures/regression/bearded-desmond.json](../../test/fixtures/regression/bearded-desmond.json) | A test receipt for bearded Desmond. |
 | [test/fixtures/regression/hardcoded-story-title.json](../../test/fixtures/regression/hardcoded-story-title.json) | A test file with a hardcoded story title. |
@@ -393,6 +397,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/fixtures/regression/pale-skin-tyler.json](../../test/fixtures/regression/pale-skin-tyler.json) | A test receipt for pale skin Tyler. |
 | [test/fixtures/vision/png.mjs](../../test/fixtures/vision/png.mjs) | Builds real PNG files for the vision gate tests, pixel by pixel. |
 | [test/fixtures/vision/thresholds.test.json](../../test/fixtures/vision/thresholds.test.json) | The vision gate thresholds data file. |
+| [test/garment-topology.test.mjs](../../test/garment-topology.test.mjs) | Tests for the garment topology rules in schemas, prompts, and checks. |
 | [test/gate.test.mjs](../../test/gate.test.mjs) | tests for the gate script that guards narrative tokens and schemas. |
 | [test/guard-engine-boundary.test.mjs](../../test/guard-engine-boundary.test.mjs) | tests for the boundary check. Each case uses a tiny git repo. |
 | [test/image-check-contract.test.mjs](../../test/image-check-contract.test.mjs) | Tests for the image check rules. |
@@ -430,6 +435,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/story-variants.test.mjs](../../test/story-variants.test.mjs) | tests for scripts/story-variants.mjs, the way to try a change to the words before you make it. |
 | [test/story.test.mjs](../../test/story.test.mjs) | tests for story editions and scene files. |
 | [test/sync-continuity-ssot.test.mjs](../../test/sync-continuity-ssot.test.mjs) | tests for scripts/sync-continuity-ssot.mjs, the pinned-manifest sync between the bible and a product repo. |
+| [test/test_garment_topology.py](../../test/test_garment_topology.py) | Unit tests for the garment topology module. |
 | [test/tokenize-root.test.mjs](../../test/tokenize-root.test.mjs) | tests for how tokenize.mjs finds the registry: --registry, CHARACTER_REGISTRY, this folder, a folder above. |
 | [test/tokens.test.mjs](../../test/tokens.test.mjs) | tests for tokenizing names into registry tokens. |
 | [test/vision-integrity.test.mjs](../../test/vision-integrity.test.mjs) | The vision integrity tests. Each one fakes a receipt in a new way. |

@@ -820,7 +820,13 @@ export function outfitOf(wardrobe, characterOutfits) {
   if (!outfit || typeof outfit !== "object") return null;
   const own = typeof wardrobe === "string" ? {} : Object.fromEntries(Object.entries(wardrobe).filter(([k]) => k !== "outfit"));
   const layers = Object.fromEntries(Object.entries(outfit.layers || {}).filter(([, v]) => !isNone(v)).map(([k, v]) => [k, String(v).trim()]));
-  return { id, name: outfit.name ?? "", layers: { ...layers, ...own }, negative_tokens: listOf(outfit.negative_tokens) };
+  return {
+    id,
+    name: outfit.name ?? "",
+    layers: { ...layers, ...own },
+    negative_tokens: listOf(outfit.negative_tokens),
+    ...(outfit.garment_topology ? { garment_topology: outfit.garment_topology } : {}),
+  };
 }
 export const CHANGE_KEYS = ["wardrobe", "hair", "accessories", "marks", "carries", "hands"];
 const CAST_TOKEN = /^\{\{([a-z0-9][a-z0-9-]*)(?::[a-z]+)?\}\}$/;
