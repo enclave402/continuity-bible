@@ -103,6 +103,18 @@
                   "negative_tokens": {
                     "type": "array",
                     "items": { "type": "string" }
+                  },
+                  "garment_topology": {
+                    "type": "object",
+                    "description": "Joint coverage contract (shoulder, elbow, wrist, knee: exposed or covered) for prompt compilation and image checks.",
+                    "required": ["shoulder", "elbow", "wrist", "knee"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "shoulder": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the shoulder joint is exposed or covered by intact fabric." },
+                      "elbow": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the elbow joint is exposed or covered by intact fabric." },
+                      "wrist": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the wrist joint is exposed or covered by intact fabric." },
+                      "knee": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the knee joint is exposed or covered by intact fabric." }
+                    }
                   }
                 }
               }

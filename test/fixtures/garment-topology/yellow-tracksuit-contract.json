@@ -1,0 +1,12 @@
+{
+  "_about": {
+    "what": "Yellow tracksuit contract fixture for garment topology tests.",
+    "why": "Tests need a sample yellow tracksuit look with covered and exposed joints.",
+    "how": "Load this file in the garment topology test suite.",
+    "next": "Pair it with the good and bad yellow tracksuit observations."
+  },
+  "shoulder": "covered",
+  "elbow": "covered",
+  "wrist": "exposed",
+  "knee": "covered"
+}

@@ -1,0 +1,12 @@
+{
+  "_about": {
+    "what": "Good yellow tracksuit observation fixture for garment topology tests.",
+    "why": "Tests need a passing yellow tracksuit observation with intact covered joints.",
+    "how": "Load this file in the garment topology test suite.",
+    "next": "Check that all four joints pass the gate."
+  },
+  "shoulder": "intact fabric, no opening",
+  "elbow": "intact yellow sleeve across elbow, no cutout",
+  "wrist": "bare skin at wrist, ball joint visible",
+  "knee": "intact yellow pant leg across knee, no slit"
+}

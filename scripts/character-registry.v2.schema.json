@@ -855,6 +855,10 @@
                 },
                 "description": "The outfit's colours, for the colour callouts."
               },
+              "garment_topology": {
+                "$ref": "#/$defs/garment_topology",
+                "description": "Joint coverage contract (shoulder, elbow, wrist, knee: exposed or covered) for prompt compilation and image checks."
+              },
               "fabric_spec": {
                 "type": "string",
                 "description": "Fabric texture and drape notes for this outfit."
@@ -1198,6 +1202,18 @@
           }
         }
       ]
+    },
+    "garment_topology": {
+      "type": "object",
+      "description": "Joint coverage contract per outfit/look: each joint declared exposed or covered.",
+      "required": ["shoulder", "elbow", "wrist", "knee"],
+      "additionalProperties": false,
+      "properties": {
+        "shoulder": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the shoulder joint is exposed or covered by intact fabric." },
+        "elbow": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the elbow joint is exposed or covered by intact fabric." },
+        "wrist": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the wrist joint is exposed or covered by intact fabric." },
+        "knee": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the knee joint is exposed or covered by intact fabric." }
+      }
     }
   }
 }

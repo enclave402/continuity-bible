@@ -544,3 +544,108 @@ export function calibratedJudges(table, order) {
   const keys = Array.isArray(order) ? order : table.map((r) => r && r.judge);
   return keys.filter((k, i) => k && passed.has(k) && keys.indexOf(k) === i);
 }
+
+export const GARMENT_TOPOLOGY_JOINTS = ["shoulder", "elbow", "wrist", "knee"];
+export const GARMENT_TOPOLOGY_VALUES = ["exposed", "covered"];
+const GARMENT_OPENING_TERMS = [
+  "opening",
+  "cutout",
+  "cut-out",
+  "slit",
+  "exposed joint ball",
+  "ball joint visible",
+  "joint ball visible",
+  "hole in fabric",
+];
+const GARMENT_NEGATION_TERMS = ["no opening", "no cutout", "no slit", "intact", "no exposed"];
+
+/**
+ * Build atomic rubric questions for a garment_topology contract.
+ * Covered joints require intact fabric with allow_not_visible: false so missing/occluded checks fail closed.
+ *
+ * @param {object} options
+ * @param {string} options.characterId
+ * @param {string} options.outfitId
+ * @param {Record<string, "exposed"|"covered">} options.topology
+ * @param {string|null} [options.parent]
+ * @param {string} [options.layer]
+ * @returns {Array<object>}
+ */
+export function buildGarmentTopologyQuestions({
+  characterId,
+  outfitId,
+  topology,
+  parent = null,
+  layer = "garment_topology",
+} = {}) {
+  if (!characterId || typeof characterId !== "string") {
+    throw new Error("buildGarmentTopologyQuestions: missing characterId. Fix: pass the registry character id.");
+  }
+  if (!outfitId || typeof outfitId !== "string") {
+    throw new Error("buildGarmentTopologyQuestions: missing outfitId. Fix: pass the outfit id.");
+  }
+  if (!topology || typeof topology !== "object" || Array.isArray(topology)) {
+    throw new Error("buildGarmentTopologyQuestions: topology must be an object.");
+  }
+  for (const joint of GARMENT_TOPOLOGY_JOINTS) {
+    if (!GARMENT_TOPOLOGY_VALUES.includes(topology[joint])) {
+      throw new Error(`buildGarmentTopologyQuestions: ${joint} must be exposed|covered, got ${JSON.stringify(topology[joint])}.`);
+    }
+  }
+  return GARMENT_TOPOLOGY_JOINTS.map((joint) => {
+    const state = topology[joint];
+    return {
+      id: `${characterId}.${outfitId}.topology.${joint}`,
+      layer,
+      expect: "yes",
+      allow_not_visible: false,
+      parent,
+      text:
+        state === "covered"
+          ? `Is the ${joint} covered by intact fabric with no openings, cutouts, slits, or exposed joint balls?`
+          : `Is the ${joint} exposed with bare skin crossing the joint?`,
+    };
+  });
+}
+
+/**
+ * Fail-closed validator for free-text joint observations against a garment_topology contract.
+ *
+ * @param {object} options
+ * @param {Record<string, "exposed"|"covered">} options.topology
+ * @param {Record<string, string>} options.observation
+ * @returns {{ ok: boolean, fails: Array<string> }}
+ */
+export function evaluateGarmentTopologyObservations({ topology, observation } = {}) {
+  if (!topology || typeof topology !== "object" || Array.isArray(topology)) {
+    return { ok: false, fails: ["contract is not an object"] };
+  }
+  const fails = [];
+  for (const joint of GARMENT_TOPOLOGY_JOINTS) {
+    if (!(joint in topology)) fails.push(`missing joint: ${joint}`);
+    else if (!GARMENT_TOPOLOGY_VALUES.includes(topology[joint])) {
+      fails.push(`${joint} must be exposed|covered, got ${JSON.stringify(topology[joint])}`);
+    }
+  }
+  for (const key of Object.keys(topology)) {
+    if (!GARMENT_TOPOLOGY_JOINTS.includes(key)) fails.push(`unknown joint: ${key}`);
+  }
+  if (fails.length) return { ok: false, fails };
+  if (!observation || typeof observation !== "object" || Array.isArray(observation)) {
+    return { ok: false, fails: ["observation is not an object"] };
+  }
+  for (const joint of GARMENT_TOPOLOGY_JOINTS) {
+    const finding = observation[joint];
+    if (typeof finding !== "string" || !finding.trim()) {
+      fails.push(`${joint}: missing observation (fail closed)`);
+      continue;
+    }
+    const low = finding.toLowerCase();
+    if (topology[joint] === "covered" && GARMENT_OPENING_TERMS.some((t) => low.includes(t))) {
+      if (!GARMENT_NEGATION_TERMS.some((n) => low.includes(n))) {
+        fails.push(`${joint}: covered joint opening reported: ${finding}`);
+      }
+    }
+  }
+  return { ok: fails.length === 0, fails };
+}

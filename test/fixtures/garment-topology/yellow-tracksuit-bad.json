@@ -1,0 +1,12 @@
+{
+  "_about": {
+    "what": "Bad yellow tracksuit test input.",
+    "why": "Tests need a bad yellow tracksuit check with cuts at the elbow and knee.",
+    "how": "Load this file in the test suite.",
+    "next": "Check that the gate blocks the cuts."
+  },
+  "shoulder": "intact fabric, no opening",
+  "elbow": "cutout in sleeve with exposed joint ball at elbow",
+  "wrist": "bare skin at wrist",
+  "knee": "slit opening in pant leg at knee"
+}
