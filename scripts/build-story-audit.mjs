@@ -2,16 +2,22 @@
 /**
  * build-story-audit.mjs: builds the interactive story review console.
  *
- * What this is: the tool that builds the story audit review console HTML page.
- * Why it exists: reviewers need a fast way to check story art and export fix receipts for agents.
- * How to use it: node scripts/build-story-audit.mjs [--story <dir>] [--output <file>] [--check]
- * Next step: open the built HTML file in any browser to review the story.
+ * What this is: the tool that builds one HTML page to review story art and text.
+ * Why it exists: reviewers need a fast way to check each shot against its past shots and export fix lists.
+ * How to use it: node scripts/build-story-audit.mjs [--story <dir>] [--edition <id>] [--output <file>] [--check]
+ * Next step: open the built HTML file in any browser, or pass ?view=sequence&shot=<slug>&predecessors=4 in the URL.
  *
- * Terms, each with its concept page in the continuity bible:
- *   story audit: docs/4-explanation/concepts/STORY-AUDIT.md
- *   self-explaining part: docs/4-explanation/concepts/SELF-EXPLAINING-PART.md
- *   two masters: docs/4-explanation/concepts/TWO-MASTERS.md
- *   one home for each fact: docs/4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md
+ * Also called:
+ *   story audit: acceptance testing, visual gate, spread audit
+ *   focused sequence: sequential continuity strip, turnaround sequence check
+ *   url deep-link: permalink state restoration
+ *   one home for each fact: single source of truth (SSOT)
+ *   maker vs judge: separation of duties
+ *   docs:
+ *     docs/4-explanation/concepts/STORY-AUDIT.md
+ *     docs/4-explanation/concepts/SELF-EXPLAINING-PART.md
+ *     docs/4-explanation/concepts/TWO-MASTERS.md
+ *     docs/4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -20,6 +26,7 @@ import { artState, loadStory, projectAtSpread } from "./story.mjs";
 import { checkRegistry, loadRegistry, pathExistsFailClosed, registryPath } from "./lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+export const NOT_RECORDED = "Not recorded";
 
 export const DEFECT_CATEGORIES = [
   {
@@ -84,10 +91,146 @@ function extractCharacterIds(charTokens = []) {
   return [...new Set(ids)];
 }
 
+/** Format a string or object value into readable text without inventing missing facts. */
+function formatRecordedValue(val) {
+  if (val === undefined || val === null) return "";
+  if (typeof val === "string") return val.trim();
+  if (Array.isArray(val)) {
+    return val.map(formatRecordedValue).filter(Boolean).join("; ");
+  }
+  if (typeof val === "object") {
+    return Object.entries(val)
+      .map(([k, v]) => {
+        const inner = formatRecordedValue(v);
+        return inner ? `${k}: ${inner}` : "";
+      })
+      .filter(Boolean)
+      .join(" | ");
+  }
+  return String(val).trim();
+}
+
+/**
+ * Derive SSOT continuity metadata for a single spread without ever inferring or fabricating absent fields.
+ */
+export function extractSpreadContinuityMeta(spread = {}, rawScene = {}, proj = null, artPaths = []) {
+  const timeVal = formatRecordedValue(rawScene.time ?? spread.time);
+  const lightingVal = formatRecordedValue(
+    rawScene.lighting ?? spread.lighting ?? proj?.scene_context?.scene?.lighting
+  );
+
+  // Wardrobe from scene SSOT or resolved scene_context visual_state / spine
+  const wardrobeParts = [];
+  const sceneWardrobe = formatRecordedValue(rawScene.wardrobe ?? rawScene.outfit ?? spread.wardrobe);
+  if (sceneWardrobe) wardrobeParts.push(sceneWardrobe);
+
+  const footwearParts = [];
+  const sceneFootwear = formatRecordedValue(
+    rawScene.footwear ??
+      rawScene.shoes ??
+      spread.footwear ??
+      rawScene.wardrobe?.footwear ??
+      rawScene.wardrobe?.shoes
+  );
+  if (sceneFootwear) footwearParts.push(sceneFootwear);
+
+  const ctxChars = proj?.scene_context?.characters || [];
+  for (const ch of ctxChars) {
+    const vs = ch.visual_state || {};
+    const wl = ch.spine?.wardrobe_layers || {};
+    const wText = formatRecordedValue(vs.wardrobe ?? vs.outfit ?? wl.outfit ?? wl.top);
+    if (wText && !sceneWardrobe) {
+      wardrobeParts.push(`${ch.character_id}: ${wText}`);
+    }
+    const fText = formatRecordedValue(vs.footwear ?? vs.shoes ?? wl.footwear ?? wl.shoes);
+    if (fText && !sceneFootwear) {
+      footwearParts.push(`${ch.character_id}: ${fText}`);
+    }
+  }
+
+  const propsList = Array.isArray(spread.props) ? spread.props.filter((p) => typeof p === "string" && p.trim()) : [];
+
+  return {
+    time: timeVal || NOT_RECORDED,
+    wardrobe: wardrobeParts.join(" · ") || NOT_RECORDED,
+    footwear: footwearParts.join(" · ") || NOT_RECORDED,
+    lighting: lightingVal || NOT_RECORDED,
+    props: propsList,
+    source_art_path: artPaths.length > 0 ? artPaths.join(" · ") : NOT_RECORDED
+  };
+}
+
+/**
+ * Compute the Focused Sequence window (selected shot + up to `predecessors` immediately preceding shots)
+ * strictly in canonical edition order. Handles positions 1-4 with fewer than 4 predecessors cleanly.
+ */
+export function buildSequenceWindow(spreads = [], selectedIndex = 0, predecessors = 4) {
+  if (!Array.isArray(spreads) || spreads.length === 0) {
+    return { selectedIndex: 0, predecessors: 0, window: [] };
+  }
+  const safeIdx = Math.max(0, Math.min(spreads.length - 1, Number(selectedIndex) || 0));
+  const safePred = Math.max(0, Math.min(4, Number.isFinite(Number(predecessors)) ? Math.trunc(Number(predecessors)) : 4));
+  const start = Math.max(0, safeIdx - safePred);
+  return {
+    selectedIndex: safeIdx,
+    predecessors: safePred,
+    window: spreads.slice(start, safeIdx + 1)
+  };
+}
+
+/**
+ * Parse URL query parameters for edition, shot, view, and predecessors restoration.
+ */
+export function parseDeepLinkParams(search = "", auditData = {}) {
+  const cleanSearch = String(search || "").replace(/^\?/, "");
+  const params = new URLSearchParams(cleanSearch);
+  const spreads = Array.isArray(auditData.spreads) ? auditData.spreads : [];
+  const editions = Array.isArray(auditData.editions) ? auditData.editions : [];
+
+  const reqEdition = params.get("edition");
+  const edition = reqEdition && editions.includes(reqEdition) ? reqEdition : auditData.edition_id || editions[0] || "";
+
+  const rawView = (params.get("view") || "").toLowerCase();
+  let view = "split";
+  if (rawView === "gallery") view = "gallery";
+  else if (rawView === "sequence" || rawView === "focused" || rawView === "focused_sequence") view = "sequence";
+
+  const rawPred = params.get("predecessors");
+  let predecessors = 4;
+  if (rawPred !== null && rawPred !== "") {
+    const parsedPred = parseInt(rawPred, 10);
+    if (!Number.isNaN(parsedPred)) {
+      predecessors = Math.max(0, Math.min(4, parsedPred));
+    }
+  }
+
+  let spreadIndex = 0;
+  const rawShot = params.get("shot");
+  if (rawShot && spreads.length > 0) {
+    const bySlug = spreads.findIndex((s) => s.scene_slug === rawShot);
+    if (bySlug >= 0) {
+      spreadIndex = bySlug;
+    } else {
+      const asNum = parseInt(rawShot, 10);
+      if (!Number.isNaN(asNum)) {
+        const byNum = spreads.findIndex((s) => s.spread_num === asNum);
+        if (byNum >= 0) spreadIndex = byNum;
+        else spreadIndex = Math.max(0, Math.min(spreads.length - 1, asNum - 1));
+      }
+    }
+  }
+
+  return { edition, view, predecessors, spreadIndex };
+}
+
 /**
  * Compile story audit dataset from story folder and character registry.
  */
-export function compileAuditData(storyDir, { registryFile, editionId } = {}, outputHtmlPath = "") {
+export function compileAuditData(
+  storyDir,
+  { registryFile, editionId, chronology, ledger, continuityCards } = {},
+  outputHtmlPath = ""
+) {
   const story = loadStory(storyDir, { registry: registryFile });
   const registry = loadRegistry(registryFile || registryPath(storyDir));
 
@@ -119,7 +262,13 @@ export function compileAuditData(storyDir, { registryFile, editionId } = {}, out
   const spreadsData = spreadsList.map((spread) => {
     const rawScene = story.scenes[spread.slug] || {};
     const charIds = extractCharacterIds(rawScene.characters || []);
-    const proj = projectAtSpread(story, registry, spread.slug, { editionId: targetEdition, mode: "reader" });
+    const proj = projectAtSpread(story, registry, spread.slug, {
+      editionId: targetEdition,
+      mode: "reader",
+      chronology,
+      ledger,
+      continuityCards
+    });
 
     // Resolve relative path to art images from output HTML location and derive file_status via artState SSOT
     let hasMissing = (spread.art || []).length === 0;
@@ -135,6 +284,7 @@ export function compileAuditData(storyDir, { registryFile, editionId } = {}, out
       return relToHtml.startsWith(".") ? relToHtml : `./${relToHtml}`;
     });
     const fileStatus = hasMissing ? "missing" : hasBroken ? "broken" : "ready";
+    const meta = extractSpreadContinuityMeta(spread, rawScene, proj, artPaths);
 
     return {
       spread_num: spread.number,
@@ -144,7 +294,12 @@ export function compileAuditData(storyDir, { registryFile, editionId } = {}, out
       act: spread.part || "Act 1",
       characters: spread.characters || [],
       character_ids: charIds,
-      props: spread.props || [],
+      props: meta.props,
+      time: meta.time,
+      wardrobe: meta.wardrobe,
+      footwear: meta.footwear,
+      lighting: meta.lighting,
+      source_art_path: meta.source_art_path,
       paragraphs: spread.paragraphs || [],
       dialogue: spread.dialogue || [],
       margin_note: spread.margin_note || "",
@@ -160,8 +315,8 @@ export function compileAuditData(storyDir, { registryFile, editionId } = {}, out
         as_of_spread: proj.as_of_spread,
         visible_character_ids: Object.keys(proj.characters),
         known_of: proj.known_of,
-        hidden: proj.hidden,
-      },
+        hidden: proj.hidden
+      }
     };
   });
 
@@ -181,7 +336,10 @@ export function compileAuditData(storyDir, { registryFile, editionId } = {}, out
  * Render the standalone, zero-dependency HTML Story Audit Console.
  */
 export function renderAuditHtml(auditData) {
-  const jsonBlob = JSON.stringify(auditData, null, 2);
+  const jsonBlob = JSON.stringify(auditData, null, 2).replace(/<\//g, "<\\/");
+  const editionsOptions = (auditData.editions || [auditData.edition_id])
+    .map((ed) => `<option value="${ed}"${ed === auditData.edition_id ? " selected" : ""}>${ed}</option>`)
+    .join("");
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -191,22 +349,25 @@ export function renderAuditHtml(auditData) {
   <title>Story Audit Console · ${auditData.story_title}</title>
   <style>
     :root {
-      --bg: #0d1117;
-      --surface: #161b22;
-      --surface-hover: #1f242c;
-      --border: #30363d;
-      --text: #c9d1d9;
-      --text-bright: #f0f6fc;
-      --text-muted: #8b949e;
-      --accent: #58a6ff;
-      --accent-hover: #79c0ff;
-      --danger: #f85149;
-      --danger-bg: rgba(248, 81, 73, 0.12);
-      --success: #3fb950;
-      --success-bg: rgba(63, 185, 80, 0.12);
-      --warning: #d29922;
-      --warning-bg: rgba(210, 153, 34, 0.15);
-      --radius: 8px;
+      --bg: #0b0f14;
+      --surface: #131922;
+      --surface-elevated: #1a2230;
+      --surface-hover: #212b3b;
+      --border: #2a3444;
+      --text: #cbd5e1;
+      --text-bright: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --gold: #fbbf24;
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.14);
+      --success: #4ade80;
+      --success-bg: rgba(74, 222, 128, 0.14);
+      --warning: #fbbf24;
+      --warning-bg: rgba(251, 191, 36, 0.14);
+      --radius: 10px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -215,6 +376,7 @@ export function renderAuditHtml(auditData) {
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
+      min-height: 100vh;
       height: 100vh;
       display: flex;
       flex-direction: column;
@@ -225,79 +387,92 @@ export function renderAuditHtml(auditData) {
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 10px 20px;
+      padding: 10px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
       flex-shrink: 0;
     }
-    .header-left {
+    .header-left, .header-center, .header-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 3px 8px;
+      padding: 3px 9px;
       font-size: 11px;
-      font-weight: 600;
-      border-radius: 12px;
+      font-weight: 700;
+      border-radius: 999px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
-    .badge-primary { background: var(--accent); color: #0d1117; }
-    .badge-clean { background: var(--success-bg); color: var(--success); border: 1px solid var(--success); }
-    .badge-flagged { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
+    .badge-primary { background: var(--accent); color: #0b0f14; }
+    .badge-clean { background: var(--success-bg); color: var(--success); border: 1px solid rgba(74, 222, 128, 0.45); }
+    .badge-flagged { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.45); }
+    .badge-muted { background: rgba(148, 163, 184, 0.12); color: var(--text-muted); border: 1px solid var(--border); font-style: italic; text-transform: none; font-weight: 500; }
 
     .story-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       color: var(--text-bright);
     }
-    .header-center {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .view-btn, .filter-btn, .action-btn {
-      background: var(--surface);
+
+    .view-btn, .filter-btn, .action-btn, .control-select {
+      background: var(--surface-elevated);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 13px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
       transition: all 0.15s ease;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
-    .view-btn:hover, .filter-btn:hover, .action-btn:hover {
+    .view-btn:hover, .filter-btn:hover, .action-btn:hover, .control-select:hover {
       background: var(--surface-hover);
       color: var(--text-bright);
       border-color: var(--text-muted);
     }
     .view-btn.active, .filter-btn.active {
       background: var(--accent);
-      color: #0d1117;
-      font-weight: 600;
+      color: #0b0f14;
+      font-weight: 700;
       border-color: var(--accent);
     }
     .action-btn.primary {
-      background: #238636;
+      background: #16a34a;
       color: #fff;
-      border-color: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.12);
       font-weight: 600;
     }
-    .action-btn.primary:hover {
-      background: #2ea043;
-    }
-    .header-right {
+    .action-btn.primary:hover { background: #15803d; }
+
+    .anchor-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 18px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .problem-drawer {
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      font-size: 12px;
+      flex-shrink: 0;
     }
 
     /* Main Container */
@@ -315,8 +490,8 @@ export function renderAuditHtml(auditData) {
       height: 100%;
     }
     .canvas-pane {
-      flex: 1.2;
-      background: #000;
+      flex: 1.15;
+      background: #06080b;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -336,118 +511,134 @@ export function renderAuditHtml(auditData) {
     }
     .panel-art {
       max-width: 100%;
-      max-height: calc(100vh - 140px);
+      max-height: calc(100vh - 170px);
       object-fit: contain;
-      border-radius: 4px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
-      background: #111;
-      border: 1px solid #222;
+      border-radius: 6px;
+      box-shadow: var(--shadow);
+      background: #11161f;
+      border: 1px solid var(--border);
     }
-    .triptych .panel-art {
-      max-height: calc(100vh - 160px);
-      max-width: 31%;
+    .triptych .panel-art { max-width: 31%; }
+    .art-missing-box {
+      width: 320px;
+      min-height: 220px;
+      border: 2px dashed var(--danger);
+      border-radius: var(--radius);
+      background: var(--danger-bg);
+      color: var(--danger);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 8px;
+      font-size: 13px;
     }
     .canvas-toolbar {
       position: absolute;
-      bottom: 16px;
-      left: 16px;
-      background: rgba(22, 27, 34, 0.85);
+      bottom: 14px;
+      left: 14px;
+      background: rgba(19, 25, 34, 0.9);
       backdrop-filter: blur(8px);
       padding: 4px 10px;
       border-radius: 6px;
       border: 1px solid var(--border);
       font-size: 11px;
       color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      font-family: ui-monospace, monospace;
+      max-width: calc(100% - 28px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    /* Inspector / Prose Pane */
     .inspector-pane {
       flex: 1;
       background: var(--surface);
       border-left: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
       overflow-y: auto;
     }
     .inspector-content {
-      padding: 24px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
-    /* Navigation Bar */
     .nav-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 16px;
+      padding-bottom: 14px;
+      gap: 10px;
     }
-    .spread-indicator {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-bright);
-    }
-    .nav-controls {
-      display: flex;
-      gap: 6px;
-    }
+    .spread-indicator { font-size: 14px; font-weight: 700; color: var(--text-bright); }
+    .nav-controls { display: flex; gap: 6px; }
 
-    /* Scene Header */
-    .scene-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .scene-act {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .scene-title {
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--text-bright);
-    }
+    .scene-meta { display: flex; flex-direction: column; gap: 6px; }
+    .scene-act { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.6px; }
+    .scene-title { font-size: 21px; font-weight: 700; color: var(--text-bright); }
     .slug-badge {
-      font-family: monospace;
+      font-family: ui-monospace, monospace;
       font-size: 11px;
       background: rgba(255,255,255,0.06);
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 4px;
       color: var(--text-muted);
       align-self: flex-start;
     }
 
-    /* Character Chips */
-    .chips-section {
+    /* Continuity Metadata Grid */
+    .meta-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
-    .section-label {
-      font-size: 12px;
-      font-weight: 600;
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+    .meta-field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .meta-field.full { grid-column: 1 / -1; }
+    .meta-key {
+      font-size: 11px;
+      font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
-    .chips-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+    .meta-val {
+      font-size: 13px;
+      color: var(--text-bright);
+      word-break: break-word;
     }
+    .meta-val.not-recorded {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Character Chips */
+    .chips-section { display: flex; flex-direction: column; gap: 8px; }
+    .section-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .chips-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
       background: var(--bg);
       border: 1px solid var(--border);
+      color: var(--text);
       padding: 4px 10px;
-      border-radius: 16px;
+      border-radius: 999px;
       font-size: 12px;
       cursor: pointer;
       display: inline-flex;
@@ -455,156 +646,112 @@ export function renderAuditHtml(auditData) {
       gap: 6px;
       transition: all 0.15s ease;
     }
-    .chip:hover {
-      border-color: var(--text);
-    }
-    .chip.affected {
-      background: var(--danger-bg);
-      border-color: var(--danger);
-      color: var(--danger);
-      font-weight: 600;
-    }
+    .chip:hover { border-color: var(--text); }
+    .chip.affected { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); font-weight: 600; }
 
     /* Prose Box */
     .prose-card {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
-    .prose-text {
-      font-size: 14px;
-      color: var(--text);
-      line-height: 1.6;
-    }
-    .prose-dialogue {
-      font-size: 13px;
-      color: var(--text-bright);
-      padding-left: 10px;
-      border-left: 2px solid var(--accent);
-      margin-top: 4px;
-    }
-    .prose-margin {
-      font-size: 12px;
-      font-style: italic;
-      color: var(--warning);
-      background: var(--warning-bg);
-      padding: 8px 12px;
-      border-radius: 4px;
-    }
-    .picture-prompt {
-      font-size: 12px;
-      color: var(--text-muted);
-      background: rgba(255,255,255,0.03);
-      padding: 8px 12px;
-      border-radius: 4px;
-      border-left: 2px solid var(--border);
-    }
+    .prose-text { font-size: 14px; color: var(--text); line-height: 1.6; }
+    .prose-dialogue { font-size: 13px; color: var(--text-bright); padding-left: 10px; border-left: 2px solid var(--accent); margin-top: 4px; }
+    .prose-margin { font-size: 12px; font-style: italic; color: var(--warning); background: var(--warning-bg); padding: 8px 12px; border-radius: 6px; }
+    .picture-prompt { font-size: 12px; color: var(--text-muted); background: rgba(255,255,255,0.03); padding: 8px 12px; border-radius: 6px; border-left: 2px solid var(--border); }
 
     /* Defect Checklist */
     .defect-card {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
-    .defect-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .defect-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .defect-item {
       display: flex;
       align-items: flex-start;
       gap: 8px;
       background: var(--surface);
       padding: 8px 10px;
-      border-radius: 6px;
+      border-radius: 7px;
       border: 1px solid var(--border);
       cursor: pointer;
       user-select: none;
       transition: all 0.15s ease;
     }
-    .defect-item:hover {
-      background: var(--surface-hover);
-      border-color: var(--text-muted);
-    }
-    .defect-item.checked {
-      background: var(--danger-bg);
-      border-color: var(--danger);
-    }
-    .defect-item input {
-      margin-top: 3px;
-      accent-color: var(--danger);
-    }
-    .defect-info {
-      display: flex;
-      flex-direction: column;
-    }
-    .defect-name {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-bright);
-    }
-    .defect-desc {
-      font-size: 11px;
-      color: var(--text-muted);
-      line-height: 1.3;
-    }
-    .defect-key {
-      font-size: 10px;
-      color: var(--text-muted);
-      font-family: monospace;
-      margin-left: auto;
-      padding: 1px 4px;
-      background: rgba(255,255,255,0.05);
-      border-radius: 3px;
-    }
+    .defect-item:hover { background: var(--surface-hover); border-color: var(--text-muted); }
+    .defect-item.checked { background: var(--danger-bg); border-color: var(--danger); }
+    .defect-item input { margin-top: 3px; accent-color: var(--danger); }
+    .defect-info { display: flex; flex-direction: column; }
+    .defect-name { font-size: 12px; font-weight: 600; color: var(--text-bright); }
+    .defect-desc { font-size: 11px; color: var(--text-muted); line-height: 1.3; }
+    .defect-key { font-size: 10px; color: var(--text-muted); font-family: ui-monospace, monospace; margin-left: auto; padding: 1px 5px; background: rgba(255,255,255,0.05); border-radius: 4px; }
 
-    /* Notes Area */
-    .notes-card {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .notes-card { display: flex; flex-direction: column; gap: 6px; }
     .notes-textarea {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text-bright);
       padding: 10px;
-      border-radius: 6px;
+      border-radius: 7px;
       font-family: inherit;
       font-size: 13px;
       resize: vertical;
       min-height: 70px;
     }
-    .notes-textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
+    .notes-textarea:focus { outline: none; border-color: var(--accent); }
 
     /* Gallery Grid View */
-    .gallery-view {
+    .gallery-view { display: none; width: 100%; height: 100%; overflow-y: auto; padding: 22px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; max-width: 1440px; margin: 0 auto; }
+    .gallery-grid.big-mode { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); }
+    .gallery-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; display: flex; flex-direction: column; transition: all 0.18s ease; }
+    .gallery-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--accent); }
+    .gallery-card.flagged { border-color: var(--danger); }
+    .gallery-thumb-wrap { width: 100%; height: 190px; background: #06080b; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .gallery-grid.big-mode .gallery-thumb-wrap { height: 300px; }
+    .gallery-thumb { max-width: 100%; max-height: 100%; object-fit: cover; }
+    .gallery-card-content { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .gallery-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .gallery-card-title { font-size: 13px; font-weight: 600; color: var(--text-bright); }
+    .gallery-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .gallery-text-row { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 10px 14px; display: grid; grid-template-columns: 90px 1fr 90px 110px 1fr; gap: 12px; align-items: center; cursor: pointer; }
+
+    /* Focused Sequence View */
+    .sequence-view {
       display: none;
       width: 100%;
       height: 100%;
       overflow-y: auto;
-      padding: 24px;
+      padding: 18px 22px 28px;
+      flex-direction: column;
+      gap: 16px;
     }
-    .gallery-grid {
+    .sequence-controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sequence-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 20px;
-      max-width: 1400px;
-      margin: 0 auto;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
     }
-    .gallery-card {
+    .seq-tile {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -612,126 +759,114 @@ export function renderAuditHtml(auditData) {
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      transition: all 0.2s ease;
+      transition: all 0.16s ease;
+      text-align: left;
+      color: inherit;
     }
-    .gallery-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
-      border-color: var(--accent);
+    .seq-tile:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .seq-tile.selected {
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2), var(--shadow);
     }
-    .gallery-card.flagged {
-      border-color: var(--danger);
-    }
-    .gallery-thumb-wrap {
-      width: 100%;
-      height: 200px;
-      background: #000;
-      position: relative;
+    .seq-tile.flagged { border-color: var(--danger); }
+    .seq-thumb-box {
+      height: 126px;
+      background: #06080b;
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
       overflow: hidden;
     }
-    .gallery-thumb {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: cover;
+    .seq-thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+    .seq-num-pill {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(11, 15, 20, 0.88);
+      border: 1px solid var(--border);
+      color: var(--text-bright);
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
     }
-    .gallery-card-content {
-      padding: 12px 16px;
+    .seq-role-pill {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .seq-role-pill.current { background: var(--gold); color: #0b0f14; }
+    .seq-role-pill.prev { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(96, 165, 250, 0.35); }
+    .seq-tile-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .seq-tile-title { font-size: 13px; font-weight: 600; color: var(--text-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .seq-tile-sub { font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; gap: 6px; }
+
+    .sequence-stage {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .sequence-art-panel {
+      background: #06080b;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-    }
-    .gallery-card-top {
-      display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      gap: 12px;
+      min-height: 360px;
     }
-    .gallery-card-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-bright);
-    }
-    .gallery-grid.big-mode {
-      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
-    }
-    .gallery-grid.big-mode .gallery-thumb-wrap {
-      height: 320px;
-    }
-    .gallery-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-    .gallery-text-row {
+    .sequence-art-panel .panel-art { max-height: 58vh; }
+    .sequence-inspector {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px 14px;
-      display: grid;
-      grid-template-columns: 90px 1fr 90px 110px 1fr;
-      gap: 12px;
-      align-items: center;
-      cursor: pointer;
-    }
-    .anchor-bar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 6px 16px;
+      border-radius: var(--radius);
+      padding: 18px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--text-muted);
+      flex-direction: column;
+      gap: 14px;
     }
-    .problem-drawer {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      font-size: 12px;
-    }
-    .reader-tag {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text-bright);
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .reader-legend {
-      display: flex;
-      gap: 12px;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 6px;
-    }
+
+    .reader-tag { background: var(--bg); border: 1px solid var(--border); color: var(--text-bright); border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+    .reader-legend { display: flex; gap: 12px; font-size: 11px; color: var(--text-muted); margin-top: 4px; flex-wrap: wrap; }
 
     /* Toast Notification */
     #toast {
       position: fixed;
       bottom: 24px;
       right: 24px;
-      background: #1f6feb;
-      color: white;
+      background: var(--accent);
+      color: #0b0f14;
       padding: 10px 16px;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 13px;
-      font-weight: 500;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      font-weight: 700;
+      box-shadow: var(--shadow);
       opacity: 0;
       pointer-events: none;
       transform: translateY(10px);
       transition: all 0.2s ease;
       z-index: 100;
     }
-    #toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      body { height: auto; overflow: auto; }
+      #app-container { overflow: visible; }
+      .split-view { flex-direction: column; height: auto; }
+      .inspector-pane { border-left: none; border-top: 1px solid var(--border); }
+      .sequence-stage { grid-template-columns: 1fr; }
+      .defect-grid, .meta-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -741,15 +876,19 @@ export function renderAuditHtml(auditData) {
   <div class="header-left">
     <span class="badge badge-primary">Story Audit Console</span>
     <span class="story-title" id="header-story-title">${auditData.story_title}</span>
+    <select class="control-select" id="edition-select" title="Canonical edition order" onchange="changeEdition(this.value)">
+      ${editionsOptions}
+    </select>
     <span class="badge" id="stats-badge">Loading...</span>
   </div>
 
   <div class="header-center">
     <button class="view-btn active" id="btn-split" onclick="setViewMode('split')">Split View</button>
     <button class="view-btn" id="btn-gallery" onclick="setViewMode('gallery')">Gallery Grid</button>
+    <button class="view-btn" id="btn-sequence" onclick="setViewMode('sequence')">Focused Sequence</button>
     <button class="view-btn" id="btn-reader-view" onclick="toggleReaderView()">Reader's View</button>
     <button class="view-btn" id="btn-problems" onclick="toggleProblemDrawer()">Problems</button>
-    <div style="width: 1px; height: 16px; background: var(--border); margin: 0 4px;"></div>
+    <div style="width: 1px; height: 16px; background: var(--border); margin: 0 2px;"></div>
     <button class="filter-btn active" id="filter-all" onclick="setFilter('all')">All</button>
     <button class="filter-btn" id="filter-flagged" onclick="setFilter('flagged')">Needs a look</button>
     <button class="filter-btn" id="filter-clean" onclick="setFilter('clean')">Ready</button>
@@ -763,8 +902,8 @@ export function renderAuditHtml(auditData) {
 </header>
 
 <div class="anchor-bar" id="anchor-bar">
-  <span id="entity-breadcrumb">${auditData.story_title} / Act 1 / Spread 1</span>
-  <span id="entity-summary">Review one spread at a time and note anything that needs a fix.</span>
+  <span id="entity-breadcrumb">${auditData.story_title} / Edition: ${auditData.edition_id} / Spread 1</span>
+  <span id="entity-summary">Review one spread at a time or open Focused Sequence to compare up to 4 prior shots.</span>
 </div>
 
 <div class="problem-drawer" id="problem-drawer" style="display: none;"></div>
@@ -773,9 +912,7 @@ export function renderAuditHtml(auditData) {
   <!-- Split View -->
   <div class="split-view" id="split-view">
     <div class="canvas-pane" id="canvas-pane">
-      <div class="image-wrapper" id="image-wrapper">
-        <!-- Rendered panel art -->
-      </div>
+      <div class="image-wrapper" id="image-wrapper"></div>
       <div class="canvas-toolbar" id="canvas-toolbar">
         <span id="canvas-path-badge">...</span>
       </div>
@@ -783,7 +920,6 @@ export function renderAuditHtml(auditData) {
 
     <div class="inspector-pane">
       <div class="inspector-content">
-        <!-- Nav -->
         <div class="nav-bar">
           <div class="spread-indicator" id="spread-indicator">Spread 1 of 5</div>
           <div class="nav-controls">
@@ -792,43 +928,39 @@ export function renderAuditHtml(auditData) {
           </div>
         </div>
 
-        <!-- Meta -->
         <div class="scene-meta">
           <span class="scene-act" id="scene-act">Act 1</span>
           <h2 class="scene-title" id="scene-title">Scene Title</h2>
           <span class="slug-badge" id="scene-slug">slug</span>
         </div>
 
-        <!-- Characters -->
+        <div class="meta-card">
+          <span class="section-label">SSOT Continuity Metadata</span>
+          <div class="meta-grid" id="split-meta-grid"></div>
+        </div>
+
         <div class="chips-section">
           <span class="section-label">Characters (Click to flag drift)</span>
-          <div class="chips-row" id="chips-row">
-            <!-- Chips -->
-          </div>
+          <div class="chips-row" id="chips-row"></div>
           <div class="reader-legend" id="reader-legend">
             <span>Legend:</span>
             <span>Whole = introduced</span>
             <span>Known-of = teaser stub</span>
             <span>Hidden = future count only</span>
           </div>
-          <div id="reader-tag-detail" style="font-size: 12px; color: var(--text-muted); margin-top: 6px;"></div>
+          <div id="reader-tag-detail" style="font-size: 12px; color: var(--text-muted); margin-top: 4px;"></div>
         </div>
 
-        <!-- Defect Checklist -->
         <div class="defect-card">
           <span class="section-label">Universal Defect Checklist (1-8 keys)</span>
-          <div class="defect-grid" id="defect-grid">
-            <!-- Checkboxes generated here -->
-          </div>
+          <div class="defect-grid" id="defect-grid"></div>
         </div>
 
-        <!-- Notes -->
         <div class="notes-card">
           <span class="section-label">Auditor Notes & Remediation Instructions</span>
           <textarea class="notes-textarea" id="notes-input" placeholder="Explain what needs to be fixed on this spread..." oninput="updateNotes(this.value)"></textarea>
         </div>
 
-        <!-- Prose -->
         <div class="prose-card">
           <span class="section-label">Scene Content & Direction</span>
           <div class="picture-prompt" id="prose-picture"></div>
@@ -853,8 +985,61 @@ export function renderAuditHtml(auditData) {
         <button class="action-btn" id="btn-bulk-undo" onclick="undoBulkAction()">Undo Bulk</button>
       </div>
     </div>
-    <div class="gallery-grid" id="gallery-grid">
-      <!-- Cards rendered here -->
+    <div class="gallery-grid" id="gallery-grid"></div>
+  </div>
+
+  <!-- Focused Sequence View -->
+  <div class="sequence-view" id="sequence-view">
+    <div class="sequence-controls">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span class="spread-indicator" id="seq-indicator">Shot #1 of 5</span>
+        <span class="slug-badge" id="seq-window-badge">Showing 0 predecessors</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <label for="predecessors-select" style="font-size: 12px; color: var(--text-muted);">Prior shots:</label>
+        <select class="control-select" id="predecessors-select" onchange="setPredecessorCount(this.value)">
+          <option value="0">0 prior</option>
+          <option value="1">1 prior</option>
+          <option value="2">2 prior</option>
+          <option value="3">3 prior</option>
+          <option value="4" selected>4 prior</option>
+        </select>
+        <button class="action-btn" onclick="prevSpread()">← Prev</button>
+        <button class="action-btn" onclick="nextSpread()">Next →</button>
+        <button class="action-btn" onclick="copyDeepLink()">Copy Sequence Link</button>
+      </div>
+    </div>
+
+    <div class="sequence-strip" id="sequence-strip"></div>
+
+    <div class="sequence-stage">
+      <div class="sequence-art-panel">
+        <div class="image-wrapper" id="seq-image-wrapper"></div>
+        <div class="slug-badge" id="seq-art-path">Not recorded</div>
+      </div>
+
+      <div class="sequence-inspector">
+        <div class="scene-meta">
+          <span class="scene-act" id="seq-act">Act 1</span>
+          <h2 class="scene-title" id="seq-title">Scene Title</h2>
+          <span class="slug-badge" id="seq-slug">slug</span>
+        </div>
+
+        <div class="meta-card">
+          <span class="section-label">SSOT Continuity Metadata</span>
+          <div class="meta-grid" id="seq-meta-grid"></div>
+        </div>
+
+        <div class="defect-card">
+          <span class="section-label">Quick Defect Check (1-8 keys)</span>
+          <div class="defect-grid" id="seq-defect-grid"></div>
+        </div>
+
+        <div class="notes-card">
+          <span class="section-label">Auditor Notes</span>
+          <textarea class="notes-textarea" id="seq-notes-input" placeholder="Record wardrobe, footwear, or continuity findings..." oninput="updateNotes(this.value)"></textarea>
+        </div>
+      </div>
     </div>
   </div>
 </main>
@@ -867,22 +1052,105 @@ ${jsonBlob}
 
 <script>
   const storyData = JSON.parse(document.getElementById("audit-data").textContent);
-  const STORAGE_KEY = "story_audit_" + storyData.story_id + "_" + storyData.edition_id;
+  const NOT_RECORDED = "Not recorded";
+  let currentEditionId = storyData.edition_id;
+  const STORAGE_KEY = "story_audit_" + storyData.story_id + "_" + currentEditionId;
 
   let currentSpreadIdx = 0;
   let viewMode = "split";
   let activeFilter = "all";
+  let predecessorCount = 4;
   let isReaderView = false;
   let isTextMode = false;
   let isBigMode = false;
   let isProblemDrawerOpen = false;
   let bulkUndoStack = [];
 
-  // State store initialized from local storage or defaults
   let auditState = {
     auditor: "Human Reviewer",
     spreads: {}
   };
+
+  function parseDeepLinkFromLocation() {
+    try {
+      const params = new URLSearchParams(window.location.search || "");
+      const reqEdition = params.get("edition");
+      if (reqEdition && Array.isArray(storyData.editions) && storyData.editions.includes(reqEdition)) {
+        currentEditionId = reqEdition;
+        const edSelect = document.getElementById("edition-select");
+        if (edSelect) edSelect.value = reqEdition;
+      }
+
+      const rawView = (params.get("view") || "").toLowerCase();
+      if (rawView === "gallery") viewMode = "gallery";
+      else if (rawView === "sequence" || rawView === "focused" || rawView === "focused_sequence") viewMode = "sequence";
+      else if (rawView === "split") viewMode = "split";
+
+      const rawPred = params.get("predecessors");
+      if (rawPred !== null && rawPred !== "") {
+        const parsed = parseInt(rawPred, 10);
+        if (!Number.isNaN(parsed)) {
+          predecessorCount = Math.max(0, Math.min(4, parsed));
+        }
+      }
+      const predSelect = document.getElementById("predecessors-select");
+      if (predSelect) predSelect.value = String(predecessorCount);
+
+      const rawShot = params.get("shot");
+      if (rawShot && storyData.spreads.length > 0) {
+        const bySlug = storyData.spreads.findIndex(s => s.scene_slug === rawShot);
+        if (bySlug >= 0) {
+          currentSpreadIdx = bySlug;
+        } else {
+          const asNum = parseInt(rawShot, 10);
+          if (!Number.isNaN(asNum)) {
+            const byNum = storyData.spreads.findIndex(s => s.spread_num === asNum);
+            currentSpreadIdx = byNum >= 0 ? byNum : Math.max(0, Math.min(storyData.spreads.length - 1, asNum - 1));
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("Deep-link parse skipped:", e);
+    }
+  }
+
+  function syncUrlState() {
+    try {
+      const spread = storyData.spreads[currentSpreadIdx];
+      if (!spread || !window.history || !window.history.replaceState) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set("edition", currentEditionId);
+      url.searchParams.set("shot", spread.scene_slug);
+      url.searchParams.set("view", viewMode);
+      url.searchParams.set("predecessors", String(predecessorCount));
+      window.history.replaceState(null, "", url.toString());
+    } catch (e) {
+      // Ignore file:// history restrictions if any
+    }
+  }
+
+  function copyDeepLink() {
+    syncUrlState();
+    const link = window.location.href;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(link).then(() => showToast("Sequence link copied!")).catch(() => showToast("URL updated in address bar"));
+    } else {
+      showToast("URL updated in address bar");
+    }
+  }
+
+  function changeEdition(ed) {
+    currentEditionId = ed;
+    syncUrlState();
+    updateAnchorBar();
+  }
+
+  function setPredecessorCount(val) {
+    const parsed = parseInt(val, 10);
+    predecessorCount = Number.isNaN(parsed) ? 4 : Math.max(0, Math.min(4, parsed));
+    syncUrlState();
+    if (viewMode === "sequence") renderFocusedSequence();
+  }
 
   function loadState() {
     try {
@@ -898,7 +1166,6 @@ ${jsonBlob}
       console.warn("Could not load saved state from localStorage:", e);
     }
 
-    // Ensure every spread has an entry
     storyData.spreads.forEach(spread => {
       if (!auditState.spreads[spread.spread_num]) {
         auditState.spreads[spread.spread_num] = {
@@ -944,18 +1211,101 @@ ${jsonBlob}
 
     const badge = document.getElementById("stats-badge");
     badge.textContent = flagged + " Flagged · " + clean + " Clean";
-    if (flagged > 0) {
-      badge.className = "badge badge-flagged";
-    } else {
-      badge.className = "badge badge-clean";
+    badge.className = flagged > 0 ? "badge badge-flagged" : "badge badge-clean";
+  }
+
+  function renderContinuityMetadataGrid(containerEl, spread) {
+    if (!containerEl || !spread) return;
+    const charNames = (spread.character_ids || []).map(cid => (storyData.characters[cid]?.name || cid));
+    const fields = [
+      { label: "Story Position", value: "#" + spread.spread_num + " of " + spread.total_spreads + " (" + (spread.act || NOT_RECORDED) + ")" },
+      { label: "Time", value: spread.time || NOT_RECORDED },
+      { label: "Characters", value: charNames.length ? charNames.join(", ") : NOT_RECORDED },
+      { label: "Wardrobe", value: spread.wardrobe || NOT_RECORDED },
+      { label: "Footwear", value: spread.footwear || NOT_RECORDED },
+      { label: "Lighting", value: spread.lighting || NOT_RECORDED },
+      { label: "Props", value: (spread.props && spread.props.length) ? spread.props.join(", ") : NOT_RECORDED },
+      { label: "Source Art Path", value: spread.source_art_path || (spread.art_paths && spread.art_paths.length ? spread.art_paths.join(" · ") : NOT_RECORDED), full: true }
+    ];
+    containerEl.innerHTML = "";
+    fields.forEach(f => {
+      const cell = document.createElement("div");
+      cell.className = "meta-field" + (f.full ? " full" : "");
+      const k = document.createElement("span");
+      k.className = "meta-key";
+      k.textContent = f.label;
+      const v = document.createElement("span");
+      const isMissing = !f.value || f.value === NOT_RECORDED;
+      v.className = "meta-val" + (isMissing ? " not-recorded" : "");
+      v.textContent = isMissing ? NOT_RECORDED : f.value;
+      cell.appendChild(k);
+      cell.appendChild(v);
+      containerEl.appendChild(cell);
+    });
+  }
+
+  function renderDefectChecklist(containerEl, spread, state) {
+    if (!containerEl) return;
+    containerEl.innerHTML = "";
+    storyData.categories.forEach(cat => {
+      const checked = state.categories.includes(cat.id);
+      const item = document.createElement("div");
+      item.className = "defect-item" + (checked ? " checked" : "");
+      item.onclick = function(e) {
+        if (e.target.tagName !== "INPUT") toggleCategory(cat.id);
+      };
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = checked;
+      cb.onchange = function() { toggleCategory(cat.id); };
+
+      const info = document.createElement("div");
+      info.className = "defect-info";
+      info.innerHTML = '<span class="defect-name">' + cat.name + '</span><span class="defect-desc">' + cat.description + '</span>';
+
+      const key = document.createElement("span");
+      key.className = "defect-key";
+      key.textContent = "[" + cat.key + "]";
+
+      item.appendChild(cb);
+      item.appendChild(info);
+      item.appendChild(key);
+      containerEl.appendChild(item);
+    });
+  }
+
+  function renderArtBox(wrapperEl, spread) {
+    if (!wrapperEl) return;
+    wrapperEl.className = "image-wrapper " + (spread.layout === "triptych" ? "triptych" : "single");
+    wrapperEl.innerHTML = "";
+    if (!spread.art_paths || spread.art_paths.length === 0 || spread.file_status === "missing") {
+      const box = document.createElement("div");
+      box.className = "art-missing-box";
+      box.innerHTML = "<strong>Missing Art</strong><span>" + (spread.source_art_path || NOT_RECORDED) + "</span>";
+      wrapperEl.appendChild(box);
+      return;
     }
+    spread.art_paths.forEach(src => {
+      const img = document.createElement("img");
+      img.className = "panel-art";
+      img.src = src;
+      img.alt = spread.title;
+      img.onerror = function() {
+        img.replaceWith(Object.assign(document.createElement("div"), {
+          className: "art-missing-box",
+          innerHTML: "<strong>Art Not Found</strong><span>" + src + "</span>"
+        }));
+      };
+      wrapperEl.appendChild(img);
+    });
   }
 
   function toggleReaderView() {
     isReaderView = !isReaderView;
     const btn = document.getElementById("btn-reader-view");
     if (btn) btn.className = "view-btn" + (isReaderView ? " active" : "");
-    renderCurrentSpread();
+    renderActiveView();
   }
 
   function toggleProblemDrawer() {
@@ -1002,13 +1352,15 @@ ${jsonBlob}
     const bc = document.getElementById("entity-breadcrumb");
     const sum = document.getElementById("entity-summary");
     if (!bc || !sum) return;
+    const spread = storyData.spreads[currentSpreadIdx];
     if (viewMode === "gallery") {
-      bc.textContent = storyData.story_title + " / Gallery (" + storyData.spreads.length + " spreads)";
+      bc.textContent = storyData.story_title + " / Edition: " + currentEditionId + " / Gallery (" + storyData.spreads.length + " spreads)";
       sum.textContent = "Scan all spreads at once, toggle text or big thumbnails, or run bulk review actions.";
-    } else {
-      const spread = storyData.spreads[currentSpreadIdx];
-      if (!spread) return;
-      bc.textContent = storyData.story_title + " / " + spread.act + " / Spread " + spread.spread_num;
+    } else if (viewMode === "sequence" && spread) {
+      bc.textContent = storyData.story_title + " / Edition: " + currentEditionId + " / Focused Sequence / Shot #" + spread.spread_num;
+      sum.textContent = "Comparing " + spread.title + " against up to " + predecessorCount + " canonical predecessor(s).";
+    } else if (spread) {
+      bc.textContent = storyData.story_title + " / Edition: " + currentEditionId + " / " + spread.act + " / Spread " + spread.spread_num;
       sum.textContent = "Inspecting " + spread.title + " (" + (spread.file_status || "ready") + " on disk).";
     }
   }
@@ -1019,26 +1371,17 @@ ${jsonBlob}
 
     const state = getSpreadState(spread.spread_num);
     updateAnchorBar();
+    syncUrlState();
 
-    // Nav
     document.getElementById("spread-indicator").textContent =
       "Spread " + spread.spread_num + " of " + spread.total_spreads + (state.flagged ? " [NEEDS A LOOK]" : " [READY]");
     document.getElementById("scene-act").textContent = spread.act;
     document.getElementById("scene-title").textContent = spread.title;
     document.getElementById("scene-slug").textContent = spread.scene_slug;
 
-    // Art canvas
-    const imgWrapper = document.getElementById("image-wrapper");
-    imgWrapper.className = "image-wrapper " + (spread.layout === "triptych" ? "triptych" : "single");
-    imgWrapper.innerHTML = "";
-    spread.art_paths.forEach(src => {
-      const img = document.createElement("img");
-      img.className = "panel-art";
-      img.src = src;
-      img.alt = spread.title;
-      imgWrapper.appendChild(img);
-    });
-    document.getElementById("canvas-path-badge").textContent = spread.art_paths.join(" · ");
+    renderArtBox(document.getElementById("image-wrapper"), spread);
+    document.getElementById("canvas-path-badge").textContent = spread.source_art_path || NOT_RECORDED;
+    renderContinuityMetadataGrid(document.getElementById("split-meta-grid"), spread);
 
     // Characters
     const chipsRow = document.getElementById("chips-row");
@@ -1092,42 +1435,9 @@ ${jsonBlob}
       }
     }
 
-    // Defect Checklist
-    const defectGrid = document.getElementById("defect-grid");
-    defectGrid.innerHTML = "";
-    storyData.categories.forEach(cat => {
-      const checked = state.categories.includes(cat.id);
-      const item = document.createElement("div");
-      item.className = "defect-item" + (checked ? " checked" : "");
-      item.onclick = function(e) {
-        if (e.target.tagName !== "INPUT") {
-          toggleCategory(cat.id);
-        }
-      };
-
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.checked = checked;
-      cb.onchange = function() { toggleCategory(cat.id); };
-
-      const info = document.createElement("div");
-      info.className = "defect-info";
-      info.innerHTML = '<span class="defect-name">' + cat.name + '</span><span class="defect-desc">' + cat.description + '</span>';
-
-      const key = document.createElement("span");
-      key.className = "defect-key";
-      key.textContent = "[" + cat.key + "]";
-
-      item.appendChild(cb);
-      item.appendChild(info);
-      item.appendChild(key);
-      defectGrid.appendChild(item);
-    });
-
-    // Notes
+    renderDefectChecklist(document.getElementById("defect-grid"), spread, state);
     document.getElementById("notes-input").value = state.notes || "";
 
-    // Prose
     document.getElementById("prose-picture").textContent = "PROMPT / ART DIRECTION: " + (spread.picture || "None");
     document.getElementById("prose-paragraphs").innerHTML = (spread.paragraphs || []).map(p => "<p>" + p + "</p>").join("<br>");
 
@@ -1147,18 +1457,105 @@ ${jsonBlob}
     }
   }
 
+  function renderFocusedSequence() {
+    const spread = storyData.spreads[currentSpreadIdx];
+    if (!spread) return;
+
+    const state = getSpreadState(spread.spread_num);
+    updateAnchorBar();
+    syncUrlState();
+
+    const start = Math.max(0, currentSpreadIdx - predecessorCount);
+    const windowSpreads = storyData.spreads.slice(start, currentSpreadIdx + 1);
+    const actualPredCount = windowSpreads.length - 1;
+
+    document.getElementById("seq-indicator").textContent =
+      "Shot #" + spread.spread_num + " of " + spread.total_spreads + (state.flagged ? " [NEEDS A LOOK]" : " [READY]");
+    document.getElementById("seq-window-badge").textContent =
+      "Showing " + actualPredCount + " predecessor" + (actualPredCount === 1 ? "" : "s") + " (canonical order)";
+
+    const strip = document.getElementById("sequence-strip");
+    strip.innerHTML = "";
+    windowSpreads.forEach((item, wIdx) => {
+      const realIdx = start + wIdx;
+      const isSelected = realIdx === currentSpreadIdx;
+      const itemState = getSpreadState(item.spread_num);
+
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "seq-tile" + (isSelected ? " selected" : "") + (itemState.flagged ? " flagged" : "");
+      tile.onclick = function() {
+        currentSpreadIdx = realIdx;
+        renderFocusedSequence();
+      };
+
+      const thumbBox = document.createElement("div");
+      thumbBox.className = "seq-thumb-box";
+      if (item.art_paths && item.art_paths.length > 0 && item.file_status !== "missing") {
+        const img = document.createElement("img");
+        img.src = item.art_paths[0];
+        img.alt = item.title;
+        thumbBox.appendChild(img);
+      } else {
+        const miss = document.createElement("span");
+        miss.className = "badge badge-muted";
+        miss.textContent = "Missing Art";
+        thumbBox.appendChild(miss);
+      }
+
+      const numPill = document.createElement("span");
+      numPill.className = "seq-num-pill";
+      numPill.textContent = "#" + item.spread_num;
+      thumbBox.appendChild(numPill);
+
+      const rolePill = document.createElement("span");
+      rolePill.className = "seq-role-pill " + (isSelected ? "current" : "prev");
+      rolePill.textContent = isSelected ? "Selected" : "Prior";
+      thumbBox.appendChild(rolePill);
+
+      const body = document.createElement("div");
+      body.className = "seq-tile-body";
+      const tTitle = document.createElement("span");
+      tTitle.className = "seq-tile-title";
+      tTitle.textContent = item.title;
+      const tSub = document.createElement("div");
+      tSub.className = "seq-tile-sub";
+      tSub.innerHTML = "<span>" + item.scene_slug + "</span><span>" + (itemState.flagged ? "Flagged" : "Ready") + "</span>";
+      body.appendChild(tTitle);
+      body.appendChild(tSub);
+
+      tile.appendChild(thumbBox);
+      tile.appendChild(body);
+      strip.appendChild(tile);
+    });
+
+    // Enlarged selected-shot stage
+    renderArtBox(document.getElementById("seq-image-wrapper"), spread);
+    document.getElementById("seq-art-path").textContent = spread.source_art_path || NOT_RECORDED;
+    document.getElementById("seq-act").textContent = spread.act;
+    document.getElementById("seq-title").textContent = spread.title;
+    document.getElementById("seq-slug").textContent = spread.scene_slug;
+
+    renderContinuityMetadataGrid(document.getElementById("seq-meta-grid"), spread);
+    renderDefectChecklist(document.getElementById("seq-defect-grid"), spread, state);
+    document.getElementById("seq-notes-input").value = state.notes || "";
+  }
+
+  function renderActiveView() {
+    if (viewMode === "gallery") renderGallery();
+    else if (viewMode === "sequence") renderFocusedSequence();
+    else renderCurrentSpread();
+  }
+
   function toggleCategory(catId) {
     const spread = storyData.spreads[currentSpreadIdx];
     const state = getSpreadState(spread.spread_num);
     const idx = state.categories.indexOf(catId);
-    if (idx >= 0) {
-      state.categories.splice(idx, 1);
-    } else {
-      state.categories.push(catId);
-    }
+    if (idx >= 0) state.categories.splice(idx, 1);
+    else state.categories.push(catId);
     state.flagged = state.categories.length > 0 || state.affected_characters.length > 0;
     saveState();
-    renderCurrentSpread();
+    renderActiveView();
   }
 
   function toggleCharacter(cid) {
@@ -1169,13 +1566,11 @@ ${jsonBlob}
       state.affected_characters.splice(idx, 1);
     } else {
       state.affected_characters.push(cid);
-      if (!state.categories.includes("character_drift")) {
-        state.categories.push("character_drift");
-      }
+      if (!state.categories.includes("character_drift")) state.categories.push("character_drift");
     }
     state.flagged = state.categories.length > 0 || state.affected_characters.length > 0;
     saveState();
-    renderCurrentSpread();
+    renderActiveView();
   }
 
   function updateNotes(text) {
@@ -1188,14 +1583,14 @@ ${jsonBlob}
   function prevSpread() {
     if (currentSpreadIdx > 0) {
       currentSpreadIdx--;
-      renderCurrentSpread();
+      renderActiveView();
     }
   }
 
   function nextSpread() {
     if (currentSpreadIdx < storyData.spreads.length - 1) {
       currentSpreadIdx++;
-      renderCurrentSpread();
+      renderActiveView();
     }
   }
 
@@ -1203,17 +1598,15 @@ ${jsonBlob}
     viewMode = mode;
     document.getElementById("btn-split").className = "view-btn" + (mode === "split" ? " active" : "");
     document.getElementById("btn-gallery").className = "view-btn" + (mode === "gallery" ? " active" : "");
+    document.getElementById("btn-sequence").className = "view-btn" + (mode === "sequence" ? " active" : "");
 
-    if (mode === "split") {
-      document.getElementById("split-view").style.display = "flex";
-      document.getElementById("gallery-view").style.display = "none";
-      renderCurrentSpread();
-    } else {
-      document.getElementById("split-view").style.display = "none";
-      document.getElementById("gallery-view").style.display = "block";
-      updateAnchorBar();
-      renderGallery();
-    }
+    document.getElementById("split-view").style.display = mode === "split" ? "flex" : "none";
+    document.getElementById("gallery-view").style.display = mode === "gallery" ? "block" : "none";
+    document.getElementById("sequence-view").style.display = mode === "sequence" ? "flex" : "none";
+
+    syncUrlState();
+    updateAnchorBar();
+    renderActiveView();
   }
 
   function toggleTextMode() {
@@ -1310,11 +1703,18 @@ ${jsonBlob}
 
       const thumbWrap = document.createElement("div");
       thumbWrap.className = "gallery-thumb-wrap";
-      const thumb = document.createElement("img");
-      thumb.className = "gallery-thumb";
-      thumb.src = spread.art_paths[0] || "";
-      thumb.alt = spread.title;
-      thumbWrap.appendChild(thumb);
+      if (spread.art_paths && spread.art_paths[0] && spread.file_status !== "missing") {
+        const thumb = document.createElement("img");
+        thumb.className = "gallery-thumb";
+        thumb.src = spread.art_paths[0];
+        thumb.alt = spread.title;
+        thumbWrap.appendChild(thumb);
+      } else {
+        const miss = document.createElement("span");
+        miss.className = "badge badge-muted";
+        miss.textContent = "Missing Art";
+        thumbWrap.appendChild(miss);
+      }
 
       const content = document.createElement("div");
       content.className = "gallery-card-content";
@@ -1385,6 +1785,11 @@ ${jsonBlob}
         art_path: spread.art_paths[0] || "",
         file_status: spread.file_status || "missing",
         validation_status: state.validation_status || (state.flagged ? "rejected" : "neutral"),
+        time: spread.time || NOT_RECORDED,
+        wardrobe: spread.wardrobe || NOT_RECORDED,
+        footwear: spread.footwear || NOT_RECORDED,
+        lighting: spread.lighting || NOT_RECORDED,
+        props: Array.isArray(spread.props) ? spread.props : [],
         flagged: state.flagged,
         categories: state.categories,
         affected_characters: state.affected_characters,
@@ -1392,7 +1797,11 @@ ${jsonBlob}
       };
     });
 
-    return {
+    const selectedSpread = storyData.spreads[currentSpreadIdx] || storyData.spreads[0];
+    const start = Math.max(0, currentSpreadIdx - predecessorCount);
+    const windowSpreads = storyData.spreads.slice(start, currentSpreadIdx + 1);
+
+    const payload = {
       $schema: "https://github.com/enclave402/continuity-bible/blob/main/schemas/story-audit.v1.schema.json",
       _about: {
         what: "A story review receipt with checkbox checks for each spread.",
@@ -1404,6 +1813,8 @@ ${jsonBlob}
       audit_id: "audit-" + storyData.story_id + "-" + Date.now(),
       story_id: storyData.story_id,
       story_title: storyData.story_title,
+      edition_id: currentEditionId,
+      view_mode: viewMode,
       auditor: auditor,
       created_at: dateStr,
       summary: {
@@ -1414,6 +1825,18 @@ ${jsonBlob}
       },
       spreads: spreadsExport
     };
+
+    if (selectedSpread && viewMode === "sequence") {
+      payload.focused_sequence = {
+        selected_spread_num: selectedSpread.spread_num,
+        selected_scene_slug: selectedSpread.scene_slug,
+        predecessors: predecessorCount,
+        window_spread_nums: windowSpreads.map(s => s.spread_num),
+        window_scene_slugs: windowSpreads.map(s => s.scene_slug)
+      };
+    }
+
+    return payload;
   }
 
   function exportReceipt() {
@@ -1439,6 +1862,7 @@ ${jsonBlob}
     const flagged = receipt.spreads.filter(s => s.flagged);
 
     let md = "# Story Audit Remediation: " + receipt.story_title + "\\n\\n";
+    md += "**Edition:** " + receipt.edition_id + "  \\n";
     md += "**Auditor:** " + receipt.auditor + "  \\n";
     md += "**Date:** " + receipt.created_at.slice(0, 10) + "  \\n";
     md += "**Total Spreads:** " + receipt.summary.total_spreads + " | **Flagged:** " + receipt.summary.flagged_spreads + " | **Clean:** " + receipt.summary.clean_spreads + "\\n\\n";
@@ -1503,14 +1927,16 @@ ${jsonBlob}
 
   // Keyboard Navigation
   window.addEventListener("keydown", function(e) {
-    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
 
     if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
       prevSpread();
     } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
       nextSpread();
     } else if (e.key === "g" || e.key === "G") {
-      setViewMode(viewMode === "split" ? "gallery" : "split");
+      setViewMode(viewMode === "gallery" ? "split" : "gallery");
+    } else if (e.key === "s" || e.key === "S") {
+      setViewMode(viewMode === "sequence" ? "split" : "sequence");
     } else if (e.key === "e" || e.key === "E") {
       exportReceipt();
     } else if (e.key === "p" || e.key === "P") {
@@ -1525,7 +1951,8 @@ ${jsonBlob}
 
   // Init
   loadState();
-  renderCurrentSpread();
+  parseDeepLinkFromLocation();
+  setViewMode(viewMode);
   updateStatsBadge();
 </script>
 
