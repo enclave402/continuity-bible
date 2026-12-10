@@ -24,8 +24,8 @@ next: Read the roster table, then check your own cast against it.
 *Terms:* [character card](../4-explanation/concepts/CHARACTER-CARD.md). [one home for each fact](../4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md). [two masters](../4-explanation/concepts/TWO-MASTERS.md). [fresh render, not a patch](../4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md). All terms: [concept index](../3-reference/CONCEPT-INDEX.md).
 
 > **[Amnesiac](../4-explanation/concepts/SELF-EXPLAINING-PART.md) Landing (8th-Grade Clarity):**  
-> **The Biometric School ID Rule:** When a school prints student IDs, it does not ask an artist to guess each kid's face. It looks up the official photo and measurements in its database.  
-> Every character here has a locked profile. That covers exact jawline shape, skin tone hex, eye shape, brow arch, and hair texture. This holds for every character, not just the main leads. When an AI draws a group picture, it **must** look up the profile for *every person on the stage*. No one is drawn from memory, and no two characters may share the same face.
+> **The Biometric School ID Rule:** A school does not ask an artist to guess a child's face for an ID card. It looks up the official photo and the measurements in its own records.  
+> Every character here has a locked profile. That profile holds the exact jaw shape, skin tone hex, eye shape, brow arch, and hair texture. This holds for every character, not just the leads. When an AI draws a group picture, it **must** look up the profile for *every person on the stage*. No one comes from memory. No two characters may share a face.
 
 ---
 
@@ -57,7 +57,7 @@ next: Read the roster table, then check your own cast against it.
 
 ## 2. Canonical Facial DNA Registry Schema
 
-Every character entry in `character-registry.json` must give a fixed `forms.facial_dna` spec that holds five physical fields:
+Every character entry in `character-registry.json` must give a fixed `forms.facial_dna` spec. That spec holds five physical fields:
 
 ```json
 {
@@ -107,18 +107,18 @@ No character is left out. The "WE REL8!" panoramic lineup holds these people:
 
 ## 5. Biometric Height, Proportion Ratios & Image Generation Considerations
 
-AI diffusion models possess severe systemic training biases:
-1. **Superhero / Bodybuilder Prior:** Prompt terms like "athletic" or "masculine" collapse into 8.5-heads-tall bodybuilders.
-2. **Low-Angle Perspective Inflation:** Defaulting to upward-tilted camera angles exaggerates perceived height.
-3. **Attention Bleed:** Mentioning character-exclusive props in adjacent prompts causes cross-character hallucinations.
+AI image models carry strong built-in biases:
+1. **Superhero / Bodybuilder Prior:** Words like "athletic" or "masculine" turn into 8.5-heads-tall bodybuilders.
+2. **Low-Angle Perspective Inflation:** A camera aimed up makes a person look taller.
+3. **Attention Bleed:** Naming one character's prop in a nearby prompt can drag it into another character's shot.
 
-To eliminate guessing and enforce deterministic continuity, the character registry and model-sheet schema formalize:
+The character registry and model-sheet schema lock these down, so nothing is guessed:
 - `height`: `{ imperial, cm, ratio }`
 - `image_generation_considerations`: `{ scale_anchors[], camera_defaults[], somatotype_directives[], attention_bleed_traps[], signature_hardware[] }`
 
 ### Canonical Cast Biometrics Reference
 
-Canonical heights, proportion ratios, and generation directives live strictly in `character-registry.json`:
+Every height, ratio, and build rule lives only in `character-registry.json`:
 
 | Token | Canonical Height | Head Ratio | Primary Architectural Anchor |
 | :--- | :--- | :--- | :--- |
