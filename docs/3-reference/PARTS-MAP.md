@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-383 parts. 338 explain themselves. The rest are in the baseline and get their header when next changed.
+384 parts. 339 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -162,6 +162,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-016-analog-repo-teardown-and-amnesiac-ux.md](../4-explanation/decisions/ADR-016-analog-repo-teardown-and-amnesiac-ux.md) | Why we study analog repos in small steps and turn their best ideas into clear screens. |
 | [docs/4-explanation/decisions/ADR-017-analog-synthesis-and-temporal-spine.md](../4-explanation/decisions/ADR-017-analog-synthesis-and-temporal-spine.md) | Which ideas from outside tools and research we keep or drop. |
 | [docs/4-explanation/OPERATING-CONSTITUTION.md](../4-explanation/OPERATING-CONSTITUTION.md) | The binding rules for code tools in this project. |
+| [docs/4-explanation/relator-continuity-unification-plan.md](../4-explanation/relator-continuity-unification-plan.md) | A four-step plan to merge `relator-app` and `continuity-bible` files. |
 | [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | The principles and rules that govern this public repository. |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | The SEO plan for this repo. It names one search term and the pages that must show it. |
 | [docs/continuity-canon/CONTINUITY-CANON.md](../continuity-canon/CONTINUITY-CANON.md) | the list of rules (invariants) that must stay true in continuity-bible and relator-app. |
