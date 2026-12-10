@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-390 parts. 344 explain themselves. The rest are in the baseline and get their header when next changed.
+390 parts. 345 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -211,7 +211,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/art-manifest.mjs](../../scripts/art-manifest.mjs) | the art list builder. It reads an art manifest (one slot per picture) and writes the list people read. |
 | [scripts/asset-catalog.mjs](../../scripts/asset-catalog.mjs) | A tool that checks, searches, and logs files in an asset catalog. |
 | [scripts/build-derived-fields.mjs](../../scripts/build-derived-fields.mjs) | a builder that derives summary fields from each character's spine. |
-| [scripts/build-story-audit.mjs](../../scripts/build-story-audit.mjs) | the tool that builds the story audit review console HTML page. |
+| [scripts/build-story-audit.mjs](../../scripts/build-story-audit.mjs) | the tool that builds one HTML page to review story art and text. |
 | [scripts/build.mjs](../../scripts/build.mjs) | *no header yet (in the baseline)* |
 | [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | the shape of the character registry, the one file that holds every name. |
 | [scripts/character-registry.v2.schema.json](../../scripts/character-registry.v2.schema.json) | the version 2 registry shape. |
