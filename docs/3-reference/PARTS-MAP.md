@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-390 parts. 345 explain themselves. The rest are in the baseline and get their header when next changed.
+406 parts. 361 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -36,6 +36,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [CLAUDE.md](../../CLAUDE.md) | *no header yet (in the baseline)* |
 | [CODE_OF_CONDUCT.md](../../CODE_OF_CONDUCT.md) | *no header yet (in the baseline)* |
 | [CONTRIBUTING.md](../../CONTRIBUTING.md) | how to send a change to this repo, and where each kind of file goes. |
+| [DECISIONS.md](../../DECISIONS.md) | One-line decisions and judgement calls made while running `BUILD-PLAN.md`. |
 | [GEMINI.md](../../GEMINI.md) | the file Gemini tools load first in this repo. |
 | [package.json](../../package.json) | The package file. It names this project and lists the commands you can run with npm. |
 | [PRODUCT.md](../../PRODUCT.md) | the list of what this repo ships, who it is for, and when each piece is done. |
@@ -186,6 +187,13 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [schemas/cinematic-shot.v1.schema.json](../../schemas/cinematic-shot.v1.schema.json) | The schema for each cinematic shot in a motion comic. |
 | [schemas/cinematic-timeline.v1.schema.json](../../schemas/cinematic-timeline.v1.schema.json) | The schema for a cinematic timeline in a comic. |
 | [schemas/climax-index.schema.json](../../schemas/climax-index.schema.json) | The climax index schema for lead climax plates. |
+| [schemas/continuity/base.v1.schema.json](../../schemas/continuity/base.v1.schema.json) | The base shape every continuity record must match. |
+| [schemas/continuity/facts.v1.schema.json](../../schemas/continuity/facts.v1.schema.json) | The shape for the story facts file. |
+| [schemas/continuity/knowledge.v1.schema.json](../../schemas/continuity/knowledge.v1.schema.json) | The shape for a character knowledge file. |
+| [schemas/continuity/proposal.v1.schema.json](../../schemas/continuity/proposal.v1.schema.json) | The shape for a change proposal file. |
+| [schemas/continuity/props.v1.schema.json](../../schemas/continuity/props.v1.schema.json) | The shape for the props record file. |
+| [schemas/continuity/timeline.v1.schema.json](../../schemas/continuity/timeline.v1.schema.json) | The shape for the timeline events file. |
+| [schemas/continuity/world-entry.v1.schema.json](../../schemas/continuity/world-entry.v1.schema.json) | The shape for a versioned world entry file. |
 | [schemas/customer-simulation.v1.schema.json](../../schemas/customer-simulation.v1.schema.json) | the shape of one simulated reader run. It holds the reader cards, the run settings and, once the run is done, the findings. |
 | [schemas/design-canon.v1.schema.json](../../schemas/design-canon.v1.schema.json) | The shape of a design canon, one entry for each design rule of a site. |
 | [schemas/diegetic-chronology.v1.schema.json](../../schemas/diegetic-chronology.v1.schema.json) | the chronology rule book for story time and order. |
@@ -260,6 +268,13 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/film-terms.v1.json](../../scripts/film-terms.v1.json) | The film terms glossary as data: one entry per camera, timing, light, color and caption word, in plain words. |
 | [scripts/film-terms.v1.schema.json](../../scripts/film-terms.v1.schema.json) | the shape of the film terms glossary, scripts/film-terms.v1.json. |
 | [scripts/film-timing-match.mjs](../../scripts/film-timing-match.mjs) | the scorer for a timing dry run. It compares the frame rate, model scale, shot lengths, time scales and joins a beginner chose with a reference file that was written before the run. |
+| [scripts/fixtures/schemas/invalid-missing-schema-version.json](../../scripts/fixtures/schemas/invalid-missing-schema-version.json) | An invalid facts record missing schemaVersion. |
+| [scripts/fixtures/schemas/valid-facts.json](../../scripts/fixtures/schemas/valid-facts.json) | A valid facts fixture for schema checks. |
+| [scripts/fixtures/schemas/valid-knowledge.json](../../scripts/fixtures/schemas/valid-knowledge.json) | A valid knowledge fixture for schema checks. |
+| [scripts/fixtures/schemas/valid-proposal.json](../../scripts/fixtures/schemas/valid-proposal.json) | A valid proposal fixture for schema checks. |
+| [scripts/fixtures/schemas/valid-props.json](../../scripts/fixtures/schemas/valid-props.json) | A valid props fixture for schema checks. |
+| [scripts/fixtures/schemas/valid-timeline.json](../../scripts/fixtures/schemas/valid-timeline.json) | A valid timeline fixture for schema checks. |
+| [scripts/fixtures/schemas/valid-world-entry.json](../../scripts/fixtures/schemas/valid-world-entry.json) | A valid world entry fixture for schema checks. |
 | [scripts/gates/calibrate-thresholds.mjs](../../scripts/gates/calibrate-thresholds.mjs) | The calibrate tool for the gate thresholds. It computes every limit from real pictures. |
 | [scripts/gates/calibration/real-probes-2026-11-19.json](../../scripts/gates/calibration/real-probes-2026-11-19.json) | Old real-probes file with past test pictures and scores. |
 | [scripts/gates/check-character-state.mjs](../../scripts/gates/check-character-state.mjs) | a gate that checks character state and knowledge across scenes. |
@@ -338,6 +353,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/sync-manifest.json](../../scripts/sync-manifest.json) | The framework surface sync manifest file. |
 | [scripts/tag.mjs](../../scripts/tag.mjs) | *no header yet (in the baseline)* |
 | [scripts/tokenize.mjs](../../scripts/tokenize.mjs) | the tool that turns typed names in a file into {{id}} tokens, once, so the file holds no names. |
+| [scripts/validate-schemas.mjs](../../scripts/validate-schemas.mjs) | a tool that checks the six schemas and test files. |
 | [scripts/variants.v1.schema.json](../../scripts/variants.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/verify-continuity.mjs](../../scripts/verify-continuity.mjs) | the continuity gate runner. It reads one gate list and runs every check, then prints one line per gate. |
 | [scripts/visual-continuity.v1.schema.json](../../scripts/visual-continuity.v1.schema.json) | the shape of the visual continuity list. It says where the scenes, clothes and pictures of each story live. |

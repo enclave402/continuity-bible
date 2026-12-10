@@ -1,0 +1,20 @@
+{
+  "_about": {
+    "what": "A valid timeline fixture for schema checks.",
+    "why": "Tests need one good timeline file to prove the schema accepts real data.",
+    "how": "Run node scripts/validate-schemas.mjs.",
+    "next": "See valid-world-entry.json for the world fixture."
+  },
+  "schema": "continuity/timeline@1",
+  "schemaVersion": 1,
+  "events": [
+    {
+      "id": "evt.0011",
+      "at": { "chapter": 7, "scene": 2 },
+      "what": "Mara loses the key.",
+      "evidence": [
+        { "path": "stories/ch07.md", "lines": "60-64" }
+      ]
+    }
+  ]
+}

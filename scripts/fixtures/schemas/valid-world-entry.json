@@ -1,0 +1,19 @@
+{
+  "_about": {
+    "what": "A valid world entry fixture for schema checks.",
+    "why": "Tests need one good world entry file to prove the schema accepts real data.",
+    "how": "Run node scripts/validate-schemas.mjs.",
+    "next": "See valid-proposal.json for the proposal fixture."
+  },
+  "schema": "continuity/world-entry@1",
+  "schemaVersion": 1,
+  "entry": "harbour",
+  "version": 3,
+  "supersedes": 2,
+  "fields": {
+    "ruling_body": "tide council"
+  },
+  "evidence": [
+    { "path": "canon/CANON.md", "lines": "118-126" }
+  ]
+}

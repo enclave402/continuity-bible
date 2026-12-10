@@ -1,0 +1,28 @@
+{
+  "_about": {
+    "what": "A valid proposal fixture for schema checks.",
+    "why": "Tests need one good proposal file to prove the schema accepts real data.",
+    "how": "Run node scripts/validate-schemas.mjs.",
+    "next": "See valid-knowledge.json for the knowledge fixture."
+  },
+  "schema": "continuity/proposal@1",
+  "schemaVersion": 1,
+  "id": "01JFA000000000000000000000",
+  "op": "prop.state.change",
+  "target": {
+    "registry": "character-registry.json",
+    "record": "mara.props.brass-key"
+  },
+  "payload": {
+    "state": "lost"
+  },
+  "rationale": "Chapter 14 text says she dropped it.",
+  "evidence": [
+    { "path": "stories/ch14.md", "lines": "12-19" }
+  ],
+  "builtOn": {
+    "canonHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "status": "pending",
+  "approval": null
+}

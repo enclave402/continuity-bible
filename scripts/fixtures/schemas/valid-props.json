@@ -1,0 +1,20 @@
+{
+  "_about": {
+    "what": "A valid props fixture for schema checks.",
+    "why": "Tests need one good props file to prove the schema accepts real data.",
+    "how": "Run node scripts/validate-schemas.mjs.",
+    "next": "See valid-facts.json for the facts fixture."
+  },
+  "schema": "continuity/props@1",
+  "schemaVersion": 1,
+  "props": [
+    {
+      "id": "brass-key",
+      "owner": "mara",
+      "state": "held",
+      "evidence": [
+        { "path": "stories/ch03.md", "lines": "10-12" }
+      ]
+    }
+  ]
+}

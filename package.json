@@ -17,6 +17,9 @@
     "continuity-bible": "./bin/continuity-bible.mjs"
   },
   "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "lint": "node --check server.js && node scripts/check.mjs",
     "build": "node scripts/build.mjs",
     "build:derived": "node scripts/build-derived-fields.mjs",
     "check": "node scripts/check.mjs",

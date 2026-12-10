@@ -1,0 +1,19 @@
+{
+  "_about": {
+    "what": "An invalid facts record missing schemaVersion.",
+    "why": "Tests need a broken record to prove the schema rejects missing versions.",
+    "how": "Run node scripts/validate-schemas.mjs --test.",
+    "next": "Keep schemaVersion on every real record."
+  },
+  "schema": "continuity/facts@1",
+  "facts": [
+    {
+      "id": "fact.0042",
+      "statement": "The harbour closes at dusk.",
+      "establishedAt": { "chapter": 7, "scene": 2 },
+      "evidence": [
+        { "path": "stories/ch07.md", "lines": "41-58" }
+      ]
+    }
+  ]
+}

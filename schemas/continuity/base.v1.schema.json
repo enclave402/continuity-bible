@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/continuity-bible/blob/main/schemas/continuity/base.v1.schema.json",
+  "title": "Continuity base record contract, version 1",
+  "description": "What this is: The base shape every continuity record must match. Why it exists: Every record needs a schema name and version so tools never guess. How to use it: Check any continuity JSON file against this base shape first. Next step: Validate the full file with its own record schema.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema", "schemaVersion"],
+  "properties": {
+    "_about": {
+      "type": "object",
+      "description": "Optional note saying what the file is and why it exists.",
+      "additionalProperties": false,
+      "required": ["what", "why", "how", "next"],
+      "properties": {
+        "what": { "type": "string", "description": "What this file is." },
+        "why": { "type": "string", "description": "Why this file exists." },
+        "how": { "type": "string", "description": "How to use this file." },
+        "next": { "type": "string", "description": "What to do next." }
+      }
+    },
+    "schema": {
+      "type": "string",
+      "pattern": "^continuity/[a-z-]+@[0-9]+$",
+      "description": "The record type and version tag, such as continuity/facts@1."
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Whole-number schema version starting at 1."
+    }
+  }
+}

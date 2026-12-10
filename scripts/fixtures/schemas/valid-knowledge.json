@@ -1,0 +1,19 @@
+{
+  "_about": {
+    "what": "A valid knowledge fixture for schema checks.",
+    "why": "Tests need one good knowledge file to prove the schema accepts real data.",
+    "how": "Run node scripts/validate-schemas.mjs.",
+    "next": "See valid-props.json for the props fixture."
+  },
+  "schema": "continuity/knowledge@1",
+  "schemaVersion": 1,
+  "character": "mara",
+  "knows": [
+    {
+      "fact": "canon.fact.0042",
+      "learnedAt": { "chapter": 7, "scene": 2 },
+      "source": "witnessed",
+      "evidence": { "path": "stories/ch07.md", "lines": "41-58" }
+    }
+  ]
+}
