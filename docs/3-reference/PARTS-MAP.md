@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-389 parts. 344 explain themselves. The rest are in the baseline and get their header when next changed.
+390 parts. 345 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -123,7 +123,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/concepts/DESIGN-CANON.md](../4-explanation/concepts/DESIGN-CANON.md) | One file that holds each design rule of a site as an entry. Each entry has one test that runs on the built page. |
 | [docs/4-explanation/concepts/DONE-WHEN-LIST.md](../4-explanation/concepts/DONE-WHEN-LIST.md) | A short list. You write it before the work starts. It says what must be true for the work to count as done. |
 | [docs/4-explanation/concepts/FACE-FINGERPRINT.md](../4-explanation/concepts/FACE-FINGERPRINT.md) | A list of 512 numbers that a face model reads from a character's face picture. Together, those numbers act like a face print for that person. |
-| [docs/4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md](../4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md) | A rule for when to make a new picture from the character's card and when one native edit is allowed. |
+| [docs/4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md](../4-explanation/concepts/FRESH-RENDER-NOT-A-PATCH.md) | A rule for when to render fresh from the character's card. It also says when one native edit is allowed. |
 | [docs/4-explanation/concepts/GATE.md](../4-explanation/concepts/GATE.md) | A check that must pass before work can move on. If it fails, the work stops until it is fixed. |
 | [docs/4-explanation/concepts/GOLDEN-SET.md](../4-explanation/concepts/GOLDEN-SET.md) | A set of pictures whose right answer is already known. Some are good. Some are known mistakes. A checker is tested on it before anyone trusts that checker. |
 | [docs/4-explanation/concepts/MADE-BY-RECORD.md](../4-explanation/concepts/MADE-BY-RECORD.md) | A short record kept with a picture. It says how the picture was made. It gives the tool, the inputs and the date. It says whether the picture was a new render or an edit. |
@@ -162,6 +162,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-016-analog-repo-teardown-and-amnesiac-ux.md](../4-explanation/decisions/ADR-016-analog-repo-teardown-and-amnesiac-ux.md) | Why we study analog repos in small steps and turn their best ideas into clear screens. |
 | [docs/4-explanation/decisions/ADR-017-analog-synthesis-and-temporal-spine.md](../4-explanation/decisions/ADR-017-analog-synthesis-and-temporal-spine.md) | Which ideas from outside tools and research we keep or drop. |
 | [docs/4-explanation/OPERATING-CONSTITUTION.md](../4-explanation/OPERATING-CONSTITUTION.md) | The binding rules for code tools in this project. |
+| [docs/4-explanation/relator-continuity-unification-plan.md](../4-explanation/relator-continuity-unification-plan.md) | A four-step plan to merge `relator-app` and `continuity-bible` files. |
 | [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | The principles and rules that govern this public repository. |
 | [docs/4-explanation/SEO-AND-DISCOVERY.md](../4-explanation/SEO-AND-DISCOVERY.md) | The SEO plan for this repo. It names one search term and the pages that must show it. |
 | [docs/continuity-canon/CONTINUITY-CANON.md](../continuity-canon/CONTINUITY-CANON.md) | the list of rules (invariants) that must stay true in continuity-bible and relator-app. |
@@ -210,7 +211,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/art-manifest.mjs](../../scripts/art-manifest.mjs) | the art list builder. It reads an art manifest (one slot per picture) and writes the list people read. |
 | [scripts/asset-catalog.mjs](../../scripts/asset-catalog.mjs) | A tool that checks, searches, and logs files in an asset catalog. |
 | [scripts/build-derived-fields.mjs](../../scripts/build-derived-fields.mjs) | a builder that derives summary fields from each character's spine. |
-| [scripts/build-story-audit.mjs](../../scripts/build-story-audit.mjs) | the tool that builds the story audit review console HTML page. |
+| [scripts/build-story-audit.mjs](../../scripts/build-story-audit.mjs) | the tool that builds one HTML page to review story art and text. |
 | [scripts/build.mjs](../../scripts/build.mjs) | *no header yet (in the baseline)* |
 | [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | the shape of the character registry, the one file that holds every name. |
 | [scripts/character-registry.v2.schema.json](../../scripts/character-registry.v2.schema.json) | the version 2 registry shape. |

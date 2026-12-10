@@ -50,6 +50,28 @@
       "type": "string",
       "description": "The title of the story."
     },
+    "edition_id": {
+      "type": "string",
+      "description": "The canonical edition id used for spread ordering."
+    },
+    "view_mode": {
+      "type": "string",
+      "enum": ["split", "gallery", "sequence"],
+      "description": "The console view active when this receipt was exported."
+    },
+    "focused_sequence": {
+      "type": "object",
+      "description": "Focused Sequence window state when exported.",
+      "additionalProperties": false,
+      "required": ["selected_spread_num", "selected_scene_slug", "predecessors", "window_spread_nums", "window_scene_slugs"],
+      "properties": {
+        "selected_spread_num": { "type": "integer", "minimum": 1, "description": "The 1-based spread number selected in Focused Sequence." },
+        "selected_scene_slug": { "type": "string", "description": "The canonical scene slug selected in Focused Sequence." },
+        "predecessors": { "type": "integer", "minimum": 0, "maximum": 4, "description": "Number of preceding shots shown (0 to 4)." },
+        "window_spread_nums": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "description": "Ordered 1-based spread numbers visible in the sequence strip." },
+        "window_scene_slugs": { "type": "array", "items": { "type": "string" }, "description": "Ordered canonical scene slugs visible in the sequence strip." }
+      }
+    },
     "auditor": {
       "type": "string",
       "description": "The name of the reviewer."
@@ -175,6 +197,27 @@
             "type": "string",
             "enum": ["validated", "rejected", "neutral"],
             "description": "Reviewer or checker approval status, kept separate from file readiness."
+          },
+          "time": {
+            "type": "string",
+            "description": "Story time recorded in SSOT, or 'Not recorded'."
+          },
+          "wardrobe": {
+            "type": "string",
+            "description": "Wardrobe recorded in SSOT, or 'Not recorded'."
+          },
+          "footwear": {
+            "type": "string",
+            "description": "Footwear recorded in SSOT, or 'Not recorded'."
+          },
+          "lighting": {
+            "type": "string",
+            "description": "Lighting recorded in SSOT, or 'Not recorded'."
+          },
+          "props": {
+            "type": "array",
+            "description": "Props recorded in SSOT for this spread.",
+            "items": { "type": "string" }
           }
         }
       }
