@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-406 parts. 361 explain themselves. The rest are in the baseline and get their header when next changed.
+407 parts. 362 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -309,7 +309,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/jev-narrative-linter.mjs](../../scripts/jev-narrative-linter.mjs) | the Jev narrative linter, a fast tool that checks story text and lines against customer mindsets and reading grade. |
 | [scripts/jev-system-one.v1.schema.json](../../scripts/jev-system-one.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/lessons-feed.mjs](../../scripts/lessons-feed.mjs) | A script that collects lessons from git commit messages and writes docs/LESSONS.md. |
-| [scripts/lib.mjs](../../scripts/lib.mjs) | Shared helper functions for file paths, reading files, and git status. |
+| [scripts/lib.mjs](../../scripts/lib.mjs) | a thin lib shim that points to core/. |
 | [scripts/migrate-character-registry.mjs](../../scripts/migrate-character-registry.mjs) | a tool to move a version 1 registry to version 2. |
 | [scripts/model-sheet.config.json](../../scripts/model-sheet.config.json) | Configuration for the model sheet check including forbidden mood words. |
 | [scripts/mutate.mjs](../../scripts/mutate.mjs) | the gate that makes every change (a mutate) to a story: its scenes, its reading orders and its parked art. |
@@ -346,6 +346,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/shot-sheet.v1.schema.json](../../scripts/shot-sheet.v1.schema.json) | the shape of a shot sheet. It lists a story's scenes and shots in order. |
 | [scripts/showcase.mjs](../../scripts/showcase.mjs) | *no header yet (in the baseline)* |
 | [scripts/signature-lock.v1.schema.json](../../scripts/signature-lock.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/spine.mjs](../../scripts/spine.mjs) | the command-line face of the spine in core/. |
 | [scripts/story-variants.mjs](../../scripts/story-variants.mjs) | the tool that tests story variants and writes the winner back. |
 | [scripts/story.mjs](../../scripts/story.mjs) | the loader and check tool for story scenes and reading orders. |
 | [scripts/sync-continuity-ssot.config.json](../../scripts/sync-continuity-ssot.config.json) | The settings for the sync check: where the bible lists its whole engine, and how the check tells a forked copy from a file that only shares a name. |

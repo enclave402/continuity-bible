@@ -11,8 +11,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
-const LIB_PATH = fs.existsSync(path.join(HERE, "lib.mjs")) ? path.join(HERE, "lib.mjs") : path.join(HERE, "../lib.mjs");
-const { validate } = await import(pathToFileURL(LIB_PATH).href);
+const CORE_PATH = fs.existsSync(path.resolve(HERE, "core-registry.mjs")) ? path.resolve(HERE, "core-registry.mjs") : path.resolve(HERE, "../../core/registry.mjs");
+const { validate } = await import(pathToFileURL(CORE_PATH).href);
 export const CONTRACT_SCHEMA_PATH = [
   path.join(ROOT, "schemas/image-check-contract.v1.schema.json"),
   path.join(ROOT, "scripts/continuity-bible/image-check-contract.v1.schema.json"),

@@ -20,6 +20,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import zlib from "node:zlib";
 
+import { fileHash } from "../../core/hash.mjs";
+
 export const ENGINE = "bible-vision@1.1.0 (node:zlib png decoder)";
 
 /** Thrown when a measurement cannot be taken. The gate turns this into NO_VISION_MEASUREMENTS. */
@@ -117,7 +119,7 @@ export function decodePng(buffer) {
 }
 
 export function sha256File(filePath) {
-  return crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
+  return fileHash(filePath, fs).slice(7);
 }
 
 /** Reads an image from disk. Anything the decoder cannot read is a hard failure, never a guess. */

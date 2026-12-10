@@ -7,6 +7,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { open } from "../core/spine.mjs";
 
 const listOf = (value) => Array.isArray(value) ? value.map((v) => String(v).trim()).filter(Boolean) : [];
 
@@ -136,7 +137,7 @@ export function buildDerivedRegistry(input) {
 function parseArgs(argv) {
   const get = (name) => { const i = argv.indexOf(name); return i === -1 ? "" : argv[i + 1] || ""; };
   return {
-    input: get("--input") || "character-registry.json",
+    input: get("--input"),
     output: get("--output"),
     inPlace: argv.includes("--in-place"),
     check: argv.includes("--check"),
@@ -150,8 +151,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log("Usage: node scripts/build-derived-fields.mjs --input <registry.json> [--output <out.json> | --in-place | --check]");
     process.exit(0);
   }
-  const inputPath = path.resolve(opts.input);
-  const source = JSON.parse(fs.readFileSync(inputPath, "utf8"));
+  const inputPath = opts.input ? path.resolve(opts.input) : "";
+  const opened = inputPath ? null : open(process.cwd()).registry;
+  const { _file, _root, _caseNote, ...openedBare } = opened || {};
+  const source = inputPath ? JSON.parse(fs.readFileSync(inputPath, "utf8")) : openedBare;
+  const resolvedInput = inputPath || _file;
   const result = buildDerivedRegistry(source);
   if (opts.check) {
     if (result.drifts.length) {
@@ -161,7 +165,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log("build-derived-fields: pass (all derived fields match their spines)");
     process.exit(0);
   }
-  const dest = opts.inPlace ? inputPath : opts.output ? path.resolve(opts.output) : "";
+  const dest = opts.inPlace ? resolvedInput : opts.output ? path.resolve(opts.output) : "";
   if (dest) {
     const tmp = `${dest}.tmp-${process.pid}`;
     fs.writeFileSync(tmp, `${JSON.stringify(result.registry, null, 2)}\n`);

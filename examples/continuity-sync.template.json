@@ -51,6 +51,11 @@
       "kind": "check"
     },
     {
+      "source": "core/registry.mjs",
+      "target": "scripts/continuity-bible/core-registry.mjs",
+      "kind": "check"
+    },
+    {
       "source": "scripts/lib.mjs",
       "target": "scripts/continuity-bible/lib.mjs",
       "kind": "check"

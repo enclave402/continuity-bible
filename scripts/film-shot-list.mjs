@@ -29,6 +29,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readJson, validate, withoutNotes } from "./lib.mjs";
+import { open } from "../core/spine.mjs";
 import { explainSchemaProblem, withPresets } from "./film-terms.mjs";
 import { TOKEN } from "./names.mjs";
 
@@ -45,9 +46,9 @@ export function loadFilm(dir, root = ROOT) {
   // a shot's preset (ADR-010) is filled in under its own values, so the shot list prints what the shot really is
   const sheet = withPresets(readJson(path.join(dir, "shot-sheet.json"))).sheet;
   const copy = readJson(path.join(dir, "copy", "film.json"));
-  // The film keeps its own registry when it has one (a worked example with its own cast); else the repo's.
+  // The film keeps its own registry when it has one (a worked example with its own cast); else the repo's via the spine.
   const own = path.join(dir, "character-registry.json");
-  const registry = readJson(fs.existsSync(own) ? own : path.join(root, "character-registry.json"));
+  const registry = fs.existsSync(own) ? readJson(own) : open(root).registry;
   const sources = readJson(path.join(root, "research", "SOURCES.json")).sources || {};
   return { sheet, copy, registry, sources };
 }

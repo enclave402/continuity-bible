@@ -23,6 +23,8 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 
+import { pathExistsFailClosed } from "../../core/registry.mjs";
+
 /** Reads the real format from the first bytes. A file extension is a claim; these bytes are not. */
 export function detectFormat(buffer) {
   if (buffer.length >= 8 && buffer[0] === 0x89 && buffer.subarray(1, 4).toString("latin1") === "PNG") {
@@ -53,7 +55,7 @@ function sha256(buffer) {
  * is null for a PNG and otherwise names the exact command that ran.
  */
 export function prepareImage(imagePath, thresholdsData, options = {}) {
-  if (!fs.existsSync(imagePath)) throw new Error(`image not found: ${imagePath}`);
+  if (!pathExistsFailClosed(imagePath)) throw new Error(`image not found: ${imagePath}`);
   const buffer = fs.readFileSync(imagePath);
   const format = detectFormat(buffer);
   const formats = thresholdsData?.input_formats || {};
@@ -95,7 +97,7 @@ export function prepareImage(imagePath, thresholdsData, options = {}) {
       `converter "${argv.join(" ")}" failed with exit ${run.status}: ${(run.stderr || run.stdout || "").trim().slice(0, 300)}`
     );
   }
-  if (!fs.existsSync(outPath)) {
+  if (!pathExistsFailClosed(outPath)) {
     throw new Error(`converter "${argv.join(" ")}" reported success but wrote no file at ${outPath}`);
   }
   const converted = fs.readFileSync(outPath);

@@ -69,3 +69,7 @@ worklog/STATE.md
 worklog/log.jsonl
 worklog/WORKLOG.md
 worklog/WORKLOG_INDEX.html
+
+# Spine derived index (derived, rebuildable, never committed)
+registry/.index/
+

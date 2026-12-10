@@ -17,19 +17,13 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { computeReceiptId } from "./mint-receipt.mjs";
 
-let validate = null;
-try {
-  const lib = await import("../continuity-bible/lib.mjs");
-  validate = lib.validate;
-} catch {
-  const lib = await import("../lib.mjs");
-  validate = lib.validate;
-}
-
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const LOCAL_CORE = path.resolve(HERE, "../continuity-bible/core-registry.mjs");
+const REPO_CORE = path.resolve(HERE, "../../core/registry.mjs");
+const { validate } = await import(pathToFileURL(fs.existsSync(LOCAL_CORE) ? LOCAL_CORE : REPO_CORE).href);
 export const DEFAULT_SCHEMA_PATH = path.join(HERE, "..", "..", "schemas", "verification-receipt.schema.json");
 
 export function lintChain(options = {}) {

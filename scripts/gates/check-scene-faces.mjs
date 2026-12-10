@@ -22,8 +22,8 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import crypto from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileHash } from "../../core/hash.mjs";
 import { embedFaces, assignFaces } from "./face-embed.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -46,7 +46,7 @@ export function loadReferences(file, excludeSha = null) {
 
 /** The whole scene check. Returns { image, sha256, faces, verdicts, unassigned, status }. */
 export function checkSceneFaces({ imagePath, cast, referencesPath, calibration, thresholdsData, companions = false, cwd }) {
-  const sha256 = crypto.createHash("sha256").update(fs.readFileSync(imagePath)).digest("hex");
+  const sha256 = fileHash(imagePath, fs).slice(7);
   const faces = embedFaces(imagePath, thresholdsData, { cwd });
   const id = (calibration && calibration.identity) || {};
   const slot = thresholdsData.face_embedding || {};

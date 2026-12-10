@@ -9,13 +9,13 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const LIB_PATH = fs.existsSync(path.resolve(HERE, "./lib.mjs"))
-  ? "./lib.mjs"
-  : "../lib.mjs";
-const { validate } = await import(LIB_PATH);
+const CORE_PATH = fs.existsSync(path.resolve(HERE, "core-registry.mjs"))
+  ? path.resolve(HERE, "core-registry.mjs")
+  : path.resolve(HERE, "../../core/registry.mjs");
+const { validate } = await import(pathToFileURL(CORE_PATH).href);
 export const SCHEMA_PATH = fs.existsSync(path.resolve(HERE, "./character-state-ledger.v1.schema.json"))
   ? path.resolve(HERE, "./character-state-ledger.v1.schema.json")
   : path.resolve(HERE, "../../schemas/character-state-ledger.v1.schema.json");

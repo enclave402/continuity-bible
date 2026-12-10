@@ -24,6 +24,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { parseJson } from "../../core/registry.mjs";
 import { NoMeasurementError } from "./vision-measure.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -110,7 +111,7 @@ export function embedFaces(imagePath, thresholdsData, { cwd } = {}) {
     throw new NoMeasurementError(`face tool failed: ${why.slice(0, 300)}`);
   }
   let parsed;
-  try { parsed = JSON.parse(String(run.stdout).trim().split("\n").pop()); }
+  try { parsed = parseJson(String(run.stdout).trim().split("\n").pop(), "face tool stdout"); }
   catch { throw new NoMeasurementError(`face tool printed no JSON: ${String(run.stdout).slice(0, 200)}`); }
   if (!parsed || !Array.isArray(parsed.faces)) throw new NoMeasurementError("face tool JSON has no faces list");
   return parsed.faces.map(checkFace);

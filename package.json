@@ -64,7 +64,8 @@
     "prop-index": "node scripts/compile-prop-index.mjs",
     "check:self-explaining": "node scripts/check-self-explaining.mjs",
     "parts-map": "node scripts/parts-map.mjs",
-    "receipts:verify": "node scripts/gates/verify-receipt.mjs --all receipts"
+    "receipts:verify": "node scripts/gates/verify-receipt.mjs --all receipts",
+    "spine": "node scripts/spine.mjs"
   },
   "keywords": [
     "narrative-continuity",
@@ -105,6 +106,9 @@
   },
   "files": [
     "bin/",
+    "core/",
+    "canon/",
+    "registry/",
     "scripts/",
     "schemas/",
     "templates/",

@@ -8,7 +8,7 @@
  * Next step: pass your item lists and answers to check a scene.
  */
 
-import { createHash } from "node:crypto";
+import { hashOf } from "../../core/hash.mjs";
 
 export const ALLOWED_ANSWERS = ["yes", "no", "unsure", "not_visible"];
 
@@ -182,16 +182,8 @@ export function buildForeignItemQuestions({ owners, itemsByOwner, foreignConfig 
 
 const SCENE_FIELDS = ["face", "skin", "hair", "body"];
 
-function sortKeys(v) {
-  if (Array.isArray(v)) return v.map(sortKeys);
-  if (v && typeof v === "object") {
-    return Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])]));
-  }
-  return v;
-}
-
 function hashCard(sheet) {
-  return createHash("sha256").update(JSON.stringify(sortKeys(sheet))).digest("hex");
+  return hashOf(sheet).slice(7);
 }
 
 function sceneConfigText(config, key) {

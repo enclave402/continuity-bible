@@ -21,6 +21,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
+import { parseJson } from "../../core/registry.mjs";
 import { NoMeasurementError, skinBox } from "./vision-measure.mjs";
 
 function fromCommand(imagePath, command, cwd) {
@@ -46,7 +47,7 @@ function fromCommand(imagePath, command, cwd) {
   }
   let parsed;
   try {
-    parsed = JSON.parse(String(run.stdout).trim().split("\n").pop());
+    parsed = parseJson(String(run.stdout).trim().split("\n").pop(), "face detector stdout");
   } catch {
     throw new NoMeasurementError(`face detector printed no JSON box: ${String(run.stdout).slice(0, 200)}`);
   }

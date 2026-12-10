@@ -22,6 +22,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { fileHash } from "../../core/hash.mjs";
 import { assertUsableFace, locateFace } from "./face-locate.mjs";
 import { prepareImage } from "./prepare-image.mjs";
 import { embeddingConfigured, embedFaces, cosine, judgeable } from "./face-embed.mjs";
@@ -253,7 +254,7 @@ export function verifyPortraitVision(options) {
   }
 
   const thresholdsData = JSON.parse(fs.readFileSync(thresholdsPath, "utf8"));
-  const thresholdsSha256 = crypto.createHash("sha256").update(fs.readFileSync(thresholdsPath)).digest("hex");
+  const thresholdsSha256 = fileHash(thresholdsPath, fs).slice(7);
   const registryRaw = fs.readFileSync(registryPath, "utf8");
   const registry = JSON.parse(registryRaw);
   const registrySha256 = crypto.createHash("sha256").update(registryRaw, "utf8").digest("hex");

@@ -19,6 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { pathExistsFailClosed } from "../../core/registry.mjs";
 import { DEFAULT_RULES_PATH, loadRules, replayReceipt } from "./integrity.mjs";
 
 function usage() {
@@ -29,7 +30,7 @@ function usage() {
 }
 
 function readReceipts(target) {
-  if (!fs.existsSync(target)) return [];
+  if (!pathExistsFailClosed(target)) return [];
   const stat = fs.statSync(target);
   if (stat.isFile()) return [target];
   return fs

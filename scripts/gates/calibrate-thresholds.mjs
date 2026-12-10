@@ -26,10 +26,10 @@
  * }
  */
 
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
+import { fileHash } from "../../core/hash.mjs";
 import { verifyPortraitVision } from "./check-portrait-vision.mjs";
 
 const CHECK_METRICS = {
@@ -39,7 +39,7 @@ const CHECK_METRICS = {
 };
 
 function sha256File(file) {
-  return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+  return fileHash(file, fs).slice(7);
 }
 
 function propose(values, kind, margin) {

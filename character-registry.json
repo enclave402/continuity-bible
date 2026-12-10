@@ -183,7 +183,8 @@
   "ratification/**",
       "examples/anchor/**",
       "examples/story/built/**",
-      "examples/story-audit/**"
+      "examples/story-audit/**",
+      "registry/.index/**"
     ],
     "strict": false
   },

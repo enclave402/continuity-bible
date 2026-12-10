@@ -17,11 +17,11 @@
  * the numbers will not match and the receipt is rejected. No person has to approve anything.
  */
 
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { fileHash } from "../../core/hash.mjs";
 import { verifyPortraitVision } from "./check-portrait-vision.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -37,7 +37,7 @@ export function loadRules(rulesPath = DEFAULT_RULES_PATH) {
 
 /** Hashes a file. */
 export function sha256File(filePath) {
-  return crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
+  return fileHash(filePath, fs).slice(7);
 }
 
 function isFiniteNumber(value) {

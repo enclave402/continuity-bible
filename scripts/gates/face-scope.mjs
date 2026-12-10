@@ -18,9 +18,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { DEFAULT_REGISTRY_FILE, parseJson, pathExistsFailClosed } from "../../core/registry.mjs";
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_THRESHOLDS_PATH = path.join(HERE, "thresholds.v1.json");
-export const DEFAULT_REGISTRY_PATH = path.resolve(HERE, "..", "..", "character-registry.json");
+export const DEFAULT_REGISTRY_PATH = path.resolve(HERE, "..", "..", DEFAULT_REGISTRY_FILE);
 
 /**
  * Strips formatting tokens to return a clean character id.
@@ -38,11 +40,11 @@ export function normalizeCharacterId(rawId) {
  * Loads and parses a thresholds JSON file from disk.
  */
 export function loadThresholds(thresholdsPath = DEFAULT_THRESHOLDS_PATH) {
-  if (!thresholdsPath || !fs.existsSync(thresholdsPath)) {
+  if (!thresholdsPath || !pathExistsFailClosed(thresholdsPath)) {
     throw new Error(`face-scope: missing thresholds file at ${thresholdsPath}. Why: thresholds are kept in data, never in code. Fix: check the file path.`);
   }
   try {
-    return JSON.parse(fs.readFileSync(thresholdsPath, "utf8"));
+    return parseJson(fs.readFileSync(thresholdsPath, "utf8"), thresholdsPath);
   } catch (err) {
     throw new Error(`face-scope: cannot parse thresholds file at ${thresholdsPath}: ${err.message}. Why: JSON must be valid. Fix: correct the syntax error.`);
   }
@@ -355,20 +357,20 @@ function main() {
   }
 
   let registryData = null;
-  const regPath = options.registry || (fs.existsSync(DEFAULT_REGISTRY_PATH) ? DEFAULT_REGISTRY_PATH : null);
-  if (regPath && fs.existsSync(regPath)) {
-    registryData = JSON.parse(fs.readFileSync(regPath, "utf8"));
+  const regPath = options.registry || (pathExistsFailClosed(DEFAULT_REGISTRY_PATH) ? DEFAULT_REGISTRY_PATH : null);
+  if (regPath && pathExistsFailClosed(regPath)) {
+    registryData = parseJson(fs.readFileSync(regPath, "utf8"), regPath);
   }
 
   let appearancesData = null;
-  if (options.appearances && fs.existsSync(options.appearances)) {
-    appearancesData = JSON.parse(fs.readFileSync(options.appearances, "utf8"));
+  if (options.appearances && pathExistsFailClosed(options.appearances)) {
+    appearancesData = parseJson(fs.readFileSync(options.appearances, "utf8"), options.appearances);
   }
 
   let thresholdsData = null;
-  const cfgPath = options.config || (fs.existsSync(DEFAULT_THRESHOLDS_PATH) ? DEFAULT_THRESHOLDS_PATH : null);
-  if (cfgPath && fs.existsSync(cfgPath)) {
-    thresholdsData = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+  const cfgPath = options.config || (pathExistsFailClosed(DEFAULT_THRESHOLDS_PATH) ? DEFAULT_THRESHOLDS_PATH : null);
+  if (cfgPath && pathExistsFailClosed(cfgPath)) {
+    thresholdsData = parseJson(fs.readFileSync(cfgPath, "utf8"), cfgPath);
   }
 
   if (options.minPanels !== null) {
