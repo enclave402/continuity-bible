@@ -122,7 +122,7 @@ The character in a plain base layer, so the build, the proportions and every mar
 
 *Costume plot, wardrobe bible.*
 
-Each outfit goes on top of the base figure: `id`, `name`, `layers` (one line per garment, top layer first), `palette_hex`, and `signature: true` for the look readers know. Continuity cards point at an outfit by its id. When `palette_hex` is set, `referencePrompt()` adds an `Outfit palette:` line so the picture tool locks the main clothes to those colours. If a spine with a `reference_pack` or `base_figure` leaves `palette_hex` empty, `checkSpine()` prints a gap warning.
+Each outfit goes on top of the base figure: `id`, `name`, `layers` (one line per garment, top layer first), `palette_hex`, and `signature: true` for the look readers know. Continuity cards point at an outfit by its id. When `palette_hex` is set, `referencePrompt()` adds an `Outfit palette:` line so the picture tool locks the main clothes to those colours. If a spine with a `reference_pack` or `base_figure` leaves `palette_hex` empty, `checkSpine()` prints a gap warning. Optional `garment_topology` declares joint coverage (`shoulder`, `elbow`, `wrist`, `knee`: each `exposed` or `covered`) so prompt compilers emit intact-fabric/no-cutout constraints for covered joints and image checks fail closed on covered-joint openings.
 
 ### Never draw: `never`
 

@@ -40,6 +40,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadNames } from "./names.mjs";
+import { garmentTopologyConstraints } from "./character-spine.mjs";
 import { CARD_REQUIRED, SCENE_REQUIRED, WARDROBE_LAYERS, avoidWords, buildIndex, carryContinuity, checkRegistry, continuityStories, copyReader, loadRegistry, outfitOf, readJson, readWardrobe, registryPath, surfacesOf } from "./lib.mjs";
 import { loadStory, projectAtSpread } from "./story.mjs";
 
@@ -182,10 +183,12 @@ export function formatShot(scene, shot, { names, story, surface, characters, lea
     // carryContinuity has already turned a card's outfit id into its layers (so a scene can take one off) and kept the id in
     // state.outfit, which says whose AVOID words apply; a state built by hand with { outfit: "<id>" } is expanded here
     const outfit = outfitOf(c.state.outfit || c.state.wardrobe, outfits?.[c.id]?.outfits);
+    const topo = outfit?.garment_topology ? garmentTopologyConstraints(outfit.garment_topology) : null;
     const layers = c.state.outfit ? c.state.wardrobe : outfit ? outfit.layers : c.state.wardrobe;
     const wearing = wardrobeLine(Object.fromEntries(Object.entries(layers).map(([k, v]) => [k, r(v, own)])));
     const out = {
       id: c.id, label: `CHARACTER ${i + 1}`, lead: leadText, wearing, outfit: outfit ? outfit.id : "", outfit_avoid: outfit ? outfit.negative_tokens.map((t) => r(t, own)) : [],
+      ...(outfit?.garment_topology ? { garment_topology: outfit.garment_topology, topology_constraints: topo.lines, topology_avoid: topo.avoid } : {}),
       hair: filled(c.state.hair) ? r(c.state.hair, own) : "",
       accessories: c.state.accessories.map((a) => r(a, own)), marks: c.state.marks.map((m) => r(m, own)),
       in_hand: [...c.holding], in_hand_text: c.holding.map(propText),
@@ -194,6 +197,7 @@ export function formatShot(scene, shot, { names, story, surface, characters, lea
     out.line = sentence([
       `${out.label}: ${out.lead}`,
       out.wearing && `WEARING: ${out.wearing}`,
+      topo && `TOPOLOGY: ${topo.lines.join("; ")}`,
       out.hair && `HAIR: ${out.hair}`,
       out.accessories.length ? `ACCESSORIES: ${out.accessories.join(", ")}` : "",
       out.marks.length ? `MARKS: ${out.marks.join(", ")}` : "",
@@ -215,6 +219,7 @@ export function formatShot(scene, shot, { names, story, surface, characters, lea
     ...shot.characters.flatMap((c) => c.holding.flatMap((p) => characters[p]?.negative_tokens || [])),
     ...shot.props.flatMap((p) => characters[p]?.negative_tokens || []),
     ...people.flatMap((p) => p.outfit_avoid),
+    ...people.flatMap((p) => p.topology_avoid || []),
     ...avoidWords(surface, scene),
     ...rules.avoid.map((a) => r(a)),
   ])];
