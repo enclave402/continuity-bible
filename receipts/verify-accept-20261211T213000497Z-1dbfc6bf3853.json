@@ -1,20 +1,16 @@
 {
-  "runId": "verify-20261211T202017364Z-1b9793e381c7",
-  "startedAt": "2026-12-11T20:20:17.364Z",
-  "canonHash": "sha256:6c2d3c7c6982d92e234889a14992b2592219d4e60587d1fde7b97f34ed6c5f16",
-  "indexHash": "sha256:1b9793e381c7b033e038b5a30932fc7abb632d7df18742d0ef78c9d4437a5d1f",
+  "runId": "verify-accept-20261211T213000497Z-1dbfc6bf3853",
+  "startedAt": "2026-12-11T21:30:00.497Z",
+  "canonHash": "sha256:f298f82fae0c2d37b656a4e7040a526ab8efb2a678b2e2e04003365502a7afef",
+  "indexHash": "sha256:1dbfc6bf38533edf0f2ec9fcb9357be6893695873c9341e3faaaf93032c3b454",
   "inputs": [
     {
       "path": "canon/CANON.md",
-      "sha256": "sha256:9488d82d462e5a008c4f1a720d215adcce667a7e11825819d2f9c3f713a75956"
+      "sha256": "sha256:5f7d11e6a3730bc7aad906ccd69359e7b2dbd26e751ac7cf811fa29f12098752"
     },
     {
       "path": "character-registry.json",
-      "sha256": "sha256:a0c58ba82aa5530beeb0710414ce128e06d55d752beccd0f66b7d7832e196a58"
-    },
-    {
-      "path": "registry/climax-plates.json",
-      "sha256": "sha256:8dad5ca82e29c47ceaaf24c896e34dab5eab44f66d563afb0444bf8ddccc98f0"
+      "sha256": "sha256:f1200025b669593afc7331ec15a231ce6f3d1fdff6bc5f11272959bf0c40225e"
     },
     {
       "path": "registry/facts.json",
@@ -40,12 +36,16 @@
   "outputs": [
     {
       "path": "registry/.index/bundles.json",
-      "sha256": "sha256:5758f4adb3a4bb206bf82d6af09d996a0ae03c3d0674deb6ff3e7460e2bacb23"
+      "sha256": "sha256:af6189601f98e07e5a370bacc1f64bd12636e462e0a91b4cd1c53f1d2f89edaa"
     }
   ],
   "gates": [
     {
-      "id": "spine",
+      "id": "verify",
+      "status": "pass"
+    },
+    {
+      "id": "compose",
       "status": "pass"
     }
   ],
