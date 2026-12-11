@@ -11,7 +11,7 @@ import { open, readProps, readFacts, requireAsOf, MAX_AS_OF } from "../core/spin
 import { composeEntry, composeAll } from "../core/compose.mjs";
 import { hashOf } from "../core/hash.mjs";
 import { applyMutation, applyProposal, canonHash, StoreError } from "../core/store.mjs";
-import { ensureGenesis, verifyChain, detectHandEdits, readLog, replay, recover, PENDING_REL, LOG_REL } from "../core/journal.mjs";
+import { ensureGenesis, verifyChain, detectHandEdits, readLog, replay, revisionBytes, anchorRecovery, acquireLock, releaseLock, recover, PENDING_REL, LOG_REL, LOCK_REL } from "../core/journal.mjs";
 import { latestReceipt } from "../core/receipts.mjs";
 import { run as propsGate } from "../scripts/gates/g24-props.mjs";
 
@@ -89,7 +89,8 @@ test("a valid approved proposal writes, passes G24, chains the journal, replays 
   const chain = verifyChain(dir);
   assert.equal(chain.ok, true);
   assert.equal(chain.count, 2);
-  assert.equal(replay(dir).length, 2);
+  assert.equal(replay(dir).ok, true);
+  assert.equal(replay(dir).revisions.length, 2);
   const receipt = latestReceipt(dir);
   assert.equal(receipt.proposal, "prop.brass-key-held");
   assert.equal(result.receipt, receipt.runId);
@@ -161,4 +162,53 @@ test("the store refuses a path outside the repo", async () => {
     /hidden folder|outside the repo/,
   );
   assert.equal(StoreError.prototype instanceof Error, true);
+});
+
+test("checkpoint and payload replay reconstruct exact bytes per revision and match disk", async () => {
+  const dir = freshRepo();
+  const propFile = path.join(dir, "registry", "props.json");
+  const seq0Disk = fs.readFileSync(propFile);
+  await applyProposal({ root: dir, proposal: proposalFor(dir), verify: verifyProps });
+  const seq1Disk = fs.readFileSync(propFile);
+
+  assert.deepEqual(revisionBytes(dir, 0)["registry/props.json"], seq0Disk);
+  assert.deepEqual(revisionBytes(dir, 1)["registry/props.json"], seq1Disk);
+  assert.deepEqual(detectHandEdits(dir), []);
+});
+
+test("the store refuses symlinked authority paths", async () => {
+  const dir = freshRepo();
+  const target = path.join(dir, "outside.json");
+  fs.writeFileSync(target, "{}\n");
+  const link = path.join(dir, "registry", "link.json");
+  fs.symlinkSync(target, link);
+  await assert.rejects(
+    applyMutation({ root: dir, op: "record.link", author: "agent:test", reason: "prove symlink refusal", changes: [{ path: "registry/link.json", value: {} }] }),
+    /runs through a link/,
+  );
+});
+
+test("exclusive locking refuses a live holder and clears a stale dead-pid lock", () => {
+  const dir = freshRepo();
+  const lockFile = path.join(dir, LOCK_REL);
+  fs.mkdirSync(path.dirname(lockFile), { recursive: true });
+  fs.writeFileSync(lockFile, JSON.stringify({ pid: process.pid, at: new Date().toISOString() }));
+  assert.throws(() => acquireLock(dir), /another change is in progress/);
+
+  fs.writeFileSync(lockFile, JSON.stringify({ pid: 999999, at: new Date().toISOString() }));
+  const acquired = acquireLock(dir);
+  assert.equal(acquired, lockFile);
+  releaseLock(dir, acquired);
+});
+
+test("anchorRecovery refuses to bless unverified disk changes without git evidence", () => {
+  const dir = freshRepo();
+  const propFile = path.join(dir, "registry", "props.json");
+  const record = JSON.parse(fs.readFileSync(propFile, "utf8"));
+  record.props[0].state = "lost";
+  fs.writeFileSync(propFile, `${JSON.stringify(record, null, 2)}\n`);
+  assert.throws(
+    () => anchorRecovery(dir, { author: "agent:test", reason: "cannot bless disk", commits: ["HEAD"] }),
+    /neither the accepted state|not found|not verified/i,
+  );
 });

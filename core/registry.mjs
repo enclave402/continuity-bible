@@ -13,15 +13,20 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const IS_PINNED_CONSUMER = path.basename(path.resolve(HERE, "..")) === "continuity-bible"
+  && path.basename(path.resolve(HERE, "..", "..")) === "scripts";
 // Three layouts: a pinned copy (the helpers sit beside core/), this repo (helpers under scripts/), and core/ itself.
 const SCRIPTS_DIR = [HERE, path.resolve(HERE, ".."), path.resolve(HERE, "..", "scripts")].find((dir) => fs.existsSync(path.join(dir, "names.mjs"))) || path.resolve(HERE, "..", "scripts");
-/** Find a schema by name. A pinned copy sits beside the engine; in this repo it sits under schemas/. */
+/** Find a schema by name. A pinned copy sits beside the engine; in this repo it sits strictly under schemas/. */
 export function resolveSchema(name) {
-  for (const dir of [SCRIPTS_DIR, path.resolve(SCRIPTS_DIR, "..", "schemas"), path.resolve(SCRIPTS_DIR, "..", "..", "schemas")]) {
-    const file = path.join(dir, name);
-    if (fs.existsSync(file)) return file;
+  if (IS_PINNED_CONSUMER) {
+    for (const dir of [path.resolve(HERE, "..", "schemas"), path.resolve(HERE, "..")]) {
+      const file = path.join(dir, name);
+      if (fs.existsSync(file)) return file;
+    }
+    return path.join(path.resolve(HERE, ".."), name);
   }
-  return path.join(SCRIPTS_DIR, name);
+  return path.join(path.resolve(HERE, "..", "schemas"), name);
 }
 
 const { loadNames, TOKEN, atomicLabels, labelRegExp, parseJson, PRONOUN_SLOTS, normalizeEntry, normalizeCharacters } = await import(pathToFileURL(path.join(SCRIPTS_DIR, "names.mjs")).href);

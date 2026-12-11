@@ -12,12 +12,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const IS_PINNED_CONSUMER = path.basename(path.resolve(HERE, "..", "..")) === "continuity-bible"
+  && path.basename(path.resolve(HERE, "..", "..", "..")) === "scripts";
 const LIB_PATH = fs.existsSync(path.resolve(HERE, "./lib.mjs"))
   ? "./lib.mjs"
   : "../lib.mjs";
 const { validate } = await import(LIB_PATH);
-export const SCHEMA_PATH = fs.existsSync(path.resolve(HERE, "./scene-context.v1.schema.json"))
-  ? path.resolve(HERE, "./scene-context.v1.schema.json")
+export const SCHEMA_PATH = IS_PINNED_CONSUMER
+  ? path.resolve(HERE, "../../scene-context.v1.schema.json")
   : path.resolve(HERE, "../../schemas/scene-context.v1.schema.json");
 
 /**
@@ -89,7 +91,30 @@ export function checkSceneContext(ctxOrList, options = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.includes("--help") || args.includes("-h")) {
-    process.stdout.write("Usage: node scripts/gates/check-scene-context.mjs <context.json>\n");
+    process.stdout.write("Usage: node scripts/gates/check-scene-context.mjs <context.json> | --test\n");
+    process.exit(0);
+  }
+  if (args.includes("--test")) {
+    const { resolveSceneContext } = await import("../resolve-scene-context.mjs");
+    const storyDir = path.resolve(HERE, "../../examples/synthetic-story");
+    const data = {
+      chronology: JSON.parse(fs.readFileSync(path.join(storyDir, "chronology.json"), "utf8")),
+      ledger: JSON.parse(fs.readFileSync(path.join(storyDir, "character-state-ledger.json"), "utf8")),
+      continuityCards: JSON.parse(fs.readFileSync(path.join(storyDir, "continuity-cards.json"), "utf8")),
+      edition: { order: ["harbor-dock"] },
+      scenes: { "harbor-dock": { title: "Harbor Dock", actKey: "act-1", story_day: "day-1", time: "2025-06-10", characters: ["{{rowan}}"] } },
+      registry: { characters: { rowan: { born: 1995, ages: { "2025": 30 }, model_sheet: { face: ["hazel eyes"] }, voice_card: { variants: [] } } } },
+    };
+    const contexts = ["dialogue", "art"].map((medium) => resolveSceneContext({ story_id: "synthetic-story", scene_slug: "harbor-dock", medium, edition_id: "default", data }));
+    const passRes = checkSceneContext(contexts);
+    const drifted = structuredClone(contexts);
+    drifted[1].characters[0].age = 99;
+    const failRes = checkSceneContext(drifted);
+    if (!passRes.ok || failRes.ok) {
+      process.stderr.write(`check-scene-context --test: failed (passRes=${passRes.ok}, failRes=${failRes.ok})\n`);
+      process.exit(1);
+    }
+    process.stdout.write("scene-context --test: pass (synthetic-story context valid, cross-medium drift rejected)\n");
     process.exit(0);
   }
   const file = args.find((a) => !a.startsWith("-"));

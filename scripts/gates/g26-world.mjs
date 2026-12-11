@@ -9,25 +9,21 @@
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseArgs, readJson, schemaProblems, evidenceProblems, listJsonFiles, report, selfTest, spineRoot, isSpine, recordFor } from "./record-gate-lib.mjs";
-import { RECORD_PATHS } from "../../core/spine.mjs";
+import { parseArgs, schemaProblems, evidenceProblems, report, selfTest, requireSpine, recordFor } from "./record-gate-lib.mjs";
+import { open } from "../../core/spine.mjs";
 
 export function run(spine) {
-  const root = spineRoot(spine);
+  requireSpine(spine);
   const problems = [];
-  const dir = path.join(root, RECORD_PATHS.world);
-  const files = isSpine(spine)
-    ? recordFor(spine, "world", root).rows.filter((row) => /^v[0-9]+\.json$/.test(path.basename(row.rel)))
-    : listJsonFiles(dir).filter((file) => /^v[0-9]+\.json$/.test(path.basename(file))).map((file) => ({ rel: path.relative(root, file).split(path.sep).join("/"), file }));
+  const files = recordFor(spine, "world").filter((row) => /^v[0-9]+\.json$/.test(path.basename(row.rel)));
   const byEntry = new Map();
-  for (const { rel, file, record: held } of files) {
-    const record = held || readJson(file, rel);
+  for (const { rel, record } of files) {
     for (const problem of schemaProblems(record, "world-entry")) problems.push(`${rel}: ${problem}`);
     const folder = path.basename(path.dirname(rel));
     const fileVersion = Number(path.basename(rel, ".json").slice(1));
     if (record.entry !== folder) problems.push(`${rel}: entry "${record.entry}" does not match its folder "${folder}". Fix: move the file or correct the entry.`);
     if (record.version !== fileVersion) problems.push(`${rel}: version ${record.version} does not match the file name v${fileVersion}. Fix: name the file after its version.`);
-    problems.push(...evidenceProblems(root, record.evidence, rel));
+    problems.push(...evidenceProblems(spine.root, record.evidence, rel));
     if (!byEntry.has(record.entry)) byEntry.set(record.entry, []);
     byEntry.get(record.entry).push({ rel, record });
   }
@@ -53,7 +49,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const options = parseArgs();
     if (options.test) selfTest("g26-world", run, /version 1 is missing/);
-    report("g26-world", run(options.root), options.json);
+    report("g26-world", run(open(options.root, { allowPartial: true })), options.json);
   } catch (error) {
     console.error(`g26-world: ${error.message}`);
     process.exit(error.exitCode || 1);

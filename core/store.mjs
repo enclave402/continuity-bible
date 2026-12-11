@@ -1,23 +1,48 @@
 /**
- * store.mjs: the one boundary every change to canon or a story record goes through.
+ * store.mjs: the one boundary every change to canon, a record or a story record goes through.
  *
- * What this is: a small transaction. Stage the bytes, run the checks, append one history line, or put every byte back.
+ * What this is: a small transaction. Stage the bytes, run the checks that cannot be skipped, append one history
+ *   line, or put every byte back.
  * Why it exists: a second write path is how the last three-spine mess happened. One door makes "no bypass" true.
  * How to use it: import { applyMutation, applyProposal, readAuthority } from "../core/store.mjs".
- * Next step: run node scripts/gates/g24-props.mjs after a prop change, then node scripts/gates/g29-journal.mjs.
+ * Next step: run node scripts/gates/g24-props.mjs after a prop change, then node scripts/spine.mjs journal-verify.
  */
 import fs from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { randomUUID } from "node:crypto";
 import { fileHash, hashOf } from "./hash.mjs";
 import { open as openSpine } from "./spine.mjs";
-import { appendEntry, acquireLock, makeEntry, readLog, recover, releaseLock, stateHashes, tailHash, PENDING_REL, authorityFiles, LOG_REL } from "./journal.mjs";
+import { loadCanon } from "./canon.mjs";
+import { checkRegistry } from "./registry.mjs";
+import {
+  acquireLock, anchorRecovery, appendHeld, authorityFiles, chainedRows, clearPending, isRecordPath, isStoryRecord,
+  LOG_REL, makeEntry, recoverHeld, releaseLock, replay, stateHashes, tailHash, writePending,
+} from "./journal.mjs";
 import { buildReceipt, outputRow, writeReceipt } from "./receipts.mjs";
+import { run as knowledgeGate } from "../scripts/gates/g23-knowledge.mjs";
+import { run as propsGate } from "../scripts/gates/g24-props.mjs";
+import { run as proposalsGate } from "../scripts/gates/g25-proposals.mjs";
+import { run as worldGate } from "../scripts/gates/g26-world.mjs";
+import { run as factsGate } from "../scripts/gates/g27-facts.mjs";
+import { schemaProblems } from "../scripts/gates/record-gate-lib.mjs";
 
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SCRIPTS = path.resolve(HERE, "..", "scripts");
 const ALLOWED_EXT = new Set([".json", ".md"]);
 const NEVER = ["node_modules", ".git"];
+const AUTHOR = /^(agent|human|operator|system):[A-Za-z0-9._-]+$/;
+const RECORD_SCHEMA = {
+  "registry/props.json": "props",
+  "registry/facts.json": "facts",
+  "registry/timeline.json": "timeline",
+};
+const show = (hash) => hash || "absent";
+const short = (hash) => String(hash).slice(0, 19);
+const toPosix = (value) => value.split(path.sep).join("/");
 
-/** Refuse any path that leaves the repo, hides in a dot folder, or is not a record file. */
+/** Refuse any path that leaves the repo, hides in a dot folder, is not a record file, or runs through a link. */
 export function assertInside(root, rel) {
   const full = path.resolve(root, rel);
   const inside = full === path.resolve(root) || full.startsWith(path.resolve(root) + path.sep);
@@ -26,6 +51,13 @@ export function assertInside(root, rel) {
   if (parts.some((part) => part.startsWith("."))) throw new StoreError(`${rel} is in a hidden folder. Fix: records are not hidden files.`);
   if (parts.some((part) => NEVER.includes(part))) throw new StoreError(`${rel} is in ${parts.join("/")}. Fix: that folder is never a record.`);
   if (!ALLOWED_EXT.has(path.extname(full))) throw new StoreError(`${rel} is not a .json or .md file. Fix: the store writes records only.`);
+  // A link in the path would send the bytes somewhere else: every part that exists must be a real file or folder.
+  let at = path.resolve(root);
+  for (const part of parts) {
+    at = path.join(at, part);
+    if (!fs.existsSync(at)) continue;
+    if (fs.lstatSync(at).isSymbolicLink()) throw new StoreError(`${rel} runs through a link (${toPosix(path.relative(root, at))}). Fix: the store writes real files only; replace the link with the file.`);
+  }
   return full;
 }
 
@@ -43,122 +75,243 @@ export function readAuthority(root, rel) {
   return JSON.parse(fs.readFileSync(full, "utf8"));
 }
 
-/** Write bytes by staging then renaming, so a crash leaves either the old file or the new one, never half of each. */
-export function writeAtomic(root, writes) {
-  const plan = writes.map(({ path: rel, bytes }) => ({ rel, full: assertInside(root, rel), bytes }));
-  const saved = plan.map((row) => ({ rel: row.rel, bytes: fs.existsSync(row.full) ? fs.readFileSync(row.full) : null }));
-  const staged = [];
-  try {
-    for (const row of plan) {
-      fs.mkdirSync(path.dirname(row.full), { recursive: true });
-      const temp = `${row.full}.stage-${randomUUID()}`;
-      fs.writeFileSync(temp, row.bytes);
-      staged.push({ temp, full: row.full });
-    }
-    for (const row of staged) fs.renameSync(row.temp, row.full);
-  } catch (error) {
-    for (const row of staged) fs.rmSync(row.temp, { force: true });
-    restore(root, saved);
-    throw new StoreError(`${error.message}. Fix: every file was put back; correct the problem and run again.`);
-  }
-  return { restore: () => restore(root, saved) };
+/** The kind of file a path names, or null when no registered target matches it. */
+export function targetKind(root, rel, story = null) {
+  if (rel === "canon/CANON.md") return "canon";
+  if (rel === "character-registry.json") return "registry";
+  if (isRecordPath(rel)) return "record";
+  if (isStoryRecord(root, rel) || (story?.files || []).includes(rel)) return "story";
+  return null;
 }
 
-function restore(root, saved) {
-  for (const row of saved) {
-    const full = path.join(root, row.rel);
-    if (row.bytes === null) fs.rmSync(full, { force: true });
-    else fs.writeFileSync(full, row.bytes);
+/** The story folder a story record sits in: the folder that holds its scenes.json. */
+function storyFolderOf(root, full) {
+  for (let dir = path.dirname(full); dir.startsWith(path.resolve(root)); dir = path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, "scenes.json"))) return dir;
+  }
+  return path.dirname(full);
+}
+
+function recordType(rel) {
+  if (RECORD_SCHEMA[rel]) return RECORD_SCHEMA[rel];
+  if (/^registry\/knowledge\/[^/]+\.json$/.test(rel)) return "knowledge";
+  if (/^registry\/world\/[^/]+\/v[0-9]+\.json$/.test(rel)) return "world-entry";
+  return null;
+}
+
+/**
+ * The checks that run on every change, whatever the caller passes in. Each kind of file has its own rule. A caller
+ * can add problems; it cannot take these away.
+ */
+async function mandatoryProblems(root, plan, story) {
+  const problems = [];
+  const kinds = new Set(plan.map((row) => row.kind));
+  const spineOf = () => {
+    try {
+      return openSpine(root);
+    } catch (error) {
+      problems.push(`the spine cannot be opened after this change: ${error.message}`);
+      return null;
+    }
+  };
+  if (kinds.has("canon")) for (const problem of loadCanon(root).problems) problems.push(`canon/CANON.md: ${problem}`);
+  if (kinds.has("registry")) {
+    const spine = spineOf();
+    if (spine) for (const failure of checkRegistry(spine.registry).failures) problems.push(`character-registry.json: ${failure}`);
+  }
+  if (kinds.has("record")) {
+    const spine = spineOf();
+    if (spine) {
+      for (const row of plan.filter((item) => item.kind === "record")) {
+        const type = recordType(row.path);
+        if (!type) continue;
+        let record;
+        try {
+          record = JSON.parse(fs.readFileSync(row.full, "utf8"));
+        } catch (error) {
+          problems.push(`${row.path} is not valid JSON after this change: ${error.message}`);
+          continue;
+        }
+        for (const problem of schemaProblems(record, type)) problems.push(`${row.path}: ${problem}`);
+      }
+      // A record can depend on another (a knowledge file names a fact), so every record gate whose input is here runs.
+      const has = (rel) => fs.existsSync(path.join(root, rel));
+      const gates = [
+        [knowledgeGate, has("registry/facts.json") && has("registry/knowledge")],
+        [propsGate, has("registry/props.json")],
+        [proposalsGate, true],
+        [worldGate, has("registry/world")],
+        [factsGate, has("registry/facts.json")],
+      ];
+      for (const [gate, ready] of gates) {
+        if (ready) for (const problem of gate(spine).problems) problems.push(problem);
+      }
+    }
+  }
+  if (kinds.has("story")) {
+    const { loadStory, buildStory } = await import(pathToFileURL(path.join(SCRIPTS, "story.mjs")).href);
+    const folders = new Set(plan.filter((row) => row.kind === "story" && !(story?.files || []).includes(row.path)).map((row) => storyFolderOf(root, row.full)));
+    for (const dir of folders) {
+      const shown = toPosix(path.relative(root, dir)) || ".";
+      let loaded;
+      try {
+        loaded = loadStory(dir, story?.registry ? { registry: story.registry } : {});
+      } catch (error) {
+        problems.push(`${shown} does not load after this change: ${[...(error.problems || [error.message])].join("; ")}`);
+        continue;
+      }
+      if (story?.rebuild) buildStory(loaded);
+      const passthrough = story?.registry ? ["--registry", story.registry] : [];
+      const check = spawnSync(process.execPath, [path.join(SCRIPTS, "story.mjs"), "check", dir, ...passthrough], { encoding: "utf8" });
+      if (check.status !== 0) for (const line of `${check.stdout}${check.stderr}`.trim().split("\n").filter(Boolean)) problems.push(line);
+    }
+    if (story?.layout) {
+      const { loadLayoutStory, layoutStructure } = await import(pathToFileURL(path.join(SCRIPTS, "mutate.mjs")).href);
+      try {
+        for (const problem of layoutStructure(loadLayoutStory(story.layout))) problems.push(problem);
+      } catch (error) {
+        for (const line of [...(error.problems || [error.message])]) problems.push(line);
+      }
+    }
+  }
+  return problems;
+}
+
+/** Every file a change may republish in the derived folder, as it is now. */
+function snapshotDerived(derived) {
+  const dir = path.resolve(derived.dir);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter((name) => name.endsWith(derived.suffix)).map((name) => ({ full: path.join(dir, name), bytes: fs.readFileSync(path.join(dir, name)) }));
+}
+
+/** Put the derived folder back: every saved file as it was, and no file the change built. */
+function restoreDerived(derived, saved) {
+  for (const row of saved) fs.writeFileSync(row.full, row.bytes);
+  if (derived && fs.existsSync(derived.dir)) {
+    const kept = new Set(saved.map((row) => row.full));
+    for (const name of fs.readdirSync(derived.dir)) {
+      const full = path.join(derived.dir, name);
+      if (name.endsWith(derived.suffix) && !kept.has(full)) fs.rmSync(full, { force: true });
+    }
   }
 }
 
 /**
- * One governed change. Returns {status:"applied", entry} or throws with a named reason.
- * verify(spine) must return an array of problems; an empty list means the change may stand.
+ * One governed change. Returns {status:"applied", entry, changed} or {status:"already-applied"} or throws
+ * with a named reason.
+ *
+ * changes: [{ path, bytes | value }]. Every path must be a registered target: canon/CANON.md,
+ * character-registry.json, a record under registry/, or the record file of a story.
+ * verify(spine) is optional and can only add problems; the checks for each kind of file always run.
+ * story names the files a layout story keeps when their names are not the folder shapes: { layout, files, logRel }.
+ * derived names a folder of built output the change republishes: { dir, suffix }. It is never recorded as history.
+ * view holds the fields a legacy reader of the log line expects; they are written on the same chained line.
  */
-export async function applyMutation({ root, op, author, reason, changes, verify, idempotencyKey = null, allowHandEdit = false }) {
-  if (!author || !/^(agent|human|operator|system):[A-Za-z0-9._-]+$/.test(author)) {
-    throw new StoreError(`author "${author || ""}" must be agent:<name> or human:<name>. Fix: name who made the change.`);
-  }
+export async function applyMutation({ root, op, author, reason, changes, verify = null, idempotencyKey = null, story = null, derived = null, view = null }) {
+  if (!author || !AUTHOR.test(author)) throw new StoreError(`author "${author || ""}" must be agent:<name> or human:<name>. Fix: name who made the change.`);
   if (!reason || !String(reason).trim()) throw new StoreError("reason is empty. Fix: say why this change is needed.");
   if (!Array.isArray(changes) || !changes.length) throw new StoreError("no changes. Fix: name at least one file.");
+  const logRel = story?.logRel || LOG_REL;
 
-  recover(root);
   const lock = acquireLock(root);
+  let pendingWritten = false;
+  let published = false;
+  const staged = [];
+  let saved = [];
+  let built = [];
+  const derivedDir = derived ? { dir: path.resolve(root, derived.dir), suffix: derived.suffix } : null;
   try {
-    const currentRows = stateHashes(root);
-    const recorded = new Map(currentRows.map((row) => [row.path, row.sha256]));
-    const before = changes.map((change) => {
-      const full = assertInside(root, change.path);
+    recoverHeld(root);
+    const rows = chainedRows(root, { logRel });
+    const already = idempotencyKey && rows.find((row) => row.entry.idempotencyKey === idempotencyKey);
+    if (already) return { status: "already-applied", entry: already.entry, changed: [] };
+
+    const plan = changes.map((change) => {
+      const rel = toPosix(change.path);
+      const full = assertInside(root, rel);
+      const kind = targetKind(root, rel, story);
+      if (!kind) throw new StoreError(`${rel} is not a file this store may write. The store writes canon/CANON.md, character-registry.json, a record under registry/, or the record file of a story. Fix: change that file with the tool that owns it.`);
       const exists = fs.existsSync(full);
-      return {
-        path: change.path,
-        full,
-        bytes: exists ? fs.readFileSync(full) : null,
-        beforeHash: exists ? fileHash(full, fs) : null,
-        after: change.bytes !== undefined ? Buffer.isBuffer(change.bytes) ? change.bytes : Buffer.from(String(change.bytes)) : Buffer.from(`${JSON.stringify(change.value, null, 2)}\n`),
-      };
+      if (exists && !fs.statSync(full).isFile()) throw new StoreError(`${rel} is not a plain file. Fix: the store writes files only.`);
+      const after = change.bytes !== undefined ? (Buffer.isBuffer(change.bytes) ? change.bytes : Buffer.from(String(change.bytes))) : Buffer.from(`${JSON.stringify(change.value, null, 2)}\n`);
+      return { path: rel, kind, full, bytes: exists ? fs.readFileSync(full) : null, before: exists ? fileHash(full, fs) : null, after };
     });
 
-    if (!allowHandEdit) {
-      for (const row of before) {
-        if (recorded.has(row.path) && recorded.get(row.path) !== row.beforeHash) {
-          throw new StoreError(`${row.path} changed outside the gate (recorded ${String(recorded.get(row.path)).slice(0, 19)}, now ${String(row.beforeHash).slice(0, 19)}). Fix: restore it from git, or run the recorded change through this store.`);
-        }
+    const tracked = [...new Set([...authorityFiles(root, { logRel }), ...(story?.files || [])])].sort();
+    // Full-state freshness: every tracked file on disk must equal the state the journal rebuilds. A file this
+    // change names is written on top of its accepted bytes; any other difference is a hand edit and stops the change.
+    const folded = replay(root, { logRel });
+    if (folded.revisions.length) {
+      if (!folded.ok) throw new StoreError([...folded.problems, "the journal cannot be rebuilt, so no change can be accepted on top of it"].join("\n"));
+      const accepted = new Map(Object.entries(folded.state));
+      for (const row of stateHashes(root, tracked)) {
+        if (accepted.get(row.path) === row.sha256) continue;
+        throw new StoreError(`${row.path} changed outside the gate (accepted ${short(accepted.get(row.path))}, now ${short(row.sha256)}). Fix: restore it from git, then run the change you want through this store so it is recorded.`);
       }
     }
 
-    const marker = path.join(root, PENDING_REL);
-    fs.mkdirSync(path.dirname(marker), { recursive: true });
-    fs.writeFileSync(marker, JSON.stringify({
-      idempotencyKey: idempotencyKey || `mut-${randomUUID()}`,
-      before: before.map((row) => ({ path: row.path, bytes: row.bytes ? row.bytes.toString("base64") : null })),
-    }));
+    const key = idempotencyKey || `mut-${randomUUID()}`;
+    saved = plan.map((row) => ({ full: row.full, bytes: row.bytes }));
+    built = derivedDir ? snapshotDerived(derivedDir) : [];
+    // The marker is written before any file moves, with the key the journal entry will carry.
+    writePending(root, key, saved.map((row) => ({ path: toPosix(path.relative(root, row.full)), bytes: row.bytes ? row.bytes.toString("base64") : null })));
+    pendingWritten = true;
 
-    const transaction = writeAtomic(root, before.map((row) => ({ path: row.path, bytes: row.after })));
-    let problems;
-    try {
-      problems = (await verify(openSpine(root))) || [];
-    } catch (error) {
-      problems = [error.message];
+    // Stage every file beside its target first, then move each one into place.
+    for (const row of plan) {
+      fs.mkdirSync(path.dirname(row.full), { recursive: true });
+      const temp = `${row.full}.stage-${randomUUID()}`;
+      fs.writeFileSync(temp, row.after);
+      staged.push({ temp, full: row.full });
     }
-    if (problems.length) {
-      transaction.restore();
-      fs.rmSync(marker, { force: true });
-      throw new StoreError([...problems, "the change was refused, so every file was put back"].join("\n"));
-    }
+    published = true;
+    for (const row of staged) fs.renameSync(row.temp, row.full);
+    staged.length = 0;
 
-    const afterRows = stateHashes(root);
-    const rows = readLog(root);
-    const already = idempotencyKey && rows.find((row) => row.entry.idempotencyKey === idempotencyKey);
-    if (already) {
-      transaction.restore();
-      fs.rmSync(marker, { force: true });
-      return { status: "already-applied", entry: already.entry };
+    let problems = await mandatoryProblems(root, plan, story);
+    if (verify) {
+      let extra;
+      try {
+        const spine = (() => { try { return openSpine(root); } catch { return null; } })();
+        extra = (await verify(spine)) || [];
+      } catch (error) {
+        extra = [`the caller's check failed: ${error.message}`];
+      }
+      problems = [...problems, ...extra.map(String)];
     }
+    if (problems.length) throw new StoreError([...problems, "the change was refused, so every file was put back"].join("\n"));
+
     const entry = makeEntry({
-      seq: rows.filter((row) => row.entry.schema === "continuity/journal@1").length,
+      seq: rows.length,
       prev: tailHash(rows),
       op,
       author,
       reason,
-      changes: before.map((row) => ({
-        path: row.path,
-        before: row.beforeHash,
-        after: fileHash(row.full, fs),
-      })),
-      state: afterRows,
-      idempotencyKey,
+      changes: plan.map((row) => ({ path: row.path, before: row.before, after: fileHash(row.full, fs), afterBytes: row.after ? row.after.toString("base64") : null })),
+      state: stateHashes(root, tracked),
+      idempotencyKey: key,
+      view,
     });
-    fs.appendFileSync(path.join(root, LOG_REL), `${JSON.stringify(entry)}\n`);
-    fs.rmSync(marker, { force: true });
-    return { status: "applied", entry };
+    appendHeld(root, entry, { logRel });
+    clearPending(root);
+    pendingWritten = false;
+    return { status: "applied", entry, changed: [...new Set(plan.map((row) => row.path))] };
+  } catch (error) {
+    for (const row of staged) fs.rmSync(row.temp, { force: true });
+    if (published) {
+      for (const row of saved) {
+        if (row.bytes === null) fs.rmSync(row.full, { force: true });
+        else fs.writeFileSync(row.full, row.bytes);
+      }
+      if (derivedDir) restoreDerived(derivedDir, built);
+    }
+    if (pendingWritten) clearPending(root);
+    if (error instanceof StoreError) throw error;
+    throw new StoreError(`${error.message}. Fix: every file was put back; correct the problem and run again.`);
   } finally {
     releaseLock(root, lock);
   }
 }
-
-// Journal reads are imported once at the top: no lazy import, no second copy of the chain rule.
 
 /** The current canonical hash of canon, for a proposal's builtOn check. */
 export function canonHash(root) {
@@ -226,7 +379,12 @@ function matchCollection(record, collection) {
   return Array.isArray(record[key]) ? record[key] : undefined;
 }
 
-/** Every authority file the store may touch, for a caller that wants to show the set. */
+/** Every file the store may touch and the journal tracks, for a caller that wants to show the set. */
 export function guardedFiles(root) {
   return authorityFiles(root);
+}
+
+/** Establish a verified recovery anchor. core/journal.mjs says what each attestation must prove. */
+export function anchor(root, options) {
+  return anchorRecovery(root, options);
 }

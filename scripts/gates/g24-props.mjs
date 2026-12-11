@@ -9,16 +9,16 @@
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseArgs, schemaProblems, evidenceProblems, registryCharacters, report, selfTest, spineRoot, recordFor } from "./record-gate-lib.mjs";
-import { RECORD_PATHS } from "../../core/spine.mjs";
+import { parseArgs, schemaProblems, evidenceProblems, registryCharacters, report, selfTest, requireSpine, recordFor } from "./record-gate-lib.mjs";
+import { open } from "../../core/spine.mjs";
 
 /** Fields a prop entry may not repeat, because character-registry.json already holds them. */
 const NOT_HERE = ["name", "kind", "story", "prompt_tokens", "negative_tokens", "forms"];
 
 export function run(spine) {
-  const root = spineRoot(spine);
+  requireSpine(spine);
   const problems = [];
-  const record = recordFor(spine, "props", root);
+  const record = recordFor(spine, "props");
   for (const problem of schemaProblems(record, "props")) problems.push(`props.json: ${problem}`);
   const characters = registryCharacters(spine, problems);
   const seen = new Set();
@@ -45,7 +45,7 @@ export function run(spine) {
         problems.push(`${at}: ${field} is written here and in character-registry.json, so it has two homes. Fix: keep a prop's identity and drawing tokens in character-registry.json, and its owner, state and role here.`);
       }
     }
-    problems.push(...evidenceProblems(root, prop.evidence, at));
+    problems.push(...evidenceProblems(spine.root, prop.evidence, at));
   }
   return { problems, checked: (record.props || []).length };
 }
@@ -54,7 +54,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const options = parseArgs();
     if (options.test) selfTest("g24-props", run, /owner is empty/);
-    report("g24-props", run(options.root), options.json);
+    report("g24-props", run(open(options.root, { allowPartial: true })), options.json);
   } catch (error) {
     console.error(`g24-props: ${error.message}`);
     process.exit(error.exitCode || 1);

@@ -7,12 +7,14 @@
  * How to use it: node scripts/spine.mjs status | reindex | resolve <name> | entry <INV-000> | compose | verify [--json].
  * Next step: run node scripts/spine.mjs status to see what the spine holds and whether the index is current.
  */
+import fs from "node:fs";
 import path from "node:path";
-import { open, problems, readAllRecords, MAX_AS_OF } from "../core/spine.mjs";
+import { open, problems, recordsAt, MAX_AS_OF } from "../core/spine.mjs";
 import { composeEntry, composeAll } from "../core/compose.mjs";
 import { writeIndex, INDEX_REL } from "../core/index.mjs";
 import { BUNDLES_REL, buildReceipt, checkReceipt, latestReceipt, outputRow, writeBundles, writeReceipt } from "../core/receipts.mjs";
-import { ensureGenesis, history, verifyChain, detectHandEdits, recover } from "../core/journal.mjs";
+import { ensureGenesis, history, verifyJournal, recover, revisionState } from "../core/journal.mjs";
+import { anchor } from "../core/store.mjs";
 
 const argv = process.argv.slice(2);
 const rootFlag = argv.indexOf("--root");
@@ -38,9 +40,11 @@ function main() {
     if (command === "compose") return compose(spine);
     if (command === "verify") return verify(spine);
     if (command === "genesis") return genesis();
+    if (command === "anchor") return printAnchor();
+    if (command === "revision") return printRevision();
     if (command === "history") return printHistory();
     if (command === "journal-verify") return journalVerify();
-    console.error(`unknown command: ${command}. Use status, reindex, resolve, entry, compose, verify, genesis, history or journal-verify.`);
+    console.error(`unknown command: ${command}. Use status, reindex, resolve, entry, compose, verify, genesis, anchor, revision, history or journal-verify.`);
     process.exit(2);
   } catch (err) {
     console.error(err.message);
@@ -50,7 +54,7 @@ function main() {
 
 function status(spine) {
   const { counts } = spine.index;
-  const records = readAllRecords(spine.root, { asOf: MAX_AS_OF });
+  const records = recordsAt(spine.root, MAX_AS_OF);
   const recordCounts = {
     props: records.props.length,
     facts: records.facts.length,
@@ -169,10 +173,43 @@ function mint(spine, command, gates, bundles) {
   return receipt;
 }
 
+/** Mint the starting checkpoint once. There is no re-baseline: a file changed by hand is restored, then changed through the store. */
 function genesis() {
-  const entry = ensureGenesis(root, { force: args.includes("--rebaseline"), author: process.env.AGENT_NAME || "agent:deepseek", reason: "a recorded re-baseline after a governed structural change" });
+  if (args.includes("--rebaseline")) {
+    console.error("genesis takes no --rebaseline. A re-baseline made a hand edit look recorded. Fix: restore the file with git checkout -- <path>, then run the change you want through core/store.mjs.");
+    process.exit(2);
+  }
+  const entry = ensureGenesis(root, { author: process.env.AGENT_NAME || "system:genesis", reason: "the starting checkpoint" });
   if (json) return print({ genesis: entry.hash, at: entry.at, files: entry.state.length });
   print(`genesis ${entry.hash.slice(0, 19)} over ${entry.state.length} authority files`);
+}
+
+/**
+ * Establish a verified recovery anchor from a JSON file: { author, reason, commits, attestations, register }.
+ * Every attestation must name the move the journal recorded and the git commit that holds its bytes.
+ */
+function printAnchor() {
+  const where = args.indexOf("--file");
+  const file = where >= 0 ? args[where + 1] : "";
+  if (!file) {
+    console.error("usage: node scripts/spine.mjs anchor --file <anchor.json>");
+    process.exit(2);
+  }
+  const plan = JSON.parse(fs.readFileSync(path.resolve(file), "utf8"));
+  const entry = anchor(root, plan);
+  if (json) return print({ anchor: entry.hash, seq: entry.seq, attests: entry.attests.length, files: entry.state.length, unverified: entry.state.filter((row) => !row.git).map((row) => row.path) });
+  print(`anchor ${entry.hash.slice(0, 19)} at seq ${entry.seq}: ${entry.attests.length} attested move(s), ${entry.state.length} tracked file(s), ${entry.state.filter((row) => !row.git).length} not found in git`);
+}
+
+/** The state the journal can prove at one revision: revision <seq>. With no seq, the head. */
+function printRevision() {
+  const folded = verifyJournal(root);
+  const last = folded.replay.revisions.at(-1);
+  const seq = args[1] === undefined ? last?.seq : Number(args[1]);
+  const revision = revisionState(root, seq);
+  if (json) return print(revision);
+  print(`revision ${revision.seq} (${revision.op}, ${revision.at})`);
+  for (const [file, sha256] of Object.entries(revision.state).sort()) print(`${sha256 ? sha256.slice(0, 19) : "absent            "} ${file}`);
 }
 
 function printHistory() {
@@ -184,15 +221,13 @@ function printHistory() {
 
 function journalVerify() {
   const recovered = recover(root);
-  const chain = verifyChain(root);
-  const edits = detectHandEdits(root);
-  const problems = [...chain.problems, ...edits.map((row) => `${row.path}: ${row.why}${row.recorded ? ` (recorded ${row.recorded.slice(0, 19)}, now ${String(row.actual).slice(0, 19)})` : ""}. Fix: run the change through core/store.mjs.`)];
-  if (json) return print({ ok: problems.length === 0, recovered, chain, handEdits: edits, problems });
-  if (problems.length) {
-    for (const problem of problems) print(`- ${problem}`);
+  const verdict = verifyJournal(root);
+  if (json) return print({ ok: verdict.ok, recovered, chain: verdict.chain, replay: verdict.replay, handEdits: verdict.handEdits, problems: verdict.problems });
+  if (verdict.problems.length) {
+    for (const problem of verdict.problems) print(`- ${problem}`);
     process.exit(1);
   }
-  print(`journal ok — ${chain.count} chained entries, no hand edits${recovered.recovered ? `, recovered ${recovered.idempotencyKey}` : ""}`);
+  print(`journal ok — ${verdict.chain.count} chained entries, state rebuilt from the recorded changes and matching every file on disk${recovered.recovered ? `, recovered ${recovered.idempotencyKey}` : ""}`);
 }
 
 function normalize(value) {

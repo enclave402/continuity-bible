@@ -97,3 +97,29 @@ export function checkBibleCompatibility(pinnedVersion, manifestPath) {
   }
   return { compatible: true, pinned: pinnedVersion, current, rule: "same-major" };
 }
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  if (args.includes("--test")) {
+    const fixturePath = path.join(ROOT, "test/fixtures/image-check-contract/valid-records.json");
+    const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
+    validateCheckVerdict(fixture.request, fixture.verdict);
+    let rejected = false;
+    try {
+      const bad = structuredClone(fixture.verdict);
+      bad.status = "pass";
+      bad.findings = bad.findings.map((f, i) => (i === 0 ? { ...f, passed: false } : f));
+      validateCheckVerdict(fixture.request, bad);
+    } catch {
+      rejected = true;
+    }
+    if (!rejected) {
+      console.error("image-check-contract --test: failed to reject invalid hard-rule pass verdict");
+      process.exit(1);
+    }
+    console.log("image-check-contract --test: pass (valid contract accepted, invalid verdict rejected)");
+    process.exit(0);
+  }
+  console.error("Usage: node scripts/gates/image-check-contract.mjs --test");
+  process.exit(2);
+}

@@ -21,22 +21,77 @@ export const RECORD_PATHS = {
   world: path.join("registry", "world"),
 };
 
+/** Deep-freeze an object graph so gates cannot mutate a shared snapshot. */
+function deepFreeze(value) {
+  if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
+  for (const prop of Object.values(value)) deepFreeze(prop);
+  return Object.freeze(value);
+}
+
+function tryReadJson(file) {
+  if (!fs.existsSync(file)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (error) {
+    const wrapped = new Error(`${file} is not valid JSON (${error.message}). Fix: correct the JSON.`);
+    wrapped.exitCode = 1;
+    throw wrapped;
+  }
+}
+
+/** Load immutable raw snapshots of all record authorities once at open(). */
+function loadSnapshots(root) {
+  const knowledgeDir = path.join(root, RECORD_PATHS.knowledge);
+  const worldDir = path.join(root, RECORD_PATHS.world);
+  const proposalsDir = path.join(root, "proposals");
+  const knowledge = fs.existsSync(knowledgeDir)
+    ? listJsonFiles(knowledgeDir)
+      .filter((file) => !/README/i.test(file))
+      .map((file) => ({ rel: path.relative(root, file).split(path.sep).join("/"), record: readRecord(file, "knowledge") }))
+    : null;
+  const world = fs.existsSync(worldDir)
+    ? listJsonFiles(worldDir)
+      .filter((file) => !/README/i.test(file))
+      .map((file) => ({ rel: path.relative(root, file).split(path.sep).join("/"), record: readRecord(file, "world") }))
+    : null;
+  const proposals = fs.existsSync(proposalsDir)
+    ? fs.readdirSync(proposalsDir, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+      .map((entry) => path.join(proposalsDir, entry.name))
+      .sort()
+      .map((file) => ({ rel: path.relative(root, file).split(path.sep).join("/"), record: readRecord(file, "proposals") }))
+    : null;
+  return {
+    facts: tryReadJson(path.join(root, RECORD_PATHS.facts)),
+    props: tryReadJson(path.join(root, RECORD_PATHS.props)),
+    timeline: tryReadJson(path.join(root, RECORD_PATHS.timeline)),
+    knowledge,
+    world,
+    proposals,
+  };
+}
+
 /** A registry-only spine for a gate self-test fixture that has no canon. Normal runs use open(). */
 export function registryAt(root) {
   return { root, registry: loadRegistry(path.join(root, "character-registry.json")) };
 }
 
-export function open(root = process.cwd(), { registryFile, asOf } = {}) {
+export function open(root = process.cwd(), { registryFile, asOf, allowPartial = false } = {}) {
   const registryPath = registryFile || path.join(root, "character-registry.json");
-  const registry = loadRegistry(registryPath);
-  const canon = loadCanon(root);
+  const registry = allowPartial && !fs.existsSync(registryPath) ? { characters: {} } : loadRegistry(registryPath);
+  const canonPath = path.join(root, "canon", "CANON.md");
+  const canon = allowPartial && !fs.existsSync(canonPath)
+    ? { source: "absent", canonHash: null, entries: [], entriesById: new Map(), textInvariants: [], problems: [] }
+    : loadCanon(root);
   const platesFile = path.join(root, "registry", "climax-plates.json");
   const plates = fs.existsSync(platesFile) ? JSON.parse(fs.readFileSync(platesFile, "utf8")) : { climax_plates: {} };
   const index = buildIndex({ registry, canon, plates });
-  const spine = { root, registry, canon, plates, index, staleness: isStale(root, index), asOf: asOf || null };
+  const snapshots = loadSnapshots(root);
+  const staleness = allowPartial ? { stale: false, why: null } : isStale(root, index);
+  const spine = { root, registry, canon, plates, index, snapshots, staleness, asOf: asOf || null };
   // The old character reads keep their behaviour. The five new records are read only when a point is named.
   if (asOf) spine.records = readAllRecords(root, { asOf });
-  return spine;
+  return deepFreeze(spine);
 }
 
 /** A record read must name the story point it asks about. No point, no answer. */
@@ -137,6 +192,10 @@ export function readAllRecords(root, options = {}) {
     knowledge: readKnowledge(root, { asOf }).knowledge,
     world: readWorld(root, { asOf }).world,
   };
+}
+
+export function recordsAt(root, asOf) {
+  return readAllRecords(root, { asOf });
 }
 
 // Problems a caller should fail on, in one list, each naming the file and the fix.

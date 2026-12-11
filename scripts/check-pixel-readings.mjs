@@ -104,6 +104,34 @@ export function checkPixelReadings({ registry, panels, readings, exemptions = []
 }
 
 function cli(argv) {
+  if (argv.includes("--test")) {
+    const os = fs.realpathSync(process.env.TMPDIR || "/tmp");
+    const dir = fs.mkdtempSync(`${os}/pixel-readings-test-`);
+    try {
+      const pic = `${dir}/panel-1.png`;
+      fs.writeFileSync(pic, "panel-bytes");
+      const sha = sha256File(pic);
+      const registry = { characters: { alex: { props: [{ item_id: "watch", intrinsic_laterality: "ANATOMICAL_LEFT_WRIST" }] } } };
+      const panels = [{ slug: "p1", file: pic, character_id: "alex", prop_id: "watch" }];
+      const mkReadings = (screenSide) => ["m1", "m2"].map((model_id) => ({
+        question_id: PROP_SIDE_QUESTION.id,
+        question_version: PROP_SIDE_QUESTION.version,
+        image_sha256: sha,
+        model_id,
+        answer: { presence: "worn", frame: "screen", facing: "facing_camera", screen_side: screenSide },
+      }));
+      const ok = checkPixelReadings({ registry, panels, readings: mkReadings("SCREEN_RIGHT") });
+      const bad = checkPixelReadings({ registry, panels, readings: mkReadings("SCREEN_LEFT") });
+      if (!ok.ok || bad.ok) {
+        console.error("check-pixel-readings --test: failed to pass valid / reject wrong wrist");
+        return 1;
+      }
+      console.log("pixel check --test: pass (valid reading accepted, wrong wrist rejected)");
+      return 0;
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
   const get = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
   const need = ["--registry", "--panels", "--readings"].filter((k) => !get(k));
   if (need.length) { console.error(`missing ${need.join(", ")}. Fix: node scripts/check-pixel-readings.mjs --registry <props.json> --panels <panels.json> --readings <inspections.json>`); return 2; }

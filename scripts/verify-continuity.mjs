@@ -114,23 +114,52 @@ export function named(text, name) {
   return text.includes(name) || text.includes(String(name).replace(/\.mjs$/, ""));
 }
 
-/** Every place a check can be called from: the verify command, the scripts it names, and the tests. */
-export function wiringText(root, verifyScript) {
-  const parts = [verifyScript];
-  for (const name of verifyScript.match(/scripts\/[A-Za-z0-9._-]+\.mjs/g) || []) {
-    parts.push(readText(path.join(root, name)));
+/** Every place a check can be called from: the verify command, its npm run targets, and the scripts they invoke (plus their relative imports). Never tests. */
+export function wiringText(root, verifyScript, pkgScripts = {}) {
+  const parts = [];
+  const seenScripts = new Set();
+  const seenFiles = new Set();
+  const queue = [String(verifyScript || "")];
+  const fileQueue = [];
+  while (queue.length > 0 || fileQueue.length > 0) {
+    if (queue.length > 0) {
+      const cmd = queue.shift();
+      parts.push(cmd);
+      for (const match of cmd.matchAll(/npm\s+run\s+([A-Za-z0-9:._-]+)/g)) {
+        const name = match[1];
+        if (!seenScripts.has(name) && pkgScripts[name]) {
+          seenScripts.add(name);
+          queue.push(String(pkgScripts[name]));
+        }
+      }
+      for (const name of cmd.match(/scripts\/[A-Za-z0-9._/-]+\.mjs/g) || []) {
+        if (name === "scripts/verify-continuity.mjs") continue;
+        if (!seenFiles.has(name)) fileQueue.push(name);
+      }
+    } else {
+      const name = fileQueue.shift();
+      if (seenFiles.has(name)) continue;
+      seenFiles.add(name);
+      const text = readText(path.join(root, name));
+      if (!text) continue;
+      parts.push(text);
+      for (const m of text.matchAll(/(?:import|export)[^;]*?from\s*["'](\.[^"']+\.mjs)["']/g)) {
+        const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(name.split(path.sep).join("/")), m[1]));
+        if (!seenFiles.has(resolved) && fs.existsSync(path.join(root, resolved))) fileQueue.push(resolved);
+      }
+    }
   }
-  for (const file of walk(path.join(root, "test"), (item) => item.endsWith(".mjs"))) parts.push(readText(file));
   return parts.join("\n");
 }
 
-/** Find the ledger files the art gates should read. */
-function findLedgers(root, override) {
+/** Find the ledger files the art gates should read. In consumer mode, only real data/art-ledger.json is accepted. */
+function findLedgers(root, override, consumer = false) {
   if (override) return fs.existsSync(override) ? [override] : [];
+  const candidates = consumer
+    ? ["data/art-ledger.json"]
+    : ["data/art-ledger.json", path.join("proposals", "gates-phase-3", "fixtures", "clean", "data", "art-ledger.json")];
   const found = [];
-  // A story repo supplies the real ledger. The bible supplies a pair of framework fixtures with real bytes,
-  // so the same gates fire here on a known good ledger and fail on the known broken one in their self-test.
-  for (const rel of ["data/art-ledger.json", path.join("proposals", "gates-phase-3", "fixtures", "clean", "data", "art-ledger.json")]) {
+  for (const rel of candidates) {
     const full = path.join(root, rel);
     if (fs.existsSync(full)) found.push(full);
   }
@@ -138,21 +167,26 @@ function findLedgers(root, override) {
 }
 
 /** Load the two proposal checkers once, so each gate does not re-import them. */
-async function loadProposals() {
-  const stylePath = path.join(HERE, "..", "proposals", "gates-phase-3", "scripts", "lint-prompt-style.mjs");
-  const provPath = path.join(HERE, "..", "proposals", "gates-phase-3", "scripts", "verify-art-provenance.mjs");
-  const style = fs.existsSync(stylePath) ? await import(`file://${stylePath}`) : null;
-  const prov = fs.existsSync(provPath) ? await import(`file://${provPath}`) : null;
+async function loadProposals(root) {
+  const base = fs.existsSync(path.join(root, "gates", "continuity.gates.json")) ? root : path.join(HERE, "..");
+  const stylePath = path.join(base, "proposals", "gates-phase-3", "scripts", "lint-prompt-style.mjs");
+  const provPath = path.join(base, "proposals", "gates-phase-3", "scripts", "verify-art-provenance.mjs");
+  const style = fs.existsSync(stylePath) ? await import(pathToFileURL(stylePath).href) : null;
+  const prov = fs.existsSync(provPath) ? await import(pathToFileURL(provPath).href) : null;
   return { style, prov };
 }
 
 /** The checks. Each returns {status, problems, note} and never throws on bad data. */
 async function buildChecks(root, ledgers, config) {
   const pkg = readJson(path.join(root, "package.json")) || {};
-  const verifyScript = String((pkg.scripts || {}).verify || "");
-  const proposals = await loadProposals();
+  const pkgScripts = pkg.scripts || {};
+  const verifyScript = String(pkgScripts.verify || "");
+  const proposals = await loadProposals(root);
   const banned = (readJson(path.join(root, "schemas", "art-ledger.v1.schema.json")) || {})["x-banned-prompt-tokens"] || [];
-  const art = (fn) => {
+  const art = (fn, requiredChecker, checkerName) => {
+    if (!requiredChecker) {
+      return { status: "fail", problems: [`missing art checker "${checkerName}". Fix: restore proposals/gates-phase-3/scripts/${checkerName}.`] };
+    }
     if (ledgers.length === 0) {
       return { status: "skip", note: "no ledger here. This gate needs real data: data/art-ledger.json is not in this repo." };
     }
@@ -170,20 +204,20 @@ async function buildChecks(root, ledgers, config) {
   const invOnly = (inv) => (list) => list.filter((problem) => problem.inv === inv);
 
   return {
-    "prompt-tokens": () => art((ledger, fixtureRoot) => proposals.style ? invOnly("INV-001")(proposals.style.run({ ledger, root: fixtureRoot, banned })) : []),
-    "picture-hash": () => art((ledger, fixtureRoot) => proposals.prov ? invOnly("INV-002")(proposals.prov.run({ ledger, root: fixtureRoot })) : []),
+    "prompt-tokens": () => art((ledger, fixtureRoot) => invOnly("INV-001")(proposals.style.run({ ledger, root: fixtureRoot, banned })), proposals.style, "lint-prompt-style.mjs"),
+    "picture-hash": () => art((ledger, fixtureRoot) => invOnly("INV-002")(proposals.prov.run({ ledger, root: fixtureRoot })), proposals.prov, "verify-art-provenance.mjs"),
     "real-ledger-run": () => {
       if (verifyScript.includes("check-art-ledger")) return { status: "ok" };
       return { status: "fail", problems: ["npm run verify never calls check-art-ledger.mjs, so a broken ledger passes every check."] };
     },
-    "maker-judge": () => art((ledger, fixtureRoot) => proposals.prov ? invOnly("INV-004")(proposals.prov.run({ ledger, root: fixtureRoot })) : []),
-    "prompt-placeholder": () => art((ledger, fixtureRoot) => proposals.style ? invOnly("INV-005")(proposals.style.run({ ledger, root: fixtureRoot, banned })) : []),
-    "path-hash-pair": () => art((ledger, fixtureRoot) => proposals.prov ? invOnly("INV-006")(proposals.prov.run({ ledger, root: fixtureRoot })) : []),
-    "banned-words": () => art((ledger, fixtureRoot) => proposals.style ? invOnly("INV-007")(proposals.style.run({ ledger, root: fixtureRoot, banned })) : []),
-    "one-place": () => art((ledger, fixtureRoot) => proposals.prov ? invOnly("INV-008")(proposals.prov.run({ ledger, root: fixtureRoot })) : []),
+    "maker-judge": () => art((ledger, fixtureRoot) => invOnly("INV-004")(proposals.prov.run({ ledger, root: fixtureRoot })), proposals.prov, "verify-art-provenance.mjs"),
+    "prompt-placeholder": () => art((ledger, fixtureRoot) => invOnly("INV-005")(proposals.style.run({ ledger, root: fixtureRoot, banned })), proposals.style, "lint-prompt-style.mjs"),
+    "path-hash-pair": () => art((ledger, fixtureRoot) => invOnly("INV-006")(proposals.prov.run({ ledger, root: fixtureRoot })), proposals.prov, "verify-art-provenance.mjs"),
+    "banned-words": () => art((ledger, fixtureRoot) => invOnly("INV-007")(proposals.style.run({ ledger, root: fixtureRoot, banned })), proposals.style, "lint-prompt-style.mjs"),
+    "one-place": () => art((ledger, fixtureRoot) => invOnly("INV-008")(proposals.prov.run({ ledger, root: fixtureRoot })), proposals.prov, "verify-art-provenance.mjs"),
     "wired-checks": () => {
       const allow = ["check-art-ledger.mjs", "check.mjs"];
-      const wired = wiringText(root, verifyScript);
+      const wired = wiringText(root, verifyScript, pkgScripts);
       const scripts = walk(path.join(root, "scripts"), (file) => /check-.*\.mjs$/.test(file)).map((file) => path.basename(file));
       const unwired = scripts.filter((name) => !named(wired, name) && !allow.includes(name));
       return unwired.length
@@ -239,12 +273,12 @@ async function buildChecks(root, ledgers, config) {
     "private-gate": () => {
       const file = path.join(root, "scripts", "check-private.mjs");
       if (!fs.existsSync(file)) return { status: "fail", problems: ["scripts/check-private.mjs is missing."] };
-      return named(wiringText(root, verifyScript), "check-private") ? { status: "ok" } : { status: "fail", problems: ["check-private.mjs exists but nothing in the verify chain calls it."] };
+      return named(wiringText(root, verifyScript, pkgScripts), "check-private") ? { status: "ok" } : { status: "fail", problems: ["check-private.mjs exists but nothing in the verify chain calls it."] };
     },
     "header-gate": () => {
       const file = path.join(root, "scripts", "check-self-explaining.mjs");
       if (!fs.existsSync(file)) return { status: "fail", problems: ["scripts/check-self-explaining.mjs is missing."] };
-      return named(wiringText(root, verifyScript), "check-self-explaining") ? { status: "ok" } : { status: "fail", problems: ["check-self-explaining.mjs exists but nothing in the verify chain calls it."] };
+      return named(wiringText(root, verifyScript, pkgScripts), "check-self-explaining") ? { status: "ok" } : { status: "fail", problems: ["check-self-explaining.mjs exists but nothing in the verify chain calls it."] };
     },
     "no-dependencies": () => {
       const deps = Object.keys(pkg.dependencies || {});
@@ -301,8 +335,7 @@ async function buildChecks(root, ledgers, config) {
       const stories = fs.existsSync(path.join(root, "examples"))
         ? fs.readdirSync(path.join(root, "examples"), { withFileTypes: true }).filter((entry) => entry.isDirectory() && fs.existsSync(path.join(root, "examples", entry.name, "story"))).map((entry) => entry.name)
         : [];
-      const hardcoded = verifyScript.match(/examples\/[a-z0-9-]+\/story/g) || [];
-      const uncovered = stories.filter((name) => !verifyScript.includes(`examples/${name}`) && !hardcoded.length);
+      const uncovered = stories.filter((name) => !verifyScript.includes(`examples/${name}`));
       return uncovered.length
         ? { status: "fail", problems: uncovered.map((name) => `examples/${name}/story is never checked by npm run verify.`) }
         : { status: "ok" };
@@ -310,7 +343,7 @@ async function buildChecks(root, ledgers, config) {
     "retired-guard": () => {
       const file = path.join(root, "scripts", "check-story-retired.mjs");
       if (!fs.existsSync(file)) return { status: "skip", note: "no retired-scene check in this repo. This gate needs real data." };
-      return named(wiringText(root, verifyScript), "check-story-retired") ? { status: "ok" } : { status: "fail", problems: ["check-story-retired.mjs exists but nothing in the verify chain calls it."] };
+      return named(wiringText(root, verifyScript, pkgScripts), "check-story-retired") ? { status: "ok" } : { status: "fail", problems: ["check-story-retired.mjs exists but nothing in the verify chain calls it."] };
     },
     "knowledge": () => recordGate(root, "g23-knowledge"),
     "props": () => recordGate(root, "g24-props"),
@@ -371,23 +404,21 @@ async function buildChecks(root, ledgers, config) {
         ids.set(id, file);
       }
       const strays = walk(path.join(root, "scripts"), (file) => file.endsWith(".schema.json")).length;
-      const gap = (loadGaps(root).gaps || []).find((row) => row.rule === "stray-script-schemas");
-      if (strays > 0 && !gap) problems.push(`${strays} schema file(s) still live under scripts/. Fix: move them under schemas/ with a dated migration note, or record a dated gap.`);
-      else if (gap && strays > Number(gap.count)) problems.push(`stray script schemas rose from ${gap.count} to ${strays}. Fix: the ledger may only fall.`);
-      return { status: problems.length ? "fail" : "ok", problems, note: strays ? `${strays} strays held by a dated gap until ${gap?.until}` : "one home for every schema" };
+      if (strays > 0) problems.push(`${strays} schema file(s) still live under scripts/. Fix: move them under schemas/.`);
+      return { status: problems.length ? "fail" : "ok", problems, note: strays ? `${strays} stray schema(s) under scripts/` : "one home for every schema" };
     },
     "silent-checks": () => {
       const retiredChecks = new Set((config.retired_checks || []).map((row) => row.file));
-      const wired = wiringText(root, verifyScript);
-      const files = [
+      const wired = wiringText(root, verifyScript, pkgScripts);
+      const files = [...new Set([
         ...walk(path.join(root, "scripts"), (file) => /\/check-.*\.mjs$/.test(file)),
         ...walk(path.join(root, "scripts", "gates"), (file) => file.endsWith(".mjs") && !file.endsWith("record-gate-lib.mjs")),
-      ];
+      ])];
       const unwired = files.map((file) => path.relative(root, file).split(path.sep).join("/")).filter((rel) => {
         const name = path.basename(rel);
         if (retiredChecks.has(rel)) return false;
         if (named(wired, name)) return false;
-        if ((config.gates || []).some((gate) => gate.check === name)) return false;
+        if ((config.gates || []).some((gate) => gate.check === name || gate.id.toLowerCase() === name.replace(/\.mjs$/, ""))) return false;
         return true;
       });
       for (const row of config.retired_checks || []) if (!row.reason || !row.owner || !row.date) unwired.push(`${row.file} is retired in the ledger without a reason, owner and date.`);
@@ -398,7 +429,13 @@ async function buildChecks(root, ledgers, config) {
 
 /** Run one record gate through the spine, so the gate never opens an authority file on its own. */
 async function recordGate(root, name) {
-  const module = await import(pathToFileURL(path.join(HERE, "gates", `${name}.mjs`)).href);
+  const gatePath = fs.existsSync(path.join(root, "gates", "continuity.gates.json"))
+    ? path.join(root, "scripts", "gates", `${name}.mjs`)
+    : path.join(HERE, "gates", `${name}.mjs`);
+  if (!fs.existsSync(gatePath)) {
+    return { status: "fail", problems: [`missing gate implementation "scripts/gates/${name}.mjs". Fix: restore scripts/gates/${name}.mjs.`] };
+  }
+  const module = await import(pathToFileURL(gatePath).href);
   const spine = open(root);
   const { problems, checked } = module.run(spine);
   return { status: problems.length ? "fail" : "ok", problems, note: checked !== undefined ? `${checked} record(s)` : undefined };
@@ -406,7 +443,7 @@ async function recordGate(root, name) {
 
 /** Parse the command line. */
 function parseArgs(argv) {
-  const options = { config: DEFAULT_CONFIG, root: process.cwd(), ledger: "", only: "", failOn: "", json: false, explain: false };
+  const options = { config: DEFAULT_CONFIG, root: process.cwd(), ledger: "", only: "", failOn: "", json: false, explain: false, consumer: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--config") options.config = argv[++i];
@@ -416,6 +453,7 @@ function parseArgs(argv) {
     else if (arg === "--fail-on") options.failOn = argv[++i];
     else if (arg === "--json") options.json = true;
     else if (arg === "--explain") options.explain = true;
+    else if (arg === "--consumer") options.consumer = true;
     else if (arg === "--help" || arg === "-h") options.help = true;
     else {
       process.stderr.write(`verify-continuity: unknown argument "${arg}". Run with --help.\n`);
@@ -442,7 +480,7 @@ export async function runGates(options) {
     process.stderr.write(`verify-continuity: no gate matches "${options.only}".\n`);
     process.exit(2);
   }
-  const ledgers = findLedgers(options.root, options.ledger);
+  const ledgers = findLedgers(options.root, options.ledger, options.consumer);
   const checks = await buildChecks(options.root, ledgers, config);
   const results = [];
   for (const gate of gates) {
@@ -457,6 +495,22 @@ export async function runGates(options) {
     }
     if ((gate.state || "firing") !== "firing") {
       results.push({ ...gate, status: "fail", problems: [`${gate.id} has state "${gate.state}". Fix: use firing or retired(reason, owner, date).`] });
+      continue;
+    }
+    const missingReqs = [];
+    for (const req of gate.requires || []) {
+      if (req === "proposals/gates-phase-3/fixtures/clean/data/art-ledger.json") {
+        if (options.consumer) {
+          if (!fs.existsSync(path.join(options.root, "data", "art-ledger.json"))) missingReqs.push("data/art-ledger.json");
+        } else if (ledgers.length === 0) {
+          missingReqs.push(req);
+        }
+      } else if (!fs.existsSync(path.join(options.root, req))) {
+        missingReqs.push(req);
+      }
+    }
+    if (missingReqs.length > 0) {
+      results.push({ ...gate, status: "fail", problems: missingReqs.map((req) => `missing required input "${req}". Fix: commit ${req}, or retire this gate in the ledger with a reason, owner and date.`) });
       continue;
     }
     const check = checks[gate.check];
@@ -539,7 +593,7 @@ if (process.argv[1] && process.argv[1].endsWith("verify-continuity.mjs")) {
     }
     const retired = results.filter((result) => result.status === "retired").length;
     process.stdout.write(`explain: ${results.length} gates, ${results.length - retired} firing, ${retired} retired\n`);
-    process.exit(0);
+    process.exit(results.some((result) => result.status === "fail" && SEVERITY_ORDER.indexOf(result.severity) <= SEVERITY_ORDER.indexOf(failOn)) ? 1 : 0);
   }
   if (options.json) {
     process.stdout.write(`${JSON.stringify({ failOn, results }, null, 2)}\n`);

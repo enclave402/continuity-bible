@@ -10,23 +10,20 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  parseArgs, readJson, schemaProblems, evidenceProblems, listJsonFiles, comparePosition, report, selfTest, spineRoot, isSpine, recordFor,
+  parseArgs, schemaProblems, evidenceProblems, comparePosition, report, selfTest, requireSpine, recordFor,
 } from "./record-gate-lib.mjs";
-import { RECORD_PATHS } from "../../core/spine.mjs";
+import { open } from "../../core/spine.mjs";
 
 export function run(spine) {
-  const root = spineRoot(spine);
+  requireSpine(spine);
   const problems = [];
   let checked = 0;
-  const factsRecord = recordFor(spine, "facts", root);
+  const factsRecord = recordFor(spine, "facts");
   const facts = new Map((factsRecord.facts || []).map((fact) => [fact.id, fact]));
-  const files = isSpine(spine)
-    ? recordFor(spine, "knowledge", root).rows
-    : listJsonFiles(path.join(root, RECORD_PATHS.knowledge)).map((file) => ({ rel: path.relative(root, file).split(path.sep).join("/"), file }));
+  const files = recordFor(spine, "knowledge");
   if (!files.length) problems.push("knowledge: no knowledge records. Fix: add one file per character under registry/knowledge/.");
 
-  for (const { rel, file, record: held } of files) {
-    const record = held || readJson(file, rel);
+  for (const { rel, record } of files) {
     checked += 1;
     for (const problem of schemaProblems(record, "knowledge")) problems.push(`${rel}: ${problem}`);
     const seen = new Set();
@@ -40,7 +37,7 @@ export function run(spine) {
       else if (item.learnedAt && comparePosition(item.learnedAt, fact.establishedAt) < 0) {
         problems.push(`${at}: learned at chapter ${item.learnedAt.chapter} scene ${item.learnedAt.scene}, before the fact was established at chapter ${fact.establishedAt.chapter} scene ${fact.establishedAt.scene}. Fix: move the learning point after the fact.`);
       }
-      problems.push(...evidenceProblems(root, [item.evidence], at));
+      problems.push(...evidenceProblems(spine.root, [item.evidence], at));
     }
   }
   return { problems, checked };
@@ -50,7 +47,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const options = parseArgs();
     if (options.test) selfTest("g23-knowledge", run, /before the fact was established/);
-    report("g23-knowledge", run(options.root), options.json);
+    report("g23-knowledge", run(open(options.root, { allowPartial: true })), options.json);
   } catch (error) {
     console.error(`g23-knowledge: ${error.message}`);
     process.exit(error.exitCode || 1);

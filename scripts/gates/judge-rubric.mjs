@@ -649,3 +649,43 @@ export function evaluateGarmentTopologyObservations({ topology, observation } = 
   }
   return { ok: fails.length === 0, fails };
 }
+
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  if (args.includes("--test")) {
+    const questions = buildGarmentTopologyQuestions({
+      characterId: "test-char",
+      outfitId: "test-outfit",
+      topology: { shoulder: "covered", elbow: "covered", wrist: "covered", knee: "exposed" },
+    });
+    const okRes = evaluateRubric({
+      questions,
+      answers: {
+        "test-char.test-outfit.topology.shoulder": "yes",
+        "test-char.test-outfit.topology.elbow": "yes",
+        "test-char.test-outfit.topology.wrist": "yes",
+        "test-char.test-outfit.topology.knee": "yes",
+      },
+    });
+    const badRes = evaluateRubric({
+      questions,
+      answers: {
+        "test-char.test-outfit.topology.shoulder": "unsure",
+        "test-char.test-outfit.topology.elbow": "yes",
+        "test-char.test-outfit.topology.wrist": "yes",
+        "test-char.test-outfit.topology.knee": "yes",
+      },
+    });
+    if (!okRes.ok || badRes.ok) {
+      console.error("judge-rubric --test: rubric evaluation did not pass valid / fail unsure");
+      process.exit(1);
+    }
+    console.log("judge-rubric --test: pass (valid rubric accepted, unsure rejected)");
+    process.exit(0);
+  }
+  console.error("Usage: node scripts/gates/judge-rubric.mjs --test");
+  process.exit(2);
+}

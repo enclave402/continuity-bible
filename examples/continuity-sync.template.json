@@ -416,6 +416,36 @@
       "kind": "check"
     },
     {
+      "source": "scripts/gates/g23-knowledge.mjs",
+      "target": "scripts/continuity-bible/scripts/gates/g23-knowledge.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/gates/g24-props.mjs",
+      "target": "scripts/continuity-bible/scripts/gates/g24-props.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/gates/g25-proposals.mjs",
+      "target": "scripts/continuity-bible/scripts/gates/g25-proposals.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/gates/g26-world.mjs",
+      "target": "scripts/continuity-bible/scripts/gates/g26-world.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/gates/g27-facts.mjs",
+      "target": "scripts/continuity-bible/scripts/gates/g27-facts.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "scripts/gates/record-gate-lib.mjs",
+      "target": "scripts/continuity-bible/scripts/gates/record-gate-lib.mjs",
+      "kind": "check"
+    },
+    {
       "source": "schemas/continuity/base.v1.schema.json",
       "target": "scripts/continuity-bible/base.v1.schema.json",
       "kind": "schema"

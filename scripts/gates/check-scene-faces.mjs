@@ -84,7 +84,35 @@ function args(argv) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const o = args(process.argv.slice(2));
+  const argv = process.argv.slice(2);
+  if (argv.includes("--test")) {
+    const kps = [[0, 0], [48, 0], [24, 20], [10, 35], [38, 35]];
+    const passRes = assignFaces({
+      faces: [{ box: [0, 0, 100, 100], kps, eye_px: 48, embedding: [1, 0, 0] }],
+      cast: ["alice"],
+      references: { alice: [[1, 0, 0]] },
+      threshold: 0.7,
+      minEyeScale: 0.5,
+      minReferences: 1,
+      calibrated: ["alice"],
+    });
+    const failRes = assignFaces({
+      faces: [{ box: [0, 0, 100, 100], kps, eye_px: 48, embedding: [0, 1, 0] }],
+      cast: ["alice"],
+      references: { alice: [[1, 0, 0]] },
+      threshold: 0.7,
+      minEyeScale: 0.5,
+      minReferences: 1,
+      calibrated: ["alice"],
+    });
+    if (passRes.verdicts.alice?.verdict !== "on-model" || failRes.verdicts.alice?.verdict !== "off-model") {
+      console.error("check-scene-faces --test: failed to pass on-model / reject off-model");
+      process.exit(1);
+    }
+    console.log("check-scene-faces --test: pass (on-model accepted, off-model rejected)");
+    process.exit(0);
+  }
+  const o = args(argv);
   if (!o.image || !o.cast || !o.references || !o.calibration) {
     console.error("usage: node scripts/gates/check-scene-faces.mjs --image <png> --cast a,b --references <jsonl> --calibration <json> [--thresholds <json>] [--companions] [--cwd <dir>]");
     process.exit(2);

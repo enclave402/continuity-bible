@@ -5,42 +5,42 @@
 **How to use it:** run `node scripts/mutation-matrix.mjs` and compare the table.
 **Next step:** add a probe for the next gate, rerun, and commit the page.
 
-Generated: 2026-12-11T21:17:41.128Z. Firing gates with a probe: 34 of 34. Failed probes: 0.
+Generated: 2026-12-11T23:11:27.467Z. Firing gates with a probe: 34 of 34. Failed probes: 0.
 
 | Gate | State | Probe | Valid → invalid → restored | What the probe changed |
 | :--- | :--- | :--- | :--- | :--- |
-| G01-prompt-tokens | firing | defined | pass → fail → pass | broken ledger names a bare name and a pronoun |
-| G02-picture-hash | firing | defined | pass → fail → pass | broken ledger picture hash differs from the bytes |
-| G03-real-ledger-run | firing | defined | pass → fail → pass | verify no longer calls the art ledger check |
-| G04-maker-judge | firing | defined | pass → fail → pass | broken ledger has the maker as judge |
-| G05-prompt-placeholder | firing | defined | pass → fail → pass | broken ledger prompt holds placeholder text |
-| G06-path-hash-pair | firing | defined | pass → fail → pass | broken ledger has a path without a hash pair |
-| G07-banned-words | firing | defined | pass → fail → pass | broken ledger holds a banned prompt word |
-| G08-one-place | firing | defined | pass → fail → pass | broken ledger places one picture twice |
-| G09-wired-checks | firing | defined | pass → fail → pass | an unwired check file exists |
-| G10-docs-grade | firing | defined | pass → fail → pass | a doc reads above grade 8 |
-| G11-server-pipeline | firing | defined | pass → fail → pass | the CI file stops calling verify |
-| G12-publish-guard | firing | defined | pass → fail → pass | the publish guard is missing |
-| G13-trailers-documented | firing | defined | pass → fail → pass | AGENTS.md stops naming the Delivers trailer |
-| G14-scratch-guard | firing | defined | pass → fail → pass | the pre-commit hook stops mentioning scratch |
-| G15-private-gate | firing | defined | pass → fail → pass | the private gate is missing |
-| G16-header-gate | firing | defined | pass → fail → pass | the header gate is missing |
-| G17-no-dependencies | firing | defined | pass → fail → pass | a dependency is added |
-| G18-files-cover-reads | firing | defined | pass → fail → pass | package files stops shipping scripts/ |
-| G19-package-identity | firing | defined | pass → fail → pass | package name no longer matches the repo |
+| G01-prompt-tokens | firing | defined | pass → fail → pass | prompt replaces {{ava-stone}} with bare name, then is restored |
+| G02-picture-hash | firing | defined | pass → fail → pass | picture sha256 is altered to mismatch bytes, then is restored |
+| G03-real-ledger-run | firing | defined | pass → fail → pass | verify stops calling check-art-ledger, then is restored |
+| G04-maker-judge | firing | defined | pass → fail → pass | maker is set as judge on a graded try, then is restored |
+| G05-prompt-placeholder | firing | defined | pass → fail → pass | prompt is replaced with placeholder text, then is restored |
+| G06-path-hash-pair | firing | defined | pass → fail → pass | picture path is kept while sha256 is cleared, then is restored |
+| G07-banned-words | firing | defined | pass → fail → pass | prompt adds a banned word, then is restored |
+| G08-one-place | firing | defined | pass → fail → pass | two plates point to the same picture file, then are restored |
+| G09-wired-checks | firing | defined | pass → fail → pass | an unwired check file is added, then removed |
+| G10-docs-grade | firing | defined | pass → fail → pass | a doc reading above grade 8 is added, then removed |
+| G11-server-pipeline | firing | defined | pass → fail → pass | the CI file stops calling npm run verify, then is restored |
+| G12-publish-guard | firing | defined | pass → fail → pass | the publish guard is removed, then restored |
+| G13-trailers-documented | firing | defined | pass → fail → pass | AGENTS.md stops naming the Delivers trailer, then is restored |
+| G14-scratch-guard | firing | defined | pass → fail → pass | the pre-commit hook stops mentioning scratch, then is restored |
+| G15-private-gate | firing | defined | pass → fail → pass | the private gate is removed, then restored |
+| G16-header-gate | firing | defined | pass → fail → pass | the header gate is removed, then restored |
+| G17-no-dependencies | firing | defined | pass → fail → pass | an npm dependency is added, then removed |
+| G18-files-cover-reads | firing | defined | pass → fail → pass | package files drops scripts/, then is restored |
+| G19-package-identity | firing | defined | pass → fail → pass | package name is changed to wrong-repo, then restored |
 | G20-relator-sync-ci | retired | disposition | retired(reason, owner, date) | relator-app will never sit beside the bible. Its sync runs in its own CI against a pinned bible commit. |
-| G21-stories-covered | firing | defined | pass → fail → pass | a story example is added that verify never checks |
-| G22-retired-guard | firing | defined | pass → fail → pass | the retired-scene check is missing |
-| G23-knowledge | firing | defined | pass → fail → pass | g23-knowledge: valid fixture passes, invalid fixture is rejected |
-| G24-props | firing | defined | pass → fail → pass | g24-props: valid fixture passes, invalid fixture is rejected |
-| G25-proposals | firing | defined | pass → fail → pass | g25-proposals: valid fixture passes, invalid fixture is rejected |
-| G26-world | firing | defined | pass → fail → pass | g26-world: valid fixture passes, invalid fixture is rejected |
-| G27-facts | firing | defined | pass → fail → pass | g27-facts: valid fixture passes, invalid fixture is rejected |
-| G28-receipts | firing | defined | pass → fail → pass | an input changes after the last receipt |
-| G29-journal | firing | defined | pass → fail → pass | one journal line is edited |
-| G30-inventory | firing | defined | pass → fail → pass | one legacy script is removed |
-| G31-pins | firing | defined | pass → fail → pass | the manifest drops a file another engine file imports |
-| G32-spine-identity | firing | defined | pass → fail → pass | the hash stops dropping a volatile field |
+| G21-stories-covered | firing | defined | pass → fail → pass | an unchecked story example is added, then removed |
+| G22-retired-guard | firing | defined | pass → fail → pass | story.mjs stops calling check-story-retired, then is restored |
+| G23-knowledge | firing | defined | pass → fail → pass | knowledge record is learned before fact is established, then restored |
+| G24-props | firing | defined | pass → fail → pass | prop owner is cleared, then restored |
+| G25-proposals | firing | defined | pass → fail → pass | an invalid proposal targeting canon is added, then removed |
+| G26-world | firing | defined | pass → fail → pass | a world entry starts at v2 without v1, then is removed |
+| G27-facts | firing | defined | pass → fail → pass | a fact id is duplicated, then restored |
+| G28-receipts | firing | defined | pass → fail → pass | an input changes after the last receipt, then is restored |
+| G29-journal | firing | defined | pass → fail → pass | one journal line is edited, then restored |
+| G30-inventory | firing | defined | pass → fail → pass | one legacy script is removed, then restored |
+| G31-pins | firing | defined | pass → fail → pass | manifest drops a file another engine file imports, then is restored |
+| G32-spine-identity | firing | defined | pass → fail → pass | hash stops dropping a volatile field, then is restored |
 | G33-gaps | firing | defined | pass → fail → pass | a gap claims 0 misses while the count is not zero, then is restored |
-| G34-schema-home | firing | defined | pass → fail → pass | a second schema home appears under scripts/ |
-| G35-silent-checks | firing | defined | pass → fail → pass | a check file runs in no gate and is not retired |
+| G34-schema-home | firing | defined | pass → fail → pass | a second schema home appears under scripts/, then is removed |
+| G35-silent-checks | firing | defined | pass → fail → pass | a check file runs in no gate and is not retired, then is removed |

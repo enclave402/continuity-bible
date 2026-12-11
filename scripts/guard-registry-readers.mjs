@@ -102,7 +102,7 @@ function namesFor(text, literal) {
   const lineRe = new RegExp(literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   for (const line of text.split("\n")) {
     if (!lineRe.test(line)) continue;
-    for (const match of line.matchAll(/([A-Za-z_$][\w$]*)\s*(?:=|:)/g)) {
+    for (const match of line.matchAll(/(?:^|[^\w$.])([A-Za-z_$][\w$]*)\s*(?:=|:)/g)) {
       const name = match[1];
       if (name === literal || names.has(name)) continue;
       if (assignmentsOf(text, name) !== 1 || isParameter(text, name)) continue;

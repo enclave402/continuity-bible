@@ -4,17 +4,21 @@
  *
  * What this is: shared checks for the five record gates.
  * Why it exists: a record with no proof must fail in every gate.
- * How to use it: import schemaProblems, evidenceProblems and readJson from here.
+ * How to use it: import schemaProblems, evidenceProblems, recordFor and requireSpine from here.
  * Next step: run a gate with --test, then run verify.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validate } from "../../core/registry.mjs";
-import { readRecordDir, readRecordFile, registryAt, RECORD_PATHS } from "../../core/spine.mjs";
+import { open } from "../../core/spine.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const SCHEMA_DIR = path.resolve(HERE, "..", "..", "schemas", "continuity");
+const IS_PINNED_CONSUMER = path.basename(path.resolve(HERE, "..", "..")) === "continuity-bible"
+  && path.basename(path.resolve(HERE, "..", "..", "..")) === "scripts";
+export const SCHEMA_DIR = IS_PINNED_CONSUMER
+  ? path.resolve(HERE, "..", "..")
+  : path.resolve(HERE, "..", "..", "schemas", "continuity");
 export const FIXTURE_DIR = path.resolve(HERE, "..", "fixtures", "gates");
 
 const SCHEMAS = {
@@ -75,13 +79,8 @@ export function evidenceProblems(root, evidence, at) {
 }
 
 export function registryCharacters(spine, problems) {
-  const root = spineRoot(spine);
-  if (!isSpine(spine)) {
-    const registry = registryAt(root);
-    if (!Object.keys(registry.registry.characters || {}).length) problems.push("character-registry.json: missing or empty. Fix: the knowledge and props gates need the character ids.");
-    return registry.registry.characters || {};
-  }
-  const chars = spine.registry.characters || {};
+  requireSpine(spine);
+  const chars = spine.registry?.characters || {};
   if (!Object.keys(chars).length) problems.push("character-registry.json: missing. Fix: the knowledge and props gates need the character ids.");
   return chars;
 }
@@ -101,22 +100,30 @@ export function comparePosition(a, b) {
   return 0;
 }
 
-/** A gate takes a spine (the loaded truth) or, for a fixture test, a root path. Either way, one reader. */
-export function spineRoot(spine) {
-  return typeof spine === "string" ? spine : spine.root;
-}
-
 export function isSpine(spine) {
-  return Boolean(spine) && typeof spine === "object" && typeof spine.root === "string";
+  return Boolean(spine) && typeof spine === "object" && typeof spine.root === "string" && Boolean(spine.snapshots);
 }
 
-/** Read a record through the spine when a spine is given; only a fixture test reads the file directly. */
-export function recordFor(spine, kind, root) {
-  if (isSpine(spine)) {
-    if (kind === "knowledge" || kind === "world") return { rows: readRecordDir(spine.root, RECORD_PATHS[kind]) };
-    return readRecordFile(spine.root, RECORD_PATHS[kind]);
+/** Gates consume an opened spine snapshot; passing a root path string is refused. */
+export function requireSpine(spine) {
+  if (!isSpine(spine)) {
+    const error = new Error("gate requires an opened spine snapshot, not a root path string. Fix: pass open(root) from core/spine.mjs.");
+    error.exitCode = 1;
+    throw error;
   }
-  return readJson(path.join(root, RECORD_PATHS[kind]), kind);
+  return spine;
+}
+
+/** Read a record strictly from the immutable spine snapshot, never re-reading spine.root. */
+export function recordFor(spine, kind) {
+  requireSpine(spine);
+  const value = spine.snapshots?.[kind];
+  if (value === null || value === undefined) {
+    const error = new Error(`${kind}: record missing from spine snapshot. Fix: restore the record under registry/ or proposals/.`);
+    error.exitCode = 1;
+    throw error;
+  }
+  return value;
 }
 
 export function report(name, { problems, checked }, json) {
@@ -132,8 +139,8 @@ export function report(name, { problems, checked }, json) {
 }
 
 export function selfTest(name, run, expectation) {
-  const valid = run(path.join(FIXTURE_DIR, name, "valid"));
-  const invalid = run(path.join(FIXTURE_DIR, name, "invalid"));
+  const valid = run(open(path.join(FIXTURE_DIR, name, "valid"), { allowPartial: true }));
+  const invalid = run(open(path.join(FIXTURE_DIR, name, "invalid"), { allowPartial: true }));
   const problems = [];
   if (valid.problems.length) problems.push(`valid fixture failed: ${valid.problems.join("; ")}`);
   if (!invalid.problems.length) problems.push("invalid fixture passed, but it must fail");

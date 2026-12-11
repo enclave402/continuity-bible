@@ -46,12 +46,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { loadStory, buildStory, readParked, isSlot, SLUG, closest } from "./story.mjs";
-import { readJson, writeJsonLike, loadRegistry, buildIndex, resolve } from "./lib.mjs";
+import { loadStory, readParked, isSlot, SLUG, closest } from "./story.mjs";
+import { readJson, loadRegistry, buildIndex, resolve } from "./lib.mjs";
 import { atomicLabels, labelRegExp, TOKEN } from "./names.mjs";
 import { projectLaterality, validatePropLateralityRegistry, lintPromptLaterality } from "./check-prop-continuity.mjs";
+import { applyMutation } from "../core/store.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** This script as the current folder sees it, for the Fix: lines (scripts/mutate.mjs here; a story repo's pinned path there). */
@@ -401,15 +401,22 @@ export function stampNow(tz = process.env.WORKLOG_TZ) {
  * Append one story-mutation entry (the fields worklog-append.mjs wrote for it) and return its one-line summary. A layout
  * story may name its own log file, scope and time zone (log.file, log.scope, log.time_zone).
  */
-function appendMutationLog(repo, { author, summary, details, tags, files, verifiedBy }, { file = MUTATION_LOG, scope = "story-mutation", tz } = {}) {
-  const head = (() => { try { return execFileSync("git", ["-C", repo, "rev-parse", "--short", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return "uncommitted"; } })();
+function formatJsonLike(value, sample) {
+  const second = String(sample || "").split("\n")[1] || "  ";
+  const indent = second.match(/^\s*/)[0].length || 2;
+  return Buffer.from(`${JSON.stringify(value, null, indent)}\n`);
+}
+
+function gitShortHead(repo) {
+  try { return execFileSync("git", ["-C", repo, "rev-parse", "--short", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return "uncommitted"; }
+}
+
+function buildWorklogView(repo, { summary, details, tags, files, verifiedBy }, { scope = "story-mutation", tz } = {}) {
   const now = stampNow(tz);
-  const entry = {
-    id: `wl-${randomUUID()}`, timestamp: now, edited_at: now, event_type: "action", scope, summary, details,
-    tags, status: "closed", author, git_head: head, run: { files, removed: "none", verified_by: verifiedBy },
+  return {
+    timestamp: now, edited_at: now, event_type: "action", scope, summary, details,
+    tags, status: "closed", git_head: gitShortHead(repo), run: { files, removed: "none", verified_by: verifiedBy },
   };
-  fs.appendFileSync(path.join(repo, file), JSON.stringify(entry) + "\n");
-  return `${entry.id} ${entry.timestamp} ${entry.event_type} ${entry.scope}: ${entry.summary}`;
 }
 
 /**
@@ -500,48 +507,48 @@ function filesOf(story, state) {
   ];
 }
 
-/** Write the new state, rebuild, run the story gates, append the log entry; on any failure put every file back. */
-function commit({ story, before, after, flags, command, slug, summary, auth, notes, registry, repo }) {
+/** Write the new state through core/store.mjs, rebuild, run the story gates, append the chained log entry; on any failure put every file back. */
+async function commit({ story, before, after, flags, command, slug, summary, auth, notes, registry, repo }) {
   const builtDir = path.join(story.dir, "built");
-  const touched = [...filesOf(story, after), ...(fs.existsSync(builtDir) ? fs.readdirSync(builtDir).filter((f) => f.endsWith(".txt")).map((f) => [path.join(builtDir, f)]) : [])];
-  const saved = new Map(touched.map(([file]) => [file, fs.existsSync(file) ? fs.readFileSync(file) : null]));
-  const restore = () => {
-    for (const [file, buf] of saved) { if (buf === null) fs.rmSync(file, { force: true }); else fs.writeFileSync(file, buf); }
-    for (const f of fs.existsSync(builtDir) ? fs.readdirSync(builtDir) : []) { const p = path.join(builtDir, f); if (!saved.has(p) && f.endsWith(".txt")) fs.rmSync(p, { force: true }); }
+  const builtBefore = new Map((fs.existsSync(builtDir) ? fs.readdirSync(builtDir).filter((f) => f.endsWith(".txt")) : []).map((f) => [path.join(builtDir, f), fs.readFileSync(path.join(builtDir, f), "utf8")]));
+  const changes = [];
+  for (const [file, value] of filesOf(story, after)) {
+    const sample = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+    if (sample && JSON.stringify(JSON.parse(sample)) === JSON.stringify(value)) continue;
+    changes.push({ path: rel(repo, file), bytes: formatJsonLike(value, sample) });
+  }
+  const diff = {
+    "scenes.json": diffJson(before.scenes, after.scenes),
+    ...Object.fromEntries(Object.keys(after.editions).map((id) => [`editions/${id}.json`, diffJson(before.editions[id], after.editions[id])])),
+    "parked-art.json": diffJson(before.parked, after.parked),
   };
-  const changed = [];
+  for (const k of Object.keys(diff)) if (!diff[k].length) delete diff[k];
+  const details = JSON.stringify({ gate: "mutate.mjs", command, story: rel(repo, story.dir), slug, author: flags.author, reason: flags.reason, authorization: auth || "none needed: the change only adds", art: notes, diff });
+  const view = buildWorklogView(repo, {
+    summary, details, tags: ["mutate", command], files: changes.map((c) => c.path).join(", ") || "none",
+    verifiedBy: "node scripts/story.mjs check (built output, pictures, retirements) after the write",
+  });
   try {
-    for (const [file, value] of filesOf(story, after)) {
-      const sample = saved.get(file)?.toString("utf8") || "";
-      const next = JSON.stringify(value);
-      if (sample && JSON.stringify(JSON.parse(sample)) === next) continue;
-      writeJsonLike(file, value, sample);
-      changed.push(rel(repo, file));
+    const res = await applyMutation({
+      root: repo,
+      op: `mutate.${command}`,
+      author: flags.author,
+      reason: flags.reason || summary,
+      changes,
+      story: { registry, rebuild: true },
+      derived: { dir: rel(repo, builtDir), suffix: ".txt" },
+      view,
+    });
+    const changed = [...res.changed];
+    for (const f of fs.existsSync(builtDir) ? fs.readdirSync(builtDir).filter((x) => x.endsWith(".txt")).sort() : []) {
+      const abs = path.join(builtDir, f);
+      if (builtBefore.get(abs) !== fs.readFileSync(abs, "utf8")) changed.push(rel(repo, abs));
     }
-    const rebuilt = load(story.dir, registry, true);
-    const { written } = buildStory(rebuilt);
-    for (const f of written) { const abs = path.resolve(f); if (saved.get(abs)?.toString("utf8") !== fs.readFileSync(abs, "utf8")) changed.push(rel(repo, abs)); }
-    const passthrough = registry ? ["--registry", registry] : [];
-    const check = spawnSync(process.execPath, [path.join(HERE, "story.mjs"), "check", story.dir, ...passthrough], { encoding: "utf8" });
-    if (check.status !== 0) throw new Refusal([...`${check.stdout}${check.stderr}`.trim().split("\n").filter(Boolean), "the story gates failed after the change, so every file was put back"]);
-    const diff = {
-      "scenes.json": diffJson(before.scenes, after.scenes),
-      ...Object.fromEntries(Object.keys(after.editions).map((id) => [`editions/${id}.json`, diffJson(before.editions[id], after.editions[id])])),
-      "parked-art.json": diffJson(before.parked, after.parked),
-    };
-    for (const k of Object.keys(diff)) if (!diff[k].length) delete diff[k];
-    const details = JSON.stringify({ gate: "mutate.mjs", command, story: rel(repo, story.dir), slug, author: flags.author, reason: flags.reason, authorization: auth || "none needed: the change only adds", art: notes, diff });
-    let logLine;
-    try {
-      logLine = appendMutationLog(repo, {
-        author: flags.author, summary, details, tags: ["mutate", command], files: changed.join(", ") || "none",
-        verifiedBy: "node scripts/story.mjs check (built output, pictures, retirements) after the write",
-      });
-    } catch (e) { throw new Refusal([e.message, "the log entry could not be written, so every file was put back: no change goes unrecorded"]); }
-    return { changed, logLine };
+    const e = res.entry;
+    return { changed, logLine: `${e.id} ${e.timestamp} ${e.event_type} ${e.scope}: ${e.summary}` };
   } catch (e) {
-    restore();
-    throw e instanceof Refusal ? e : new Refusal([e.message, "every file was put back"]);
+    if (e instanceof Refusal) throw e;
+    throw new Refusal(String(e.message || e).split("\n"));
   }
 }
 
@@ -986,46 +993,56 @@ export function layoutVerify(story, { strict = false } = {}) {
   return { problems, gaps: strict ? [] : gaps, summary: `${Object.keys(records).length} scenes, ${Object.keys(state.editions).length} editions, ${blocked} blocked prop(s): structure, tokens, cast, laterality, parked art` };
 }
 
-/** Write a layout story's new state, re-check it from disk, log the entry; on any failure put every file back. */
-function layoutCommit({ story, after, flags, command, slug, summary, auth, notes }) {
+/** Write a layout story's new state through core/store.mjs, re-check it from disk, log the chained entry; on any failure put every file back. */
+async function layoutCommit({ story, after, flags, command, slug, summary, auth, notes }) {
   const before = story.state;
   const L = story.layout;
   const targets = [[L.scenes.file, after.scenes], ...Object.entries(story.editionFiles).map(([id, f]) => [f, after.editions[id]]), [L.parked.file, after.parked]];
-  const saved = new Map(targets.map(([file]) => [file, fs.readFileSync(file)]));
-  const restore = () => { for (const [file, buf] of saved) fs.writeFileSync(file, buf); };
-  const changed = [];
+  const targetRels = targets.map(([file]) => rel(story.root, file));
+  const changes = [];
+  for (const [file, value] of targets) {
+    const sample = fs.readFileSync(file, "utf8");
+    if (JSON.stringify(JSON.parse(sample)) === JSON.stringify(value)) continue;
+    changes.push({ path: rel(story.root, file), bytes: formatJsonLike(value, sample) });
+  }
+  const changedFiles = changes.map((c) => c.path);
+  const n = story.names;
+  const diff = {
+    [n.scenes]: diffJson(before.scenes, after.scenes),
+    ...Object.fromEntries(Object.keys(after.editions).map((id) => [`${n.editions}/${id}.json`, diffJson(before.editions[id], after.editions[id])])),
+    [n.parked]: diffJson(before.parked, after.parked),
+  };
+  for (const k of Object.keys(diff)) if (!diff[k].length) delete diff[k];
+  const details = JSON.stringify({ gate: "mutate.mjs", command, layout: rel(story.root, L.file), slug, author: flags.author, reason: flags.reason, authorization: auth || "none needed: the change only adds", art: notes, files: changedFiles, diff });
+  const view = buildWorklogView(story.root, {
+    author: flags.author, summary, details, tags: ["mutate", command], files: changedFiles.join(", ") || "none",
+    verifiedBy: "the layout's structure and laterality, re-read from disk after the write",
+  }, L.log);
   try {
-    for (const [file, value] of targets) {
-      const sample = saved.get(file).toString("utf8");
-      if (JSON.stringify(JSON.parse(sample)) === JSON.stringify(value)) continue;
-      writeJsonLike(file, value, sample);
-      changed.push(rel(story.root, file));
-    }
-    const reread = loadLayoutStory(L);
-    const recheck = [...layoutStructure(reread), ...layoutLaterality(reread, recordsOf(reread), [slug], "on disk")];
-    if (recheck.length) throw new Refusal([...recheck, "the change would leave the story invalid on disk, so every file was put back"]);
-    const n = story.names;
-    const diff = {
-      [n.scenes]: diffJson(before.scenes, after.scenes),
-      ...Object.fromEntries(Object.keys(after.editions).map((id) => [`${n.editions}/${id}.json`, diffJson(before.editions[id], after.editions[id])])),
-      [n.parked]: diffJson(before.parked, after.parked),
-    };
-    for (const k of Object.keys(diff)) if (!diff[k].length) delete diff[k];
-    const details = JSON.stringify({ gate: "mutate.mjs", command, layout: rel(story.root, L.file), slug, author: flags.author, reason: flags.reason, authorization: auth || "none needed: the change only adds", art: notes, files: changed, diff });
-    let logLine;
-    try {
-      fs.mkdirSync(path.dirname(path.join(story.root, L.log.file)), { recursive: true });
-      logLine = appendMutationLog(story.root, { author: flags.author, summary, details, tags: ["mutate", command], files: changed.join(", ") || "none", verifiedBy: "the layout's structure and laterality, re-read from disk after the write" }, L.log);
-    } catch (e) { throw new Refusal([e.message, "the log entry could not be written, so every file was put back: no change goes unrecorded"]); }
-    return { changed, logLine };
+    fs.mkdirSync(path.dirname(path.join(story.root, L.log.file)), { recursive: true });
+    const res = await applyMutation({
+      root: story.root,
+      op: `mutate.${command}`,
+      author: flags.author,
+      reason: flags.reason || summary,
+      changes,
+      story: { layout: L, files: targetRels, logRel: L.log.file },
+      verify: () => {
+        const reread = loadLayoutStory(L);
+        return layoutLaterality(reread, recordsOf(reread), [slug], "on disk");
+      },
+      view,
+    });
+    const e = res.entry;
+    return { changed: res.changed, logLine: `${e.id} ${e.timestamp} ${e.event_type} ${e.scope}: ${e.summary}` };
   } catch (e) {
-    restore();
-    throw e instanceof Refusal ? e : new Refusal([e.message, "every file was put back"]);
+    if (e instanceof Refusal) throw e;
+    throw new Refusal(String(e.message || e).split("\n"));
   }
 }
 
 /** Run one command on a layout story; returns the lines to print. */
-function runLayout(command, flags) {
+async function runLayout(command, flags) {
   const story = loadLayoutStory(loadLayout(flags.layout, flags.root));
   if (command === "verify") {
     const { problems, gaps, summary } = layoutVerify(story, { strict: Boolean(flags.strict) });
@@ -1035,7 +1052,7 @@ function runLayout(command, flags) {
   const loading = layoutStructure(story);
   if (loading.length) throw new Refusal([...loading, `the story must be valid before it is changed. Fix: correct the problems above (node ${SELF()} verify --layout ${flags.layout} lists them)`]);
   const plan = { "add-scene": layoutAddScene, "update-scene": layoutUpdateScene, "retire-scene": layoutRetireScene, "set-prop": layoutSetProp }[command](story, flags);
-  const { changed, logLine } = layoutCommit({ story, ...plan, flags, command });
+  const { changed, logLine } = await layoutCommit({ story, ...plan, flags, command });
   return [
     `mutate: ${command}: ${plan.summary}`,
     ...(plan.lost || []).map((l) => `mutate: replaced (authorized): ${l}`),
@@ -1047,7 +1064,7 @@ function runLayout(command, flags) {
 }
 
 /** Run one command; returns the lines to print. Throws a Refusal on any problem. */
-export function run(argv) {
+export async function run(argv) {
   const parsed = parseArgs(argv);
   if (parsed.flags.layout !== undefined) return runLayout(parsed.command, parsed.flags);
   const { command, dir, flags } = parsed;
@@ -1061,7 +1078,7 @@ export function run(argv) {
   const story = load(dir, registry);
   const ctx = { wardrobe: readWardrobe(story.dir) };
   const plan = { "add-scene": addScene, "update-scene": updateScene, "retire-scene": retireScene, "set-prop": setProp }[command](story, flags, ctx);
-  const { changed, logLine } = commit({ story, ...plan, flags, command, registry, repo });
+  const { changed, logLine } = await commit({ story, ...plan, flags, command, registry, repo });
   return [
     `mutate: ${command}: ${plan.summary}`,
     ...(plan.lost || []).map((l) => `mutate: replaced (authorized): ${l}`),
@@ -1072,10 +1089,12 @@ export function run(argv) {
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try { for (const line of run(process.argv.slice(2))) console.log(line); }
-  catch (e) {
-    for (const line of e.problems || [e.stack || e.message]) console.error(line);
-    if (e instanceof Refusal && e.exitCode === 1 && !/verify: fail/.test(e.problems.at(-1))) console.error("mutate: refused; nothing was changed");
-    process.exit(e.exitCode || 1);
-  }
+  run(process.argv.slice(2)).then(
+    (lines) => { for (const line of lines) console.log(line); },
+    (e) => {
+      for (const line of e.problems || [e.stack || e.message]) console.error(line);
+      if (e instanceof Refusal && e.exitCode === 1 && !/verify: fail/.test(e.problems.at(-1))) console.error("mutate: refused; nothing was changed");
+      process.exit(e.exitCode || 1);
+    },
+  );
 }
