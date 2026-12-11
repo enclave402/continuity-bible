@@ -1,6 +1,6 @@
 {
-  "runId": "verify-accept-20261211T213000497Z-1dbfc6bf3853",
-  "startedAt": "2026-12-11T21:30:00.497Z",
+  "runId": "verify-20261211T213003432Z-1dbfc6bf3853",
+  "startedAt": "2026-12-11T21:30:03.432Z",
   "canonHash": "sha256:f298f82fae0c2d37b656a4e7040a526ab8efb2a678b2e2e04003365502a7afef",
   "indexHash": "sha256:1dbfc6bf38533edf0f2ec9fcb9357be6893695873c9341e3faaaf93032c3b454",
   "inputs": [
@@ -41,11 +41,7 @@
   ],
   "gates": [
     {
-      "id": "verify",
-      "status": "pass"
-    },
-    {
-      "id": "compose",
+      "id": "spine",
       "status": "pass"
     }
   ],
