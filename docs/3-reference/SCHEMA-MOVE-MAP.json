@@ -1,0 +1,70 @@
+{
+  "_about": {
+    "what": "The move map: each frozen old schema path and the new home it moved to.",
+    "why": "The inventory is frozen. A move map lets a moved file still prove no legacy file was lost.",
+    "how": "Read it in check-inventory.mjs.",
+    "next": "Add a row here only for a dated, recorded move."
+  },
+  "moves": [
+    {
+      "from": "scripts/art-manifest-slot.v1.schema.json",
+      "to": "schemas/art-manifest-slot.v1.schema.json"
+    },
+    {
+      "from": "scripts/character-registry.v1.schema.json",
+      "to": "schemas/character-registry.v1.schema.json"
+    },
+    {
+      "from": "scripts/character-registry.v2.schema.json",
+      "to": "schemas/character-registry.v2.schema.json"
+    },
+    {
+      "from": "scripts/continuity-cards.v1.schema.json",
+      "to": "schemas/continuity-cards.v1.schema.json"
+    },
+    {
+      "from": "scripts/edition.v1.schema.json",
+      "to": "schemas/edition.v1.schema.json"
+    },
+    {
+      "from": "scripts/film-presets.v1.schema.json",
+      "to": "schemas/film-presets.v1.schema.json"
+    },
+    {
+      "from": "scripts/film-terms.v1.schema.json",
+      "to": "schemas/film-terms.v1.schema.json"
+    },
+    {
+      "from": "scripts/jev-system-one.v1.schema.json",
+      "to": "schemas/jev-system-one.v1.schema.json"
+    },
+    {
+      "from": "scripts/prop-index.v1.schema.json",
+      "to": "schemas/prop-index.v1.schema.json"
+    },
+    {
+      "from": "scripts/scene.v1.schema.json",
+      "to": "schemas/scene.v1.schema.json"
+    },
+    {
+      "from": "scripts/shot-sheet.v1.schema.json",
+      "to": "schemas/shot-sheet.v1.schema.json"
+    },
+    {
+      "from": "scripts/signature-lock.v1.schema.json",
+      "to": "schemas/signature-lock.v1.schema.json"
+    },
+    {
+      "from": "scripts/variants.v1.schema.json",
+      "to": "schemas/variants.v1.schema.json"
+    },
+    {
+      "from": "scripts/visual-continuity.v1.schema.json",
+      "to": "schemas/visual-continuity.v1.schema.json"
+    },
+    {
+      "from": "scripts/wardrobe-and-props.v1.schema.json",
+      "to": "schemas/wardrobe-and-props.v1.schema.json"
+    }
+  ]
+}

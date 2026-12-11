@@ -24,7 +24,7 @@ node "$ROOT/scripts/cleanup-context-scratch.mjs" >/dev/null 2>&1 || true
 node "$ROOT/scripts/check-private.mjs" --staged || exit 1
 # A registry or example change must still pass the gate and the tests.
 if git diff --cached --name-only | grep -qE '^(character-registry\.json|scripts/|examples/|test/)'; then
-  (cd "$ROOT" && node scripts/check.mjs && node --test) || exit 1
+  (cd "$ROOT" && node scripts/check.mjs && npm test) || exit 1
 fi
 # Every part explains itself, and the parts map is current (docs/4-explanation/concepts/SELF-EXPLAINING-PART.md).
 (cd "$ROOT" && node scripts/check-self-explaining.mjs) || exit 1

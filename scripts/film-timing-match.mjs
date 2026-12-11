@@ -22,11 +22,11 @@
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readJson, validate, withoutNotes } from "./lib.mjs";
+import { readJson, validate, withoutNotes, resolveSchema } from "./lib.mjs";
 import { chainAt, parsePath } from "./film-terms.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const SHEET_SCHEMA = readJson(path.join(HERE, "shot-sheet.v1.schema.json"));
+const SHEET_SCHEMA = readJson(resolveSchema("shot-sheet.v1.schema.json"));
 const TIMING_NODE = chainAt(SHEET_SCHEMA, parsePath("$.scenes.x.shots[0].timing")).at(-1);
 const SCALE_NODE = chainAt(SHEET_SCHEMA, parsePath("$.edit.scale")).at(-1);
 // the joins that take time, so they must say how long: the transition_s field names these three

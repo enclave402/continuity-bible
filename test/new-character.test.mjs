@@ -48,7 +48,7 @@ test("a new registry from piped answers: the file the tutorial's box writes, whi
   assert.equal(gate.status, 0, gate.stderr);
   const built = node(r.dir, "scripts/render.mjs", "scene-01.md");
   assert.equal(built.stdout, "June and Abel Marsh.\n\na nine-year-old girl with dark brown skin, black curls tied in two puffs, a yellow raincoat and red boots.\n");
-  fs.rmSync(r.dir, { recursive: true, force: true });
+  fs.rmSync(r.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("adding to an existing registry keeps every other line as it was, and the robot's tokens render", () => {
@@ -66,7 +66,7 @@ test("adding to an existing registry keeps every other line as it was, and the r
   fs.writeFileSync(path.join(r.dir, "scene-01.md"), "{{bolt}} waved. {{bolt:look}}.\n");
   assert.equal(node(r.dir, "scripts/check.mjs").status, 0);
   assert.equal(node(r.dir, "scripts/render.mjs", "scene-01.md").stdout, "Bolt waved. a small round robot with blue panels and one red eye.\n");
-  fs.rmSync(r.dir, { recursive: true, force: true });
+  fs.rmSync(r.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("an invalid typed id is refused with the id it could be, and asked again", () => {
@@ -79,7 +79,7 @@ test("an invalid typed id is refused with the id it could be, and asked again", 
   const reg = JSON.parse(read(r.dir));
   assert.deepEqual(Object.keys(reg.characters), ["mika-t"]);
   assert.equal(reg.characters["mika-t"].canon_tags, undefined, "nothing fixed writes no canon_tags");
-  fs.rmSync(r.dir, { recursive: true, force: true });
+  fs.rmSync(r.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("a taken id or name is refused; a close spelling of one is pointed out; an unreadable trait is asked again", () => {
@@ -90,10 +90,10 @@ test("a taken id or name is refused; a close spelling of one is pointed out; an 
   assert.match(dup.out, /  Type an id: lower-case letters, digits and hyphens\.\n> \n  The registry already has june-okafor \(June Okafor\)\. Each character needs its own id\. Type another\./);
   assert.match(dup.err, /the answers stopped before the end, so nothing was written/);
   assert.equal(read(dup.dir), TUTORIAL_BOX, "nothing written");
-  fs.rmSync(dup.dir, { recursive: true, force: true });
+  fs.rmSync(dup.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   const name = newRun({ files: box, answers: "june\n" });
   assert.match(name.out, /  The registry already has a character called june: june-okafor \(June Okafor\)\. One name is one person, or the checker cannot tell them apart\./);
-  fs.rmSync(name.dir, { recursive: true, force: true });
+  fs.rmSync(name.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   const near = newRun({ files: box, answers: "Abe\nAbel Marsch\n\nr\na man with a beard\nbeard=gray beard\n\n" });
   assert.equal(near.status, 0, near.err);
   assert.match(near.out, /  Using: abel-marsch\.\n  Note: the registry already has abel-marsh \(Abel Marsh\)\. If that is this same character, press Ctrl-C now: it is already in\./);
@@ -101,8 +101,8 @@ test("a taken id or name is refused; a close spelling of one is pointed out; an 
   const tricky = newRun({ answers: "S\nNova\n\n\nr\na robot\nsilver robot\n\n" });
   assert.match(tricky.out, /  I could not read: silver robot\. Type each trait like skin=dark brown, with commas between them, or press Enter for none\./);
   assert.equal(tricky.status, 0, tricky.err);
-  fs.rmSync(near.dir, { recursive: true, force: true });
-  fs.rmSync(tricky.dir, { recursive: true, force: true });
+  fs.rmSync(near.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  fs.rmSync(tricky.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 // The fourth dry run: a kid typed hair=purple braid and freckles, meaning two traits; it was kept as one, unsaid.
@@ -114,15 +114,15 @@ test("a trait joined by 'and' is pointed out and asked once more; a yes trait is
   assert.match(two.out, /  Using: hair=purple braid, freckles=yes\./);
   assert.doesNotMatch(two.out, /the look does not say/, "freckles=yes is said by the word freckles in the look");
   assert.deepEqual(JSON.parse(read(two.dir)).characters["luna-rivera"].canon_tags, { hair: "purple braid", freckles: "yes" });
-  fs.rmSync(two.dir, { recursive: true, force: true });
+  fs.rmSync(two.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   const one = newRun({ answers: "S\nAbe\n\n\nr\nan old man with salt and pepper hair\nhair=salt and pepper\n\n" });
   assert.equal(one.status, 0, one.err);
   assert.match(one.out, /  Using: hair=salt and pepper\./, "Enter keeps it as one");
   assert.doesNotMatch(one.out, /the look does not say/);
-  fs.rmSync(one.dir, { recursive: true, force: true });
+  fs.rmSync(one.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   const missing = newRun({ answers: "S\nPip\n\n\nr\na tin robot\nantenna=yes\n\n" });
   assert.match(missing.out, /  Noted: the look does not say "antenna"\./, "a yes trait the look never names is pointed out by its name");
-  fs.rmSync(missing.dir, { recursive: true, force: true });
+  fs.rmSync(missing.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("a run cut short writes nothing, new file or old; a broken registry is named and left alone", () => {
@@ -130,17 +130,17 @@ test("a run cut short writes nothing, new file or old; a broken registry is name
   assert.equal(fresh.status, 1);
   assert.match(fresh.err, /^new-character: the answers stopped before the end, so nothing was written\. Run it again when you are ready/);
   assert.equal(fs.existsSync(path.join(fresh.dir, "character-registry.json")), false);
-  fs.rmSync(fresh.dir, { recursive: true, force: true });
+  fs.rmSync(fresh.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   const old = newRun({ files: { "character-registry.json": TUTORIAL_BOX }, answers: "Bolt\n\n\n" });
   assert.equal(old.status, 1);
   assert.equal(read(old.dir), TUTORIAL_BOX);
-  fs.rmSync(old.dir, { recursive: true, force: true });
+  fs.rmSync(old.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   const curly = TUTORIAL_BOX.replace('"name": "June"', "“name”: “June”");
   const broken = newRun({ files: { "character-registry.json": curly }, answers: ABEL });
   assert.equal(broken.status, 1);
   assert.match(broken.err, /character-registry\.json: line 11, column 7: this is not valid JSON\. Likely cause: that line has curly quotes/);
   assert.equal(read(broken.dir), curly);
-  fs.rmSync(broken.dir, { recursive: true, force: true });
+  fs.rmSync(broken.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("it exits by itself with stdin left open, and refuses to write into the tool's own folder", async () => {
@@ -148,22 +148,26 @@ test("it exits by itself with stdin left open, and refuses to write into the too
   assert.ok(open.exitedByItself, "new-character.mjs must end by itself after the last answer\n" + open.out + open.err);
   assert.equal(open.status, 0, open.err);
   assert.ok(JSON.parse(read(open.dir)).characters["june-okafor"]);
-  fs.rmSync(open.dir, { recursive: true, force: true });
+  fs.rmSync(open.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   const notes = await newRun({ answers: "Abe\nAbel Marsch\n\nr\na man\nbeard=white\n\n", files: { "character-registry.json": TUTORIAL_BOX }, keepOpen: true });
   assert.ok(notes.exitedByItself, "a note asks one more question; the command still ends by itself\n" + notes.out + notes.err);
-  fs.rmSync(notes.dir, { recursive: true, force: true });
+  fs.rmSync(notes.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   const before = fs.readFileSync("character-registry.json", "utf8");
   const own = spawnSync(process.execPath, ["scripts/new-character.mjs"], { encoding: "utf8", input: JUNE });
   assert.equal(own.status, 1);
   assert.match(own.stderr, /this is the tool's own folder, not your story folder\. Fix: .*cd my-story/);
   assert.equal(fs.readFileSync("character-registry.json", "utf8"), before);
   // npm run new-character starts in the package's folder and says where it was typed in INIT_CWD: that is the story folder
+// What this is: the new-character test.
+// Why it exists: the repo's behavior must be shown, not assumed.
+// How to use it: node --test <this file>.
+// Next step: add a case when the behavior changes.
   const story = fs.mkdtempSync(path.join(os.tmpdir(), "ntssot-npm-"));
   const npm = spawnSync(process.execPath, ["scripts/new-character.mjs"], { encoding: "utf8", input: JUNE, env: { ...process.env, npm_lifecycle_event: "new-character", INIT_CWD: story } });
   assert.equal(npm.status, 0, npm.stderr);
   assert.ok(JSON.parse(read(story)).characters["june-okafor"], "written in the folder npm was typed in");
   assert.equal(fs.readFileSync("character-registry.json", "utf8"), before);
-  fs.rmSync(story, { recursive: true, force: true });
+  fs.rmSync(story, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("idFrom and insertEntry: accents dropped, the file's own indent and line endings, null for a one-line characters", () => {

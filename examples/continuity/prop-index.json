@@ -1,5 +1,5 @@
 {
-  "$schema": "../../scripts/prop-index.v1.schema.json",
+  "$schema": "../../schemas/prop-index.v1.schema.json",
   "_about": "Compiled from character-registry.json, examples/story/scenes.json, and examples/continuity/wardrobe-and-props.json. Spread numbers come from examples/story/editions/alex-first.json. A page is listed only when the prop is on that page. Do not edit by hand. Rebuild with: node scripts/compile-prop-index.mjs",
   "version": 1,
   "props": {

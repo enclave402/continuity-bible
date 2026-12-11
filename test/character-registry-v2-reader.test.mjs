@@ -20,7 +20,7 @@ function makeTempStory(registry, scenes) {
 }
 
 const v1Fixture = () => ({
-  $schema: "./scripts/character-registry.v1.schema.json",
+  $schema: "./schemas/character-registry.v1.schema.json",
   registry_version: 1,
   surfaces: [{ file: "scenes.json", type: "scenes", story: "main-story" }],
   characters: {
@@ -46,7 +46,7 @@ const v1Fixture = () => ({
 });
 
 const v2Fixture = () => ({
-  $schema: "./scripts/character-registry.v2.schema.json",
+  $schema: "./schemas/character-registry.v2.schema.json",
   registry_version: 2,
   spine_policy: { required_for: ["person"], pending: {} },
   surfaces: [{ file: "scenes.json", type: "scenes", story: "main-story" }],

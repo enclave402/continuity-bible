@@ -1,5 +1,5 @@
 {
-  "$schema": "./scripts/character-registry.v1.schema.json",
+  "$schema": "./schemas/character-registry.v1.schema.json",
   "_about": {
     "what": "The one file that holds every character's name, forms and look, plus the props and the rules the checker reads.",
     "why": "A name typed in many files drifts. Here it is written once, and every other file uses a token that points here.",
@@ -166,7 +166,8 @@
   "records": [
     "worklog/**",
     "research/**",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "registry/**"
   ],
   "coverage": {
     "ignore": [
@@ -180,10 +181,13 @@
       "test/**",
       "scripts/**",
       ".context/**",
-  "ratification/**",
+      "ratification/**",
       "examples/anchor/**",
       "examples/story/built/**",
-      "examples/story-audit/**"
+      "examples/story-audit/**",
+      "registry/.index/**",
+      "folio/**",
+      "receipts/**"
     ],
     "strict": false
   },

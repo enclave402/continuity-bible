@@ -332,18 +332,24 @@ test("the engine list names files that exist, and every file a listed script imp
   const sources = new Set(t.files.map((f) => f.source));
   const targets = t.files.map((f) => f.target);
   assert.equal(new Set(targets).size, targets.length, "two entries share a target");
-  const folder = path.posix.dirname(targets[0]);
+  const PREFIX = "scripts/continuity-bible/";
   for (const f of t.files) {
     assert.ok(fs.existsSync(f.source), `${f.source} is listed but not in the bible`);
     assert.ok(["check", "schema", "doc"].includes(f.kind), `${f.source}: kind ${f.kind}`);
-    assert.equal(path.posix.dirname(f.target), folder, `${f.target}: every engine file lands in one folder, so they find each other`);
+    assert.ok(f.target.startsWith(PREFIX), `${f.target}: every engine file lands under ${PREFIX}`);
+    assert.ok(!f.target.includes("/../"), `${f.target}: a target may not climb out of its folder`);
   }
   const config = JSON.parse(fs.readFileSync("scripts/sync-continuity-ssot.config.json", "utf8"));
   assert.equal(config.engine_template, TEMPLATE);
   assert.ok(sources.has("scripts/sync-continuity-ssot.config.json"), "the sync check's settings travel with it");
   const missing = [];
+  const targetSet = new Set(targets);
   for (const f of t.files.filter((x) => x.source.endsWith(".mjs"))) {
-    for (const name of siblingsOf(fs.readFileSync(f.source, "utf8"))) if (!sources.has(`scripts/${name}`)) missing.push(`${f.source} needs scripts/${name}`);
+    for (const name of siblingsOf(fs.readFileSync(f.source, "utf8"))) {
+      // The copy is what runs in the story repo, so a sibling import must resolve beside the copy's target.
+      const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(f.target), name));
+      if (!targetSet.has(resolved)) missing.push(`${f.source} copies to ${f.target} and needs ${resolved}`);
+    }
   }
   assert.deepEqual(missing, [], "add each missing file to the engine list");
 });

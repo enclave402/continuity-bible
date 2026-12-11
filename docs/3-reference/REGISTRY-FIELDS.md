@@ -19,7 +19,7 @@ canonical: true
 
 **Next step:** Run check to see if your registry changes pass the gate.
 
-`character-registry.json`, validated by `scripts/character-registry.v1.schema.json` and checked by `scripts/check.mjs`. The schema is the contract; this page says what the gate does with each field.
+`character-registry.json`, validated by `schemas/character-registry.v1.schema.json` and checked by `scripts/check.mjs`. The schema is the contract; this page says what the gate does with each field.
 
 ## Top level
 
@@ -51,8 +51,8 @@ Common: `file`, `type`, `story`, `split[]` (extra label separators), `skip_keys[
 | `headings` | `pattern`, `within`, `ignore[]` | each heading label resolves |
 | any of `scenes`, `prose` | `forbid_keys[] { key, owner, why? }` | an entry holding the key fails: the field lives once, in `owner` |
 | `scenes`, `shot-sheet` | `exclusive_markers[] { field, values{ value: [words] }, fields[]?, required?, why? }` | a scene whose text uses a word of another value than its own fails; a scene without the field is skipped, or fails with `required`; on a shot sheet the other values' words become the compiled block's AVOID line |
-| `continuity-cards` | `required[]` (default `wardrobe`) | how each character starts each story day (`scripts/continuity-cards.v1.schema.json`); every card fills the required fields, every day is a key of `story_days`, `carries` lists prop ids; one per story. Fields: [CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md) |
-| `shot-sheet` | `required[]` (default `story_day`, `location`, `time_of_day`), `lead` (default `look`) | scenes and shots in reading order (`scripts/shot-sheet.v1.schema.json`); state carries from the cards shot by shot; every change needs a reason; a character holds only what they carry; the header agrees with the story's scene file; compiled by `scripts/compile-shot.mjs`; one per story, paired with the story's `continuity-cards` surface |
+| `continuity-cards` | `required[]` (default `wardrobe`) | how each character starts each story day (`schemas/continuity-cards.v1.schema.json`); every card fills the required fields, every day is a key of `story_days`, `carries` lists prop ids; one per story. Fields: [CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md](CONTINUITY-CARD-AND-SHOT-SHEET-FIELDS.md) |
+| `shot-sheet` | `required[]` (default `story_day`, `location`, `time_of_day`), `lead` (default `look`) | scenes and shots in reading order (`schemas/shot-sheet.v1.schema.json`); state carries from the cards shot by shot; every change needs a reason; a character holds only what they carry; the header agrees with the story's scene file; compiled by `scripts/compile-shot.mjs`; one per story, paired with the story's `continuity-cards` surface |
 
 ## Entries (`characters.<id>`)
 

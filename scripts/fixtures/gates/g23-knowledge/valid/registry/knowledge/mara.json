@@ -1,0 +1,19 @@
+{
+  "_about": {
+    "what": "A valid knowledge fixture for the g23 knowledge gate, where Mara learns a fact when the story sets it.",
+    "why": "The gate needs one good record to prove that it accepts real data.",
+    "how": "Used by node scripts/gates/g23-knowledge.mjs --test.",
+    "next": "See the invalid folder for a record that learns a fact too early."
+  },
+  "schema": "continuity/knowledge@1",
+  "schemaVersion": 1,
+  "character": "mara",
+  "knows": [
+    {
+      "fact": "canon.fact.0042",
+      "learnedAt": { "chapter": 7, "scene": 2 },
+      "source": "witnessed",
+      "evidence": { "path": "evidence.md", "lines": "1-4" }
+    }
+  ]
+}

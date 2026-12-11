@@ -108,7 +108,7 @@ test("the CLI reports a tag bill as a tag bill, never as null, and says when the
   assert.equal(n.status, 0, n.stderr);
   assert.match(n.stdout, /no tags on the anchor: no similarity scores and no regeneration list/);
   assert.match(n.stdout, /origin=a\.png \(no scores\)/);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("keep composes with every policy: only images that keep the tags are eligible, the rest are always billed", () => {
@@ -169,7 +169,7 @@ test("--ask asks the two questions in plain words and answers in plain words, fr
   assert.match(dflt.stdout, /Keep renders\/ch01-p04\.png as the one true picture/, "no fixed traits and the default answer: fewest redraws keeps the common look");
   assert.match(dflt.stdout, /Redraw 4 pictures/);
   assert.doesNotMatch(dflt.stdout, /anchor: policy/, "plain words only in --ask mode");
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("a kept tag the person could not read is never drift: not eligible, not billed for it", async () => {
@@ -248,7 +248,7 @@ test("sheet.mjs opens with the turnaround model sheet from the registry entry or
     const broken = spawnSync(process.execPath, ["scripts/sheet.mjs", "examples/anchor/embeddings.jsonl", "--turnaround", path.join(dir, "missing.json"), "--out", out], { encoding: "utf8" });
     assert.equal(broken.status, 2);
     assert.match(broken.stderr, /--turnaround: no file at/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 // --ask on a real terminal: the answers arrive on a stdin that stays open, as a terminal's does. The tests above feed `input:`,
@@ -295,7 +295,7 @@ test("--ask returns the prompt on its own when stdin stays open, on every exit p
   assert.ok(writeFlag.exitedByItself, "--write skips the third question and must still end the command\n" + writeFlag.out + writeFlag.err);
   assert.ok(noCharacter.exitedByItself, "no --character means no third question and must still end the command\n" + noCharacter.out + noCharacter.err);
   assert.equal(decline.code + record.code + writeFlag.code + noCharacter.code, 0);
-  for (const p of paths) fs.rmSync(p.dir, { recursive: true, force: true });
+  for (const p of paths) fs.rmSync(p.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 // What a beginner types at the two questions: read it, or say what could not be read and ask again; never guess silently.
@@ -331,7 +331,7 @@ test("--ask says back what it will use, re-asks what it cannot read, and says wh
   assert.match(replace.out, /The registry says: skin=dark brown\. Press Enter to keep that, or type the whole list you want instead\./);
   assert.match(replace.out, /That replaces the registry's list, so skin=dark brown is not kept this time\./);
   assert.match(replace.out, /Record this as June's anchor anyway\? Its picture, renders\/a\.png, is not in this folder, so fix its name first if you can\./, "this fixture has no pictures on disk, so the record question says so");
-  for (const r of [colon, unreadable, words, capital, replace]) { assert.ok(r.exitedByItself, r.out + r.err); fs.rmSync(r.dir, { recursive: true, force: true }); }
+  for (const r of [colon, unreadable, words, capital, replace]) { assert.ok(r.exitedByItself, r.out + r.err); fs.rmSync(r.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test("when the answers run out, --ask uses the defaults and says so; a missing anchor picture is pointed out", () => {
@@ -353,7 +353,7 @@ test("when the answers run out, --ask uses the defaults and says so; a missing a
   fs.rmSync(path.join(dir, "renders"), { recursive: true });
   const w2 = spawnSync(process.execPath, [path.resolve("scripts/anchor.mjs"), "tags.jsonl", "--character", "june-okafor", "--prefer", "fewest-redraws", "--write"], { cwd: dir, encoding: "utf8" });
   assert.match(w2.stdout, /anchor: warning: the anchor picture renders\/b\.png is not on disk here, so no fingerprint is recorded/);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("a broken tags line or registry is reported with the file, the real line and a plain cause, never ignored", () => {
@@ -372,7 +372,7 @@ test("a broken tags line or registry is reported with the file, the real line an
   fs.writeFileSync(path.join(dir, "character-registry.json"), askRegistry);
   const missing = spawnSync(process.execPath, [path.resolve("scripts/anchor.mjs"), "tags-junee.jsonl"], { cwd: dir, encoding: "utf8" });
   assert.match(missing.stderr, /anchor: tags-junee\.jsonl is not in this folder/);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 // The second dry run: a typo in a trait or a value is not drift, a wrong --character is not ignored, a misnamed file is named.
@@ -388,7 +388,7 @@ test("--ask checks a typed trait against the tags: a typo is pointed out and ask
   assert.match(typoValue.out, /Keep renders\/a\.png/);
   assert.match(twice.out, /Using: hair=two puff\./, "typed the same way twice, it is kept");
   assert.match(twice.err, /None of the pictures has what must never change \(hair=two puff\)\. Your tags say: hair=two puffs \(1 picture\), hair=loose curls \(2 pictures\)\./);
-  for (const r of [typoKey, typoValue, twice]) fs.rmSync(r.dir, { recursive: true, force: true });
+  for (const r of [typoKey, typoValue, twice]) fs.rmSync(r.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("a --character the registry does not have stops with the id it was meant to be; a misnamed tags file is named", () => {
@@ -402,7 +402,7 @@ test("a --character the registry does not have stops with the id it was meant to
   fs.renameSync(path.join(dir, "tags.jsonl"), path.join(dir, "tags.jsonl.txt"));
   const t = spawnSync(process.execPath, [path.resolve("scripts/anchor.mjs"), "tags.jsonl", "--ask"], { cwd: dir, encoding: "utf8", input: "" });
   assert.match(t.stderr, /tags\.jsonl is not in this folder\. There is "tags\.jsonl\.txt" here: rename it to tags\.jsonl\./);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("an empty file, a file holding the command, or one with the page's ``` lines gets a plain cause", async () => {
@@ -443,7 +443,7 @@ test("tag.mjs asks about each picture and writes the tags file anchor.mjs reads,
   assert.equal(text, '{"image": "renders/scene-01-01.png", "order": 1, "tags": {"skin": "dark brown", "hair": "two puffs"}}\n{"image": "renders/scene-01-02.png", "order": 2, "tags": {"skin": "dark brown", "hair": "loose curls"}}\n', "the fixed value typed in other capitals is written the registry's way; Enter repeats the picture before");
   const a = spawnSync(process.execPath, [path.resolve("scripts/anchor.mjs"), "tags-june.jsonl", "--character", "june-okafor", "--prefer", "fewest-redraws"], { cwd: r.dir, encoding: "utf8" });
   assert.equal(a.status, 0, a.stderr);
-  fs.rmSync(r.dir, { recursive: true, force: true });
+  fs.rmSync(r.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("tag.mjs re-asks an empty first answer, notes a value off the fixed trait, and never writes half a file", () => {
@@ -451,32 +451,36 @@ test("tag.mjs re-asks an empty first answer, notes a value off the fixed trait, 
   assert.match(r.out, /Type what you see in this picture, or unknown if you cannot tell\./);
   assert.match(r.out, /Noted: that is not the fixed skin \(dark brown\)\. If that is what this picture shows, type it exactly that way; press Enter to keep "brown"\./, "a note is followed by one more question, so a correction lands on the same trait");
   assert.equal(r.status, 0, r.err);
-  fs.rmSync(r.dir, { recursive: true, force: true });
+  fs.rmSync(r.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   const cut = tagRun({ answers: "hair\ndark brown\n" });
   assert.equal(cut.status, 1);
   assert.match(cut.err, /the answers stopped before the end, so nothing was written/);
   assert.equal(fs.existsSync(path.join(cut.dir, "tags-june.jsonl")), false);
-  fs.rmSync(cut.dir, { recursive: true, force: true });
+  fs.rmSync(cut.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("tag.mjs names a wrong id, a missing pictures folder and an existing file, and exits by itself with stdin left open", async () => {
   const wrong = tagRun({ args: ["June"], answers: "" });
   assert.match(wrong.err, /there is no character "June" in character-registry\.json\. Did you mean june-okafor\?/);
-  fs.rmSync(wrong.dir, { recursive: true, force: true });
+  fs.rmSync(wrong.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   const none = tagRun({ pictures: null, answers: "" });
   assert.match(none.err, /there is no renders folder here\. Fix: make it with mkdir renders/);
-  fs.rmSync(none.dir, { recursive: true, force: true });
+  fs.rmSync(none.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   const exists = tagRun({ files: { "tags-june.jsonl": "keep me\n" }, answers: "\n" });
   assert.match(exists.out, /tags-june\.jsonl is already here\. Type y and press Enter to replace it, or just press Enter to stop\./);
   assert.equal(fs.readFileSync(path.join(exists.dir, "tags-june.jsonl"), "utf8"), "keep me\n");
-  fs.rmSync(exists.dir, { recursive: true, force: true });
+  fs.rmSync(exists.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   const open = await tagRun({ answers: "hair\ndark brown\ntwo puffs\n\n\n", keepOpen: true });
   assert.ok(open.exitedByItself, "tag.mjs must end by itself after the last answer\n" + open.out + open.err);
   assert.match(open.out, /Wrote tags-june\.jsonl/);
-  fs.rmSync(open.dir, { recursive: true, force: true });
+  fs.rmSync(open.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 // The third dry run: what was recorded is the default next time, a yes never replaces it silently, and the wrong tags file is named.
+// What this is: the anchor test.
+// Why it exists: the repo's behavior must be shown, not assumed.
+// How to use it: node --test <this file>.
+// Next step: add a case when the behavior changes.
 test("asking again after recording starts from what was recorded, and a yes that would replace it says so", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ntssot-again-"));
   for (const [n, t] of Object.entries(askFiles)) fs.writeFileSync(path.join(dir, n), t);
@@ -489,7 +493,7 @@ test("asking again after recording starts from what was recorded, and a yes that
   assert.match(again.stdout, /Keep renders\/a\.png/, "Enter keeps the recorded answer, so the anchor stays");
   const other = run("skin=dark brown\n\ny\n");
   assert.match(other.stdout, /This replaces the anchor you recorded before, renders\/a\.png\./);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("the wrong tags file for a character is named, and two spellings of one look in the tags are pointed out", () => {
@@ -502,7 +506,7 @@ test("the wrong tags file for a character is named, and two spellings of one loo
   assert.match(w.stderr, /These tags have no beard at all, so they are probably not Abel's tags\. Fix: check that the tags file is the one for Abel \(tags-abel\.jsonl\), and that --character is abel-marsh/);
   assert.doesNotMatch(w.stderr, /paste the prompt sheet again/, "it does not send the reader off to redraw");
   assert.match(w.stdout, /Check your tags: hair has both "loose curls?" and "loose curls?"\. If they are the same look, write them the same way/);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("a curly-quoted value is located; tag.mjs shows what Enter repeats, asks again after a near-duplicate, and notes download names", async () => {
@@ -517,5 +521,5 @@ test("a curly-quoted value is located; tag.mjs shows what Enter repeats, asks ag
   assert.match(r.out, /  hair \(Enter: loose curls\)/);
   assert.match(r.out, /Noted: an earlier picture says "loose curls"\. If that is what this picture shows, type it exactly that way; press Enter to keep "loose curl"\./);
   assert.match(fs.readFileSync(path.join(r.dir, "tags-june.jsonl"), "utf8"), /"hair": "loose curl"\}\}\n$/, "Enter after the note keeps what was typed");
-  fs.rmSync(r.dir, { recursive: true, force: true });
+  fs.rmSync(r.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });

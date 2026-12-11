@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * A checklist that flips your story inside-out: instead of looking up a page to see what objects are in it, you look up an object—like a watch or a key—and see every single page it appears on, who holds it, and which hand it is in.
- * An image model sees one picture at a time, so it will drop a watch or swap a hand unless you give it this checklist with every picture.
- * Run this command: node scripts/compile-prop-index.mjs
+ * What this is: the prop index compiler. It lists every page a prop appears on, who holds it and which hand it is in.
+ * Why it exists: one picture is all an image model sees, so it drops a watch or swaps a hand without a page list.
+ * How to use it: node scripts/compile-prop-index.mjs, or add --check to compare the saved list to a fresh compile.
+ * Next step: run npm run verify after a prop, scene or wardrobe change.
  *
  * The same command with --check exits 1 when the saved checklist is missing or does not match a fresh compile.
  * It reads only the public example already in this repository: the registry, the story scene file the registry points at,
@@ -12,12 +13,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readJson, validate } from "./lib.mjs";
+import { readJson, validate, loadRegistry, resolveSchema } from "./lib.mjs";
 import { projectLaterality } from "./check-prop-continuity.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, "..");
-const SCHEMA_PATH = path.join(HERE, "prop-index.v1.schema.json");
+const SCHEMA_PATH = resolveSchema("prop-index.v1.schema.json");
 const DEFAULT_OUT = "examples/continuity/prop-index.json";
 
 const SIDE_OF = {
@@ -111,7 +112,7 @@ export function propIndexProblems(index) {
 /** Paths the public example already declares. No second story is invented. */
 export function discoverSources(root = ROOT) {
   const registryFile = path.join(root, "character-registry.json");
-  const registry = readJson(registryFile);
+  const registry = loadRegistry(registryFile);
   const surfaces = registry.surfaces || [];
   const sceneRels = surfaces.filter((s) => s.type === "scenes" && s.file).map((s) => s.file);
   const sceneRel = sceneRels.find((rel) => fs.existsSync(path.join(root, path.dirname(rel), "editions"))) || sceneRels[0];
@@ -288,7 +289,7 @@ export function compilePropIndex(root = ROOT) {
 
   const ordered = Object.fromEntries([...props.entries()].sort(([a], [b]) => a.localeCompare(b)));
   return {
-    $schema: "../../scripts/prop-index.v1.schema.json",
+    $schema: "../../schemas/prop-index.v1.schema.json",
     _about: `Compiled from character-registry.json, ${src.sceneRel}, and ${src.wardrobeRel}. Spread numbers come from ${src.editionRel}. A page is listed only when the prop is on that page. Do not edit by hand. Rebuild with: node scripts/compile-prop-index.mjs`,
     version: 1,
     props: ordered,
@@ -340,7 +341,7 @@ if (runCli) {
     const schema = readJson(SCHEMA_PATH);
     const problems = [...validate(schema, index), ...propIndexProblems(index)];
     if (problems.length) {
-      console.error("prop index: the compile does not match scripts/prop-index.v1.schema.json");
+      console.error("prop index: the compile does not match schemas/prop-index.v1.schema.json");
       for (const p of problems) console.error(`  - ${p}`);
       process.exit(1);
     }

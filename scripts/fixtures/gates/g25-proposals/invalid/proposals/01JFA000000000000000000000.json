@@ -1,0 +1,19 @@
+{
+  "_about": {
+    "what": "An invalid JFA proposal fixture for the g25 proposals gate.",
+    "why": "The gate must reject a proposal whose canon hash is not a sha256 value.",
+    "how": "Used by node scripts/gates/g25-proposals.mjs --test.",
+    "next": "The valid folder holds the same proposal with a well-formed hash."
+  },
+  "schema": "continuity/proposal@1",
+  "schemaVersion": 1,
+  "id": "01JFA000000000000000000000",
+  "op": "prop.state.change",
+  "target": { "registry": "registry/props.json", "record": "props.brass-key.state" },
+  "payload": { "state": "lost" },
+  "rationale": "The proof lines say the key was dropped.",
+  "evidence": [{ "path": "evidence.md", "lines": "1-4" }],
+  "builtOn": { "canonHash": "not-a-hash" },
+  "status": "pending",
+  "approval": null
+}

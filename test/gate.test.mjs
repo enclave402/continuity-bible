@@ -31,7 +31,7 @@ test("a contextual form is picked by the unit's own field, falls back to default
   const strict = loadNames(dir);
   assert.throws(() => strict.resolveDeep({ text: "{{brass-key:attitude}}" }), /picked by "stage".*no stage.*no default/);
   assert.throws(() => strict.resolveDeep({ stage: "teen", text: "{{brass-key:attitude}}" }), /stage "teen", which forms\.attitude\.values does not list/);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("a written-out variant of a contextual form is a label: tokenize finds it, the gate refuses it", () => {
@@ -39,7 +39,7 @@ test("a written-out variant of a contextual form is a label: tokenize finds it, 
   const dir = copyRepo();
   fs.appendFileSync(path.join(dir, "examples/sample-scene.md"), "\nIt was kept in a drawer.\n");
   const r = check(dir);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /names "kept in a drawer" in a token source\. Fix: write \{\{brass-key:attitude\}\}/);
 });
@@ -48,7 +48,7 @@ test("a prop is listed by id; an unknown prop id fails like an unknown name", ()
   const dir = copyRepo();
   editJson(dir, "examples/scenes.json", (j) => { j.scenes["14-read-at-1152"].props.push("silver-locket"); });
   const r = check(dir);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /unknown name "silver-locket"/);
 });
@@ -57,7 +57,7 @@ test("forbid_keys: a field another file owns may not be copied into a surface", 
   const dir = copyRepo();
   editJson(dir, "examples/art.json", (j) => { j.art["art-14-kitchen-table"].visualDescription = "a copy that will go stale"; });
   const r = check(dir);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /examples\/art\.json: art-14-kitchen-table: holds "visualDescription", which examples\/scenes\.json owns/);
 });
@@ -66,7 +66,7 @@ test("exclusive_markers: a scene's text may not use another value's vocabulary",
   const dir = copyRepo();
   editJson(dir, "examples/scenes.json", (j) => { j.scenes["14-read-at-1152"].narration += " Sunrise came late."; });
   const r = check(dir);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /says "Sunrise" \(time_of_day morning\) but time_of_day is "evening"/);
 });
@@ -80,7 +80,7 @@ test("coverage: a file that is nobody's surface and names a character is reporte
   assert.match(r.stdout, /gap: notes\/run-notes\.md:1: names "Alex" but is no surface, token source or record/);
   editJson(dir, "character-registry.json", (reg) => { reg.coverage.strict = true; });
   r = check(dir);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /notes\/run-notes\.md:1: names "Alex"/);
 });
@@ -123,7 +123,7 @@ test("the gate fails an unknown id, an unknown form and a token lookalike in a t
   assert.equal(check(dir).status, 0, check(dir).stderr);
   fs.writeFileSync(scene, original.replace("{{jordan-lee}} picked up", "Jordan picked up"));
   assert.match(check(dir).stderr, /names "Jordan" in a token source/);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("render refuses a typed name in a token source, finds the file by its real name, and checks a mis-capitalised one", () => {
@@ -138,7 +138,7 @@ test("render refuses a typed name in a token source, finds the file by its real 
   const m = spawnSync(process.execPath, [path.join(dir, "scripts/render.mjs"), "examples/Sample-scene.md"], { cwd: dir, encoding: "utf8" });
   assert.equal(m.status, 1, "a mis-capitalised token source is still checked");
   assert.match(m.stderr, /its name does not match token_sources "examples\/\*\.md" exactly|names "Jordan" in a token source/);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("a registry that is missing, mis-named or not plain JSON gets a plain answer from the gate and from render, never a stack trace", () => {
@@ -168,7 +168,7 @@ test("a registry that is missing, mis-named or not plain JSON gets a plain answe
     }
   }
   fs.writeFileSync(reg, good);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("near-tokens fail too: single braces around an id, a missing or extra brace, and a scene saved as rich text", () => {
@@ -192,7 +192,7 @@ test("near-tokens fail too: single braces around an id, a missing or extra brace
   assert.match(rtf.stderr, /examples\/sample-scene\.md: was saved as rich text, not plain text/);
   fs.writeFileSync(scene, original.replace("Across the table", "Across the {table}"));
   assert.equal(check(dir).status, 0, "ordinary braces around words that are no character are left alone");
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("a scene saved with .txt on the end is named by the gate and by render; the gate run one folder up says which registry it checked", () => {
@@ -208,7 +208,7 @@ test("a scene saved with .txt on the end is named by the gate and by render; the
   assert.match(rd.stderr, /render: scene-01\.md is not in this folder\. There is "scene-01\.md\.txt" here: rename it to scene-01\.md\./);
   const up = check(dir);
   assert.match(up.stdout, /note: this checked character-registry\.json in this folder\. my-story\/ has its own registry: to check your story, cd my-story and run node \.\.\/scripts\/check\.mjs/);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("a registry field with the wrong value is said in plain words, with what most characters use", () => {
@@ -217,7 +217,7 @@ test("a registry field with the wrong value is said in plain words, with what mo
   const r = check(dir);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /character "alex-rivera", field "kind": must be one of person, companion, voice, group, prop\. Most characters are "person", animals and robots included/);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("a name in capital letters, an empty scene and a scene holding the paste command all fail; an invalid id is said in plain words", () => {
@@ -235,7 +235,7 @@ test("a name in capital letters, an empty scene and a scene holding the paste co
   const r = check(dir);
   assert.match(r.stderr, /character id "Mika Tanaka" is not allowed: an id uses only lower-case letters, digits and hyphens\. Fix: change it to "mika-tanaka" in the registry, and write \{\{mika-tanaka\}\} in your scenes/);
   assert.doesNotMatch(r.stderr, /use one of [^\n]*Mika Tanaka/, "an invalid id is never suggested as a fix");
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("render suggests the ending a file name left off and always ends the screen on a new line; a mis-cased registry is named", () => {
@@ -253,5 +253,5 @@ test("render suggests the ending a file name left off and always ends the screen
   const r = spawnSync(process.execPath, [path.join(dir, "scripts/check.mjs")], { cwd: story, encoding: "utf8" });
   if (insensitive) assert.match(r.stdout, /note: the registry file is named Character-Registry\.json\. Rename it to character-registry\.json/);
   else assert.match(r.stderr, /There is "Character-Registry\.json" here: rename it to character-registry\.json/);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });

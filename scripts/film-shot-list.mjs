@@ -14,7 +14,7 @@
  * Next step: hand each cut's block, with the surface's KEEP and AVOID lines, to the still maker one shot at a time.
  *
  * Rules it checks (each failure names the file, the cut and the fix):
- *   1. the sheet fits scripts/shot-sheet.v1.schema.json;
+ *   1. the sheet fits schemas/shot-sheet.v1.schema.json;
  *   2. the cuts add up to edit.target_runtime_s, and the film runs 60 to 90 seconds;
  *   3. every overlay's text_ref resolves to a line in the copy file, and the overlay type matches the line's kind;
  *   4. every {{token}} in the sheet and the copy is a registry id, a speaker is a person, a holding or props id is a prop;
@@ -28,13 +28,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readJson, validate, withoutNotes } from "./lib.mjs";
+import { readJson, validate, withoutNotes, loadRegistryAt, resolveSchema } from "./lib.mjs";
 import { explainSchemaProblem, withPresets } from "./film-terms.mjs";
 import { TOKEN } from "./names.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
-const SHEET_SCHEMA = readJson(path.join(HERE, "shot-sheet.v1.schema.json"));
+const SHEET_SCHEMA = readJson(resolveSchema("shot-sheet.v1.schema.json"));
 const FACING_WORDS = ["toward", "faces", "facing", "cheated", "upside down", "right way up", "turned to"];
 const RUNTIME_MIN_S = 60;
 const RUNTIME_MAX_S = 90;
@@ -47,7 +47,7 @@ export function loadFilm(dir, root = ROOT) {
   const copy = readJson(path.join(dir, "copy", "film.json"));
   // The film keeps its own registry when it has one (a worked example with its own cast); else the repo's.
   const own = path.join(dir, "character-registry.json");
-  const registry = readJson(fs.existsSync(own) ? own : path.join(root, "character-registry.json"));
+  const registry = loadRegistryAt(fs.existsSync(own) ? dir : root);
   const sources = readJson(path.join(root, "research", "SOURCES.json")).sources || {};
   return { sheet, copy, registry, sources };
 }

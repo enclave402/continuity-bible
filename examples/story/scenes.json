@@ -1,5 +1,5 @@
 {
-  "$schema": "../../scripts/scene.v1.schema.json",
+  "$schema": "../../schemas/scene.v1.schema.json",
   "_about": "The repository's worked example of story element continuity: six spreads of the same three people as the rest of the examples, as records. A spread has no number here; its place is in editions/*.json. Names are tokens; the pictures in art/ are placeholders named after their spreads; parked-art.json accounts for every picture nothing loads; built/ is output written by node scripts/story.mjs build examples/story and never edited.",
   "title": "Six Hours",
   "story": "main-story",

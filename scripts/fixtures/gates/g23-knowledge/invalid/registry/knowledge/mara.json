@@ -1,0 +1,19 @@
+{
+  "_about": {
+    "what": "An invalid knowledge fixture for the g23 knowledge gate, where Mara learns a fact too early.",
+    "why": "The gate must reject a character who learned a fact before the story set it.",
+    "how": "Used by node scripts/gates/g23-knowledge.mjs --test.",
+    "next": "The valid folder holds the same record with a correct learning point."
+  },
+  "schema": "continuity/knowledge@1",
+  "schemaVersion": 1,
+  "character": "mara",
+  "knows": [
+    {
+      "fact": "canon.fact.0042",
+      "learnedAt": { "chapter": 1, "scene": 1 },
+      "source": "witnessed",
+      "evidence": { "path": "evidence.md", "lines": "1-4" }
+    }
+  ]
+}

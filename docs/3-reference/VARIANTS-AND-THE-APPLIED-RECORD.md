@@ -15,7 +15,7 @@ next: Read HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md to test a variant.
 
 # Variant names and the applied record
 
-A story folder may hold a **variants file** (`variants.json`, `scripts/variants.v1.schema.json`). It holds named, composable edits to the story's text. `scripts/story-variants.mjs` renders an edition with a variant applied. It shows the difference and writes the winning variant back into the records (**apply**). That leaves an **applied record** (`variants-applied.json`). For an added spread it also leaves a **slot** in the scene file. How to use them: [HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md](../2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md). Why: [ADR-007](../4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md). The records themselves: [SCENE-AND-EDITION-FIELDS.md](SCENE-AND-EDITION-FIELDS.md). The example: `examples/story/variants.json`.
+A story folder may hold a **variants file** (`variants.json`, `schemas/variants.v1.schema.json`). It holds named, composable edits to the story's text. `scripts/story-variants.mjs` renders an edition with a variant applied. It shows the difference and writes the winning variant back into the records (**apply**). That leaves an **applied record** (`variants-applied.json`). For an added spread it also leaves a **slot** in the scene file. How to use them: [HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md](../2-how-to/HOW-TO-TEST-A-CHANGE-BEFORE-YOU-MAKE-IT.md). Why: [ADR-007](../4-explanation/decisions/ADR-007-variants-round-trip-and-owners-words.md). The records themselves: [SCENE-AND-EDITION-FIELDS.md](SCENE-AND-EDITION-FIELDS.md). The example: `examples/story/variants.json`.
 
 Keys starting with `_` are notes anywhere. The tools never check them and never scan them. Every other string in the variants file is a token source. A written-out name fails the names gate, and the message names the token to write.
 
@@ -112,7 +112,7 @@ A slug that starts with `new-` is a slot. It is a spread the story has a place f
 
 | Rule | Where it is kept |
 |---|---|
-| a slot holds notes only (keys starting with `_`): the loader refuses a slot with `paragraphs` or `dialogue` ("a slot's words are the author's, but paragraphs is filled in"), and one with any other field ("it holds notes only"), with the fix in both cases; the scene schema refuses the fields too | `scripts/story.mjs`, `scripts/scene.v1.schema.json` |
+| a slot holds notes only (keys starting with `_`): the loader refuses a slot with `paragraphs` or `dialogue` ("a slot's words are the author's, but paragraphs is filled in"), and one with any other field ("it holds notes only"), with the fix in both cases; the scene schema refuses the fields too | `scripts/story.mjs`, `schemas/scene.v1.schema.json` |
 | a slot is placed or retired in every edition like any scene; its spread number is its position | the loader |
 | a slot renders as `SLOT: <slug>` and one fixed line; nothing of the draft is printed; `list` shows `(slot: not written yet; the words are the author's)` | the renderer |
 | a slot has no pictures: the picture gates skip it | `check-story-art.mjs`, `check-story-retired.mjs` |
@@ -123,7 +123,7 @@ A slug that starts with `new-` is a slot. It is a spread the story has a place f
 
 ## The banner
 
-An optional `banner` field on an edition (`scripts/edition.v1.schema.json`). It is one line to the reader and a token source. It prints as the third header line of the built text, `BANNER: ...`, above the first spread. Write it by hand or with an applied banner step. The built-output gate diffs it like everything else.
+An optional `banner` field on an edition (`schemas/edition.v1.schema.json`). It is one line to the reader and a token source. It prints as the third header line of the built text, `BANNER: ...`, above the first spread. Write it by hand or with an applied banner step. The built-output gate diffs it like everything else.
 
 ## The applied record
 

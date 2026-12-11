@@ -17,7 +17,7 @@
  *   gate: docs/4-explanation/concepts/GATE.md
  *
  * Rules it checks (each failure names the file, the term or field, and the fix):
- *   1. the glossary fits scripts/film-terms.v1.schema.json, and the presets fit scripts/film-presets.v1.schema.json;
+ *   1. the glossary fits schemas/film-terms.v1.schema.json, and the presets fit schemas/film-presets.v1.schema.json;
  *   2. every field in the blocks the glossary's covers list names has an x-term that is a real term, and its schema
  *      description starts with that term's plain sentence; every x-value-terms id has a value the field allows;
  *   3. every source key is in research/SOURCES.json; a term with status unverified says UNVERIFIED in its source line;
@@ -30,7 +30,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readJson, validate, withoutNotes } from "./lib.mjs";
+import { readJson, validate, withoutNotes, resolveSchema } from "./lib.mjs";
 import { chainAt, childNode, parsePath, presetFragment, termFields, GLOSSARY_PAGE, TERMS_FILE, PRESETS_FILE } from "./film-terms.mjs";
 import { fkGrade } from "./reading-grade.mjs";
 import { findLinks, proseMask, termPattern } from "./concept-links.mjs";
@@ -38,7 +38,7 @@ import { findLinks, proseMask, termPattern } from "./concept-links.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
 const rel = (p) => path.relative(ROOT, p).split(path.sep).join("/");
-const SHEET_SCHEMA = path.join(HERE, "shot-sheet.v1.schema.json");
+const SHEET_SCHEMA = resolveSchema("shot-sheet.v1.schema.json");
 const PRESET_FORBIDDEN = ["timing.duration_s", "timing.tc_in", "timing.tc_out"];
 
 /** Everything the build and the checks read, from one repo root. */
@@ -200,10 +200,10 @@ export function glossaryProblems(all = loadAll()) {
   const problems = [];
   const termsFile = rel(TERMS_FILE), presetsFile = rel(PRESETS_FILE);
   const terms = g.terms || {};
-  const tSchema = readJson(path.join(root, "scripts", "film-terms.v1.schema.json"));
-  const pSchema = readJson(path.join(root, "scripts", "film-presets.v1.schema.json"));
-  for (const x of validate(tSchema, withoutNotes(g))) problems.push(`${termsFile}: ${x}. Fix: match scripts/film-terms.v1.schema.json`);
-  for (const x of validate(pSchema, withoutNotes(p))) problems.push(`${presetsFile}: ${x}. Fix: match scripts/film-presets.v1.schema.json`);
+  const tSchema = readJson(resolveSchema("film-terms.v1.schema.json"));
+  const pSchema = readJson(resolveSchema("film-presets.v1.schema.json"));
+  for (const x of validate(tSchema, withoutNotes(g))) problems.push(`${termsFile}: ${x}. Fix: match schemas/film-terms.v1.schema.json`);
+  for (const x of validate(pSchema, withoutNotes(p))) problems.push(`${presetsFile}: ${x}. Fix: match schemas/film-presets.v1.schema.json`);
   // 2. schema fields name real terms, and their help starts with the term's plain sentence
   const exempt = new Set(g.covers?.exempt || []);
   for (const [file, schema] of Object.entries(schemas)) {

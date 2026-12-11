@@ -1,0 +1,40 @@
+{
+  "schema": "continuity/timeline@1",
+  "schemaVersion": 1,
+  "_about": {
+    "what": "The events of the worked example story in story order.",
+    "why": "An event with no recorded position lets the story happen out of order without anyone noticing.",
+    "how": "Read it through core/spine.mjs readTimeline with an asOf point.",
+    "next": "Add the next event through core/store.mjs, then run verify."
+  },
+  "events": [
+    {
+      "id": "evt.0001",
+      "at": {
+        "chapter": 1,
+        "scene": 1
+      },
+      "what": "{{alex-rivera}} reads the message on the porch.",
+      "evidence": [
+        {
+          "path": "examples/story/scenes.json",
+          "lines": "22"
+        }
+      ]
+    },
+    {
+      "id": "evt.0002",
+      "at": {
+        "chapter": 2,
+        "scene": 1
+      },
+      "what": "Morgan takes the key and locks the shop.",
+      "evidence": [
+        {
+          "path": "examples/story/scenes.json",
+          "lines": "97"
+        }
+      ]
+    }
+  ]
+}

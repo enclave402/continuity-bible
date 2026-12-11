@@ -126,7 +126,7 @@ test("--batch scans a folder or a pattern, prints the table, and exits 1 on a ba
 
     const json = spawnSync(process.execPath, ["scripts/check-affordance.mjs", "--batch", dir, "--json"], { encoding: "utf8" });
     assert.deepEqual(JSON.parse(json.stdout).results.map((r) => r.verdict), ["PASS", "FAIL", "PASS"]);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test("--batch says plainly when answers are missing, the folder is wrong, or an --inspector command answers instead", () => {
@@ -143,14 +143,14 @@ test("--batch says plainly when answers are missing, the folder is wrong, or an 
 
     const inspector = path.join(dir, "inspect.mjs");
     fs.writeFileSync(inspector, `const f = process.argv[2]; console.log(JSON.stringify(f.includes("backwards") ? { device_detected: true, canonical_view_bias_detected: true, verdict: "FAIL", reason: "flipped" } : { device_detected: true, canonical_view_bias_detected: false, verdict: "PASS", reason: "fine" }));`);
-    const viaCommand = spawnSync(process.execPath, ["scripts/check-affordance.mjs", "--batch", dir, "--inspector", `${process.execPath} ${inspector}`], { encoding: "utf8" });
+    const viaCommand = spawnSync(process.execPath, ["scripts/check-affordance.mjs", "--batch", dir, "--inspector", `${process.execPath} "${inspector}"`], { encoding: "utf8" });
     assert.equal(viaCommand.status, 1, viaCommand.stderr);
     assert.match(viaCommand.stdout, /p02-backwards\.png\s+yes\s+yes\s+FAIL\s+flipped/);
     assert.match(viaCommand.stdout, /3 picture\(s\): 2 PASS, 1 FAIL\./);
-    const viaEnv = spawnSync(process.execPath, ["scripts/check-affordance.mjs", "--batch", dir], { encoding: "utf8", env: { ...process.env, AFFORDANCE_INSPECTOR: `${process.execPath} ${inspector}` } });
+    const viaEnv = spawnSync(process.execPath, ["scripts/check-affordance.mjs", "--batch", dir], { encoding: "utf8", env: { ...process.env, AFFORDANCE_INSPECTOR: `${process.execPath} "${inspector}"` } });
     assert.equal(viaEnv.status, 1);
     assert.match(viaEnv.stdout, /2 PASS, 1 FAIL/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 // Diegetic text (COA-338). Why: a notebook, letter or book turned to face the camera is the same mistake as a backwards phone.

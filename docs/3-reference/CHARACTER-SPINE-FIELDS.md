@@ -55,7 +55,7 @@ With it, an entry of a listed kind with no spine fails. An id in `pending` print
 
 ## The parts
 
-Plain word first. The trade term follows in *italics*. Allowed words live in `scripts/character-registry.v1.schema.json` under `$defs`; labels and the body map live in `scripts/character-spine.config.json`.
+Plain word first. The trade term follows in *italics*. Allowed words live in `schemas/character-registry.v1.schema.json` under `$defs`; labels and the body map live in `scripts/character-spine.config.json`.
 
 ### Who they are: `identity`
 

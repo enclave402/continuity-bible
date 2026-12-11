@@ -1,5 +1,5 @@
 {
-  "$schema": "../../scripts/character-registry.v1.schema.json",
+  "$schema": "../../schemas/character-registry.v1.schema.json",
   "_about": {
     "what": "A sample registry with one made-up character whose spine (full character reference) is filled in, part by part.",
     "why": "It shows what a complete spine looks like: body numbers, colours, marks, devices, base figure, outfits and every reference picture slot.",

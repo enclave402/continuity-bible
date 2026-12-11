@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../scripts/edition.v1.schema.json",
+  "$schema": "../../../schemas/edition.v1.schema.json",
   "_about": "The reading order that opens on the porch. Position in order is the spread number; nothing is numbered by hand.",
   "title": "Six Hours, {{alex-rivera}} first",
   "order": [

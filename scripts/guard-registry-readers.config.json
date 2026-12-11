@@ -1,0 +1,42 @@
+{
+  "_about": {
+    "what": "The settings for the registry reader guard: the file it watches, the one loader allowed to open it, the calls that count as a read, the folders it reads, and the files it skips.",
+    "why": "A list inside the script would be one more copy to keep current. Here each value has one home, and the guard reads it.",
+    "how": "Edit a value, then run node scripts/guard-registry-readers.mjs. Add a reason when you add a name to loader or skip.",
+    "next": "Run npm run check:registry-readers. A hit means the script must use open() from core/spine.mjs instead.",
+    "terms": {
+      "shrink-only list (baseline)": "docs/4-explanation/concepts/SHRINK-ONLY-LIST.md"
+    }
+  },
+  "registry_file": "character-registry.json",
+  "loader": [
+    "core/registry.mjs",
+    "core/spine.mjs",
+    "scripts/lib.mjs",
+    "scripts/names.mjs",
+    "scripts/sync-continuity-ssot.mjs"
+  ],
+  "loader_why": "core/registry.mjs turns the file into objects. core/spine.mjs opens it once and builds the shared index. scripts/lib.mjs re-exports it. scripts/names.mjs is the name loader inside the chain. scripts/sync-continuity-ssot.mjs is a cross-repo comparator: it reads the bible and the consumer registry to compare ids, cannot share one spine across two repos, and its result never feeds a gate verdict. Every other script must use the injected spine.",
+  "read_calls": [
+    "readFileSync(",
+    "readFile(",
+    "createReadStream(",
+    "readJson(",
+    "JSON.parse(",
+    "read("
+  ],
+  "read_calls_why": "These are the calls that move the file's bytes into a script. A comment or an error message that names the file is not a read.",
+  "scope": [
+    "scripts/",
+    "core/",
+    "interface/",
+    "bin/",
+    "server.js"
+  ],
+  "scope_why": "Every script that could open the registry lives here. Test files, fixtures, examples and built copies are out of scope.",
+  "skip": [
+    "scripts/guard-registry-readers.config.json",
+    "scripts/guard-registry-readers-baseline.json"
+  ],
+  "skip_why": "The guard's own two data files name the file by design. They are settings, not readers."
+}

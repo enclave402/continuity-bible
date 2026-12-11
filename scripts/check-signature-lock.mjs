@@ -23,6 +23,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { loadRegistryAt } from './lib.mjs'
 
 const ROOT = process.env.SIG_LOCK_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const CONFIG = process.argv[2] || process.env.SIG_LOCK_CONFIG || 'signature-locks.json'
@@ -37,7 +38,7 @@ const phraseRe = (phrase) => new RegExp(`(^|[^a-z])${norm(phrase).replace(/[.*+?
 const clauses = (text) => norm(text).split(/[,;.()\n]|\bwith\b|\bover\b|\band\b/).map((c) => c.trim()).filter(Boolean)
 
 const config = read(CONFIG)
-const registry = read('character-registry.json').characters || {}
+const registry = loadRegistryAt(ROOT).characters || {}
 /** continuity id or upper-case pack name -> registry id */
 const idOf = new Map()
 for (const [rid, raw] of Object.entries(registry)) {

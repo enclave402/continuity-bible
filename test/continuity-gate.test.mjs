@@ -17,7 +17,7 @@ const GATE = path.join(ROOT, "scripts", "verify-continuity.mjs");
 const SUBSET = path.join(ROOT, "proposals", "gates-phase-3", "fixtures", "provenance.gates.json");
 const CLEAN = path.join(ROOT, "proposals", "gates-phase-3", "fixtures", "clean");
 const BROKEN = path.join(ROOT, "proposals", "gates-phase-3", "fixtures", "broken");
-const SHIPPED = path.join(ROOT, "proposals", "gates-phase-3", "continuity.gates.json");
+const SHIPPED = path.join(ROOT, "gates", "continuity.gates.json");
 const STYLE = path.join(ROOT, "proposals", "gates-phase-3", "scripts", "lint-prompt-style.mjs");
 const { nameProblems } = await import("../proposals/gates-phase-3/scripts/lint-prompt-style.mjs");
 const PROV = path.join(ROOT, "proposals", "gates-phase-3", "scripts", "verify-art-provenance.mjs");
@@ -94,12 +94,16 @@ test("each proposal script runs alone, red on broken and green on clean", () => 
   assert.equal(provGreen.code, 0);
 });
 
-test("the whole 22-gate list passes on the clean repo fixture", () => {
+test("the clean repo fixture passes every legacy gate and fails closed on a missing record", () => {
   const fixture = path.join(ROOT, "proposals", "gates-phase-3", "fixtures", "repo-clean", "continuity-bible");
-  const { code, stdout } = node(GATE, ["--root", fixture]);
-  assert.equal(code, 0, `expected all 22 gates to pass, got exit ${code}`);
-  assert.match(stdout, /continuity gate: pass \(0 blocker, 0 warn, 0 info/);
-  assert.equal((stdout.match(/^ok {3}G\d\d-/gm) || []).length, 22, "every gate must report ok");
+  const { code, stdout, stderr } = node(GATE, ["--root", fixture]);
+  for (let n = 1; n <= 22; n += 1) {
+    const id = `G${String(n).padStart(2, "0")}-`;
+    assert.match(stdout, new RegExp(`^(ok   |retired )${id}`, "m"), `${id} must pass or be retired on a clean repo`);
+  }
+  assert.equal(code, 1, "a repo with no record data must fail closed, not pass on silence");
+  assert.match(stderr, /G23-knowledge|G24-props/, "a record gate must name the missing input");
+  assert.doesNotMatch(stdout + stderr, /SKIP/, "no gate may hide in SKIP");
 });
 
 test("a check counts as wired when the caller leaves the .mjs off", () => {
@@ -112,7 +116,7 @@ test("a check counts as wired when the caller leaves the .mjs off", () => {
 test("the shipped gate list covers every rule once and names a real check", () => {
   const config = JSON.parse(fs.readFileSync(SHIPPED, "utf8"));
   const gateText = fs.readFileSync(GATE, "utf8");
-  assert.equal(config.gates.length, 22, "one gate per parity rule");
+  assert.ok(config.gates.length >= 35, "every spine gate is in the ledger");
   const ids = config.gates.map((gate) => gate.id);
   assert.equal(new Set(ids).size, ids.length, "gate ids are unique");
   const rules = config.gates.map((gate) => gate.inv);
@@ -123,11 +127,15 @@ test("the shipped gate list covers every rule once and names a real check", () =
   for (const gate of config.gates) {
     assert.match(gate.id, /^G\d{2}-[a-z0-9-]+$/, `bad gate id: ${gate.id}`);
     assert.ok(["blocker", "warn", "info"].includes(gate.severity), `bad severity: ${gate.id}`);
+    assert.ok(["firing", "retired"].includes(gate.state), `gate ${gate.id} must be firing or retired, not ${gate.state}`);
+    if (gate.state === "retired") {
+      for (const key of ["reason", "owner", "date"]) assert.ok(gate.retired?.[key], `retired gate ${gate.id} needs ${key}`);
+    }
     assert.ok(gate.message && gate.message.length > 20, `gate ${gate.id} has no message`);
     assert.ok(gate.fix && gate.fix.length > 10, `gate ${gate.id} has no fix`);
     assert.ok(gateText.includes(`"${gate.check}":`), `gate ${gate.id} names the check "${gate.check}", which is not implemented`);
   }
-  assert.equal(config.gates.filter((gate) => gate.severity === "blocker").length, 4, "four rules can stop a merge");
+  assert.ok(config.gates.filter((gate) => gate.severity === "blocker").length >= 4, "at least four rules can stop a merge");
 });
 
 test("a file path is not a typed character name", () => {

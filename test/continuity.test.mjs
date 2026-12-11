@@ -25,7 +25,7 @@ function editJson(dir, rel, fn) { const f = path.join(dir, rel); const j = JSON.
 /** Plant one problem, run the gate, clean up, return the result. */
 function planted(plant) {
   const dir = copyRepo();
-  try { plant(dir); return check(dir); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  try { plant(dir); return check(dir); } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 }); }
 }
 const kitchen = (j) => j.scenes["14-read-at-1152"];
 
@@ -155,7 +155,7 @@ test("marks that end a story day and vanish from the next day's card are a gap, 
   editJson(dir, "examples/scenes.json", (j) => { j.scenes["16-next-morning"] = { title: "Next morning", time_of_day: "morning", characters: ["{{morgan-chen}}"], narration: "{{morgan-chen}} unlocked the shutter." }; });
   const r = check(dir);
   const c = run(dir, "compile-shot.mjs", ["16-next-morning"]);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /gap: examples\/continuity\/cards\.json: cards\.morgan-chen\.day-2: Morgan ended day-1 with marks \[fresh scrape across the right knuckles\] that this card does not list/);
   assert.equal(c.status, 0, c.stderr);
@@ -167,7 +167,7 @@ test("compile-shot refuses a sheet the gate fails, and names an unknown scene or
   const dir = copyRepo();
   editJson(dir, SHEET, (j) => { delete kitchen(j).shots[0].changes[0].reason; });
   const refused = run(dir, "compile-shot.mjs", ["14-read-at-1152"]);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 });
   assert.equal(refused.status, 1);
   assert.match(refused.stderr, /has no reason/);
   assert.match(refused.stderr, /compile-shot: the gate fails \(1 problem\(s\)\); nothing is compiled from a sheet with a contradiction in it/);
@@ -231,7 +231,7 @@ test("--out writes built output and says so", () => {
   const dir = copyRepo();
   const r = run(dir, "compile-shot.mjs", ["14-read-at-1152", "--shot", "14b", "--out", "built/14b.txt"]);
   const written = fs.existsSync(path.join(dir, "built/14b.txt")) ? fs.readFileSync(path.join(dir, "built/14b.txt"), "utf8") : "";
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /compile-shot: 14-read-at-1152 shot 14b -> built\/14b\.txt \(1 shot\(s\); built output, do not edit\)/);
   assert.match(written, /^=== 14-read-at-1152 · shot 14b/);
@@ -294,7 +294,7 @@ test("a story folder with markdown scenes and no scene file still compiles: the 
   }, null, 2));
   const gate = spawnSync(process.execPath, [path.join(process.cwd(), "scripts/check.mjs")], { cwd: dir, encoding: "utf8" });
   const out = spawnSync(process.execPath, [path.join(process.cwd(), "scripts/compile-shot.mjs"), "scene-01", "--shot", "1b"], { cwd: dir, encoding: "utf8" });
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 });
   assert.equal(gate.status, 0, gate.stderr);
   assert.match(gate.stdout, /character registry: pass \(3 entries, 10 labels resolved on 2 surfaces/); // 2 cards, 1 carried prop, 3 cast, 1 who, 1 handed prop, 1 to, 1 held prop
   assert.equal(out.status, 0, out.stderr);
@@ -337,7 +337,7 @@ test("a card that names an outfit id gets every layer, the outfit's negative tok
     const sam = json.shots[0].characters.find((c) => c.id === "alex-rivera");
     assert.equal(sam.outfit, "evening-entrance");
     assert.deepEqual(sam.outfit_avoid, ["bare leg", "exposed calf", "short coat", "detached hood", "casual hoodie"]);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 }); }
 });
 
 test("the wardrobe link is checked: a missing file or an unknown character id fails the gate, and compile-shot names the file", () => {

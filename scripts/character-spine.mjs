@@ -8,9 +8,12 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SCHEMA_DIRS = [path.resolve(HERE), path.resolve(HERE, "..", "schemas"), path.resolve(HERE, "..", "..", "schemas")];
+function resolveSchema(name) { return SCHEMA_DIRS.map((dir) => path.join(dir, name)).find((file) => fs.existsSync(file)) || path.join(SCHEMA_DIRS[0], name); }
+
 export const SPINE_CONFIG_PATH = path.join(HERE, "character-spine.config.json");
 export const SLOT_SPECS_PATH = path.join(HERE, "reference-pack-slot-specs.v1.json");
-const SCHEMA_PATH = path.join(HERE, "character-registry.v2.schema.json");
+const SCHEMA_PATH = resolveSchema("character-registry.v2.schema.json");
 const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 let cache;
 let slotSpecsCache;

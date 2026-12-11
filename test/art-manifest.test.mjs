@@ -11,7 +11,7 @@ import { spawnSync } from "node:child_process";
 import { checkSlots, render } from "../scripts/art-manifest.mjs";
 
 const SCRIPT = path.resolve("scripts/art-manifest.mjs");
-const schema = JSON.parse(fs.readFileSync("scripts/art-manifest-slot.v1.schema.json", "utf8"));
+const schema = JSON.parse(fs.readFileSync("schemas/art-manifest-slot.v1.schema.json", "utf8"));
 const example = JSON.parse(fs.readFileSync("examples/art-manifest/manifest.json", "utf8"));
 
 test("the example manifest matches the slot schema", () => {

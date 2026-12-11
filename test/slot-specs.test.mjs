@@ -39,7 +39,7 @@ test("fails closed when a required slot_id is missing", () => {
   const res = validateSlotSpecs(file, DEFAULT_SCHEMA_PATH);
   assert.equal(res.ok, false);
   assert.ok(res.errors.some((e) => e.includes("lineup: missing required canonical slot_id")));
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("fails closed on duplicate slot_id and allow_text === true with exact slot_id and field path", () => {
@@ -51,7 +51,7 @@ test("fails closed on duplicate slot_id and allow_text === true with exact slot_
   assert.equal(res.ok, false);
   assert.ok(res.errors.some((e) => e.includes("turnarounds.base.front.allow_text")));
   assert.ok(res.errors.some((e) => e.includes('turnarounds.base.front.slot_id: duplicate slot_id "turnarounds.base.front"')));
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("fails closed on bad aspect_ratio, hex colour, or min_width_px", () => {
@@ -65,7 +65,7 @@ test("fails closed on bad aspect_ratio, hex colour, or min_width_px", () => {
   assert.ok(res.errors.some((e) => e.includes("turnarounds.base.front.aspect_ratio")));
   assert.ok(res.errors.some((e) => e.includes("turnarounds.base.front.background_hex")));
   assert.ok(res.errors.some((e) => e.includes("turnarounds.base.front.min_width_px")));
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("resolveSlotSpec matches canonical slot_id and cli_alias and rejects unknown slots", () => {
@@ -98,5 +98,5 @@ test("CLI check-slot-specs.mjs exits 0 on valid specs and 1 on invalid specs", (
   const bad = spawnSync(process.execPath, ["scripts/check-slot-specs.mjs", "--specs", file], { encoding: "utf8" });
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /turnarounds\.base\.front\.allow_text/);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });

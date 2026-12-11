@@ -29,7 +29,7 @@ const oldEntry = () => ({
 });
 
 const oldRegistry = () => ({
-  $schema: "./scripts/character-registry.v1.schema.json",
+  $schema: "./schemas/character-registry.v1.schema.json",
   registry_version: 1,
   spine_policy: { required_for: ["person"] },
   characters: { "ida-north": oldEntry() },

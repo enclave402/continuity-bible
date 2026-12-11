@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../scripts/character-registry.v1.schema.json",
+  "$schema": "../../../schemas/character-registry.v1.schema.json",
   "_about": {
     "what": "What this is: the registry of the origin film: every doll, the coach avatar and every prop, with their looks, plus the film's render surface and the files the gate reads.",
     "why": "Why it exists: the film is a worked example with its own cast. It keeps its own registry, as a user's story would, so the main registry's examples stay as they are and the film's gate runs on its own files.",

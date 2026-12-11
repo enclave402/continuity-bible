@@ -33,7 +33,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SCHEMA_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "character-registry.v1.schema.json");
+const NAMES_DIR = path.dirname(fileURLToPath(import.meta.url));
+const SCHEMA_FILE = [path.join(NAMES_DIR, "character-registry.v1.schema.json"), path.join(NAMES_DIR, "..", "schemas", "character-registry.v1.schema.json")].find((file) => fs.existsSync(file)) || path.join(NAMES_DIR, "character-registry.v1.schema.json");
 const DEFAULT_KIND = fs.existsSync(SCHEMA_FILE)
   ? JSON.parse(fs.readFileSync(SCHEMA_FILE, "utf8")).properties?.characters?.patternProperties?.["^[a-z0-9][a-z0-9-]*$"]?.properties?.kind?.default
   : undefined;

@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/narrative-token-ssot/blob/main/schemas/prop-index.v1.schema.json",
+  "title": "Materialized Inverted Prop Index, version 1",
+  "description": "What this is: Materialized Inverted Prop Index, version 1. Why it exists: one schema has one home. How to use it: validate a record against it. Next step: run npm run verify.",
+  "type": "object",
+  "required": [
+    "version",
+    "props"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Field $schema. What it holds."
+    },
+    "_about": {
+      "type": "string",
+      "description": "Field  about. What it holds."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Field version. What it holds."
+    },
+    "generated_at": {
+      "type": "string",
+      "description": "Field generated at. What it holds."
+    },
+    "props": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "item_id",
+          "character",
+          "worn_on",
+          "intrinsic_laterality",
+          "screen_projection_rules",
+          "total_scenes",
+          "worn_count",
+          "removed_count",
+          "timeline"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "description": "Field item id. What it holds."
+          },
+          "character": {
+            "type": "string",
+            "description": "Field character. What it holds."
+          },
+          "geometry": {
+            "type": "string",
+            "description": "Field geometry. What it holds."
+          },
+          "worn_on": {
+            "type": "string",
+            "enum": [
+              "LEFT_WRIST_ONLY",
+              "RIGHT_WRIST_ONLY",
+              "EITHER_WRIST",
+              "NECK",
+              "TORSO",
+              "HAND_HELD",
+              "POCKET",
+              "NONE"
+            ]
+          },
+          "intrinsic_laterality": {
+            "type": "string",
+            "enum": [
+              "ANATOMICAL_LEFT_WRIST",
+              "ANATOMICAL_RIGHT_WRIST",
+              "ANATOMICAL_LEFT_HAND",
+              "ANATOMICAL_RIGHT_HAND",
+              "NONE"
+            ]
+          },
+          "screen_projection_rules": {
+            "type": "object",
+            "required": [
+              "facing_camera",
+              "back_to_camera"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "facing_camera": {
+                "type": "string",
+                "enum": [
+                  "SCREEN_LEFT",
+                  "SCREEN_RIGHT"
+                ]
+              },
+              "back_to_camera": {
+                "type": "string",
+                "enum": [
+                  "SCREEN_LEFT",
+                  "SCREEN_RIGHT"
+                ]
+              }
+            },
+            "description": "Field screen projection rules. What it holds."
+          },
+          "total_scenes": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Field total scenes. What it holds."
+          },
+          "worn_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Field worn count. What it holds."
+          },
+          "removed_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Field removed count. What it holds."
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "slug",
+                "spread_number",
+                "story_day",
+                "presence"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "slug": {
+                  "type": "string",
+                  "description": "Field slug. What it holds."
+                },
+                "spread_number": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Field spread number. What it holds."
+                },
+                "story_day": {
+                  "type": "string",
+                  "description": "Field story day. What it holds."
+                },
+                "in_universe_time": {
+                  "type": "string",
+                  "description": "Field in universe time. What it holds."
+                },
+                "presence": {
+                  "type": "string",
+                  "enum": [
+                    "worn",
+                    "removed",
+                    "exempt"
+                  ]
+                },
+                "side": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right",
+                    "none",
+                    "unspecified"
+                  ]
+                },
+                "camera_facing": {
+                  "type": "string",
+                  "description": "Field camera facing. What it holds."
+                },
+                "projected_screen_side": {
+                  "type": "string",
+                  "description": "Field projected screen side. What it holds."
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Field reason. What it holds."
+                },
+                "image_filename": {
+                  "type": "string",
+                  "description": "Field image filename. What it holds."
+                },
+                "thumbnail_path": {
+                  "type": "string",
+                  "description": "Field thumbnail path. What it holds."
+                }
+              },
+              "description": "Field items. What it holds."
+            },
+            "description": "Field timeline. What it holds."
+          }
+        },
+        "description": "Field additionalProperties. What it holds."
+      },
+      "description": "Field props. What it holds."
+    }
+  }
+}

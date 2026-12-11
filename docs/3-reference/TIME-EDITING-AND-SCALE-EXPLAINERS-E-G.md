@@ -31,7 +31,7 @@ The raw research run that produced these words is `research/corpus/explainers-e-
 
 Timing is felt more than it is seen, so each word in groups E to G has one more line than the others: **How it feels to watch**, the viewer's side of the choice in a sentence or two. It sits next to **Feels like**, which gives a time or a size in everyday terms ("4 seconds is about one slow breath").
 
-- **The field.** `feels_to_watch` in `scripts/film-terms.v1.schema.json`. The glossary page prints it, and the read check scores it with the rest of the entry.
+- **The field.** `feels_to_watch` in `schemas/film-terms.v1.schema.json`. The glossary page prints it, and the read check scores it with the rest of the entry.
 - **The check.** `node scripts/film-glossary.mjs --check` fails a word in group E, F or G with no such line (`groups.E.needs`, `groups.F.needs` and `groups.G.needs` in the glossary data). A test removes one and checks that the failure names it.
 
 ## Speed and size: the toy look

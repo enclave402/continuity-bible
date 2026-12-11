@@ -51,7 +51,7 @@ function fixture({ watch = false, wardrobe = false } = {}) {
   if (wardrobe) fs.writeFileSync(path.join(dir, STORY, "wardrobe-and-props.json"), JSON.stringify(WARDROBE, null, 2) + "\n");
   return dir;
 }
-const cleanup = (dir) => fs.rmSync(dir, { recursive: true, force: true });
+const cleanup = (dir) => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 const read = (dir, rel) => JSON.parse(fs.readFileSync(path.join(dir, rel), "utf8"));
 function edit(dir, rel, fn) { const j = read(dir, rel); fn(j); fs.writeFileSync(path.join(dir, rel), JSON.stringify(j, null, 2) + "\n"); }
 const put = (dir, name, value) => { const f = path.join(dir, name); fs.writeFileSync(f, JSON.stringify(value, null, 2) + "\n"); return f; };

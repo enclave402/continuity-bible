@@ -1,0 +1,18 @@
+{
+  "_about": {
+    "what": "The facts fixture for the g23 knowledge gate.",
+    "why": "A knowledge entry must point at a fact that exists.",
+    "how": "Used by node scripts/gates/g23-knowledge.mjs --test.",
+    "next": "Keep the fact id in the form the facts schema allows."
+  },
+  "schema": "continuity/facts@1",
+  "schemaVersion": 1,
+  "facts": [
+    {
+      "id": "fact.0042",
+      "statement": "The harbour closes at dusk.",
+      "establishedAt": { "chapter": 7, "scene": 2 },
+      "evidence": [{ "path": "evidence.md", "lines": "1-4" }]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "$schema": "../../scripts/variants.v1.schema.json",
+  "$schema": "../../schemas/variants.v1.schema.json",
   "_about": "Named edits to the example story's text, to test before they are made. A variant is applied to the rendered text of an edition (node scripts/story-variants.mjs render examples/story alex-first <name>), never to the records; the winner is written back as tokens by node scripts/story-variants.mjs apply. Names here are tokens, like everywhere else; they are resolved before the phrase is looked for. Names join with + on the command line.",
   "variants": {
     "night-in-the-time-line": {

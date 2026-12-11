@@ -25,7 +25,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 
 **Next step:** Run node scripts/parts-map.mjs after you add a part. The check fails if this page is out of date.
 
-390 parts. 345 explain themselves. The rest are in the baseline and get their header when next changed.
+453 parts. 413 explain themselves. The rest are in the baseline and get their header when next changed.
 
 ## (top folder)
 
@@ -96,18 +96,22 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/3-reference/LAUNCH-READINESS-2026-10-20.md](LAUNCH-READINESS-2026-10-20.md) | The list of what this repository still needs before it launches as a free tool. |
 | [docs/3-reference/LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md](LIGHT-COLOR-CAPTIONS-AND-DELIVERY-EXPLAINERS-H-K.md) | How the 38 film words for light, color, on-screen words and delivery were checked, with a link to each entry. |
 | [docs/3-reference/MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md](MODEL-AGNOSTIC-ART-STYLE-TRANSFER-SSOT.md) | One rule book for one art look across many picture tools. |
+| [docs/3-reference/MUTATION-MATRIX.md](MUTATION-MATRIX.md) | one row per gate. Every firing gate shows a valid pass, a targeted invalid fail, and a restored pass. |
 | [docs/3-reference/NAMING.md](NAMING.md) | The record of the project name, what was rejected, and the parked domain. |
 | [docs/3-reference/NORMATIVE-BASE-FRONT-TEMPLATE-SSOT.md](NORMATIVE-BASE-FRONT-TEMPLATE-SSOT.md) | The rulebook for the first picture of a character pack. It proves the body is built right, before any other picture is made. |
 | [docs/3-reference/ON-MODEL-CHECK-LAYERS.md](ON-MODEL-CHECK-LAYERS.md) | the steps of the [on-model check](../4-explanation/concepts/ON-MODEL-CHECK.md) for a new picture: its layers, the judge role, and how the check is tested. |
 | [docs/3-reference/operator/CONTINUITY-ISSUE-CLASSES.md](operator/CONTINUITY-ISSUE-CLASSES.md) | The four classes of continuity break that a story with panels must guard against. |
 | [docs/3-reference/operator/TICKET-BURN-DOWN-2026-11-24.md](operator/TICKET-BURN-DOWN-2026-11-24.md) | the full list of open Continuity Bible tickets, the order to work them, and the reason for each choice. |
 | [docs/3-reference/PARTS-MAP.md](PARTS-MAP.md) | A list of every part of this repo, each with one line on what it is. |
-| [docs/3-reference/PROP-DISPOSITION-AND-VISUAL-CONTINUITY-STANDARDS.md](PROP-DISPOSITION-AND-VISUAL-CONTINUITY-STANDARDS.md) | *no header yet (in the baseline)* |
+| [docs/3-reference/PRE-SPINE-INVENTORY.md](PRE-SPINE-INVENTORY.md) | one row for every script, gate, schema, test and npm command that existed before the spine work, with the sha256 of each file at the freeze commit. |
+| [docs/3-reference/PROP-DISPOSITION-AND-VISUAL-CONTINUITY-STANDARDS.md](PROP-DISPOSITION-AND-VISUAL-CONTINUITY-STANDARDS.md) | the rules for where a prop sits and how it is drawn. |
 | [docs/3-reference/REGISTRY-FIELDS.md](REGISTRY-FIELDS.md) | A guide to every field in the character registry file. |
 | [docs/3-reference/RESEARCH-LAYERS.md](RESEARCH-LAYERS.md) | The contracts behind the research folder and its scripts, layer by layer. |
 | [docs/3-reference/SCENE-AND-EDITION-FIELDS.md](SCENE-AND-EDITION-FIELDS.md) | Every field of a scene file, an edition file and the parked-art manifest. |
+| [docs/3-reference/SCHEMA-MOVE-MAP.json](SCHEMA-MOVE-MAP.json) | The move map: each frozen old schema path and the new home it moved to. |
 | [docs/3-reference/SINGLE-MUTATION-GATE-ARCHITECTURE.md](SINGLE-MUTATION-GATE-ARCHITECTURE.md) | The page for the one script every story change goes through, and the rules it checks. |
 | [docs/3-reference/SOUND-DESIGN-AND-TYPOLOGY-SSOT.md](SOUND-DESIGN-AND-TYPOLOGY-SSOT.md) | The Framework Master rulebook for sound design in the Continuity Bible. > |
+| [docs/3-reference/SPINE-LANDING-REPORT.md](SPINE-LANDING-REPORT.md) | the verified evidence for the spine repair: what changed, what ran, what each gate proved, and what is still not proved. |
 | [docs/3-reference/STORY-AUDIT-FRAMEWORK.md](STORY-AUDIT-FRAMEWORK.md) | A guide to the story audit framework for visual reviews. |
 | [docs/3-reference/TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md](TIME-EDITING-AND-SCALE-EXPLAINERS-E-G.md) | The record of how the 19 film words for time, editing, scale and staging were researched, read-checked and dry-run, with a link to each entry. |
 | [docs/3-reference/VARIANTS-AND-THE-APPLIED-RECORD.md](VARIANTS-AND-THE-APPLIED-RECORD.md) | Every field of a variants file and the applied record that a win leaves. |
@@ -161,6 +165,9 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [docs/4-explanation/decisions/ADR-015-one-character-record.md](../4-explanation/decisions/ADR-015-one-character-record.md) | Each character's registry entry becomes the one record for that character. Every other home of a character fact moves in, is built from it, or points to it by id. |
 | [docs/4-explanation/decisions/ADR-016-analog-repo-teardown-and-amnesiac-ux.md](../4-explanation/decisions/ADR-016-analog-repo-teardown-and-amnesiac-ux.md) | Why we study analog repos in small steps and turn their best ideas into clear screens. |
 | [docs/4-explanation/decisions/ADR-017-analog-synthesis-and-temporal-spine.md](../4-explanation/decisions/ADR-017-analog-synthesis-and-temporal-spine.md) | Which ideas from outside tools and research we keep or drop. |
+| [docs/4-explanation/decisions/ADR-023-the-spine-is-the-only-reader.md](../4-explanation/decisions/ADR-023-the-spine-is-the-only-reader.md) | the decision that one module turns the authority files into objects, and every other file asks it. |
+| [docs/4-explanation/decisions/ADR-024-a-gate-that-cannot-fire-fails.md](../4-explanation/decisions/ADR-024-a-gate-that-cannot-fire-fails.md) | the decision that a gate is either firing or retired in writing, with a reason, an owner and a date. |
+| [docs/4-explanation/decisions/ADR-025-the-pin-proves-a-copy-did-not-move-not-that-it-is-current.md](../4-explanation/decisions/ADR-025-the-pin-proves-a-copy-did-not-move-not-that-it-is-current.md) | the decision that a pinned manifest proves bytes match a commit, and a second check proves the commit is current. |
 | [docs/4-explanation/OPERATING-CONSTITUTION.md](../4-explanation/OPERATING-CONSTITUTION.md) | The binding rules for code tools in this project. |
 | [docs/4-explanation/relator-continuity-unification-plan.md](../4-explanation/relator-continuity-unification-plan.md) | A four-step plan to merge `relator-app` and `continuity-bible` files. |
 | [docs/4-explanation/REPOSITORY-NORMS.md](../4-explanation/REPOSITORY-NORMS.md) | The principles and rules that govern this public repository. |
@@ -176,53 +183,74 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | Part | What this is |
 |---|---|
 | [schemas/art-ledger.v1.schema.json](../../schemas/art-ledger.v1.schema.json) | The shape of an art run ledger, one row per plate. |
+| [schemas/art-manifest-slot.v1.schema.json](../../schemas/art-manifest-slot.v1.schema.json) | the shape of one slot in an art manifest. A slot is one place a picture goes, and the manifest lists every slot under 'slots'. |
 | [schemas/art-origin.v1.schema.json](../../schemas/art-origin.v1.schema.json) | The art origin contract for an image run. |
 | [schemas/branching-graph.v1.schema.json](../../schemas/branching-graph.v1.schema.json) | The schema for interactive narrative choices and branch paths. |
 | [schemas/candidate.schema.json](../../schemas/candidate.schema.json) | The candidate manifest shape for portrait pictures. |
 | [schemas/canon.schema.json](../../schemas/canon.schema.json) | The shape of the canon entries in canon/CANON.md, written as data. |
 | [schemas/character-art-log.v1.schema.json](../../schemas/character-art-log.v1.schema.json) | The shape of a character art log, one file per character with one row for each picture of them. |
+| [schemas/character-registry.v1.schema.json](../../schemas/character-registry.v1.schema.json) | the shape of the character registry, the one file that holds every name. |
+| [schemas/character-registry.v2.schema.json](../../schemas/character-registry.v2.schema.json) | the version 2 registry shape. |
 | [schemas/character-state-ledger.v1.schema.json](../../schemas/character-state-ledger.v1.schema.json) | the schema for a character state ledger. |
 | [schemas/cinematic-audio.v1.schema.json](../../schemas/cinematic-audio.v1.schema.json) | The schema for cinematic audio stem tracks and volume rules. |
 | [schemas/cinematic-shot.v1.schema.json](../../schemas/cinematic-shot.v1.schema.json) | The schema for each cinematic shot in a motion comic. |
 | [schemas/cinematic-timeline.v1.schema.json](../../schemas/cinematic-timeline.v1.schema.json) | The schema for a cinematic timeline in a comic. |
 | [schemas/climax-index.schema.json](../../schemas/climax-index.schema.json) | The climax index schema for lead climax plates. |
+| [schemas/continuity-cards.v1.schema.json](../../schemas/continuity-cards.v1.schema.json) | Continuity cards, version 1. |
+| [schemas/continuity/base.v1.schema.json](../../schemas/continuity/base.v1.schema.json) | The base shape every continuity record must match. |
+| [schemas/continuity/facts.v1.schema.json](../../schemas/continuity/facts.v1.schema.json) | The shape for the story facts file. |
+| [schemas/continuity/knowledge.v1.schema.json](../../schemas/continuity/knowledge.v1.schema.json) | The shape for a character knowledge file. |
+| [schemas/continuity/proposal.v1.schema.json](../../schemas/continuity/proposal.v1.schema.json) | The shape for a change proposal file. |
+| [schemas/continuity/props.v1.schema.json](../../schemas/continuity/props.v1.schema.json) | The shape for the props record file. |
+| [schemas/continuity/timeline.v1.schema.json](../../schemas/continuity/timeline.v1.schema.json) | The shape for the timeline events file. |
+| [schemas/continuity/world-entry.v1.schema.json](../../schemas/continuity/world-entry.v1.schema.json) | The shape for a versioned world entry file. |
 | [schemas/customer-simulation.v1.schema.json](../../schemas/customer-simulation.v1.schema.json) | the shape of one simulated reader run. It holds the reader cards, the run settings and, once the run is done, the findings. |
 | [schemas/design-canon.v1.schema.json](../../schemas/design-canon.v1.schema.json) | The shape of a design canon, one entry for each design rule of a site. |
 | [schemas/diegetic-chronology.v1.schema.json](../../schemas/diegetic-chronology.v1.schema.json) | the chronology rule book for story time and order. |
+| [schemas/edition.v1.schema.json](../../schemas/edition.v1.schema.json) | the shape of one edition of a story. |
+| [schemas/film-presets.v1.schema.json](../../schemas/film-presets.v1.schema.json) | the shape of the film presets file, scripts/film-presets.v1.json. |
+| [schemas/film-terms.v1.schema.json](../../schemas/film-terms.v1.schema.json) | the shape of the film terms glossary, scripts/film-terms.v1.json. |
 | [schemas/human-audio-review.v1.schema.json](../../schemas/human-audio-review.v1.schema.json) | A form for a sound review. |
 | [schemas/image-asset-catalog.v1.schema.json](../../schemas/image-asset-catalog.v1.schema.json) | The schema for the image asset catalog in a story repo. |
 | [schemas/image-check-contract.v1.schema.json](../../schemas/image-check-contract.v1.schema.json) | Shared shapes for image checks. |
+| [schemas/jev-system-one.v1.schema.json](../../schemas/jev-system-one.v1.schema.json) | JEV System One Decision Primitives and Narrative Questions Schema, Version 1. *(header not finished; in the baseline)* |
 | [schemas/judge-rubric.schema.json](../../schemas/judge-rubric.schema.json) | the judge rubric schema for single questions. |
 | [schemas/narrative-semantic-contract.v1.schema.json](../../schemas/narrative-semantic-contract.v1.schema.json) | The narrative semantic contract schema for story scenes. |
 | [schemas/panel-contract.v1.schema.json](../../schemas/panel-contract.v1.schema.json) | The shape of one story chapter as panels, with one field for each job a panel does. |
 | [schemas/panel-prompt-spec.v1.schema.json](../../schemas/panel-prompt-spec.v1.schema.json) | The compiled panel prompt specification for an image run. |
+| [schemas/prop-index.v1.schema.json](../../schemas/prop-index.v1.schema.json) | Materialized Inverted Prop Index, version 1. *(header not finished; in the baseline)* |
 | [schemas/reference-pack-slot-specs.v1.schema.json](../../schemas/reference-pack-slot-specs.v1.schema.json) | The schema for the 21 art pack slots. |
 | [schemas/scene-context.v1.schema.json](../../schemas/scene-context.v1.schema.json) | the schema for one resolved scene context. |
+| [schemas/scene.v1.schema.json](../../schemas/scene.v1.schema.json) | the shape of one scene file. |
+| [schemas/shot-sheet.v1.schema.json](../../schemas/shot-sheet.v1.schema.json) | the shape of a shot sheet. It lists a story's scenes and shots in order. |
+| [schemas/signature-lock.v1.schema.json](../../schemas/signature-lock.v1.schema.json) | Signature lock and face lock, version 1 (SIG-LOCK-001). *(header not finished; in the baseline)* |
 | [schemas/speaker-anchors.v1.schema.json](../../schemas/speaker-anchors.v1.schema.json) | the shape of site-src/speaker-anchors.json. |
 | [schemas/story-audit.v1.schema.json](../../schemas/story-audit.v1.schema.json) | A story review receipt with checkbox checks for each spread. |
+| [schemas/variants.v1.schema.json](../../schemas/variants.v1.schema.json) | Variants, version 1. |
 | [schemas/verification-receipt.schema.json](../../schemas/verification-receipt.schema.json) | The verification receipt shape. |
+| [schemas/visual-continuity.v1.schema.json](../../schemas/visual-continuity.v1.schema.json) | the shape of the visual continuity list. It says where the scenes, clothes and pictures of each story live. |
+| [schemas/wardrobe-and-props.v1.schema.json](../../schemas/wardrobe-and-props.v1.schema.json) | the shape of the wardrobe and props file. It holds each character's clothes in layers, how cloth falls, and where each prop sits. |
 
 ## scripts/
 
 | Part | What this is |
 |---|---|
 | [scripts/anchor.mjs](../../scripts/anchor.mjs) | *no header yet (in the baseline)* |
-| [scripts/art-manifest-slot.v1.schema.json](../../scripts/art-manifest-slot.v1.schema.json) | the shape of one slot in an art manifest. A slot is one place a picture goes, and the manifest lists every slot under 'slots'. |
 | [scripts/art-manifest.mjs](../../scripts/art-manifest.mjs) | the art list builder. It reads an art manifest (one slot per picture) and writes the list people read. |
 | [scripts/asset-catalog.mjs](../../scripts/asset-catalog.mjs) | A tool that checks, searches, and logs files in an asset catalog. |
 | [scripts/build-derived-fields.mjs](../../scripts/build-derived-fields.mjs) | a builder that derives summary fields from each character's spine. |
 | [scripts/build-story-audit.mjs](../../scripts/build-story-audit.mjs) | the tool that builds one HTML page to review story art and text. |
 | [scripts/build.mjs](../../scripts/build.mjs) | *no header yet (in the baseline)* |
-| [scripts/character-registry.v1.schema.json](../../scripts/character-registry.v1.schema.json) | the shape of the character registry, the one file that holds every name. |
-| [scripts/character-registry.v2.schema.json](../../scripts/character-registry.v2.schema.json) | the version 2 registry shape. |
 | [scripts/character-sheet.mjs](../../scripts/character-sheet.mjs) | the command that builds one character's HTML look sheet from the spine in the character registry. |
 | [scripts/character-spine.config.json](../../scripts/character-spine.config.json) | Settings for the character spine: the plain labels on the look sheet, which body parts each base layer hides, and where each body part sits on the body map. |
 | [scripts/character-spine.mjs](../../scripts/character-spine.mjs) | the character spine tools. They check a character's full reference, list what is still missing, write the prompt for each reference picture, and build the HTML look sheet. |
 | [scripts/check-affordance.mjs](../../scripts/check-affordance.mjs) | an affordance checker (an "affordance" is what a tool lets a person do, such as reading a screen) that stops phones, screens and writing from facing the camera instead of the character. |
 | [scripts/check-art-ledger.mjs](../../scripts/check-art-ledger.mjs) | The art ledger check. It reads a ledger file and says if each plate row is valid. |
 | [scripts/check-docs.mjs](../../scripts/check-docs.mjs) | the docs registry gate. Every canonical document is registered, every registered path exists, front matter is present and consistent, and docs/README.md links each one. |
+| [scripts/check-inventory.mjs](../../scripts/check-inventory.mjs) | a set comparison between docs/3-reference/PRE-SPINE-INVENTORY.md and this working tree. |
 | [scripts/check-panel-contract.mjs](../../scripts/check-panel-contract.mjs) | The panel contract check. It reads one chapter file and says which panels pass the rules. |
 | [scripts/check-panel-spec.mjs](../../scripts/check-panel-spec.mjs) | a check for one panel spec: the prompt, the cast, and the pictures sent with it. |
+| [scripts/check-pin-closure.mjs](../../scripts/check-pin-closure.mjs) | a check on examples/continuity-sync.template.json. |
 | [scripts/check-pixel-readings.mjs](../../scripts/check-pixel-readings.mjs) | the pixel check for worn props, such as a watch that must sit on one wrist. It compares what models saw in the finished pictures with the character's prop record. |
 | [scripts/check-plan.mjs](../../scripts/check-plan.mjs) | a gate that runs each phase check of a plan, holds a shrink-only list of open items, and enforces done. |
 | [scripts/check-private.config.json](../../scripts/check-private.config.json) | the config for check-private.mjs, listing regex patterns for private data. |
@@ -241,25 +269,48 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/cleanup_scratch.sh](../../scripts/cleanup_scratch.sh) | *no header yet (in the baseline)* |
 | [scripts/cleanup-context-scratch.mjs](../../scripts/cleanup-context-scratch.mjs) | *no header yet (in the baseline)* |
 | [scripts/compile-panel.mjs](../../scripts/compile-panel.mjs) | the tool that turns one story panel into a clear prompt for an art tool. |
-| [scripts/compile-prop-index.mjs](../../scripts/compile-prop-index.mjs) | *no header yet (in the baseline)* |
+| [scripts/compile-prop-index.mjs](../../scripts/compile-prop-index.mjs) | the prop index compiler. It lists every page a prop appears on, who holds it and which hand it is in. |
 | [scripts/compile-shot.mjs](../../scripts/compile-shot.mjs) | the tool that turns one shot of a shot sheet into the block of words you paste into a picture tool. |
 | [scripts/concept-links.mjs](../../scripts/concept-links.mjs) | a check that ties every doc to the concept pages. A concept page explains one term in plain words. |
-| [scripts/continuity-cards.v1.schema.json](../../scripts/continuity-cards.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/dialogue-framework/core/context-bridge.mjs](../../scripts/dialogue-framework/core/context-bridge.mjs) | a context bridge that keeps age, facts, and state safe per medium. |
 | [scripts/dialogue-framework/core/dramatic-gates.mjs](../../scripts/dialogue-framework/core/dramatic-gates.mjs) | dramatic gates that check word count, reading grade, and subtext. |
 | [scripts/dialogue-framework/core/dramatic-schema.mjs](../../scripts/dialogue-framework/core/dramatic-schema.mjs) | the dramatic schema for macro beats, tactics, and state shifts. |
 | [scripts/dialogue-framework/prompt-engine.mjs](../../scripts/dialogue-framework/prompt-engine.mjs) | a prompt engine that builds four craft prompts per scene. |
 | [scripts/dialogue-framework/README.md](../../scripts/dialogue-framework/README.md) | The shared dialogue framework for building and checking scene lines. |
-| [scripts/edition.v1.schema.json](../../scripts/edition.v1.schema.json) | the shape of one edition of a story. |
 | [scripts/film-glossary.mjs](../../scripts/film-glossary.mjs) | the tool that turns scripts/film-terms.v1.json into the glossary page and one small sketch per term. |
 | [scripts/film-presets.v1.json](../../scripts/film-presets.v1.json) | Film presets: named looks a beginner can pick for a shot, such as toy town, instead of typing camera numbers. |
-| [scripts/film-presets.v1.schema.json](../../scripts/film-presets.v1.schema.json) | the shape of the film presets file, scripts/film-presets.v1.json. |
 | [scripts/film-shot-list.mjs](../../scripts/film-shot-list.mjs) | the renderer for a diorama film (ADR-009 film fields). It reads <dir>/shot-sheet.json, <dir>/copy/film.json, the film's own character-registry.json (or the repo's) and research/SOURCES.json, and prints one block per cut: camera angle, focus band, lighting, grade, scale, doll staging, action and timed overlays. The balloon page is the same overlays as HTML and CSS only. |
 | [scripts/film-sketches.mjs](../../scripts/film-sketches.mjs) | the sketch maker for film words. It turns one entry of film-terms.v1.json into a small drawing. |
 | [scripts/film-terms.mjs](../../scripts/film-terms.mjs) | the shared code behind the film glossary. It finds the term for a field, reads a plain answer, fills presets and explains errors. |
 | [scripts/film-terms.v1.json](../../scripts/film-terms.v1.json) | The film terms glossary as data: one entry per camera, timing, light, color and caption word, in plain words. |
-| [scripts/film-terms.v1.schema.json](../../scripts/film-terms.v1.schema.json) | the shape of the film terms glossary, scripts/film-terms.v1.json. |
 | [scripts/film-timing-match.mjs](../../scripts/film-timing-match.mjs) | the scorer for a timing dry run. It compares the frame rate, model scale, shot lengths, time scales and joins a beginner chose with a reference file that was written before the run. |
+| [scripts/fixtures/gates/g23-knowledge/invalid/character-registry.json](../../scripts/fixtures/gates/g23-knowledge/invalid/character-registry.json) | The character registry fixture for the g23 knowledge gate. |
+| [scripts/fixtures/gates/g23-knowledge/invalid/evidence.md](../../scripts/fixtures/gates/g23-knowledge/invalid/evidence.md) | the proof file a knowledge fixture points at. |
+| [scripts/fixtures/gates/g23-knowledge/invalid/registry/facts.json](../../scripts/fixtures/gates/g23-knowledge/invalid/registry/facts.json) | The facts fixture for the g23 knowledge gate. |
+| [scripts/fixtures/gates/g23-knowledge/invalid/registry/knowledge/mara.json](../../scripts/fixtures/gates/g23-knowledge/invalid/registry/knowledge/mara.json) | An invalid knowledge fixture for the g23 knowledge gate, where Mara learns a fact too early. |
+| [scripts/fixtures/gates/g23-knowledge/valid/character-registry.json](../../scripts/fixtures/gates/g23-knowledge/valid/character-registry.json) | The character registry fixture for the g23 knowledge gate. |
+| [scripts/fixtures/gates/g23-knowledge/valid/evidence.md](../../scripts/fixtures/gates/g23-knowledge/valid/evidence.md) | the proof file a knowledge fixture points at. |
+| [scripts/fixtures/gates/g23-knowledge/valid/registry/facts.json](../../scripts/fixtures/gates/g23-knowledge/valid/registry/facts.json) | The facts fixture for the g23 knowledge gate. |
+| [scripts/fixtures/gates/g23-knowledge/valid/registry/knowledge/mara.json](../../scripts/fixtures/gates/g23-knowledge/valid/registry/knowledge/mara.json) | A valid knowledge fixture for the g23 knowledge gate, where Mara learns a fact when the story sets it. |
+| [scripts/fixtures/gates/g24-props/invalid/character-registry.json](../../scripts/fixtures/gates/g24-props/invalid/character-registry.json) | The character registry fixture for the g24 props gate. |
+| [scripts/fixtures/gates/g24-props/invalid/evidence.md](../../scripts/fixtures/gates/g24-props/invalid/evidence.md) | the proof file a props fixture points at. |
+| [scripts/fixtures/gates/g24-props/invalid/registry/props.json](../../scripts/fixtures/gates/g24-props/invalid/registry/props.json) | An invalid props fixture for the g24 props gate. |
+| [scripts/fixtures/gates/g24-props/valid/character-registry.json](../../scripts/fixtures/gates/g24-props/valid/character-registry.json) | The character registry fixture for the g24 props gate. |
+| [scripts/fixtures/gates/g24-props/valid/evidence.md](../../scripts/fixtures/gates/g24-props/valid/evidence.md) | the proof file a props fixture points at. |
+| [scripts/fixtures/gates/g24-props/valid/registry/props.json](../../scripts/fixtures/gates/g24-props/valid/registry/props.json) | A valid props fixture for the g24 props gate. |
+| [scripts/fixtures/gates/g25-proposals/invalid/evidence.md](../../scripts/fixtures/gates/g25-proposals/invalid/evidence.md) | the proof file a proposal fixture points at. |
+| [scripts/fixtures/gates/g25-proposals/invalid/proposals/01JFA000000000000000000000.json](../../scripts/fixtures/gates/g25-proposals/invalid/proposals/01JFA000000000000000000000.json) | An invalid JFA proposal fixture for the g25 proposals gate. |
+| [scripts/fixtures/gates/g25-proposals/valid/evidence.md](../../scripts/fixtures/gates/g25-proposals/valid/evidence.md) | the proof file a proposal fixture points at. |
+| [scripts/fixtures/gates/g25-proposals/valid/proposals/01JFA000000000000000000000.json](../../scripts/fixtures/gates/g25-proposals/valid/proposals/01JFA000000000000000000000.json) | A valid JFA proposal fixture for the g25 proposals gate. |
+| [scripts/fixtures/gates/g26-world/invalid/evidence.md](../../scripts/fixtures/gates/g26-world/invalid/evidence.md) | the proof file a world entry fixture points at. |
+| [scripts/fixtures/gates/g26-world/invalid/registry/world/harbour/v2.json](../../scripts/fixtures/gates/g26-world/invalid/registry/world/harbour/v2.json) | An invalid world entry fixture for the g26 world gate. |
+| [scripts/fixtures/gates/g26-world/valid/evidence.md](../../scripts/fixtures/gates/g26-world/valid/evidence.md) | the proof file a world entry fixture points at. |
+| [scripts/fixtures/gates/g26-world/valid/registry/world/harbour/v1.json](../../scripts/fixtures/gates/g26-world/valid/registry/world/harbour/v1.json) | A valid world entry fixture for the g26 world gate. |
+| [scripts/fixtures/gates/g27-facts/invalid/evidence.md](../../scripts/fixtures/gates/g27-facts/invalid/evidence.md) | the proof file a facts fixture points at. |
+| [scripts/fixtures/gates/g27-facts/invalid/registry/facts.json](../../scripts/fixtures/gates/g27-facts/invalid/registry/facts.json) | An invalid facts fixture for the g27 facts gate. |
+| [scripts/fixtures/gates/g27-facts/valid/evidence.md](../../scripts/fixtures/gates/g27-facts/valid/evidence.md) | the proof file a facts fixture points at. |
+| [scripts/fixtures/gates/g27-facts/valid/registry/facts.json](../../scripts/fixtures/gates/g27-facts/valid/registry/facts.json) | A valid facts fixture for the g27 facts gate. |
+| [scripts/folio.mjs](../../scripts/folio.mjs) | the read-only folio. It renders what the spine holds as one plain page, with no script and no write back. |
 | [scripts/gates/calibrate-thresholds.mjs](../../scripts/gates/calibrate-thresholds.mjs) | The calibrate tool for the gate thresholds. It computes every limit from real pictures. |
 | [scripts/gates/calibration/real-probes-2026-11-19.json](../../scripts/gates/calibration/real-probes-2026-11-19.json) | Old real-probes file with past test pictures and scores. |
 | [scripts/gates/check-character-state.mjs](../../scripts/gates/check-character-state.mjs) | a gate that checks character state and knowledge across scenes. |
@@ -271,12 +322,19 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/gates/face-embed.mjs](../../scripts/gates/face-embed.mjs) | Runs the face-embedding tool the settings name, and matches faces to characters. |
 | [scripts/gates/face-locate.mjs](../../scripts/gates/face-locate.mjs) | Finds the face box by running the detector the settings name. |
 | [scripts/gates/face-scope.mjs](../../scripts/gates/face-scope.mjs) | the face-scope gate that picks cast members for face checks. |
+| [scripts/gates/g23-knowledge.mjs](../../scripts/gates/g23-knowledge.mjs) | a blocker gate over registry/knowledge/*.json and registry/facts.json. |
+| [scripts/gates/g24-props.mjs](../../scripts/gates/g24-props.mjs) | a blocker gate over registry/props.json and the character registry. |
+| [scripts/gates/g25-proposals.mjs](../../scripts/gates/g25-proposals.mjs) | a blocker gate over proposals/*.json, the only write path in the spine. |
+| [scripts/gates/g26-world.mjs](../../scripts/gates/g26-world.mjs) | a warn gate over registry/world/<entry>/v<N>.json, which is append-only. |
+| [scripts/gates/g27-facts.mjs](../../scripts/gates/g27-facts.mjs) | a blocker gate over registry/facts.json. |
+| [scripts/gates/g28-receipts.mjs](../../scripts/gates/g28-receipts.mjs) | a gate over receipts/. It mints one receipt per run and checks the last one by hash. |
 | [scripts/gates/garment_topology.py](../../scripts/gates/garment_topology.py) | Garment topology rules for continuity prompts and image gates. |
 | [scripts/gates/image-check-contract.mjs](../../scripts/gates/image-check-contract.mjs) | Shared shapes for image checks. |
 | [scripts/gates/integrity-rules.json](../../scripts/gates/integrity-rules.json) | What this is: the rules file for picture receipt checks. |
 | [scripts/gates/integrity.mjs](../../scripts/gates/integrity.mjs) | The integrity rules checks for a picture receipt. |
 | [scripts/gates/judge-rubric.mjs](../../scripts/gates/judge-rubric.mjs) | a judge tool that builds single questions and grades their answers. |
 | [scripts/gates/prepare-image.mjs](../../scripts/gates/prepare-image.mjs) | The prepare image step. It turns any delivery into a PNG the engine can read. |
+| [scripts/gates/record-gate-lib.mjs](../../scripts/gates/record-gate-lib.mjs) | shared checks for the five record gates. |
 | [scripts/gates/thresholds.v1.json](../../scripts/gates/thresholds.v1.json) | The vision gate thresholds data file. |
 | [scripts/gates/verify-receipt.mjs](../../scripts/gates/verify-receipt.mjs) | The receipt replay checker. It measures a picture again. |
 | [scripts/gates/vision-measure.mjs](../../scripts/gates/vision-measure.mjs) | The image measuring engine the portrait gate uses. It reads real pixels. |
@@ -288,16 +346,18 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/guard-engine-boundary.config.json](../../scripts/guard-engine-boundary.config.json) | The word list for the engine boundary guard, and the one file that guard skips. |
 | [scripts/guard-engine-boundary.mjs](../../scripts/guard-engine-boundary.mjs) | the engine boundary guard. It counts bad lines in each tracked file and compares the count to a list. |
 | [scripts/guard-publish-target.mjs](../../scripts/guard-publish-target.mjs) | the check git runs before a push to GitHub. It reads the remote name and the refs being pushed. |
+| [scripts/guard-registry-readers.config.json](../../scripts/guard-registry-readers.config.json) | The settings for the registry reader guard: the file it watches, the one loader allowed to open it, the calls that count as a read, the folders it reads, and the files it skips. |
+| [scripts/guard-registry-readers.mjs](../../scripts/guard-registry-readers.mjs) | the registry reader guard. It finds scripts that open character-registry.json themselves, counts the reads per file, and compares each count to a list that may only get shorter. |
 | [scripts/inspector-port.mjs](../../scripts/inspector-port.mjs) | the Inspector port. One small contract for "look at a picture and answer a question". |
 | [scripts/install-git-hooks.sh](../../scripts/install-git-hooks.sh) | the installer that points git at the hooks kept in scripts/git-hooks. |
 | [scripts/jev-art-eval.mjs](../../scripts/jev-art-eval.mjs) | A maintainer-only legacy tool to run five visual quality questions through Jev System One. |
 | [scripts/jev-narrative-linter.mjs](../../scripts/jev-narrative-linter.mjs) | the Jev narrative linter, a fast tool that checks story text and lines against customer mindsets and reading grade. |
-| [scripts/jev-system-one.v1.schema.json](../../scripts/jev-system-one.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/lessons-feed.mjs](../../scripts/lessons-feed.mjs) | A script that collects lessons from git commit messages and writes docs/LESSONS.md. |
-| [scripts/lib.mjs](../../scripts/lib.mjs) | Shared helper functions for file paths, reading files, and git status. |
+| [scripts/lib.mjs](../../scripts/lib.mjs) | a thin lib shim that points to core/. |
 | [scripts/migrate-character-registry.mjs](../../scripts/migrate-character-registry.mjs) | a tool to move a version 1 registry to version 2. |
 | [scripts/model-sheet.config.json](../../scripts/model-sheet.config.json) | Configuration for the model sheet check including forbidden mood words. |
 | [scripts/mutate.mjs](../../scripts/mutate.mjs) | the gate that makes every change (a mutate) to a story: its scenes, its reading orders and its parked art. |
+| [scripts/mutation-matrix.mjs](../../scripts/mutation-matrix.mjs) | the mutation matrix. For every firing gate, a valid pass, a targeted invalid fail, and a restored pass. |
 | [scripts/names.mjs](../../scripts/names.mjs) | the code that turns name tokens like {{sam-hayes}} into the names in the registry. |
 | [scripts/new-character.mjs](../../scripts/new-character.mjs) | *no header yet (in the baseline)* |
 | [scripts/panel-spec-rules.config.json](../../scripts/panel-spec-rules.config.json) | The word lists the panel spec check (check-panel-spec.mjs) reads: text words, clothing layers, shown and hidden phrases, and negation sentences. |
@@ -305,7 +365,6 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/parts-map.mjs](../../scripts/parts-map.mjs) | the tool that writes the parts map. The map lists every script, schema, data file and doc, each with its own "What this is" line. |
 | [scripts/plan-film.mjs](../../scripts/plan-film.mjs) | the guided way to fill the film fields of a shot sheet. Before each question it shows what the word means and a safe answer. |
 | [scripts/private-terms.mjs](../../scripts/private-terms.mjs) | A loader that finds the list of private terms from git or a local file. |
-| [scripts/prop-index.v1.schema.json](../../scripts/prop-index.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/publish-to-github.sh](../../scripts/publish-to-github.sh) | the one script that sends finished main to GitHub. Nothing else pushes there. |
 | [scripts/reading-grade.mjs](../../scripts/reading-grade.mjs) | the shared reading grade tool. It gives a school grade for a piece of text. |
 | [scripts/receipts/chain-lint.mjs](../../scripts/receipts/chain-lint.mjs) | The chain lint check. It reads the receipt chain and says if every link is sound. |
@@ -324,13 +383,11 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/research/pack.mjs](../../scripts/research/pack.mjs) | *no header yet (in the baseline)* |
 | [scripts/research/verify.mjs](../../scripts/research/verify.mjs) | *no header yet (in the baseline)* |
 | [scripts/resolve-scene-context.mjs](../../scripts/resolve-scene-context.mjs) | a builder that joins scene, time, look, voice, and state into one file. |
-| [scripts/scene.v1.schema.json](../../scripts/scene.v1.schema.json) | the shape of one scene file. |
 | [scripts/self-explaining-baseline.json](../../scripts/self-explaining-baseline.json) | The parts that had no full header when the self-explaining check began, each with a fingerprint of its text. |
 | [scripts/self-explaining.config.json](../../scripts/self-explaining.config.json) | The rules for the self-explaining parts check. It says which files count as parts, what their header must hold, and the grade limit. |
 | [scripts/sheet.mjs](../../scripts/sheet.mjs) | *no header yet (in the baseline)* |
-| [scripts/shot-sheet.v1.schema.json](../../scripts/shot-sheet.v1.schema.json) | the shape of a shot sheet. It lists a story's scenes and shots in order. |
 | [scripts/showcase.mjs](../../scripts/showcase.mjs) | *no header yet (in the baseline)* |
-| [scripts/signature-lock.v1.schema.json](../../scripts/signature-lock.v1.schema.json) | *no header yet (in the baseline)* |
+| [scripts/spine.mjs](../../scripts/spine.mjs) | the command-line face of the spine in core/. |
 | [scripts/story-variants.mjs](../../scripts/story-variants.mjs) | the tool that tests story variants and writes the winner back. |
 | [scripts/story.mjs](../../scripts/story.mjs) | the loader and check tool for story scenes and reading orders. |
 | [scripts/sync-continuity-ssot.config.json](../../scripts/sync-continuity-ssot.config.json) | The settings for the sync check: where the bible lists its whole engine, and how the check tells a forked copy from a file that only shares a name. |
@@ -338,10 +395,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [scripts/sync-manifest.json](../../scripts/sync-manifest.json) | The framework surface sync manifest file. |
 | [scripts/tag.mjs](../../scripts/tag.mjs) | *no header yet (in the baseline)* |
 | [scripts/tokenize.mjs](../../scripts/tokenize.mjs) | the tool that turns typed names in a file into {{id}} tokens, once, so the file holds no names. |
-| [scripts/variants.v1.schema.json](../../scripts/variants.v1.schema.json) | *no header yet (in the baseline)* |
 | [scripts/verify-continuity.mjs](../../scripts/verify-continuity.mjs) | the continuity gate runner. It reads one gate list and runs every check, then prints one line per gate. |
-| [scripts/visual-continuity.v1.schema.json](../../scripts/visual-continuity.v1.schema.json) | the shape of the visual continuity list. It says where the scenes, clothes and pictures of each story live. |
-| [scripts/wardrobe-and-props.v1.schema.json](../../scripts/wardrobe-and-props.v1.schema.json) | the shape of the wardrobe and props file. It holds each character's clothes in layers, how cloth falls, and where each prop sits. |
 
 ## test/
 
@@ -376,6 +430,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/concept-links.test.mjs](../../test/concept-links.test.mjs) | *no header yet (in the baseline)* |
 | [test/continuity-gate-in-hook.test.mjs](../../test/continuity-gate-in-hook.test.mjs) | a test that the continuity gate gives the same answer inside a git commit hook as outside one. |
 | [test/continuity-gate.test.mjs](../../test/continuity-gate.test.mjs) | the test for the continuity gate. It runs the real command on a clean folder and a broken folder, then checks the gate list itself. |
+| [test/continuity-gates.port.test.mjs](../../test/continuity-gates.port.test.mjs) | tests for the five record gates G23 to G27, run as a child process the same way a person runs them. |
 | [test/continuity.test.mjs](../../test/continuity.test.mjs) | tests for visual continuity between shots and scene cards. |
 | [test/customer-simulation-schema.test.mjs](../../test/customer-simulation-schema.test.mjs) | tests for schemas/customer-simulation.v1.schema.json, the shape of one simulated reader run. |
 | [test/derived-fields.test.mjs](../../test/derived-fields.test.mjs) | tests for scripts/build-derived-fields.mjs (B3 derived fields). |
@@ -387,6 +442,7 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/film-sketches.test.mjs](../../test/film-sketches.test.mjs) | the proof that every film word in the glossary has one sketch, that each sketch is safe, plain SVG, and that the lens, easing and distortion math behind the drawings is right. |
 | [test/film-terms.test.mjs](../../test/film-terms.test.mjs) | tests that every film field explains itself: in the schema, in the guided questions and in each error. |
 | [test/film-timing-match.test.mjs](../../test/film-timing-match.test.mjs) | the proof that the reference timing for the time, editing and scale dry run is sound, that the scorer catches each kind of miss, and that the saved runs score the way the record page says. |
+| [test/fixtures/climax-plates/neutral.json](../../test/fixtures/climax-plates/neutral.json) | A neutral climax plate fixture with no story nouns. |
 | [test/fixtures/garment-topology/yellow-tracksuit-bad.json](../../test/fixtures/garment-topology/yellow-tracksuit-bad.json) | Bad yellow tracksuit test input. |
 | [test/fixtures/garment-topology/yellow-tracksuit-contract.json](../../test/fixtures/garment-topology/yellow-tracksuit-contract.json) | Yellow tracksuit contract fixture for garment topology tests. |
 | [test/fixtures/garment-topology/yellow-tracksuit-good.json](../../test/fixtures/garment-topology/yellow-tracksuit-good.json) | Good yellow tracksuit observation fixture for garment topology tests. |
@@ -398,6 +454,8 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/fixtures/regression/pale-skin-tyler.json](../../test/fixtures/regression/pale-skin-tyler.json) | A test receipt for pale skin Tyler. |
 | [test/fixtures/vision/png.mjs](../../test/fixtures/vision/png.mjs) | Builds real PNG files for the vision gate tests, pixel by pixel. |
 | [test/fixtures/vision/thresholds.test.json](../../test/fixtures/vision/thresholds.test.json) | The vision gate thresholds data file. |
+| [test/folio.test.mjs](../../test/folio.test.mjs) | the folio test. It proves the page states what is canon, what is derived, what is proposed and the evidence. |
+| [test/gaps.test.mjs](../../test/gaps.test.mjs) | the gaps test. It proves the four ways a dated gap fails: a rise, a fall left uncounted, an expired date, and an empty miss. |
 | [test/garment-topology.test.mjs](../../test/garment-topology.test.mjs) | Tests for the garment topology rules in schemas, prompts, and checks. |
 | [test/gate.test.mjs](../../test/gate.test.mjs) | tests for the gate script that guards narrative tokens and schemas. |
 | [test/guard-engine-boundary.test.mjs](../../test/guard-engine-boundary.test.mjs) | tests for the boundary check. Each case uses a tiny git repo. |
@@ -422,16 +480,21 @@ next: Run node scripts/parts-map.mjs after you add a part. The check fails if th
 | [test/pronoun-tokens.test.mjs](../../test/pronoun-tokens.test.mjs) | tests for pronoun tokens such as {{alex-rivera:subject}}, which names.mjs fills from the registry. |
 | [test/prop-continuity.test.mjs](../../test/prop-continuity.test.mjs) | tests for prop side checks and prompt continuity. |
 | [test/prop-index.test.mjs](../../test/prop-index.test.mjs) | tests for the prop index schema and chirality checks. |
+| [test/propagation.test.mjs](../../test/propagation.test.mjs) | propagation and identity proofs. Closure, double pins, missing sources, and CLI versus module hashes. |
 | [test/publish-guard.test.mjs](../../test/publish-guard.test.mjs) | tests for the publish guard. Each case makes a tiny git repo with a fake github remote and pushes to it. |
 | [test/reading-grade.test.mjs](../../test/reading-grade.test.mjs) | the test for the reading grade. It feeds known text to `gradeOf` and checks what the score does and does not include. |
 | [test/receipts.test.mjs](../../test/receipts.test.mjs) | The tests for the receipt tools. It checks the mint tool and the chain lint tool. |
 | [test/regression-fixtures.test.mjs](../../test/regression-fixtures.test.mjs) | The tests for the regression fixtures. It runs our past mistakes against the checks. |
 | [test/scene-context.test.mjs](../../test/scene-context.test.mjs) | tests for the scene context resolver and gate. |
 | [test/self-explaining.test.mjs](../../test/self-explaining.test.mjs) | tests for the self-explaining parts check. Each case builds a tiny repo in a temp folder and runs it. |
-| [test/showcase.test.mjs](../../test/showcase.test.mjs) | *no header yet (in the baseline)* |
+| [test/showcase.test.mjs](../../test/showcase.test.mjs) | the showcase test. |
 | [test/signature-lock.test.mjs](../../test/signature-lock.test.mjs) | *no header yet (in the baseline)* |
 | [test/skills-manifest.test.mjs](../../test/skills-manifest.test.mjs) | Tests for the continuity-bible essential skills and manifest. |
 | [test/slot-specs.test.mjs](../../test/slot-specs.test.mjs) | Tests for the 21 art pack slot rules and checker. |
+| [test/spine-authority.test.mjs](../../test/spine-authority.test.mjs) | proof that a gate answers from the injected spine, not from a registry file it reopens. |
+| [test/spine-receipts.test.mjs](../../test/spine-receipts.test.mjs) | tests for receipts, the run record that ties every input to every output by hash. |
+| [test/spine.test.mjs](../../test/spine.test.mjs) | tests for the spine in core/ — canon loading, aliases, index freshness, bundle hashing and asOf reads. |
+| [test/store-lifecycle.test.mjs](../../test/store-lifecycle.test.mjs) | the store lifecycle test. One prop reads, composes, proposes, refuses, writes, gates, replays and receipts. |
 | [test/story-audit.test.mjs](../../test/story-audit.test.mjs) | tests for the story audit console, builder, and receipt schema. |
 | [test/story-variants.test.mjs](../../test/story-variants.test.mjs) | tests for scripts/story-variants.mjs, the way to try a change to the words before you make it. |
 | [test/story.test.mjs](../../test/story.test.mjs) | tests for story editions and scene files. |

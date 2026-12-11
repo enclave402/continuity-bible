@@ -80,7 +80,7 @@ The framework replaces slow writing by guess. It uses four stages, in a ladder:
 
 ## 3. Calibrated Core Questions
 
-The [single source of truth](../4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md) for these questions is `scripts/jev-narrative-linter.mjs`. That file follows `scripts/jev-system-one.v1.schema.json`.
+The [single source of truth](../4-explanation/concepts/ONE-HOME-FOR-EACH-FACT.md) for these questions is `scripts/jev-narrative-linter.mjs`. That file follows `schemas/jev-system-one.v1.schema.json`.
 
 | Question Key | Plain-English Test | What Fails It | Passing Threshold |
 | :--- | :--- | :--- | :---: |
@@ -117,5 +117,5 @@ Different readers filter words in different ways. A line that comforts one perso
 
 Ethos 11 gives one rule. The agent that drafts the words never grades its own copy:
 1. **Maker:** an agent or author writes draft variants. Each line uses one clear edit lever.
-2. **Judge:** the linter scores the text against outside rules. Those rules live in `scripts/jev-system-one.v1.schema.json`.
+2. **Judge:** the linter scores the text against outside rules. Those rules live in `schemas/jev-system-one.v1.schema.json`.
 3. **Audience:** simulated reader personas read lines blind. Their labels are scrambled ($A, B, C, D$) to stop bias.

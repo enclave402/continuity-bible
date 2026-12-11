@@ -13,7 +13,7 @@ import { validate } from "../scripts/lib.mjs";
 import { checkPropIndex, compilePropIndex, propIndexProblems } from "../scripts/compile-prop-index.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const schema = JSON.parse(fs.readFileSync(path.join(root, "scripts/prop-index.v1.schema.json"), "utf8"));
+const schema = JSON.parse(fs.readFileSync(path.join(root, "schemas/prop-index.v1.schema.json"), "utf8"));
 const LAYERS = ["outer", "hood_or_cowl", "top", "bottom", "footwear", "fabric_spec"];
 
 test("the public example compiles to a schema-valid prop index", () => {
@@ -41,7 +41,7 @@ test("--check passes the saved file and fails when a page is dropped", () => {
   };
   for (const rel of [
     "character-registry.json",
-    "scripts/prop-index.v1.schema.json",
+    "schemas/prop-index.v1.schema.json",
     "examples/story/scenes.json",
     "examples/story/editions/alex-first.json",
     "examples/story/editions/morgan-first.json",

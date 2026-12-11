@@ -1,0 +1,19 @@
+{
+  "_about": {
+    "what": "A valid JFA proposal fixture for the g25 proposals gate.",
+    "why": "The gate needs one good proposal to prove that it accepts the only write path.",
+    "how": "Used by node scripts/gates/g25-proposals.mjs --test.",
+    "next": "See the invalid folder for a proposal with a broken canon hash."
+  },
+  "schema": "continuity/proposal@1",
+  "schemaVersion": 1,
+  "id": "01JFA000000000000000000000",
+  "op": "prop.state.change",
+  "target": { "registry": "registry/props.json", "record": "props.brass-key.state" },
+  "payload": { "state": "lost" },
+  "rationale": "The proof lines say the key was dropped.",
+  "evidence": [{ "path": "evidence.md", "lines": "1-4" }],
+  "builtOn": { "canonHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000" },
+  "status": "pending",
+  "approval": null
+}

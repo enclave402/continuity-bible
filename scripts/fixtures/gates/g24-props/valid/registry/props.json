@@ -1,0 +1,18 @@
+{
+  "_about": {
+    "what": "A valid props fixture for the g24 props gate.",
+    "why": "The gate needs one good record to prove that it accepts a real owner and proof.",
+    "how": "Used by node scripts/gates/g24-props.mjs --test.",
+    "next": "See the invalid folder for an owner the registry does not hold."
+  },
+  "schema": "continuity/props@1",
+  "schemaVersion": 1,
+  "props": [
+    {
+      "id": "brass-key",
+      "owner": "mara",
+      "state": "held",
+      "evidence": [{ "path": "evidence.md", "lines": "1-4" }]
+    }
+  ]
+}

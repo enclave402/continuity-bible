@@ -171,7 +171,7 @@ Mark a step `done` only when its MR is merged. Change the row in the next step's
 
 ### C7. COA-852 and COA-1050 edit one file
 
-- **Found:** both change `scripts/character-registry.v1.schema.json`. MR !68 changed it on 2026-11-23.
+- **Found:** both change `schemas/character-registry.v1.schema.json`. MR !68 changed it on 2026-11-23.
 - **Settled:** COA-852 goes first and merges before step 7 starts.
 - **Why:** two branches on one schema will clash.
 
@@ -458,9 +458,9 @@ It is not a story. It holds no real cast, plot or brand. Each story lives in its
 - **Why now:** the question builder in step 8 reads this data.
 - **The fault it fixes:** a hair line for age 25 is used to judge a picture at age 60. The picture is right and the question is wrong.
 - **Do:**
-  1. In `scripts/character-registry.v1.schema.json`, add an optional `by_age` list to `model_sheet`. Each item must have `field` and `line`. It may have `from_age` and `to_age`. Allow no other key.
+  1. In `schemas/character-registry.v1.schema.json`, add an optional `by_age` list to `model_sheet`. Each item must have `field` and `line`. It may have `from_age` and `to_age`. Allow no other key.
   2. `field` is one of `face`, `skin`, `hair`, `body`, `never`. `line` is text of 3 or more letters. Ages are whole numbers, 0 or more. Both ends count.
-  3. In `scripts/scene.v1.schema.json`, add an optional whole number `story_year` to a scene.
+  3. In `schemas/scene.v1.schema.json`, add an optional whole number `story_year` to a scene.
   4. Make `docs/4-explanation/decisions/ADR-013-card-lines-that-know-age.md`.
   5. Add both fields to the field pages: `REGISTRY-FIELDS.md` and `SCENE-AND-EDITION-FIELDS.md`.
   6. Make `test/age-lines.test.mjs`. A good list fits. An extra key fails. A wrong `field` fails. No `by_age` still fits. A scene with `story_year` fits and one without it fits.

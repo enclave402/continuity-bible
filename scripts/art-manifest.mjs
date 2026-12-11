@@ -8,13 +8,13 @@
 // Next step: add a slot under "slots" in your manifest, then run the first command and commit both files.
 //
 // The manifest holds { "slots": { "<slot-id>": { ...fields } } }. A key that starts with "_" is a note and is skipped.
-// Each slot must match scripts/art-manifest-slot.v1.schema.json. Names in "cast" stay as {{id}} tokens; the names
+// Each slot must match schemas/art-manifest-slot.v1.schema.json. Names in "cast" stay as {{id}} tokens; the names
 // gate (scripts/check.mjs) checks them. Paths come from the command line, never from this file.
 
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { validate } from "./lib.mjs";
+import { validate, resolveSchema } from "./lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMA_NAME = "art-manifest-slot.v1.schema.json";
@@ -72,7 +72,7 @@ function main(argv) {
     console.error("usage: node scripts/art-manifest.mjs <manifest.json> --out <list.md> [--check] [--schema <file>]");
     return 2;
   }
-  const schemaFile = flag("--schema") || path.join(HERE, SCHEMA_NAME);
+  const schemaFile = flag("--schema") || resolveSchema(SCHEMA_NAME);
   let text;
   try {
     const manifest = JSON.parse(fs.readFileSync(manifestArg, "utf8"));

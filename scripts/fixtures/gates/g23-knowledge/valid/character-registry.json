@@ -1,0 +1,12 @@
+{
+  "_about": {
+    "what": "The character registry fixture for the g23 knowledge gate.",
+    "why": "The gate must prove that a knowledge record names a real person.",
+    "how": "Used by node scripts/gates/g23-knowledge.mjs --test.",
+    "next": "Keep the fixture small and real enough to pass the schema."
+  },
+  "characters": {
+    "mara": { "name": "Mara", "kind": "person" },
+    "brass-key": { "name": "the brass key", "kind": "prop" }
+  }
+}

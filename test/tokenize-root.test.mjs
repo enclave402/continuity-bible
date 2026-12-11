@@ -35,8 +35,8 @@ test("--registry wins, then CHARACTER_REGISTRY, then this folder, then the neare
     assert.equal(findRoot({ args: [], env: {}, cwd: path.join(dir, "notes"), from }), dir, "no registry here: the nearest one above the script");
     assert.equal(findRoot({ args: ["--registry", "../character-registry.json"], env: {}, cwd: path.join(dir, "notes"), from }), dir, "a relative --registry is read from the current folder");
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-    fs.rmSync(other, { recursive: true, force: true });
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+    fs.rmSync(other, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
 
@@ -52,6 +52,6 @@ test("a pinned copy run from a sub folder tokenizes with the repo's registry; --
     assert.equal(flagged.status, 0, flagged.stderr);
     assert.equal(fs.readFileSync(path.join(dir, "page2.md"), "utf8"), "{{rowan-thorne}} left.\n");
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });

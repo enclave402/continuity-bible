@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../schemas/climax-index.schema.json",
+  "_about": {
+    "what": "A neutral climax plate fixture with no story nouns.",
+    "why": "The schema test needs a plate record; it must not carry a real story's cast.",
+    "how": "Read it in test/climax-index.test.mjs.",
+    "next": "Add a field to this fixture when the schema gains one."
+  },
+  "schema_version": "1.0.0",
+  "climax_plates": {
+    "lead-a": {
+      "character_token": "{{lead-a}}",
+      "attachment_pattern": "earned-secure",
+      "scene_beat": "a neutral example beat",
+      "plate_description": "{{lead-a}} stands in neutral light.",
+      "cutout_transparent_asset": "assets/cutouts/lead-a.png"
+    }
+  }
+}

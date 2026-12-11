@@ -1,0 +1,18 @@
+{
+  "_about": {
+    "what": "A valid facts fixture for the g27 facts gate.",
+    "why": "The gate needs one good fact to prove that it accepts a unique id and real proof.",
+    "how": "Used by node scripts/gates/g27-facts.mjs --test.",
+    "next": "See the invalid folder for a repeated fact id."
+  },
+  "schema": "continuity/facts@1",
+  "schemaVersion": 1,
+  "facts": [
+    {
+      "id": "fact.0042",
+      "statement": "The harbour closes at dusk.",
+      "establishedAt": { "chapter": 7, "scene": 2 },
+      "evidence": [{ "path": "evidence.md", "lines": "1-4" }]
+    }
+  ]
+}

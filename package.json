@@ -21,7 +21,7 @@
     "build:derived": "node scripts/build-derived-fields.mjs",
     "check": "node scripts/check.mjs",
     "check:boundary": "node scripts/guard-engine-boundary.mjs",
-    "test": "node --test && node scripts/check-art-ledger.mjs --test",
+    "test": "node --test --test-concurrency=1 && node scripts/check-art-ledger.mjs --test",
     "check:art-ledger": "node scripts/check-art-ledger.mjs --test",
     "tokenize": "node scripts/tokenize.mjs",
     "render": "node scripts/render.mjs",
@@ -45,7 +45,7 @@
     "test:showcase": "node scripts/showcase.mjs --check",
     "audit:build": "node scripts/build-story-audit.mjs",
     "audit:check": "node scripts/build-story-audit.mjs --check",
-    "verify": "node scripts/guard-engine-boundary.mjs && node scripts/check.mjs && node scripts/check-slot-specs.mjs && node --test && node scripts/check-art-ledger.mjs --test && node scripts/story.mjs check examples/story && node scripts/check-story-invariants.mjs && node scripts/gates/verify-receipt.mjs --all receipts && node scripts/check-rules-on.mjs examples/visual-continuity.json && node scripts/check-prop-continuity.mjs && node scripts/compile-prop-index.mjs --check && npm run check:locks && node scripts/showcase.mjs --check && node scripts/check-private.mjs && node scripts/research/index.mjs --check && node scripts/film-glossary.mjs --check && node scripts/build-story-audit.mjs --check && node scripts/check-docs.mjs && node scripts/check-self-explaining.mjs && node scripts/verify-continuity.mjs --root .",
+    "verify": "node scripts/guard-engine-boundary.mjs && node scripts/check.mjs && node scripts/check-slot-specs.mjs && node --test --test-concurrency=1 && node scripts/check-art-ledger.mjs --test && node scripts/story.mjs check examples/story && node scripts/check-story-invariants.mjs && node scripts/gates/verify-receipt.mjs --all receipts && node scripts/check-rules-on.mjs examples/visual-continuity.json && node scripts/check-prop-continuity.mjs && node scripts/compile-prop-index.mjs --check && npm run check:locks && node scripts/showcase.mjs --check && node scripts/check-private.mjs && node scripts/research/index.mjs --check && node scripts/film-glossary.mjs --check && node scripts/build-story-audit.mjs --check && node scripts/check-docs.mjs && node scripts/check-self-explaining.mjs && node scripts/guard-registry-readers.mjs && node scripts/check-inventory.mjs && node scripts/spine.mjs journal-verify && node scripts/verify-continuity.mjs --root .",
     "private": "node scripts/check-private.mjs",
     "hooks": "bash scripts/install-git-hooks.sh",
     "docs:check": "node scripts/check-docs.mjs",
@@ -61,7 +61,14 @@
     "prop-index": "node scripts/compile-prop-index.mjs",
     "check:self-explaining": "node scripts/check-self-explaining.mjs",
     "parts-map": "node scripts/parts-map.mjs",
-    "receipts:verify": "node scripts/gates/verify-receipt.mjs --all receipts"
+    "receipts:verify": "node scripts/gates/verify-receipt.mjs --all receipts",
+    "check:registry-readers": "node scripts/guard-registry-readers.mjs",
+    "check:inventory": "node scripts/check-inventory.mjs",
+    "spine": "node scripts/spine.mjs",
+    "spine:journal": "node scripts/spine.mjs journal-verify",
+    "folio": "node scripts/folio.mjs",
+    "check:mutation": "node scripts/mutation-matrix.mjs",
+    "ci": "npm run verify"
   },
   "keywords": [
     "narrative-continuity",

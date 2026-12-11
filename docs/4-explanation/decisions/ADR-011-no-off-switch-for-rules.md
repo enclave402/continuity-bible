@@ -32,7 +32,7 @@ Each rule could be set to false. The first story repo did that. On 2026-11-08 it
 
 ## Decision
 
-1. **The three rules are always on.** The schema, `scripts/visual-continuity.v1.schema.json`, pins each one with `"const": true` and `"default": true`. A story may leave a rule out or write true. It may never write false.
+1. **The three rules are always on.** The schema, `schemas/visual-continuity.v1.schema.json`, pins each one with `"const": true` and `"default": true`. A story may leave a rule out or write true. It may never write false.
 2. **One check reads every place a rule can be turned off.** `scripts/check-rules-on.mjs` reads the rule names from the schema, so the list lives in one place. Then it looks where a story engine looks: the manifest's `defaults`, each story's entry, and the story file the entry points at. Any value that is not true fails as `[OFF]`.
 3. **An old miss is a dated gap.** A story lists each old gap under `gaps` on its entry, one per rule:
 
@@ -66,7 +66,7 @@ Each rule could be set to false. The first story repo did that. On 2026-11-08 it
 
 ## How a story engine uses it
 
-A story repo pulls two files as pinned copies, the same way it pulls the rest of the engine (see [HOW-TO-SYNC-A-PRODUCT-REPO.md](../../2-how-to/HOW-TO-SYNC-A-PRODUCT-REPO.md)): `scripts/check-rules-on.mjs` and `scripts/visual-continuity.v1.schema.json`. They must sit in the same folder, because the check reads the schema next to it.
+A story repo pulls two files as pinned copies, the same way it pulls the rest of the engine (see [HOW-TO-SYNC-A-PRODUCT-REPO.md](../../2-how-to/HOW-TO-SYNC-A-PRODUCT-REPO.md)): `scripts/check-rules-on.mjs` and `schemas/visual-continuity.v1.schema.json`. They must sit in the same folder, because the check reads the schema next to it.
 
 Its own story check then does three things:
 

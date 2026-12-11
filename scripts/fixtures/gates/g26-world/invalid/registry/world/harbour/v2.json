@@ -1,0 +1,16 @@
+{
+  "_about": {
+    "what": "An invalid world entry fixture for the g26 world gate.",
+    "why": "The gate must reject version 2 when version 1 was never written.",
+    "how": "Used by node scripts/gates/g26-world.mjs --test.",
+    "next": "The valid folder holds a complete version 1."
+  },
+  "schema": "continuity/world-entry@1",
+  "schemaVersion": 1,
+  "entry": "harbour",
+  "version": 2,
+  "supersedes": null,
+  "superseded_by": null,
+  "fields": { "ruling_body": "tide council" },
+  "evidence": [{ "path": "evidence.md", "lines": "1-4" }]
+}

@@ -34,12 +34,12 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { TOKEN, atomicLabels, labelRegExp } from "./names.mjs";
-import { keyedId, pathExistsFailClosed, readJson, validate } from "./lib.mjs";
+import { keyedId, pathExistsFailClosed, readJson, validate, resolveSchema } from "./lib.mjs";
 import { StoryError, TEXT_FIELDS, isSlot, closest, loadStory, spreadsOf, renderSpread, renderHeader, joinEdition, renderEdition, buildStory } from "./story.mjs";
 import { park } from "./check-story-art.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const VARIANTS_SCHEMA_PATH = path.join(HERE, "variants.v1.schema.json");
+export const VARIANTS_SCHEMA_PATH = resolveSchema("variants.v1.schema.json");
 export const BASE = "base";
 export const APPLIED_FILE = "variants-applied.json";
 export const NEW_SLUG = /^new-[a-z0-9-]+$/;

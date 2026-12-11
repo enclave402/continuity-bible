@@ -42,7 +42,7 @@ function treeHash(dir) {
   walk(path.join(dir, STORY));
   return h.digest("hex");
 }
-async function withCopy(fn) { const dir = copyRepo(); try { return await fn(dir); } finally { fs.rmSync(dir, { recursive: true, force: true }); } }
+async function withCopy(fn) { const dir = copyRepo(); try { return await fn(dir); } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); } }
 const NO_HOOKS = fs.mkdtempSync(path.join(os.tmpdir(), "ntssot-no-hooks-"));
 const GIT_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_(DIR|INDEX_FILE|WORK_TREE|COMMON_DIR|PREFIX|CEILING_DIRECTORIES)$/.test(k)));
 // the fixture's git dir and work tree are named outright, so no command here can touch the repository the tests run in.
@@ -252,7 +252,7 @@ test("the round trip: apply writes the winner back as tokens, retires the droppe
     assert.equal(readJson(dir, APPLIED).applied.length, 2);
     assert.equal(readJson(dir, THEO).banner, "Read it in one sitting if you can: the whole story is six hours and the morning after.");
     assert.equal(variants(dir, "render", STORY, "morgan-first", "base").stdout, fs.readFileSync(path.join(dir, STORY, "built/morgan-first.txt"), "utf8"));
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test("apply refuses before writing: a broken format, a speaker who is no character, an author who is no character, a tested file that differs, base, a record that does not read back", () => withCopy((dir) => {
@@ -307,7 +307,7 @@ test("a names-gate failure after the write puts every file back; a dry run write
     assert.match(d.stdout, /^story-variants: verified: dry run: nothing written; the round-trip check runs when the variant is applied$/m);
     assert.doesNotMatch(d.stdout, /wrote /);
     assert.equal(treeHash(dir), h0);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test("a field a variant takes out is removed from the record; an edition that reads a dropped spread nowhere is left alone", () => withCopy((dir) => {
@@ -338,7 +338,7 @@ test("a slot holds notes only: words or other fields fail every story command wi
   assert.match(r.stdout, /^new-the-hallway\s+retired\s+retired\s+\(slot: not written yet; the words are the author's\)$/m);
   // the schema file alone refuses a slot's fields (a tool that validates without the loader gets the same answer)
   const { validate } = await import("../scripts/lib.mjs");
-  const problems = validate(readJson(dir, "scripts/scene.v1.schema.json"), { title: "T", story: "s", layouts: { a: { pictures: 1 } }, scenes: { "new-a": { paragraphs: ["x"] } } });
+  const problems = validate(readJson(dir, "schemas/scene.v1.schema.json"), { title: "T", story: "s", layouts: { a: { pictures: 1 } }, scenes: { "new-a": { paragraphs: ["x"] } } });
   assert.deepEqual(problems, ["$.scenes.new-a: unknown field paragraphs"]);
 }));
 
@@ -363,7 +363,7 @@ test("the author claims a slot by renaming it: the record gets its fields and pi
     assert.match(built, /=== SPREAD 2 OF 6 ===\nPART: Part one: six hours\nTITLE: The hallway\n/);
     assert.doesNotMatch(built, /SLOT:/);
     assert.equal(readJson(dir, APPLIED).applied[0].left[0].slot, "new-the-hallway", "the record keeps what was left, as history");
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test("the parser reads every example record back as written; a block in the renderer's format parses; names go back as tokens", () => {

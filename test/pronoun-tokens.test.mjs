@@ -15,7 +15,7 @@ import { loadNames, PRONOUN_SLOTS } from "../scripts/names.mjs";
 function namesFor(characters) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ntssot-pronouns-"));
   fs.writeFileSync(path.join(dir, "character-registry.json"), JSON.stringify({ characters }, null, 2));
-  try { return loadNames(dir); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  try { return loadNames(dir); } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 }
 
 const SHE = { subject: "she", object: "her", possessive: "her", possessive_pronoun: "hers", reflexive: "herself", source: "canon.md" };
@@ -62,5 +62,5 @@ test("the registry check accepts a pronoun slot in a token source, and still nam
     const bad = spawnSync(process.execPath, [path.resolve("scripts/check.mjs"), "--registry", path.join(dir, "character-registry.json")], { cwd: dir, encoding: "utf8" });
     assert.equal(bad.status, 1);
     assert.match(bad.stderr, /\{\{rowan-thorne:subjekt\}\}: rowan-thorne has no form "subjekt"\. Fix: use one of .*\{\{rowan-thorne:subject\}\}/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });

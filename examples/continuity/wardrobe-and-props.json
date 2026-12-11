@@ -1,5 +1,5 @@
 {
-  "$schema": "../../scripts/wardrobe-and-props.v1.schema.json",
+  "$schema": "../../schemas/wardrobe-and-props.v1.schema.json",
   "_about": {
     "role": "Single Source of Truth for decomposed wardrobe layers, garment drape, and prop orientation.",
     "rule": "Decomposing outer layers from inner garments prevents AI diffusion models from generating bare legs or omitting connected hoods."

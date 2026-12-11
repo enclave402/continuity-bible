@@ -73,7 +73,7 @@ function fixture({ scenes = SCENES, layout = LAYOUT } = {}) {
   for (const f of ["art/panels/the-call.png", "art/panels/the-walk.png", "art/panels/the-new.png", "art/spot/walk-spot.png"]) put(f, "png");
   return dir;
 }
-const cleanup = (dir) => fs.rmSync(dir, { recursive: true, force: true });
+const cleanup = (dir) => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 const gate = (dir, ...args) => spawnSync(process.execPath, [GATE, ...args, "--layout", "layout.json"], { cwd: dir, encoding: "utf8" });
 const read = (dir, rel) => JSON.parse(fs.readFileSync(path.join(dir, rel), "utf8"));
 const put = (dir, name, value) => { const f = path.join(dir, name); fs.writeFileSync(f, JSON.stringify(value, null, 2) + "\n"); return f; };
@@ -238,7 +238,7 @@ test("add-scene places the record after --after in every edition; a picture whos
     assert.deepEqual(read(dir, "story/editions/a.json").order, ["the-call", "the-new", "the-walk"]);
     assert.deepEqual(read(dir, "story/editions/b.json").order, ["the-walk", "the-call", "the-new"]);
     const missing = put(dir, "missing.json", { layout: "portrait", characters: ["{{kit-vale}}"], image: "nowhere.png" });
-    fs.rmSync(path.join(dir, "logs"), { recursive: true, force: true });
+    fs.rmSync(path.join(dir, "logs"), { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
     refused(dir, ["add-scene", "--slug", "the-gone", "--payload", missing, "--reason", "r", ...AUTHOR], /panel "nowhere\.png" is not at art\/panels\/nowhere\.png\. Fix: put the master there first/);
   } finally { cleanup(dir); }
 });

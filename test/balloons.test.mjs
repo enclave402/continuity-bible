@@ -25,7 +25,7 @@ function runWith(edit) {
   fs.writeFileSync(path.join(tmp, "speaker-anchors.json"), JSON.stringify(anchors));
   fs.writeFileSync(path.join(tmp, "site/good.html"), page);
   const r = spawnSync(process.execPath, [CHECK, "--dir", tmp], { encoding: "utf8" });
-  fs.rmSync(tmp, { recursive: true, force: true });
+  fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   return { status: r.status, out: r.stdout + r.stderr };
 }
 const slot = (a) => a.slots["example-panel-picture"].arjin;

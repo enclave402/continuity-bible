@@ -2,7 +2,7 @@
   "_about": {
     "what": "Settings for the character spine: the plain labels on the look sheet, which body parts each base layer hides, and where each body part sits on the body map.",
     "why": "These are values, not rules. Keeping them here means a new label or a better map is one edit, and no script holds them.",
-    "how": "scripts/character-spine.mjs reads this file. The allowed words (views, regions, kinds) live in scripts/character-registry.v1.schema.json under $defs; this file only labels and places them.",
+    "how": "scripts/character-spine.mjs reads this file. The allowed words (views, regions, kinds) live in schemas/character-registry.v1.schema.json under $defs; this file only labels and places them.",
     "next": "Run node --test test/character-spine.test.mjs after an edit."
   },
   "view_labels": {

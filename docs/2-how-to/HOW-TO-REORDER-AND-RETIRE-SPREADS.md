@@ -90,7 +90,7 @@ Say the workshop scene, `across-town`, comes too early. You want it out of the b
 
 ```json
 {
-  "$schema": "../../../scripts/edition.v1.schema.json",
+  "$schema": "../../../schemas/edition.v1.schema.json",
   "_about": "The reading order that opens on the porch. Position in order is the spread number; nothing is numbered by hand.",
   "title": "Six Hours, {{sam-hayes}} first",
   "order": [

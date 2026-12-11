@@ -1,4 +1,8 @@
 import test from 'node:test';
+// What this is: the narrative linter test.
+// Why it exists: the behavior must be shown, not assumed.
+// How to use it: node --test test/jev-narrative-linter.test.mjs.
+// Next step: add a case when the behavior changes.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -14,7 +18,7 @@ import {
 } from '../scripts/jev-narrative-linter.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const schemaPath = path.resolve(__dirname, '../scripts/jev-system-one.v1.schema.json');
+const schemaPath = path.resolve(__dirname, '../schemas/jev-system-one.v1.schema.json');
 
 test('JEV System One schema: valid JSON schema with all four primitives', () => {
   const raw = readFileSync(schemaPath, 'utf8');

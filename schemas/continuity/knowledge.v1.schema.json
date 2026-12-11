@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/continuity-bible/blob/main/schemas/continuity/knowledge.v1.schema.json",
+  "title": "Continuity character knowledge record, version 1",
+  "description": "What this is: The shape for a character knowledge file. Why it exists: A story breaks when someone acts on knowledge they learned later. How to use it: List each fact a character learns, when they learn it, and the proof. Next step: Check the file with node scripts/validate-schemas.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schemaVersion", "character", "knows"],
+  "properties": {
+    "_about": {
+      "type": "object",
+      "description": "Optional note saying what the file is and why it exists.",
+      "additionalProperties": false,
+      "required": ["what", "why", "how", "next"],
+      "properties": {
+        "what": { "type": "string", "description": "What this file is." },
+        "why": { "type": "string", "description": "Why this file exists." },
+        "how": { "type": "string", "description": "How to use this file." },
+        "next": { "type": "string", "description": "What to do next." }
+      }
+    },
+    "schema": {
+      "type": "string",
+      "const": "continuity/knowledge@1",
+      "description": "Record type tag for character knowledge."
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Whole-number schema version starting at 1."
+    },
+    "character": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Character id from the registry."
+    },
+    "knows": {
+      "type": "array",
+      "description": "Facts this character has learned, in order.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fact", "learnedAt", "source", "evidence"],
+        "description": "One fact a character learned at a story point.",
+        "properties": {
+          "fact": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Fact id, such as canon.fact.0042."
+          },
+          "learnedAt": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["chapter", "scene"],
+            "description": "Story position when the character learned this fact.",
+            "properties": {
+              "chapter": { "type": "integer", "minimum": 1, "description": "Chapter number, 1 or more." },
+              "scene": { "type": "integer", "minimum": 1, "description": "Scene number, 1 or more." }
+            }
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How the character learned it, such as witnessed or told."
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "lines"],
+            "description": "Story file and line range proving this item.",
+            "properties": {
+              "path": { "type": "string", "minLength": 1, "description": "Repo-relative story file path." },
+              "lines": { "type": "string", "minLength": 1, "description": "Line or line range in that file." }
+            }
+          },
+          "evidence_quote": {
+            "type": "string",
+            "description": "Optional short quote from the evidence lines."
+          }
+        }
+      }
+    }
+  }
+}

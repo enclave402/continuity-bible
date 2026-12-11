@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { validate } from "../scripts/lib.mjs";
 import { projectLaterality } from "../scripts/check-prop-continuity.mjs";
 
-const schemaPath = fileURLToPath(new URL("../scripts/prop-index.v1.schema.json", import.meta.url));
+const schemaPath = fileURLToPath(new URL("../schemas/prop-index.v1.schema.json", import.meta.url));
 const schema = JSON.parse(readFileSync(schemaPath, "utf8"));
 
 const SIDE_OF = {

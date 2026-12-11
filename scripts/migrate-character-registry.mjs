@@ -11,10 +11,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { validate } from "./lib.mjs";
+import { validate, resolveSchema } from "./lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const V2_SCHEMA = JSON.parse(fs.readFileSync(path.join(HERE, "character-registry.v2.schema.json"), "utf8"));
+const V2_SCHEMA = JSON.parse(fs.readFileSync(resolveSchema("character-registry.v2.schema.json"), "utf8"));
 
 const IDENTITY_FIELDS = [
   "name", "full_name", "forms", "pronouns", "kind", "role", "aliases", "left_story", "retired",
@@ -105,7 +105,7 @@ export function migrateRegistry(input) {
 
   const registry = clone(input);
   registry.registry_version = 2;
-  registry.$schema = "./scripts/character-registry.v2.schema.json";
+  registry.$schema = "./schemas/character-registry.v2.schema.json";
   const changes = [], warnings = [], pending = [];
   const oldPolicy = clone(registry.spine_policy) || { required_for: ["person", "companion"] };
   oldPolicy.pending ||= {};

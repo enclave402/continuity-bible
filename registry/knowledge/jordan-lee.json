@@ -1,0 +1,38 @@
+{
+  "schema": "continuity/knowledge@1",
+  "schemaVersion": 1,
+  "_about": {
+    "what": "What {{jordan-lee}} knows and when the fact was learned.",
+    "why": "A character who acts on knowledge they learn later breaks the story.",
+    "how": "Read it through core/spine.mjs readKnowledge with an asOf point.",
+    "next": "Add the next fact Jordan learns through core/store.mjs, then run verify."
+  },
+  "character": "jordan-lee",
+  "knows": [
+    {
+      "fact": "fact.0001",
+      "learnedAt": {
+        "chapter": 1,
+        "scene": 1
+      },
+      "source": "witnessed",
+      "evidence": {
+        "path": "examples/story/scenes.json",
+        "lines": "22"
+      },
+      "evidence_quote": "I see it. Come inside."
+    },
+    {
+      "fact": "fact.0002",
+      "learnedAt": {
+        "chapter": 2,
+        "scene": 1
+      },
+      "source": "told",
+      "evidence": {
+        "path": "examples/story/scenes.json",
+        "lines": "97"
+      }
+    }
+  ]
+}

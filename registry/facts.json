@@ -1,0 +1,40 @@
+{
+  "schema": "continuity/facts@1",
+  "schemaVersion": 1,
+  "_about": {
+    "what": "The established facts of the worked example story, each with the story point that sets it.",
+    "why": "A fact with no fixed story point leaks into scenes that happen before it.",
+    "how": "Read it through core/spine.mjs readFacts with an asOf point, or check it with g27-facts.mjs.",
+    "next": "Add the next fact through core/store.mjs, then run verify."
+  },
+  "facts": [
+    {
+      "id": "fact.0001",
+      "statement": "{{alex-rivera}} read the message at 11:52 and said nothing.",
+      "establishedAt": {
+        "chapter": 1,
+        "scene": 1
+      },
+      "evidence": [
+        {
+          "path": "examples/story/scenes.json",
+          "lines": "22"
+        }
+      ]
+    },
+    {
+      "id": "fact.0002",
+      "statement": "Morgan took the brass key off its nail and locked the shop.",
+      "establishedAt": {
+        "chapter": 2,
+        "scene": 1
+      },
+      "evidence": [
+        {
+          "path": "examples/story/scenes.json",
+          "lines": "97"
+        }
+      ]
+    }
+  ]
+}

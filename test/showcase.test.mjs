@@ -1,5 +1,9 @@
 // The Before & After showcase. Why: a case is a folder anyone can drop in, so the engine must find it with no code
 // change, refuse a half-filled or dishonest one with a plain fix, and keep the two gallery files in step with the cases.
+// What this is: the showcase test.
+// Why it exists: the repo's behavior must be shown, not assumed.
+// How to use it: node --test <this file>.
+// Next step: add a case when the behavior changes.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -29,7 +33,7 @@ function sandbox(cases = {}) {
 }
 const goodCase = (over = {}) => ({ title: "Lost Hood", category: "garment-layering", evidence: "diagram", what_broke: "The hood fell off.", how_fixed: "Layers in the wardrobe file.", before_prompt: "a hooded coat", after_prompt: "a long coat with hood attached at the collar", proof_in_repo: ["scripts/fix.mjs"], ...over });
 const run = (root, ...args) => spawnSync(process.execPath, [SCRIPT, "--root", root, ...args], { encoding: "utf8" });
-const done = (root) => fs.rmSync(root, { recursive: true, force: true });
+const done = (root) => fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 
 test("discovery finds every case folder, sorted, with its pictures, and lists a folder with no case.json instead of skipping it", () => {
   const root = sandbox({ "b-case": { data: goodCase() }, "a-case": { data: goodCase(), images: ["before.jpg", "after.svg"] }, "c-empty": { data: undefined, images: [] } });

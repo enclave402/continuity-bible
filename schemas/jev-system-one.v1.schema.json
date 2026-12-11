@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/continuity-bible/blob/main/schemas/jev-system-one.v1.schema.json",
+  "title": "JEV System One Decision Primitives and Narrative Questions Schema, Version 1",
+  "description": "What this is: JEV System One Decision Primitives and Narrative Questions Schema, Version 1. Why it exists: one schema has one home. How to use it: validate a record against it. Next step: run npm run verify.",
+  "type": "object",
+  "required": [
+    "model",
+    "state",
+    "questions"
+  ],
+  "properties": {
+    "model": {
+      "type": "string",
+      "description": "Model alias or versioned identifier (e.g. jev-latest, jev-1.14.0, or local-readout)."
+    },
+    "state": {
+      "description": "The context payload evaluated: natural-language prose, scene record, draft card, or JSON object.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "description": "Field oneOf. What it holds."
+        },
+        {
+          "type": "object",
+          "description": "Field oneOf. What it holds."
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Field items. What it holds."
+          },
+          "description": "Field oneOf. What it holds."
+        }
+      ]
+    },
+    "questions": {
+      "type": "object",
+      "description": "Map of caller-defined question IDs to typed question primitives. Keys are bookkeeping only.",
+      "additionalProperties": {
+        "$ref": "#/$defs/question",
+        "description": "Field additionalProperties. What it holds."
+      }
+    }
+  },
+  "$defs": {
+    "question": {
+      "type": "object",
+      "required": [
+        "type",
+        "instructions"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "noul",
+            "choice",
+            "score",
+            "box"
+          ],
+          "description": "The four Jev System One decision primitives."
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The complete, self-contained semantic question query evaluated against state."
+        },
+        "criteria": {
+          "description": "Validation criteria or category descriptions clarifying boundary conditions.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "description": "Field additionalProperties. What it holds."
+              },
+              "description": "Field oneOf. What it holds."
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Field items. What it holds."
+              },
+              "description": "Ordered rubric levels for score primitives (lowest index 0 to highest index N)."
+            }
+          ]
+        },
+        "description": "Field properties. What it holds."
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "choice"
+              },
+              "description": "Field properties. What it holds."
+            },
+            "description": "Field if. What it holds."
+          },
+          "then": {
+            "required": [
+              "criteria"
+            ],
+            "properties": {
+              "criteria": {
+                "type": "object",
+                "minProperties": 2,
+                "additionalProperties": {
+                  "type": "string",
+                  "description": "Field additionalProperties. What it holds."
+                },
+                "description": "Field criteria. What it holds."
+              }
+            },
+            "description": "Field then. What it holds."
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "score"
+              },
+              "description": "Field properties. What it holds."
+            },
+            "description": "Field if. What it holds."
+          },
+          "then": {
+            "required": [
+              "criteria"
+            ],
+            "properties": {
+              "criteria": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 10,
+                "items": {
+                  "type": "string",
+                  "description": "Field items. What it holds."
+                },
+                "description": "Field criteria. What it holds."
+              }
+            },
+            "description": "Field then. What it holds."
+          }
+        }
+      ],
+      "description": "Field question. What it holds."
+    },
+    "noul_answer": {
+      "type": "object",
+      "required": [
+        "type",
+        "noul"
+      ],
+      "properties": {
+        "type": {
+          "const": "noul"
+        },
+        "noul": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Field noul. What it holds."
+        },
+        "description": "Field properties. What it holds."
+      },
+      "description": "Field noul answer. What it holds."
+    },
+    "choice_answer": {
+      "type": "object",
+      "required": [
+        "type",
+        "choice",
+        "probabilities",
+        "confidence"
+      ],
+      "properties": {
+        "type": {
+          "const": "choice"
+        },
+        "choice": {
+          "type": "string",
+          "description": "Field choice. What it holds."
+        },
+        "probabilities": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0,
+            "description": "Field additionalProperties. What it holds."
+          },
+          "description": "Field probabilities. What it holds."
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Field confidence. What it holds."
+        },
+        "description": "Field properties. What it holds."
+      },
+      "description": "Field choice answer. What it holds."
+    },
+    "score_answer": {
+      "type": "object",
+      "required": [
+        "type",
+        "score",
+        "confidence"
+      ],
+      "properties": {
+        "type": {
+          "const": "score"
+        },
+        "score": {
+          "type": "number",
+          "description": "Field score. What it holds."
+        },
+        "legend": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Field items. What it holds."
+          },
+          "description": "Field legend. What it holds."
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Field confidence. What it holds."
+        },
+        "description": "Field properties. What it holds."
+      },
+      "description": "Field score answer. What it holds."
+    }
+  }
+}

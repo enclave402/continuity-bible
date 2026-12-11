@@ -1,5 +1,5 @@
 {
-  "$schema": "../scripts/visual-continuity.v1.schema.json",
+  "$schema": "../schemas/visual-continuity.v1.schema.json",
   "_about": {
     "role": "Single Source of Truth connecting stories in your narrative universe to their scenes and continuity cards.",
     "why": "Instead of hardcoding paths in multiple scripts, this one master file tells your tools exactly where to find each story's scene records and wardrobe continuity cards.",

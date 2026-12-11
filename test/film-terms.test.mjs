@@ -14,8 +14,8 @@ import { applyPresets, chainAt, explainSchemaProblem, loadFilm, lookupTerms, mat
 import { glossaryProblems, loadAll } from "../scripts/film-glossary.mjs";
 import { guidedSession, resolveSpeaker } from "../scripts/plan-film.mjs";
 
-const SHEET_SCHEMA = readJson("scripts/shot-sheet.v1.schema.json");
-const REGISTRY_SCHEMA = readJson("scripts/character-registry.v1.schema.json");
+const SHEET_SCHEMA = readJson("schemas/shot-sheet.v1.schema.json");
+const REGISTRY_SCHEMA = readJson("schemas/character-registry.v1.schema.json");
 const MOTION = "examples/motion/shot-sheet.json";
 const SKIP = new Set([".git", "node_modules", ".worktrees", ".context", "research"]);
 const film = loadFilm();
@@ -50,7 +50,7 @@ test("every film field of both schemas names a real term, and its help starts wi
 test("the checks catch a drifted help line, a field with no term and a bad preset", () => {
   const all = loadAll();
   all.g.terms.elevation.plain = "Something else.";
-  delete all.schemas["scripts/shot-sheet.v1.schema.json"].properties.scenes.additionalProperties.properties.shots.items.properties.camera.properties.bokeh["x-term"];
+  delete all.schemas["schemas/shot-sheet.v1.schema.json"].properties.scenes.additionalProperties.properties.shots.items.properties.camera.properties.bokeh["x-term"];
   all.p.presets["toy-town"].sets.push({ field: "timing.duration_s", value: 3, term: "shot-length", why: "no" });
   all.p.presets.dream.sets[0].value = "floaty";
   all.g.terms.bokeh.source_keys = ["no-such-source"];
@@ -206,7 +206,7 @@ test("the gate prints the plain message, and a registry film field explains itse
     const all = r.stderr + r.stdout;
     assert.match(all, /scene 14-read-at-1152, shot \S+: camera\.elevation_deg is "15 down"[^\n]*Fix: Write -15 with no quotes/);
     assert.match(all, /render surface \S+: fps is "24fps", words in quotes, but it takes a number\. Frame rate \(fps\)[^\n]*Fix: Write 24 with no quotes/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test("a non-film field keeps the schema's own words", () => {
@@ -247,7 +247,7 @@ test("a shot that names a preset passes the whole gate and compiles with the pre
     const bad = run(dir, "check.mjs");
     assert.notEqual(bad.status, 0);
     assert.match(bad.stderr + bad.stdout, /preset "toy-towm" is not a preset\. Did you mean toy-town/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 // ---- the guided mode ----
@@ -349,7 +349,7 @@ test("plan-film --ask --write saves the shot and the words, and the result passe
     const gate = run(dir, "check.mjs");
     assert.equal(gate.status, 0, gate.stderr + gate.stdout);
     assert.match(gate.stdout + gate.stderr, /gap: [^\n]*under edit\.target_runtime_s/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 // ---- the fixes the eighth-grade dry run asked for (ADR-010) ----
@@ -392,7 +392,7 @@ test("dry run: the gate prints a gap for a phone lens number and for daylight in
     const out = r.stdout + r.stderr;
     assert.match(out, /gap: [^\n]*14-read-at-1152: lighting\.regime day-hard is daylight, but the scene happens in the evening/);
     assert.match(out, /gap: [^\n]*camera\.lens_equiv_mm 6 looks like a real lens number from a phone/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test("dry run: rest takes the safe answers for the rest of the shot", async () => {
@@ -470,5 +470,5 @@ test("dry run 2: a new scene offers the story's surface, its story days and a ? 
     assert.equal(scene.shots[0].action, "{{morgan-chen}} reads the note");
     const gate = run(dir, "check.mjs");
     assert.equal(gate.status, 0, gate.stderr + gate.stdout);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });

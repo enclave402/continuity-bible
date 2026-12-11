@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { validate } from "../scripts/lib.mjs";
 
-const schema = JSON.parse(fs.readFileSync(path.resolve("scripts/character-registry.v1.schema.json"), "utf8"));
+const schema = JSON.parse(fs.readFileSync(path.resolve("schemas/character-registry.v1.schema.json"), "utf8"));
 const sample = JSON.parse(fs.readFileSync(path.resolve("examples/voice/entity-01.json"), "utf8"));
 
 test("the sample voice card fits", () => {

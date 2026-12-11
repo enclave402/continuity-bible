@@ -1,0 +1,24 @@
+{
+  "_about": {
+    "what": "An invalid facts fixture for the g27 facts gate.",
+    "why": "The gate must reject two facts that share one id.",
+    "how": "Used by node scripts/gates/g27-facts.mjs --test.",
+    "next": "The valid folder holds one fact with a unique id."
+  },
+  "schema": "continuity/facts@1",
+  "schemaVersion": 1,
+  "facts": [
+    {
+      "id": "fact.0042",
+      "statement": "The harbour closes at dusk.",
+      "establishedAt": { "chapter": 7, "scene": 2 },
+      "evidence": [{ "path": "evidence.md", "lines": "1-4" }]
+    },
+    {
+      "id": "fact.0042",
+      "statement": "The harbour gate is locked at night.",
+      "establishedAt": { "chapter": 7, "scene": 3 },
+      "evidence": [{ "path": "evidence.md", "lines": "5-6" }]
+    }
+  ]
+}

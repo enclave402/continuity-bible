@@ -112,7 +112,7 @@ Eight ways a character-and-continuity system goes silent. They came from real us
    - **Theatrical Parallel:** Stage Right / Stage Left (actor-centric) versus House / Screen Right / Screen Left (audience-centric).
 
 **Mechanism (Andrej Karpathy Self-Announcing Architecture).**
-1. **Intrinsic Schema Assignment:** The prop schema (`scripts/wardrobe-and-props.v1.schema.json`) defines `worn_on: "LEFT_WRIST_ONLY"` and `intrinsic_laterality: "ANATOMICAL_LEFT_WRIST"`.
+1. **Intrinsic Schema Assignment:** The prop schema (`schemas/wardrobe-and-props.v1.schema.json`) defines `worn_on: "LEFT_WRIST_ONLY"` and `intrinsic_laterality: "ANATOMICAL_LEFT_WRIST"`.
 2. **Deterministic Projection Matrix:** The compiler turns the body-side value into a screen direction. It reads which way the subject faces first. Then it writes the prompt:
    $$\text{Screen Wrist} = \begin{cases} \text{SCREEN RIGHT}, & \text{if Anatomical Wrist} = \text{Left and Subject Faces Camera} \\ \text{SCREEN LEFT}, & \text{if Anatomical Wrist} = \text{Left and Subject Back to Camera} \\ \text{NEAR SIDE (FOREGROUND)}, & \text{if Anatomical Wrist} = \text{Left and Subject Profiles Screen-Left} \\ \text{FAR SIDE (OCCLUDED)}, & \text{if Anatomical Wrist} = \text{Left and Subject Profiles Screen-Right} \end{cases}$$
 3. **Explicit Dual-Limb Action Choreography:** A prompt must name both hands, the one at work and the one at rest:

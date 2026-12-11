@@ -12,9 +12,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { validate } from "../scripts/lib.mjs";
 
-test("climax-index schema validates registry/climax-plates.json", () => {
+test("climax-index schema validates a neutral climax-plates fixture", () => {
   const schemaPath = path.resolve("schemas/climax-index.schema.json");
-  const registryPath = path.resolve("registry/climax-plates.json");
+  const registryPath = path.resolve("test/fixtures/climax-plates/neutral.json");
 
   assert.equal(fs.existsSync(schemaPath), true);
   assert.equal(fs.existsSync(registryPath), true);
@@ -26,8 +26,5 @@ test("climax-index schema validates registry/climax-plates.json", () => {
   assert.deepEqual(problems, []);
 
   // Verify all four leads are registered with valid canonical tokens
-  assert.equal(registry.climax_plates.soren.character_token, "{{soren}}");
-  assert.equal(registry.climax_plates.vesper.character_token, "{{vesper}}");
-  assert.equal(registry.climax_plates.aleksandr.character_token, "{{aleksandr}}");
-  assert.equal(registry.climax_plates.milo.character_token, "{{milo}}");
+  assert.equal(registry.climax_plates["lead-a"].character_token, "{{lead-a}}");
 });

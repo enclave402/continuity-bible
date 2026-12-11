@@ -1,0 +1,498 @@
+{
+  "about": {
+    "what": "The gate ledger: every continuity gate, its state, and the input it needs.",
+    "why": "A gate that cannot fire must fail or be retired in writing. SKIP is not a state.",
+    "how": "Read it with node scripts/verify-continuity.mjs --explain. A gate is firing or retired(reason, owner, date).",
+    "next": "Phase 4 decides which of these gates apply to this repo and which apply to relator-app."
+  },
+  "version": "gates.v1+spine",
+  "failOn": "blocker",
+  "gates": [
+    {
+      "id": "G01-prompt-tokens",
+      "inv": "INV-001",
+      "severity": "blocker",
+      "check": "prompt-tokens",
+      "targets": [
+        "data/art-ledger.json"
+      ],
+      "message": "A ledger prompt types a name or a pronoun. Names and pronouns must be tokens.",
+      "fix": "replace the word with its {{token}} in every prompt.",
+      "state": "firing",
+      "requires": [
+        "proposals/gates-phase-3/fixtures/clean/data/art-ledger.json"
+      ]
+    },
+    {
+      "id": "G02-picture-hash",
+      "inv": "INV-002",
+      "severity": "blocker",
+      "check": "picture-hash",
+      "targets": [
+        "data/art-ledger.json",
+        "pictures/"
+      ],
+      "message": "A picture file does not match the hash the ledger recorded.",
+      "fix": "restore the approved file, or record a new try with the new hash.",
+      "state": "firing",
+      "requires": [
+        "proposals/gates-phase-3/fixtures/clean/data/art-ledger.json"
+      ]
+    },
+    {
+      "id": "G03-real-ledger-run",
+      "inv": "INV-003",
+      "severity": "warn",
+      "check": "real-ledger-run",
+      "targets": [
+        "package.json"
+      ],
+      "message": "The verify script does not run the ledger check, so a broken ledger can pass.",
+      "fix": "add check-art-ledger.mjs to npm run verify, and pass it a real ledger path.",
+      "state": "firing",
+      "requires": []
+    },
+    {
+      "id": "G04-maker-judge",
+      "inv": "INV-004",
+      "severity": "warn",
+      "check": "maker-judge",
+      "targets": [
+        "data/art-ledger.json"
+      ],
+      "message": "A graded try has no maker or judge, or the maker judged its own work.",
+      "fix": "name both, and make them different tools or people.",
+      "state": "firing",
+      "requires": [
+        "proposals/gates-phase-3/fixtures/clean/data/art-ledger.json"
+      ]
+    },
+    {
+      "id": "G05-prompt-placeholder",
+      "inv": "INV-005",
+      "severity": "warn",
+      "check": "prompt-placeholder",
+      "targets": [
+        "data/art-ledger.json"
+      ],
+      "message": "A prompt is placeholder text, and the try is not marked legacy with a reason.",
+      "fix": "write the real prompt, or mark the try legacy and say why it cannot be recovered.",
+      "state": "firing",
+      "requires": [
+        "proposals/gates-phase-3/fixtures/clean/data/art-ledger.json"
+      ]
+    },
+    {
+      "id": "G06-path-hash-pair",
+      "inv": "INV-006",
+      "severity": "info",
+      "check": "path-hash-pair",
+      "targets": [
+        "data/art-ledger.json"
+      ],
+      "message": "A try has a picture path with no hash, or a hash with no path.",
+      "fix": "set both, or clear both.",
+      "state": "firing",
+      "requires": [
+        "proposals/gates-phase-3/fixtures/clean/data/art-ledger.json"
+      ]
+    },
+    {
+      "id": "G07-banned-words",
+      "inv": "INV-007",
+      "severity": "info",
+      "check": "banned-words",
+      "targets": [
+        "data/art-ledger.json",
+        "schemas/art-ledger.v1.schema.json"
+      ],
+      "message": "A prompt holds a word from the ban list in the ledger schema.",
+      "fix": "name the real cloth and soft edge, then drop the banned word.",
+      "state": "firing",
+      "requires": [
+        "proposals/gates-phase-3/fixtures/clean/data/art-ledger.json"
+      ]
+    },
+    {
+      "id": "G08-one-place",
+      "inv": "INV-008",
+      "severity": "warn",
+      "check": "one-place",
+      "targets": [
+        "data/art-ledger.json"
+      ],
+      "message": "One picture file is placed on more than one plate.",
+      "fix": "save a separate file for each plate.",
+      "state": "firing",
+      "requires": [
+        "proposals/gates-phase-3/fixtures/clean/data/art-ledger.json"
+      ]
+    },
+    {
+      "id": "G09-wired-checks",
+      "inv": "INV-009",
+      "severity": "blocker",
+      "check": "wired-checks",
+      "targets": [
+        "scripts/",
+        "package.json"
+      ],
+      "message": "A check script is not called from verify, a hook, or the named allow list.",
+      "fix": "wire it into npm run verify, or list it in the allow list with a reason.",
+      "state": "firing",
+      "requires": []
+    },
+    {
+      "id": "G10-docs-grade",
+      "inv": "INV-010",
+      "severity": "warn",
+      "check": "docs-grade",
+      "targets": [
+        "docs/"
+      ],
+      "message": "A doc page reads above the grade limit.",
+      "fix": "cut long sentences and plain-word the jargon on that page.",
+      "state": "firing",
+      "requires": []
+    },
+    {
+      "id": "G11-server-pipeline",
+      "inv": "INV-011",
+      "severity": "warn",
+      "check": "server-pipeline",
+      "targets": [
+        ".gitlab-ci.yml"
+      ],
+      "message": "No server-side pipeline runs npm run verify, so a push that skips the hooks is never checked.",
+      "fix": "add a pipeline job that runs npm run verify on every push.",
+      "state": "firing",
+      "requires": []
+    },
+    {
+      "id": "G12-publish-guard",
+      "inv": "INV-012",
+      "severity": "info",
+      "check": "publish-guard",
+      "targets": [
+        "scripts/guard-publish-target.mjs",
+        "test/publish-guard.test.mjs"
+      ],
+      "message": "The publish guard or its test is missing.",
+      "fix": "restore the guard and its test.",
+      "state": "firing",
+      "requires": []
+    },
+    {
+      "id": "G13-trailers-documented",
+      "inv": "INV-013",
+      "severity": "warn",
+      "check": "trailers-documented",
+      "targets": [
+        "AGENTS.md"
+      ],
+      "message": "A commit trailer the guards require is not written in AGENTS.md.",
+      "fix": "name every trailer in AGENTS.md, beside the rule that requires it.",
+      "state": "firing",
+      "requires": []
+    },
+    {
+      "id": "G14-scratch-guard",
+      "inv": "INV-014",
+      "severity": "info",
+      "check": "scratch-guard",
+      "targets": [
+        "scripts/git-hooks/pre-commit"
+      ],
+      "message": "The hook that blocks scratch files is missing.",
+      "fix": "restore the pre-commit hook and install it.",
+      "state": "firing",
+      "requires": []
+    },
+    {
+      "id": "G15-private-gate",
+      "inv": "INV-015",
+      "severity": "info",
+      "check": "private-gate",
+      "targets": [
+        "scripts/check-private.mjs"
+      ],
+      "message": "The private word check is missing from the repo.",
+      "fix": "restore check-private.mjs and call it from verify.",
+      "state": "firing",
+      "requires": []
+    },
+    {
+      "id": "G16-header-gate",
+      "inv": "INV-016",
+      "severity": "info",
+      "check": "header-gate",
+      "targets": [
+        "scripts/check-self-explaining.mjs"
+      ],
+      "message": "The four-header-line check is missing.",
+      "fix": "restore check-self-explaining.mjs and call it from verify.",
+      "state": "firing",
+      "requires": []
+    },
+    {
+      "id": "G17-no-dependencies",
+      "inv": "INV-017",
+      "severity": "info",
+      "check": "no-dependencies",
+      "targets": [
+        "package.json"
+      ],
+      "message": "The package depends on a package outside Node's own library.",
+      "fix": "remove the dependency, or record why it must exist.",
+      "state": "firing",
+      "requires": []
+    },
+    {
+      "id": "G18-files-cover-reads",
+      "inv": "INV-018",
+      "severity": "blocker",
+      "check": "files-cover-reads",
+      "targets": [
+        "package.json",
+        "scripts/"
+      ],
+      "message": "A shipped script reads a folder that the package files list leaves out.",
+      "fix": "add the folder to files in package.json.",
+      "state": "firing",
+      "requires": []
+    },
+    {
+      "id": "G19-package-identity",
+      "inv": "INV-019",
+      "severity": "warn",
+      "check": "package-identity",
+      "targets": [
+        "package.json",
+        "schemas/"
+      ],
+      "message": "The package name, its links or a schema $id name another repo.",
+      "fix": "rename the package and the schema $id to the repo they live in.",
+      "state": "firing",
+      "requires": []
+    },
+    {
+      "id": "G20-relator-sync-ci",
+      "inv": "INV-020",
+      "severity": "warn",
+      "check": "relator-sync-ci",
+      "targets": [
+        "../relator-app/.gitlab-ci.yml"
+      ],
+      "message": "relator-app does not run the sync check in its pipeline.",
+      "fix": "add the sync check to relator-app's pipeline, with a human approval first.",
+      "state": "retired",
+      "requires": [
+        "relator-app"
+      ],
+      "retired": {
+        "reason": "relator-app will never sit beside the bible. Its sync runs in its own CI against a pinned bible commit.",
+        "owner": "continuity-bible",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "G21-stories-covered",
+      "inv": "INV-021",
+      "severity": "warn",
+      "check": "stories-covered",
+      "targets": [
+        "examples/",
+        "package.json"
+      ],
+      "message": "A story folder is not checked by npm run verify.",
+      "fix": "make verify loop over every story folder.",
+      "state": "firing",
+      "requires": []
+    },
+    {
+      "id": "G22-retired-guard",
+      "inv": "INV-022",
+      "severity": "warn",
+      "check": "retired-guard",
+      "targets": [
+        "scripts/check-story-retired.mjs",
+        "examples/"
+      ],
+      "message": "Nothing checks that a retired scene keeps its record and its pictures.",
+      "fix": "restore the retired-scene check and call it from verify.",
+      "state": "firing",
+      "requires": []
+    },
+    {
+      "id": "G23-knowledge",
+      "inv": "INV-036",
+      "check": "knowledge",
+      "severity": "blocker",
+      "state": "firing",
+      "requires": [
+        "registry/knowledge"
+      ],
+      "message": "A character learns a fact before the scene that uses it.",
+      "fix": "Move the learning point after the fact, or correct the fact id."
+    },
+    {
+      "id": "G24-props",
+      "inv": "INV-024",
+      "check": "props",
+      "severity": "blocker",
+      "state": "firing",
+      "requires": [
+        "registry/props.json"
+      ],
+      "message": "Every prop names a real owner and the proof that shows it.",
+      "fix": "Name a person from the registry as owner, and cite the lines."
+    },
+    {
+      "id": "G25-proposals",
+      "inv": "INV-025",
+      "check": "proposals",
+      "severity": "blocker",
+      "state": "firing",
+      "requires": [
+        "proposals",
+        "schemas/continuity/proposal.v1.schema.json"
+      ],
+      "message": "A proposal targets a record, is built on current canon, and names its own file.",
+      "fix": "Rebuild it on current canon, or fix the target and the file name."
+    },
+    {
+      "id": "G26-world",
+      "inv": "INV-026",
+      "check": "world",
+      "severity": "warn",
+      "state": "firing",
+      "requires": [
+        "registry/world"
+      ],
+      "message": "Every world version is a new file with a rising number.",
+      "fix": "Add the missing version; never renumber the old ones."
+    },
+    {
+      "id": "G27-facts",
+      "inv": "INV-027",
+      "check": "facts",
+      "severity": "blocker",
+      "state": "firing",
+      "requires": [
+        "registry/facts.json"
+      ],
+      "message": "No two facts repeat one statement or one id.",
+      "fix": "Keep one fact and link the other record to it."
+    },
+    {
+      "id": "G28-receipts",
+      "inv": "INV-028",
+      "check": "receipts",
+      "severity": "warn",
+      "state": "firing",
+      "requires": [
+        "receipts"
+      ],
+      "message": "The files on disk match the last receipt.",
+      "fix": "Restore the file, or accept the new state with g28-receipts --accept."
+    },
+    {
+      "id": "G29-journal",
+      "inv": "INV-029",
+      "check": "journal",
+      "severity": "blocker",
+      "state": "firing",
+      "requires": [
+        "logs/story-mutations.jsonl"
+      ],
+      "message": "Every authority change is one hash-chained line, with no hand edit.",
+      "fix": "Run the change through core/store.mjs, or restore the file from git."
+    },
+    {
+      "id": "G30-inventory",
+      "inv": "INV-030",
+      "check": "inventory",
+      "severity": "blocker",
+      "state": "firing",
+      "requires": [
+        "docs/3-reference/PRE-SPINE-INVENTORY.md"
+      ],
+      "message": "Every legacy file and command still exists.",
+      "fix": "Restore the missing row, or record its retirement with a date."
+    },
+    {
+      "id": "G31-pins",
+      "inv": "INV-031",
+      "check": "pins",
+      "severity": "warn",
+      "state": "firing",
+      "requires": [
+        "examples/continuity-sync.template.json"
+      ],
+      "message": "A manifest pins every file its engine imports, once.",
+      "fix": "Add the missing source row, then run --pull."
+    },
+    {
+      "id": "G32-spine-identity",
+      "inv": "INV-032",
+      "check": "spine-identity",
+      "severity": "blocker",
+      "state": "firing",
+      "requires": [],
+      "message": "The same input composes to the same hash in every process.",
+      "fix": "Drop volatile fields from the hash input."
+    },
+    {
+      "id": "G33-gaps",
+      "inv": "INV-033",
+      "check": "gaps",
+      "severity": "warn",
+      "state": "firing",
+      "requires": [
+        "gaps/continuity-gaps.json"
+      ],
+      "message": "A known miss stands only at a counted size and only until its date.",
+      "fix": "Lower the count, close the miss, or record a new decision."
+    },
+    {
+      "id": "G34-schema-home",
+      "inv": "INV-034",
+      "check": "schema-home",
+      "severity": "warn",
+      "state": "firing",
+      "requires": [],
+      "message": "Each schema has one home and one id.",
+      "fix": "Move the stray schema under schemas/ with a dated migration note."
+    },
+    {
+      "id": "G35-silent-checks",
+      "inv": "INV-035",
+      "check": "silent-checks",
+      "severity": "blocker",
+      "state": "firing",
+      "requires": [],
+      "message": "Every check fires in verify or is retired in writing.",
+      "fix": "Wire the check, or retire it with a reason, owner and date."
+    }
+  ],
+  "retired_checks": [
+    {
+      "file": "scripts/gates/calibrate-thresholds.mjs",
+      "reason": "A maintainer tool that tunes vision thresholds from a manifest the bible does not hold. It runs where the pictures live, never in verify.",
+      "owner": "continuity-bible",
+      "date": "2026-12-11"
+    },
+    {
+      "file": "scripts/gates/face-locate.mjs",
+      "reason": "A maintainer tool that locates faces in a picture the bible does not hold. It runs in the picture pipeline, never as a repo gate.",
+      "owner": "continuity-bible",
+      "date": "2026-12-11"
+    },
+    {
+      "file": "scripts/gates/prepare-image.mjs",
+      "reason": "A maintainer tool that prepares a picture for a vision check. It runs in the picture pipeline, never as a repo gate.",
+      "owner": "continuity-bible",
+      "date": "2026-12-11"
+    }
+  ]
+}

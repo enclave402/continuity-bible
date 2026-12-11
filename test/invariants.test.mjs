@@ -94,7 +94,7 @@ test("checkStoryInvariants detects banned assertion and reports exact file and l
         assert.match(result.hits[0].why, /Bob Barker was not alive/);
 
         // Cleanup
-        fs.rmSync(tmpDir, { recursive: true, force: true });
+        fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
       });
     });
   });

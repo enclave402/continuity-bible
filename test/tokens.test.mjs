@@ -53,7 +53,7 @@ test("check passes on the examples and fails on a written-out name, with the tok
   fs.cpSync(process.cwd(), dir, { recursive: true, filter: (src) => !path.relative(process.cwd(), src).split(path.sep).some((p) => [".git", "node_modules", ".worktrees", ".context", "research"].includes(p)) });
   fs.appendFileSync(path.join(dir, "examples/sample-scene.md"), "\nAlex waited.\n");
   const fail = spawnSync(process.execPath, ["scripts/check.mjs"], { cwd: dir, encoding: "utf8" });
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   assert.equal(fail.status, 1);
   assert.match(fail.stderr, /names "Alex" in a token source\. Fix: write \{\{alex-rivera\}\}/);
 });

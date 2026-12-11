@@ -206,6 +206,7 @@ export function check({ manifestPath, root, bible }) {
   const consumerRegistryPath = path.join(root, "character-registry.json");
   if (fs.existsSync(bibleRegistryPath) && fs.existsSync(consumerRegistryPath)) {
     try {
+      // Cross-repo reader: this compares two registries, so one spine cannot serve it. It never feeds a gate verdict.
       const bibleReg = JSON.parse(fs.readFileSync(bibleRegistryPath, "utf8"));
       const consumerReg = JSON.parse(fs.readFileSync(consumerRegistryPath, "utf8"));
       const bibleIds = new Set(Object.keys(bibleReg.characters || {}));

@@ -6,7 +6,7 @@
     "next": "Copy this file into your project, keep the slots key, and add your own slots."
   },
   "slots": {
-    "_about": "Slot id -> what the slot shows. Shape: scripts/art-manifest-slot.v1.schema.json.",
+    "_about": "Slot id -> what the slot shows. Shape: schemas/art-manifest-slot.v1.schema.json.",
     "cover-hero": {
       "src": "img/cover-hero-v2.png",
       "alt": "A kitchen table at night, lit by a glowing phone.",

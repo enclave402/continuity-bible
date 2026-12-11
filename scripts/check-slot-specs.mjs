@@ -8,9 +8,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SCHEMA_DIRS = [path.resolve(HERE), path.resolve(HERE, "..", "schemas"), path.resolve(HERE, "..", "..", "schemas")];
+function resolveSchema(name) { return SCHEMA_DIRS.map((dir) => path.join(dir, name)).find((file) => fs.existsSync(file)) || path.join(SCHEMA_DIRS[0], name); }
+
 
 export const DEFAULT_SPECS_PATH = path.join(HERE, "reference-pack-slot-specs.v1.json");
-const SYNCED_SCHEMA_PATH = path.resolve(HERE, "reference-pack-slot-specs.v1.schema.json");
+const SYNCED_SCHEMA_PATH = resolveSchema("reference-pack-slot-specs.v1.schema.json");
 export const DEFAULT_SCHEMA_PATH = fs.existsSync(SYNCED_SCHEMA_PATH)
   ? SYNCED_SCHEMA_PATH
   : path.resolve(HERE, "../schemas/reference-pack-slot-specs.v1.schema.json");

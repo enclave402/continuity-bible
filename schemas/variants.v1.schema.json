@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft-2020-12/schema",
+  "$id": "https://github.com/enclave402/narrative-token-ssot/blob/main/schemas/variants.v1.schema.json",
+  "title": "Variants, version 1",
+  "description": "What this is: Variants, version 1. Why it exists: one schema has one home. How to use it: validate a record against it. Next step: run npm run verify.",
+  "type": "object",
+  "required": [
+    "variants"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Field $schema. What it holds."
+    },
+    "variants": {
+      "type": "object",
+      "description": "Variants keyed by name (lower-case letters, digits and hyphens). The name base is reserved: it means the text as the records render it. Names compose on the command line with +: rest-the-workshop+night-in-the-time-line applies the steps of the first, then the second.",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(?!base$)[a-z0-9][a-z0-9-]*$": {
+          "type": "object",
+          "required": [
+            "about",
+            "steps"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "description": "One line for a person: what this variant tests."
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "description": "The edits, in order. Each step is one of: { \"replace\": \"<phrase>\", \"with\": \"<phrase>\", \"in\": \"<slug>\" | \"every spread\" | \"one spread\" }; { \"drop\": [\"<slug>\", ...] }; { \"banner\": \"<one line>\" }; { \"add\": \"new-<slug>\", \"after\" | \"before\": \"<slug>\", \"draft\": { title, picture, time, paragraphs, dialogue, part, margin_note, margin_author, footnote } }. The loader checks each step's shape and says what is wrong.",
+              "items": {
+                "type": "object",
+                "description": "Field items. What it holds."
+              }
+            }
+          },
+          "description": "Field ^(?!base$)[a z0 9][a z0 9 ]*$. What it holds."
+        }
+      }
+    }
+  }
+}

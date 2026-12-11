@@ -167,8 +167,26 @@ export function sidecarInspector(file) {
 }
 
 /** An inspector that runs a command of yours with the picture's path as its last argument and reads the JSON it prints. */
+/** Split a command into words, respecting single and double quotes, so a path with a space stays one word. */
+export function splitCommand(command) {
+  const words = [];
+  let word = "";
+  let quote = null;
+  for (const ch of String(command).trim()) {
+    if (quote) {
+      if (ch === quote) quote = null;
+      else word += ch;
+    } else if (ch === '"' || ch === "'") quote = ch;
+    else if (/\s/.test(ch)) {
+      if (word) { words.push(word); word = ""; }
+    } else word += ch;
+  }
+  if (word) words.push(word);
+  return words;
+}
+
 export function commandInspector(command) {
-  const [cmd, ...cmdArgs] = command.trim().split(/\s+/);
+  const [cmd, ...cmdArgs] = splitCommand(command);
   return (file) => {
     const r = spawnSync(cmd, [...cmdArgs, file], { encoding: 'utf8' });
     if (r.error) throw new Error(`the inspector "${cmd}" could not start: ${r.error.message}`);

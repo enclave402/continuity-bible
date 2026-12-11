@@ -31,7 +31,7 @@ When an image generator draws a group, it borrows. The lead's signature boots tu
 
 ## Steps
 
-1. **Put the lock on the lead's own card.** Add `signature_lock` (and, for faces, `face_lock`) to the lead's entry. The shapes are in `scripts/signature-lock.v1.schema.json`. Describe what the lead wears in rendered art. Say nothing about anyone else. A lead whose look lives in a Markdown profile can carry the same object in a ```` ```json ```` block there.
+1. **Put the lock on the lead's own card.** Add `signature_lock` (and, for faces, `face_lock`) to the lead's entry. The shapes are in `schemas/signature-lock.v1.schema.json`. Describe what the lead wears in rendered art. Say nothing about anyone else. A lead whose look lives in a Markdown profile can carry the same object in a ```` ```json ```` block there.
 2. **Keep each lock narrow.** A silhouette phrase must name something only that lead wears: "teal riding boot", not "boot". If the check reports an overlap between two leads, narrow one of them. Never loosen the check.
 3. **Write the config.** `signature-locks.json` lists `lock_sources` (where each lead's items live), `scan` (card folder, pack file, image records), `distinct_from` (how each pair of leads must never look alike, by token), `known_violations`, and `engine` (`source` and `sha256`). The example is `examples/signature-lock/`.
 4. **Run it.** `SIG_LOCK_ROOT=examples/signature-lock node scripts/check-signature-lock.mjs signature-locks.json`, or `npm run check:locks`. In your own project, run `node scripts/check-signature-lock.mjs <path to your config>` in CI.

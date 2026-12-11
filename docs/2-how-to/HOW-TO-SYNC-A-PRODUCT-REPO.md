@@ -43,7 +43,7 @@ To pull only some files, put a manifest anywhere in your repo, for example `scri
     { "source": "scripts/check-signature-lock.mjs", "target": "scripts/check-signature-lock.mjs", "kind": "check" },
     { "source": "scripts/sync-continuity-ssot.mjs", "target": "scripts/sync-continuity-ssot.mjs", "kind": "check" },
     { "source": "scripts/sync-continuity-ssot.config.json", "target": "scripts/sync-continuity-ssot.config.json", "kind": "check" },
-    { "source": "scripts/wardrobe-and-props.v1.schema.json", "target": "schema/wardrobe-and-props.v1.schema.json", "kind": "schema" }
+    { "source": "schemas/wardrobe-and-props.v1.schema.json", "target": "schema/wardrobe-and-props.v1.schema.json", "kind": "schema" }
   ]
 }
 ```

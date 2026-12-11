@@ -140,7 +140,7 @@ test("the renderer exits 1 and names the cut when a copy of the film is broken",
   const r = spawnSync(process.execPath, ["scripts/film-shot-list.mjs", path.join(dir, "origin-film"), "--check"], { encoding: "utf8" });
   assert.equal(r.status, 1);
   assert.ok(r.stderr.includes("cut 1a") && r.stderr.includes("nowhere"), r.stderr);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("the screenplay's cut lengths and total are the sheet's numbers, not typed ones", () => {

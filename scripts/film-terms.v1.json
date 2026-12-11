@@ -360,7 +360,7 @@
  "reviewed": "2026-11-04",
  "covers": {
   "_about": "The schema blocks whose every field must name a term with x-term. A field whose key is in exempt (an id, a note) needs none.",
-  "scripts/shot-sheet.v1.schema.json": [
+  "schemas/shot-sheet.v1.schema.json": [
    "edit",
    "grades",
    "scenes.*.grade",
@@ -371,7 +371,7 @@
    "scenes.*.shots[].scale",
    "scenes.*.shots[].overlays"
   ],
-  "scripts/character-registry.v1.schema.json": [
+  "schemas/character-registry.v1.schema.json": [
    "render_surfaces.*.medium",
    "render_surfaces.*.resolution",
    "render_surfaces.*.fps",

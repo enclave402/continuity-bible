@@ -16,7 +16,7 @@ next: Run npm test. The prop check must pass with no clashes.
 <!-- WHAT THIS IS: The one source of truth (SSOT) for who owns each signature item. -->
 <!-- WHY IT MATTERS (MONEY / SEO / SPEED): Image tools copy a signature item onto other people. Alexandra's pink sequin boots can land on a crowd, not just on her. A bad picture costs $0.04 to $0.12 to redo. The brand also stops looking the same. -->
 <!-- HOW TO USE IT (1 LINE): npm test (or node scripts/check-prop-continuity.mjs) -->
-<!-- WHERE ITS DATA LIVES (COLLOCATION): scripts/wardrobe-and-props.v1.schema.json + character-registry.json -->
+<!-- WHERE ITS DATA LIVES (COLLOCATION): schemas/wardrobe-and-props.v1.schema.json + character-registry.json -->
 <!-- WHERE ITS AUTH LIVES (ENV SSOT): Invariant rule locked by owner mandate (2026-10-19 & 2026-10-25). -->
 
 # Wardrobe Exclusivity Invariant & Anti-Collision Rule
@@ -51,7 +51,7 @@ Whenever you make an image with more than one character:
 
 ## 2. Technical Invariant Schema
 
-Governed by [`scripts/wardrobe-and-props.v1.schema.json`](../../scripts/wardrobe-and-props.v1.schema.json).
+Governed by [`schemas/wardrobe-and-props.v1.schema.json`](../../schemas/wardrobe-and-props.v1.schema.json).
 
 ```json
 {

@@ -39,5 +39,5 @@ test("continuity-bible init creates a valid v2 starter repo and build-derived su
   );
   assert.equal(check.status, 0, check.stderr);
 
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });

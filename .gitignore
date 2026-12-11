@@ -69,3 +69,12 @@ worklog/STATE.md
 worklog/log.jsonl
 worklog/WORKLOG.md
 worklog/WORKLOG_INDEX.html
+
+# the folio is a derived view; removing it changes no verdict
+folio/
+
+# derived by a run, never a source
+receipts/
+registry/.index/
+logs/.story-mutations.lock
+logs/.story-mutations.pending.json

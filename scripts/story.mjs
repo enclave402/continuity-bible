@@ -14,8 +14,8 @@
  *   every command takes --registry <path> (default: character-registry.json in the current folder)
  *
  * A story folder holds:
- *   scenes.json          one record per scene, keyed by slug (scripts/scene.v1.schema.json); names are {{id}} tokens
- *   editions/<id>.json   one reading order each: order[] of slugs and retired[] (scripts/edition.v1.schema.json)
+ *   scenes.json          one record per scene, keyed by slug (schemas/scene.v1.schema.json); names are {{id}} tokens
+ *   editions/<id>.json   one reading order each: order[] of slugs and retired[] (schemas/edition.v1.schema.json)
  *   art/                 every picture, named after its scene; the folder and a prefix are declared in scenes.json
  *   parked-art.json      every picture nothing loads, with a reason; and the owner's notes for any picture removed
  *   built/<id>.txt       output: each edition rendered as a reader meets it; never edited, always rebuilt
@@ -36,12 +36,12 @@ import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadNames, normalizeEntry } from "./names.mjs";
-import { loadRegistry, readJson, registryPath, validate } from "./lib.mjs";
+import { loadRegistry, readJson, registryPath, validate, resolveSchema } from "./lib.mjs";
 import { resolveSceneContext } from "./resolve-scene-context.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const SCENE_SCHEMA_PATH = path.join(HERE, "scene.v1.schema.json");
-export const EDITION_SCHEMA_PATH = path.join(HERE, "edition.v1.schema.json");
+export const SCENE_SCHEMA_PATH = resolveSchema("scene.v1.schema.json");
+export const EDITION_SCHEMA_PATH = resolveSchema("edition.v1.schema.json");
 export const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 /** A slug that starts with new- names a slot: a spread the author has not written yet, holding notes only. */
 export const isSlot = (slug) => typeof slug === "string" && slug.startsWith("new-");

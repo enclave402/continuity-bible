@@ -13,9 +13,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { validate } from "../scripts/lib.mjs";
 
-const registry = JSON.parse(fs.readFileSync(path.resolve("scripts/character-registry.v1.schema.json"), "utf8"));
+const registry = JSON.parse(fs.readFileSync(path.resolve("schemas/character-registry.v1.schema.json"), "utf8"));
 const sheetSchema = Object.values(registry.properties.characters.patternProperties)[0].properties.model_sheet;
-const sceneSchema = JSON.parse(fs.readFileSync(path.resolve("scripts/scene.v1.schema.json"), "utf8"));
+const sceneSchema = JSON.parse(fs.readFileSync(path.resolve("schemas/scene.v1.schema.json"), "utf8"));
 
 function baseSheet() {
   return {

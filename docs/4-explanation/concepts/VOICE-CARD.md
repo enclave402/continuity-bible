@@ -19,7 +19,7 @@ canonical: true
 
 **The rule here:** No line of dialogue carries a voice. The voice lives on this card. Any change to the card raises `version`. The card does not name a voice tool, and it does not store takes.
 
-**How to use it:** Add `voice_card` on the character entry in `scripts/character-registry.v1.schema.json`. Only `version` is required. It is a whole number from 1. Every text field may be the word `unknown`. Copy `examples/voice/entity-01.json` and fill the fields.
+**How to use it:** Add `voice_card` on the character entry in `schemas/character-registry.v1.schema.json`. Only `version` is required. It is a whole number from 1. Every text field may be the word `unknown`. Copy `examples/voice/entity-01.json` and fill the fields.
 
 **Next step:** Read [ADR-012](../decisions/ADR-012-voice-card.md), then copy the sample and write the card for your own character. Do not add the sample to `character-registry.json`.
 

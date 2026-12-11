@@ -1,0 +1,2245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/narrative-token-ssot/blob/main/schemas/character-registry.v1.schema.json",
+  "title": "Character registry (authority file), version 1",
+  "description": "What this is: the shape of the character registry, the one file that holds every name. Why it exists: so a name is written once, and a typo in a field fails at once. How to use it: check.mjs reads it. Field help is in docs/3-reference/REGISTRY-FIELDS.md. Next step: add an entry, then run npm run verify. One entry per character, companion, voice, group or prop. The only place a canonical name is written. Every other file holds {{id}} tokens or is checked against it. Field reference: docs/3-reference/REGISTRY-FIELDS.md",
+  "type": "object",
+  "required": [
+    "registry_version",
+    "characters"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The link to this schema, so editors can check the file as you type."
+    },
+    "_about": {
+      "type": "object",
+      "description": "Notes for people: what the file is, why, how and the next step. Never checked."
+    },
+    "registry_version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The version of this file's shape. Start at 1."
+    },
+    "spine_policy": {
+      "type": "object",
+      "required": [
+        "required_for"
+      ],
+      "additionalProperties": false,
+      "description": "Turns the character spine from optional into required. With it, every entry of a listed kind needs a spine, except the ids in pending, which print as gaps. pending may only shrink.",
+      "properties": {
+        "required_for": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "person",
+              "companion",
+              "voice",
+              "group",
+              "prop"
+            ]
+          },
+          "description": "The kinds of entry that must carry a spine. Usually person and companion."
+        },
+        "pending": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Entries still without a spine, each with the reason and the ticket. A listed id that now has a spine fails until it is removed from this list."
+        }
+      }
+    },
+    "visual_continuity": {
+      "type": "string",
+      "description": "Path of a visual-continuity manifest, relative to this file. Its stories' scenes_file and continuity_file become surfaces."
+    },
+    "skip_stories": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Manifest stories whose files are not surfaces, each with the reason (a fixture, a placeholder cast)."
+    },
+    "invariants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pattern",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Regex pattern or exact string that is strictly forbidden in story prose, scenes, and dialog."
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable label for this story invariant."
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Explanation of why this assertion violates story canon or timeline facts."
+          },
+          "surfaces": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional list of surface types or file globs to scan. Defaults to all narrative surfaces, scenes, shot sheets, continuity cards, and markdown prose."
+          }
+        }
+      },
+      "description": "Permanent narrative gates preventing hallucinated, impossible, or banished story regressions."
+    },
+    "surfaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "file",
+          "type",
+          "story"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "The file, relative to the registry."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "scenes",
+              "names",
+              "headings",
+              "prose",
+              "continuity-cards",
+              "shot-sheet"
+            ],
+            "description": "scenes, names, headings, prose: files whose labels must resolve. continuity-cards: how each character starts each story day (schemas/continuity-cards.v1.schema.json). shot-sheet: a story's scenes and shots in reading order, carrying the cards' state shot by shot (schemas/shot-sheet.v1.schema.json); one of each per story."
+          },
+          "story": {
+            "type": "string",
+            "description": "The story id whose characters this file may name."
+          },
+          "root": {
+            "type": "string",
+            "description": "scenes: the key holding the scene map (default scenes)."
+          },
+          "wardrobe": {
+            "type": "string",
+            "description": "continuity-cards: the wardrobe file (schemas/wardrobe-and-props.v1.schema.json) whose outfits a card may name by id. Why: a card that says evening-entrance gets every layer (coat, hood, top, trousers, shoes, cloth) and the outfit's words to avoid in each compiled shot, so a long coat never comes back with bare legs under it. How: the gate checks the file exists and fits its schema; compile-shot.mjs reads it."
+          },
+          "filter": {
+            "type": "object",
+            "required": [
+              "field",
+              "equals"
+            ],
+            "properties": {
+              "field": {
+                "type": "string",
+                "description": "The field to test."
+              },
+              "equals": {
+                "description": "The value it must equal."
+              }
+            },
+            "description": "Check only the records whose field equals a value."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "scenes: label fields (default characters, props, speaker, marginAuthor, dialogue[].speaker). Values are ids, aliases or tokens; never substrings."
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "names: dot paths with * and [] wildcards whose string values are labels."
+          },
+          "split": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Extra separators for compound labels (default &, +, and)."
+          },
+          "pattern": {
+            "type": "string",
+            "description": "headings: a regex whose first group is the label (default ### headings up to the first parenthesis)."
+          },
+          "within": {
+            "type": "string",
+            "description": "headings: only lines after this exact heading line, up to the next heading of the same level."
+          },
+          "prose": {
+            "type": "boolean",
+            "description": "scenes: scan every string of each scene for retired names (default true)."
+          },
+          "ignore": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "headings: exact heading labels that are not characters (a timeline, a table) and are skipped."
+          },
+          "required": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "continuity-cards: the card fields every card must fill (default wardrobe). shot-sheet: the header fields every scene must fill (default story_day, location, time_of_day)."
+          },
+          "lead": {
+            "type": "string",
+            "minLength": 1,
+            "description": "shot-sheet: the form that opens each character's line in the compiled block (default look). An entry without that form opens with its name."
+          },
+          "story_field": {
+            "type": "string",
+            "description": "prose: the field of each entry under root whose value picks the story through `stories` (default: the entry's key)."
+          },
+          "stories": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "prose: map from a story_field value (or entry key) to a story id; an entry whose value is not mapped is skipped."
+          },
+          "skip_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Keys whose strings are not scanned, besides every key starting with _ (notes and sources)."
+          },
+          "forbid_keys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "owner"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A key (dot path allowed) no entry of this surface may hold, because another file owns that field."
+                },
+                "owner": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The file (or builder) that owns the field; the builder reads it from there."
+                },
+                "why": {
+                  "type": "string",
+                  "description": "Why this key may not appear here."
+                }
+              }
+            },
+            "description": "A field lives once. Listing a key here makes the gate fail any entry of this surface that still carries its own copy."
+          },
+          "exclusive_markers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "field",
+                "values"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A scene field whose value picks one vocabulary (time_of_day, season, location_id)."
+                },
+                "values": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1
+                  },
+                  "description": "For each value of the field, the words that belong to it. A scene whose prose uses a word of another value fails."
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The prose fields to scan (default: every string of the scene outside skip_keys)."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "True when a scene without the field fails instead of being skipped."
+                },
+                "why": {
+                  "type": "string",
+                  "description": "Why these words belong to one value only."
+                }
+              }
+            },
+            "description": "Declared vocabularies that may not mix: a scene labelled morning may not describe lamplight. On a shot sheet the other values' words also become the compiled block's AVOID line. Nothing is hardcoded; the words are yours."
+          }
+        }
+      },
+      "description": "The files that use names, each checked against this registry."
+    },
+    "characters": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z0-9][a-z0-9-]*$": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The one canonical form."
+            },
+            "kind": {
+              "type": "string",
+              "default": "person",
+              "enum": [
+                "person",
+                "companion",
+                "voice",
+                "group",
+                "prop"
+              ],
+              "description": "person; companion (an animal or a named companion object); voice (a device or document that speaks); group (members listed); prop (a named object a scene lists by id and a prompt describes from this entry, never by matching its name in prose)."
+            },
+            "known_of": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label"],
+              "description": "Reader-safe stub shown before first appearance without leaking the canonical name.",
+              "properties": {
+                "from_spread": { "type": "integer", "minimum": 1, "description": "First 1-based spread where the stub is visible." },
+                "label": { "type": "string", "minLength": 1, "description": "Reader-safe label shown before first appearance." },
+                "stub_id": { "type": "string", "minLength": 1, "description": "Optional stable key for this stub." }
+              }
+            },
+            "story": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Home story id (a visual-continuity story id, or any label such as moment-packs or platform)."
+            },
+            "also_in": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Other story ids this character may appear in; \"*\" means every story."
+            },
+            "role": {
+              "type": "string",
+              "minLength": 1,
+              "description": "One line. The profile holds the rest."
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true,
+              "description": "Every other label a surface uses for this character. Exact strings."
+            },
+            "left_story": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "on",
+                "reason"
+              ],
+              "description": "This character was taken out of the story. Keep the entry; list the name under retired (docs/2-how-to/HOW-TO-RETIRE-A-CHARACTER.md).",
+              "properties": {
+                "on": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "description": "The date of the decision."
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Why they left, in the owner's words."
+                },
+                "lines_go_to": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Who now says their lines, as tokens."
+                }
+              }
+            },
+            "retired": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true,
+              "description": "Forms that may never return. A label equal to one, or a scene string containing one, fails."
+            },
+            "first_appearance": {
+              "type": "string",
+              "description": "A scene slug in the home story."
+            },
+            "born": {
+              "type": "integer"
+            },
+            "ages": {
+              "type": "object",
+              "patternProperties": {
+                "^[0-9]{4}$": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false,
+              "description": "Stated age anchors by year; checked against born."
+            },
+            "continuity_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Keys in the home story's continuity file characters block."
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Files that describe this character, relative to the registry; a #fragment may follow the path."
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "group: entry ids."
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Open questions about this character that block nothing. Each line says who raised it and when."
+            },
+            "prose_only": {
+              "type": "boolean",
+              "description": "True when this character is named only inside prose, never on a label field, so the check does not report a gap."
+            },
+            "notes": {
+              "type": "string"
+            },
+            "species": {
+              "type": "string",
+              "minLength": 1,
+              "description": "companion: a key of the registry's species map (required for every companion)."
+            },
+            "generic": {
+              "type": "boolean",
+              "description": "True for a descriptive label standing in for an unnamed person (The therapist): a label on its surfaces, not hunted in other stories' prose."
+            },
+            "full_name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The full form a {{id:full}} token renders when the canonical name is shorter."
+            },
+            "forms": {
+              "type": "object",
+              "additionalProperties": {
+                "description": "A string (formal: Samantha) rendered by {{id:<form>}}, or a contextual form { \"by\": \"<field>\", \"values\": { \"<value>\": \"text\", \"default\": \"text\" } } whose text is picked by the field of the unit being resolved (a scene's stage, story_day, time_of_day). No default and no matching value means the build fails instead of guessing."
+              },
+              "description": "Named forms. A form here overrides the built-ins first, short, full, initial."
+            },
+            "canon_tags": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Fixed traits: what must never change about this character, as tags a person or a tagger can read off an image (eyes, a scar, heritage markers, a signature garment). The answer to the first drift question: only images carrying every one of them are eligible to be the anchor, and images without them are always on the redraw list. Written by the owner, never inferred from the drifted images."
+            },
+            "prompt_tokens": {
+              "type": "string",
+              "description": "prop or companion: the look a prompt writer compiles from this entry, written once here."
+            },
+            "negative_tokens": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "prop or companion: what a prompt must avoid for this object."
+            },
+            "anchor": {
+              "type": "object",
+              "required": [
+                "image",
+                "policy",
+                "chosen_at"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "image": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The reference image every later generation conditions on, relative to the registry."
+                },
+                "sha256": {
+                  "type": "string"
+                },
+                "policy": {
+                  "type": "string",
+                  "enum": [
+                    "origin",
+                    "terminal",
+                    "consensus",
+                    "mode",
+                    "canon",
+                    "manual"
+                  ]
+                },
+                "prefer": {
+                  "type": "string",
+                  "enum": [
+                    "fewest-redraws",
+                    "first-look",
+                    "last-look",
+                    "most-common"
+                  ],
+                  "description": "The plain-named answer to the second drift question that the policy spells out."
+                },
+                "keep": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "The fixed traits the choice was made within: what must never change, as answered when the anchor was chosen."
+                },
+                "metric": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "integer"
+                },
+                "chosen_at": {
+                  "type": "string"
+                },
+                "embeddings": {
+                  "type": "string",
+                  "description": "The embeddings file the choice was computed from."
+                },
+                "stats": {
+                  "type": "object"
+                },
+                "why": {
+                  "type": "string"
+                }
+              },
+              "description": "The visual anchor chosen for this character after drift, recorded by scripts/anchor.mjs --write or by hand (policy manual)."
+            },
+            "turnaround": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "front": {
+                  "type": "string",
+                  "description": "Front-view reference comp or anchor image path."
+                },
+                "back": {
+                  "type": "string",
+                  "description": "Rear-view reference comp (hood drape, hair back, coat line)."
+                },
+                "profile_left": {
+                  "type": "string",
+                  "description": "Left profile view reference comp."
+                },
+                "profile_right": {
+                  "type": "string",
+                  "description": "Right profile view reference comp."
+                },
+                "sheet": {
+                  "type": "string",
+                  "description": "Combined turnaround model sheet image path."
+                },
+                "notes": {
+                  "type": "string",
+                  "description": "Key multi-angle continuity notes (e.g. hood attaches to outer coat collar, palazzo hem length)."
+                }
+              },
+              "description": "Multi-angle model sheet anchor references ensuring 360-degree character and wardrobe continuity across scene camera angles."
+            },
+            "facial_dna": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "bone_structure": {
+                  "type": "string",
+                  "description": "Face shape, jawline, cheekbones, chin."
+                },
+                "skin_phenotype": {
+                  "type": "string",
+                  "description": "Skin tone, undertone and finish."
+                },
+                "eyes_and_brows": {
+                  "type": "string",
+                  "description": "Eye colour and shape, brows, marks such as a brow scar."
+                },
+                "nose_and_mouth": {
+                  "type": "string",
+                  "description": "Nose bridge, lips, teeth, facial hair."
+                },
+                "rooted_hair": {
+                  "type": "string",
+                  "description": "Hair length, colour and texture."
+                },
+                "negative_drift_tokens": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Looks this face drifts toward and must never take."
+                }
+              },
+              "description": "The fixed face of a person, written once for prompt compilers so no two characters share a face. The one-line prompt form is forms.face ({{id:face}})."
+            },
+            "voice_card": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "version"
+              ],
+              "description": "How this person sounds, written once. It sits next to facial_dna. It is not inside forms. Text may be the word unknown. Only version is required. Any change raises version.",
+              "properties": {
+                "heard_as": {
+                  "type": "string",
+                  "description": "A plain name for the voice. It may be the word unknown."
+                },
+                "age_band": {
+                  "type": "string",
+                  "description": "The age the voice sounds, in plain words. It may be the word unknown."
+                },
+                "accent": {
+                  "type": "string",
+                  "description": "Where the voice sounds like it is from, in plain words. It may be the word unknown."
+                },
+                "pitch": {
+                  "type": "string",
+                  "description": "How high or low the voice sits, in plain words. It may be the word unknown."
+                },
+                "tone": {
+                  "type": "string",
+                  "description": "The colour of the voice, in plain words. It may be the word unknown."
+                },
+                "pace": {
+                  "type": "string",
+                  "description": "How fast the voice moves, in plain words. It may be the word unknown."
+                },
+                "manner": {
+                  "type": "string",
+                  "description": "How the voice behaves on a line, in plain words. It may be the word unknown."
+                },
+                "persona_line": {
+                  "type": "string",
+                  "description": "The one sentence a performer gets with every line. It may be the word unknown."
+                },
+                "always_never": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Rules that hold on every line. Each item is one rule."
+                },
+                "say_as": {
+                  "type": "array",
+                  "description": "How to say a name or a special word. Each item is one word and the way to say it.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "word": {
+                        "type": "string",
+                        "description": "The word as it is written."
+                      },
+                      "say": {
+                        "type": "string",
+                        "description": "How to say that word."
+                      }
+                    }
+                  }
+                },
+                "label_aliases": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Every script label that means this character."
+                },
+                "variants": {
+                  "type": "array",
+                  "description": "A voice that changes by age or by medium. Each item is one variant.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "A short id for this variant."
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "age",
+                          "medium"
+                        ],
+                        "description": "Why the voice changes: age or medium."
+                      },
+                      "label_ending": {
+                        "type": "string",
+                        "description": "The ending added to a script label for this variant."
+                      },
+                      "changes": {
+                        "type": "string",
+                        "description": "What is different about this variant, in plain words."
+                      }
+                    }
+                  }
+                },
+                "reference_clip": {
+                  "description": "The clip that is the voice, or the word unknown when there is no clip yet.",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "unknown"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "file": {
+                          "type": "string",
+                          "description": "Where the clip file is, from the repo root."
+                        },
+                        "sha256": {
+                          "type": "string",
+                          "description": "The sha256 of the clip file, or unknown."
+                        },
+                        "approved": {
+                          "type": "boolean",
+                          "description": "True when this clip is the approved voice."
+                        }
+                      }
+                    }
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "A whole number from 1. It goes up when any field changes."
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The files the facts were copied from."
+                }
+              }
+            },
+            "drift_resolution": {
+              "$ref": "#/$defs/drift_resolution"
+            },
+            "spine": {
+              "$ref": "#/$defs/character_spine"
+            },
+            "model_sheet": {
+              "type": "object",
+              "required": [
+                "anchors",
+                "face",
+                "skin",
+                "hair",
+                "body",
+                "signature_items",
+                "never",
+                "sources"
+              ],
+              "additionalProperties": false,
+              "description": "The vision-checkable model sheet: what a judge model must see (or must not see) in every picture of this character. Every line is one concrete, visible fact a model can answer yes or no to from the image; no mood words, no names (write {{id}}). Facts are copied from canon named in sources, never invented. Field reference: docs/3-reference/REGISTRY-FIELDS.md.",
+              "properties": {
+                "anchors": {
+                  "description": "Approved reference images of this character, relative to the registry, or unknown. A missing file is a gap (generated images are often untracked).",
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "unknown"
+                      ]
+                    }
+                  ]
+                },
+                "face": {
+                  "description": "Face shape, eyes and brows, nose and mouth, facial hair, marks. One visible fact per line, or the word unknown when canon is silent (then todo says what is missing). Rules: scripts/model-sheet.config.json.",
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 3
+                      }
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "unknown"
+                      ]
+                    }
+                  ]
+                },
+                "skin": {
+                  "description": "Skin tone (a hex when canon gives one), undertone, tattoos and marks on the skin. One visible fact per line, or the word unknown when canon is silent (then todo says what is missing). Rules: scripts/model-sheet.config.json.",
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 3
+                      }
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "unknown"
+                      ]
+                    }
+                  ]
+                },
+                "hair": {
+                  "description": "Colour, length, texture and cut of the hair, or what covers it. One visible fact per line, or the word unknown when canon is silent (then todo says what is missing). Rules: scripts/model-sheet.config.json.",
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 3
+                      }
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "unknown"
+                      ]
+                    }
+                  ]
+                },
+                "body": {
+                  "description": "Build, height relative to others, scale, visible joints or aids (a wheelchair, glasses). One visible fact per line, or the word unknown when canon is silent (then todo says what is missing). Rules: scripts/model-sheet.config.json.",
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 3
+                      }
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "unknown"
+                      ]
+                    }
+                  ]
+                },
+                "signature_items": {
+                  "description": "The garments, jewellery and props this character is always or most often shown with. One visible fact per line, or the word unknown when canon is silent (then todo says what is missing). Rules: scripts/model-sheet.config.json.",
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 3
+                      }
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "unknown"
+                      ]
+                    }
+                  ]
+                },
+                "never": {
+                  "description": "Things that must never appear on this character in a picture (a wrong hair colour, another character's signature item). One visible fact per line, or the word unknown when canon is silent (then todo says what is missing). Rules: scripts/model-sheet.config.json.",
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 3
+                      }
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "unknown"
+                      ]
+                    }
+                  ]
+                },
+                "sources": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "The canon files these facts were copied from, relative to the registry; a #fragment may follow."
+                },
+                "attributes": {
+                  "type": "object",
+                  "description": "Typed traits checked by machine against the model sheet schema."
+                },
+                "todo": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "What is missing: one line per unknown field, saying which canon is silent. Required when any field is unknown."
+                },
+                "by_age": {
+                  "type": "array",
+                  "description": "Lines true only for an age range. Each item has field and line, and may have from_age and to_age. Both ends count. Old lists stay always true. One age end is checked in code, not here.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "field",
+                      "line"
+                    ],
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "enum": [
+                          "face",
+                          "skin",
+                          "hair",
+                          "body",
+                          "never"
+                        ],
+                        "description": "Which fact this line belongs to: face, skin, hair, body, or never."
+                      },
+                      "line": {
+                        "type": "string",
+                        "minLength": 3,
+                        "description": "One visible fact, three letters or more, true only inside the age range."
+                      },
+                      "from_age": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "The first age this line is true, counting that age. A whole number, 0 or more."
+                      },
+                      "to_age": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "The last age this line is true, counting that age. A whole number, 0 or more."
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "pronouns": {
+              "description": "How the story refers to this character: { subject, object, possessive, possessive_pronoun?, reflexive?, source }, copied from canon (source names the file), or the word unknown when canon does not say. Never inferred from a picture or a name.",
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "subject",
+                    "object",
+                    "possessive",
+                    "source"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "subject": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "she, he, they, it, or the story's own word."
+                    },
+                    "object": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "her, him, them, it."
+                    },
+                    "possessive": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Before a noun: her, his, their, its."
+                    },
+                    "possessive_pronoun": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "On its own: hers, his, theirs."
+                    },
+                    "reflexive": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "herself, himself, themselves."
+                    },
+                    "source": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The canon file (a #fragment may follow) that states these pronouns, relative to the registry."
+                    }
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "unknown"
+                  ]
+                }
+              ]
+            },
+            "height": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Canonical biometric height and proportion specifications.",
+              "properties": {
+                "imperial": {
+                  "type": "string",
+                  "description": "Height in imperial format, e.g. 5'8\" or 5 ft 8 in."
+                },
+                "cm": {
+                  "type": "integer",
+                  "minimum": 50,
+                  "maximum": 250,
+                  "description": "Height in centimeters."
+                },
+                "ratio": {
+                  "type": "string",
+                  "description": "Head-to-body proportion ratio, e.g. 7-heads-tall."
+                }
+              }
+            },
+            "image_generation_considerations": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Special prompt directives, scale anchors, somatotype decoupling, and attention-bleed traps for image generation tools.",
+              "properties": {
+                "scale_anchors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Physical environmental scale anchors."
+                },
+                "camera_defaults": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Camera perspective directives (e.g. eye-level 50mm lens)."
+                },
+                "somatotype_directives": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Directives to decouple athletic builds and prevent bodybuilder bias."
+                },
+                "attention_bleed_traps": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Attention map isolation rules and negative prompt traps."
+                },
+                "signature_hardware": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Mandatory metallic hardware, finishes, and accessories."
+                }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false,
+      "description": "One entry per character, companion, voice, group or prop, keyed by id."
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Globs (relative to this file; ** and * as in gitignore) of dated history that is never rewritten: logs, transcripts, decision records, research, past prompt records, retired plans, test fixtures. Every other tracked text file is scanned for retired names and companion species mismatches."
+    },
+    "species": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "description": "Species a companion may have, each with the words that name it in prose (nouns only; never a word that is also a verb). A story's text may name only the species of companions allowed in that story."
+    },
+    "known": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "file",
+          "text",
+          "owner",
+          "task",
+          "date"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "The file the known problem is in."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The text that fails."
+          },
+          "owner": {
+            "type": "string",
+            "description": "Who will fix it."
+          },
+          "task": {
+            "type": "string",
+            "description": "The task that tracks the fix."
+          },
+          "date": {
+            "type": "string",
+            "description": "When it was logged."
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it is allowed to stay for now."
+          }
+        }
+      },
+      "description": "Problems the gate reports as gaps instead of failures while another lane or the owner resolves them: the file, a substring of the problem line, who owns it, the task and the date."
+    },
+    "token_sources": {
+      "type": "array",
+      "description": "Files that write no character's name: they hold {{id}} tokens and a builder renders the names (scripts/render.mjs or your own). Scene files, cards and prose surfaces are token sources already; list the rest (pages, partials, manifests, run notes a builder reads) here, as a path or a glob.",
+      "items": {
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A file whose strings hold tokens."
+          },
+          "other_placeholders": {
+            "type": "boolean",
+            "description": "True when this file also holds {{...}} placeholders that another tool fills in (a template language). The gate then checks it for typed names only, not for tokens it does not recognise."
+          },
+          "skip_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Keys whose strings are not checked: a label the file defines, printed text of a physical object, a dated note."
+          },
+          "why": {
+            "type": "string",
+            "description": "Why this file is a token source."
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ignore": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Globs of files that may write names and are nobody's surface: a README's examples, tests, the scripts themselves."
+        },
+        "strict": {
+          "type": "boolean",
+          "description": "True turns an unclassified file that names a character into a failure instead of a gap."
+        }
+      },
+      "description": "Every tracked text file is a surface, a token source, a record, or ignored here. A file that is none of those and names a character is reported, so the gate can never be silent about a file."
+    },
+    "drift_resolution": {
+      "$ref": "#/$defs/drift_resolution",
+      "description": "How to settle a look that drifted between pictures."
+    },
+    "render_surfaces": {
+      "type": "object",
+      "description": "Where a picture will be used, each with its own look rules written once in your words: a story page, a cover, a product card. A shot names one (surface, on the shot or its scene header; required once any surface is declared); scripts/compile-shot.mjs appends KEEP and AVOID lines from it; no template, token source or declared script may retype a phrase of it (see render_templates). The engine ships no rule words.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Plain-language name: Story scene, Product card."
+          },
+          "style_lock": {
+            "type": "string",
+            "description": "The style that must hold on this surface, in your words. Joins KEEP."
+          },
+          "must_keep": {
+            "description": "Expected a line or a list of lines every picture on this surface must keep; they join KEEP",
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ]
+          },
+          "exclude": {
+            "description": "Expected a line or a list of things that may not appear on this surface; they join AVOID",
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "type": "string",
+            "description": "The size or format in words: 3:2 landscape, 1:1 square. Printed in the KEEP label."
+          },
+          "aspect": {
+            "type": "string",
+            "description": "Alternative to size."
+          },
+          "no_text": {
+            "description": "Expected true (the word text joins AVOID) or your own sentence about lettering (joins KEEP as written)",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "hands_rule": {
+            "type": "string",
+            "description": "Your rule for hands on this surface. Joins KEEP."
+          },
+          "why": {
+            "type": "string",
+            "description": "Why this surface has these rules. Never printed."
+          },
+          "continuity": {
+            "type": "boolean",
+            "description": "False for a surface that carries no story continuity (a product card, a cover): its scenes need no story_day, location or time_of_day, its shots need no cast, and its blocks carry no CHANGED line. Default true."
+          },
+          "medium": {
+            "type": "string",
+            "x-term": "medium",
+            "enum": [
+              "still",
+              "video"
+            ],
+            "description": "Whether a picture type is one still picture or a moving video shot. Default still (ADR-009)."
+          },
+          "resolution": {
+            "type": "string",
+            "x-term": "resolution",
+            "pattern": "^[0-9]+x[0-9]+$",
+            "description": "How many pixels wide and tall the finished film is, written width x height, like 1920x1080. For a video surface."
+          },
+          "fps": {
+            "type": "number",
+            "x-term": "frame-rate",
+            "exclusiveMinimum": 0,
+            "description": "How many still pictures the film shows each second, written as fps (frames per second). For a video surface: 24, 25 or 30."
+          },
+          "codec": {
+            "type": "string",
+            "x-term": "codec",
+            "minLength": 1,
+            "description": "The way the video file is packed, such as H.264 for the web or ProRes for editing."
+          },
+          "look_dev": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Look development for this surface: the style frames that show the target look, each with where it came from, what it shows, its license and whether it is approved (ADR-009).",
+            "properties": {
+              "style_frames": {
+                "type": "array",
+                "x-term": "style-frame",
+                "description": "One finished test picture that shows exactly how the film should look before you make the rest. List the pictures that set the look here. Kept internal; never shipped unless approved and owned.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "ref",
+                    "shows",
+                    "status"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "x-term": "style-frame",
+                      "minLength": 1,
+                      "description": "One finished test picture that shows exactly how the film should look before you make the rest. Write a file path or link to the picture."
+                    },
+                    "shows": {
+                      "type": "string",
+                      "x-term": "style-frame",
+                      "minLength": 1,
+                      "description": "One finished test picture that shows exactly how the film should look before you make the rest. Write the one trait this frame shows: the palette, the line, the light."
+                    },
+                    "license": {
+                      "type": "string",
+                      "x-term": "license-note",
+                      "minLength": 1,
+                      "description": "A short line saying who owns a picture or font and what you are allowed to do with it. Unknown means reference only, do not ship."
+                    },
+                    "status": {
+                      "type": "string",
+                      "x-term": "approval-status",
+                      "enum": [
+                        "draft",
+                        "approved",
+                        "rejected"
+                      ],
+                      "description": "A word on each picture that says whether it is still a try, is approved, or was turned down. draft, approved or rejected. Only approved frames guide new work."
+                    },
+                    "reference_only": {
+                      "type": "boolean",
+                      "x-term": "reference-only",
+                      "description": "A tag that says where a picture came from and that it is only for looking at, never for copying or showing. True for an outside picture you may study but never copy or ship."
+                    }
+                  }
+                }
+              },
+              "approved_test_frames": {
+                "type": "array",
+                "x-term": "style-frame",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "One finished test picture that shows exactly how the film should look before you make the rest. List the paths of test frames made in-house and approved as the target look."
+              }
+            }
+          },
+          "reference_policy": {
+            "type": "object",
+            "x-term": "reference-only",
+            "additionalProperties": false,
+            "description": "A tag that says where a picture came from and that it is only for looking at, never for copying or showing. List here the outside works a prompt may never name; their pictures never ship (ADR-009).",
+            "properties": {
+              "reference_only": {
+                "type": "array",
+                "x-term": "reference-only",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "A tag that says where a picture came from and that it is only for looking at, never for copying or showing. Write the names of outside works, studios or characters that a prompt must never name."
+              },
+              "why": {
+                "type": "string",
+                "description": "Why these stay reference only. Never printed."
+              }
+            }
+          }
+        }
+      }
+    },
+    "render_templates": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Globs of the templates, builders and scripts that assemble prompts. None may retype a render surface phrase verbatim: the gate fails the file and the phrase and says to read it from the surface. A glob that matches no tracked file fails."
+    }
+  },
+  "$defs": {
+    "character_spine": {
+      "type": "object",
+      "description": "The character spine: everything about how this character looks, in one place. Plain word: full character reference. Also called: character asset bible, model pack, design lock. It holds who they are (birth date), their body (height, build, skin, hair, eyes), every mark on the skin, every device they use (a wheelchair, glasses), the base figure, the outfits, and the reference pictures from every angle. Field help: docs/3-reference/CHARACTER-SPINE-FIELDS.md. While an entry has a spine, the old fields born, ages, height and turnaround may not sit beside it: the spine is their one home.",
+      "required": [
+        "identity",
+        "body",
+        "base_figure"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "identity": {
+          "type": "object",
+          "description": "Who they are in time. Ages are worked out from born and never typed.",
+          "required": [
+            "born"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "born": {
+              "type": "string",
+              "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$",
+              "description": "Birth date as YYYY, YYYY-MM or YYYY-MM-DD (ISO 8601 calendar date). Write only as much as canon states."
+            },
+            "birthplace": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Where they were born, as canon states it."
+            },
+            "era": {
+              "type": "object",
+              "required": [
+                "label",
+                "from",
+                "to"
+              ],
+              "additionalProperties": false,
+              "description": "The span of story-world years the character lives through on the page. Ages are worked out from born and these years, so nothing goes stale.",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A plain name for the era, like late 2020s city life."
+                },
+                "from": {
+                  "type": "integer",
+                  "description": "First story-world year the character appears in (YYYY)."
+                },
+                "to": {
+                  "type": "integer",
+                  "description": "Last story-world year the character appears in (YYYY)."
+                }
+              }
+            }
+          }
+        },
+        "body": {
+          "type": "object",
+          "description": "The body: numbers first, then what a picture must show.",
+          "required": [
+            "height_cm",
+            "heads_tall",
+            "build",
+            "skin",
+            "hair",
+            "eyes",
+            "face"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "height_cm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Standing height in centimetres (stature, ISO 7250-1). For a person who does not stand, still the body's length; seated_height_cm gives the height in their chair."
+            },
+            "seated_height_cm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Top of the head to the floor while seated in their own chair, for the cast lineup."
+            },
+            "heads_tall": {
+              "type": "number",
+              "minimum": 3,
+              "maximum": 10,
+              "description": "Height divided by head height (the proportion canon). Most adults are 7 to 8 heads tall."
+            },
+            "weight_kg": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Body mass in kilograms, only if canon states it."
+            },
+            "handedness": {
+              "type": "string",
+              "enum": [
+                "left",
+                "right",
+                "both"
+              ],
+              "description": "Which hand they write and hold things with."
+            },
+            "somatotype": {
+              "type": "string",
+              "enum": [
+                "ectomorph",
+                "mesomorph",
+                "endomorph"
+              ],
+              "description": "Primary Heath-Carter body type: ectomorph, mesomorph or endomorph. Applies to every character, men and women."
+            },
+            "somatotype_rating": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "description": "Optional three-number Heath-Carter somatotype rating in order [endomorphy, mesomorphy, ectomorphy]."
+            },
+            "build": {
+              "type": "object",
+              "required": [
+                "somatotype",
+                "lines"
+              ],
+              "additionalProperties": false,
+              "description": "Body shape.",
+              "properties": {
+                "somatotype": {
+                  "type": "string",
+                  "enum": [
+                    "ectomorph",
+                    "ecto-mesomorph",
+                    "mesomorph",
+                    "endo-mesomorph",
+                    "endomorph",
+                    "balanced"
+                  ],
+                  "description": "Body type by the somatotype scale: ectomorph (slim), mesomorph (muscular), endomorph (soft and round), or a mix."
+                },
+                "lines": {
+                  "$ref": "#/$defs/visible_lines"
+                }
+              }
+            },
+            "skin": {
+              "type": "object",
+              "required": [
+                "monk_scale",
+                "undertone",
+                "hex",
+                "lines"
+              ],
+              "additionalProperties": false,
+              "description": "Skin colour.",
+              "properties": {
+                "monk_scale": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10,
+                  "description": "Shade on the Monk Skin Tone scale, 1 (lightest) to 10 (darkest), an open 10-shade scale (CC BY 4.0)."
+                },
+                "undertone": {
+                  "type": "string",
+                  "enum": [
+                    "warm",
+                    "cool",
+                    "neutral",
+                    "olive"
+                  ],
+                  "description": "The colour under the surface of the skin."
+                },
+                "hex": {
+                  "$ref": "#/$defs/hex"
+                },
+                "lines": {
+                  "$ref": "#/$defs/visible_lines"
+                }
+              }
+            },
+            "hair": {
+              "type": "object",
+              "required": [
+                "type",
+                "hex",
+                "lines"
+              ],
+              "additionalProperties": false,
+              "description": "Head hair. Facial hair goes in face lines.",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "1A",
+                    "1B",
+                    "1C",
+                    "2A",
+                    "2B",
+                    "2C",
+                    "3A",
+                    "3B",
+                    "3C",
+                    "4A",
+                    "4B",
+                    "4C",
+                    "shaved",
+                    "bald"
+                  ],
+                  "description": "Curl pattern on the hair typing chart: 1 straight, 2 wavy, 3 curly, 4 coily; A to C is loose to tight."
+                },
+                "hex": {
+                  "$ref": "#/$defs/hex"
+                },
+                "lines": {
+                  "$ref": "#/$defs/visible_lines"
+                }
+              }
+            },
+            "eyes": {
+              "type": "object",
+              "required": [
+                "color",
+                "hex",
+                "lines"
+              ],
+              "additionalProperties": false,
+              "description": "Eyes.",
+              "properties": {
+                "color": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Iris colour in plain words."
+                },
+                "hex": {
+                  "$ref": "#/$defs/hex"
+                },
+                "lines": {
+                  "$ref": "#/$defs/visible_lines"
+                }
+              }
+            },
+            "face": {
+              "$ref": "#/$defs/visible_lines"
+            },
+            "measurements_cm": {
+              "type": "object",
+              "description": "Extra body measurements in centimetres, named as in ISO 7250-1 in snake case (shoulder_breadth, hip_breadth, arm_length). Only what canon states.",
+              "patternProperties": {
+                "^[a-z][a-z0-9_]*$": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "anatomy": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Anatomical contour flags used for base-layer and fitted-garment accuracy.",
+          "properties": {
+            "front_bulge": {
+              "type": "boolean",
+              "default": false,
+              "description": "Whether a visible front crotch contour is rendered on the base figure and fitted garments. Defaults to false on every character record. For female characters it defaults to false and must never surface as a question or blocker in any prompt, gate or checklist; only the owner may set it proactively."
+            }
+          }
+        },
+        "marks": {
+          "type": "array",
+          "description": "Every mark on the body that a picture could show. Also called: scars, marks and tattoos (SMT), the category law-enforcement identity records use.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "region",
+              "side",
+              "views",
+              "description"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$",
+                "description": "Short id, unique within this character."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "tattoo",
+                  "scar",
+                  "burn",
+                  "birthmark",
+                  "mole",
+                  "freckles",
+                  "vitiligo",
+                  "stretch-marks",
+                  "piercing",
+                  "implant",
+                  "amputation",
+                  "limb-difference",
+                  "other"
+                ],
+                "description": "What sort of mark it is."
+              },
+              "region": {
+                "$ref": "#/$defs/body_region"
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "center",
+                  "both"
+                ],
+                "description": "The character's own left or right, never the viewer's."
+              },
+              "views": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/view"
+                },
+                "description": "Every turnaround view in which the mark can be seen."
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 220,
+                "description": "One visible fact: what it looks like, its colour and size."
+              },
+              "size_cm": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Longest side in centimetres."
+              },
+              "from_age": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "First age at which the mark exists (a tattoo got at 19)."
+              },
+              "to_age": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Last age at which it exists (removed)."
+              }
+            }
+          }
+        },
+        "devices": {
+          "type": "array",
+          "description": "Every device the character uses with their body: wheelchair, cane, prosthesis, hearing aid, glasses. Also called: assistive devices, mobility aids. A device is part of the character, not a prop: it is in every picture unless absent_when names the reason.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "description",
+              "always_present"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$",
+                "description": "Short id, unique within this character."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "wheelchair-manual",
+                  "wheelchair-power",
+                  "mobility-scooter",
+                  "cane",
+                  "white-cane",
+                  "crutches",
+                  "walker",
+                  "prosthesis",
+                  "orthosis",
+                  "hearing-aid",
+                  "cochlear-implant",
+                  "glasses",
+                  "insulin-pump",
+                  "cgm-sensor",
+                  "ostomy-bag",
+                  "oxygen",
+                  "service-animal",
+                  "other"
+                ],
+                "description": "What sort of device it is."
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 220,
+                "description": "One visible fact: model, colour, which side, how it is fitted."
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "center",
+                  "both"
+                ],
+                "description": "The character's own side."
+              },
+              "always_present": {
+                "type": "boolean",
+                "description": "true: in every picture. false: only sometimes; absent_when must say when it is not."
+              },
+              "absent_when": {
+                "type": "string",
+                "minLength": 1,
+                "description": "When the device is not in the picture (asleep, swimming)."
+              },
+              "seated": {
+                "type": "boolean",
+                "description": "true when the character sits in it, so the lineup uses seated_height_cm."
+              }
+            }
+          }
+        },
+        "base_figure": {
+          "type": "object",
+          "description": "The body with no costume on: a plain, close-fitting layer so every mark, the build and the proportions can be seen. Also called: base figure, base model, base mesh. The layer always covers the genitals and nipples; nothing explicit is ever drawn.",
+          "required": [
+            "layer",
+            "hex",
+            "pose",
+            "background_hex"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "layer": {
+              "type": "string",
+              "enum": [
+                "fitted-bodysuit",
+                "underwear",
+                "swimwear"
+              ],
+              "description": "What the base figure wears. Underwear or swimwear shows the most skin. A fitted bodysuit hides the torso, arms and legs, so the gate fails a mark it would hide (the covered regions are in scripts/character-spine.config.json)."
+            },
+            "hex": {
+              "$ref": "#/$defs/hex"
+            },
+            "pose": {
+              "type": "string",
+              "enum": [
+                "A-pose",
+                "T-pose",
+                "seated-neutral"
+              ],
+              "description": "The neutral pose for every turnaround view. A-pose: arms down at about 45 degrees. seated-neutral: for a character who sits in their device."
+            },
+            "background_hex": {
+              "$ref": "#/$defs/hex"
+            },
+            "lines": {
+              "$ref": "#/$defs/visible_lines"
+            }
+          }
+        },
+        "wardrobe": {
+          "type": "array",
+          "description": "Outfits worn on top of the base figure. Also called: costume plot, wardrobe bible. Continuity cards point at an outfit by id.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "layers"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$",
+                "description": "Outfit id, unique within this character. Never base."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A short plain name for the outfit."
+              },
+              "signature": {
+                "type": "boolean",
+                "description": "true for the look readers know them by."
+              },
+              "layers": {
+                "$ref": "#/$defs/visible_lines"
+              },
+              "palette_hex": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/hex"
+                },
+                "description": "The outfit's colours, for the colour callouts."
+              },
+              "garment_topology": {
+                "$ref": "#/$defs/garment_topology",
+                "description": "Joint coverage contract (shoulder, elbow, wrist, knee: exposed or covered) for prompt compilation and image checks."
+              }
+            }
+          }
+        },
+        "never": {
+          "$ref": "#/$defs/visible_lines"
+        },
+        "reference_pack": {
+          "type": "object",
+          "description": "The reference pictures, made on purpose before any scene. Also called: model sheet set, turnaround, expression sheet, design lock. Each picture is made from the spine and checked by a different tool than the one that made it.",
+          "additionalProperties": false,
+          "properties": {
+            "turnarounds": {
+              "type": "object",
+              "description": "One turnaround per layer: base (the base figure) and each outfit id.",
+              "patternProperties": {
+                "^[a-z0-9][a-z0-9-]*$": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "The views of one layer. The six required views show both sides, so a mark on one side is always seen.",
+                  "properties": {
+                    "front": {
+                      "$ref": "#/$defs/reference_image"
+                    },
+                    "three_quarter_front_left": {
+                      "$ref": "#/$defs/reference_image"
+                    },
+                    "side_left": {
+                      "$ref": "#/$defs/reference_image"
+                    },
+                    "three_quarter_back_left": {
+                      "$ref": "#/$defs/reference_image"
+                    },
+                    "back": {
+                      "$ref": "#/$defs/reference_image"
+                    },
+                    "three_quarter_back_right": {
+                      "$ref": "#/$defs/reference_image"
+                    },
+                    "side_right": {
+                      "$ref": "#/$defs/reference_image"
+                    },
+                    "three_quarter_front_right": {
+                      "$ref": "#/$defs/reference_image"
+                    }
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "expressions": {
+              "type": "object",
+              "description": "The expression sheet: the same face showing each basic emotion (neutral plus the six basic emotions).",
+              "additionalProperties": false,
+              "properties": {
+                "neutral": {
+                  "$ref": "#/$defs/reference_image"
+                },
+                "joy": {
+                  "$ref": "#/$defs/reference_image"
+                },
+                "sadness": {
+                  "$ref": "#/$defs/reference_image"
+                },
+                "anger": {
+                  "$ref": "#/$defs/reference_image"
+                },
+                "fear": {
+                  "$ref": "#/$defs/reference_image"
+                },
+                "surprise": {
+                  "$ref": "#/$defs/reference_image"
+                },
+                "disgust": {
+                  "$ref": "#/$defs/reference_image"
+                }
+              }
+            },
+            "hands": {
+              "$ref": "#/$defs/reference_image"
+            },
+            "lineup": {
+              "$ref": "#/$defs/reference_image"
+            }
+          }
+        }
+      }
+    },
+    "visible_lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 220
+      },
+      "description": "One visible fact per line: something a judge can answer yes or no to from a picture."
+    },
+    "hex": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "description": "A colour as a six-digit sRGB hex code, like #8d5524."
+    },
+    "view": {
+      "type": "string",
+      "enum": [
+        "front",
+        "three_quarter_front_left",
+        "side_left",
+        "three_quarter_back_left",
+        "back",
+        "three_quarter_back_right",
+        "side_right",
+        "three_quarter_front_right"
+      ],
+      "description": "A turnaround view. Left and right are the character's own: side_left shows their left side."
+    },
+    "body_region": {
+      "type": "string",
+      "enum": [
+        "scalp",
+        "forehead",
+        "face",
+        "cheek",
+        "ear",
+        "nose",
+        "lip",
+        "chin",
+        "neck",
+        "shoulder",
+        "chest",
+        "breast",
+        "abdomen",
+        "navel",
+        "upper-back",
+        "lower-back",
+        "upper-arm",
+        "elbow",
+        "forearm",
+        "wrist",
+        "hand",
+        "finger",
+        "hip",
+        "buttock",
+        "thigh",
+        "knee",
+        "lower-leg",
+        "calf",
+        "ankle",
+        "foot",
+        "toe",
+        "whole-body"
+      ],
+      "description": "Where on the body, following the body-location list used for scars, marks and tattoos in identity records."
+    },
+    "reference_image": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "description": "One reference picture slot.",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "todo",
+            "draft",
+            "approved",
+            "rejected"
+          ],
+          "description": "todo: not made yet. draft: made, not yet checked. approved: a different tool checked it against the spine. rejected: checked and wrong; make a new one, never patch it."
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path of the picture, relative to the registry."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "sha256 of the picture file, so a swapped file is caught."
+        },
+        "made_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The role or tool that made it (maker)."
+        },
+        "checked_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The role or tool that checked it (judge). Must differ from made_by."
+        },
+        "checked_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}",
+          "description": "When it was checked, ISO 8601."
+        },
+        "dimensions": {
+          "type": "string",
+          "description": "Pixel size of the image, like 1254x1254."
+        },
+        "correction": {
+          "type": "string",
+          "description": "Fix note recorded when this slot was corrected."
+        }
+      }
+    },
+    "drift_resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "type": "string",
+          "enum": [
+            "origin",
+            "terminal",
+            "consensus",
+            "mode",
+            "canon"
+          ],
+          "description": "The developer spelling of the second drift question, applied to the images that keep the fixed traits: origin: the first; terminal: the last; consensus: nearest the centroid (the most frequent tag combination when there are no embeddings); mode: the most frequent tag combination, nearest its centroid; canon: keep + consensus (an alias)."
+        },
+        "prefer": {
+          "type": "string",
+          "enum": [
+            "fewest-redraws",
+            "first-look",
+            "last-look",
+            "most-common"
+          ],
+          "description": "The plain spelling of the second drift question: fewest-redraws (consensus), first-look (origin), last-look (terminal), most-common (mode). Either prefer or policy; prefer wins when both are set and --policy is not passed."
+        },
+        "metric": {
+          "type": "string",
+          "description": "Name of the embedding the file holds (arcface, clip, dinov2, aura, ...). Informational; vectors from two encoders are never mixed."
+        },
+        "pass_threshold": {
+          "type": "number",
+          "description": "Cosine similarity to the anchor below which an image is listed for regeneration."
+        },
+        "prune_outliers_z": {
+          "type": "number",
+          "description": "Drop images whose distance to the centroid is more than this many standard deviations before choosing."
+        },
+        "max_regeneration_budget": {
+          "type": "integer",
+          "description": "How many regenerations you are willing to pay for; the report compares policies against it."
+        },
+        "embeddings": {
+          "type": "string",
+          "description": "Default embeddings file for scripts/anchor.mjs, relative to the registry."
+        },
+        "unreadable": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Tag values that mean the person could not tell (eyes closed, face turned away). A picture tagged with one of them on a kept tag is not eligible as the anchor and is not billed for it. Default [\"unknown\"]."
+        },
+        "replacements": {
+          "type": "string",
+          "description": "A JSON-lines file, relative to the registry, recording each picture replaced: { scene, before, after, anchor, date, note }. scripts/sheet.mjs shows them as before-and-after pairs."
+        }
+      },
+      "description": "How a visual anchor is picked after a character has drifted (docs/2-how-to/HOW-TO-RESOLVE-CHARACTER-DRIFT.md): two questions, what must never change (the entry's canon_tags) and, for everything else, which look (prefer). Registry-level defaults; an entry may override."
+    },
+    "garment_topology": {
+      "type": "object",
+      "description": "Joint coverage contract per outfit/look: each joint declared exposed or covered.",
+      "required": ["shoulder", "elbow", "wrist", "knee"],
+      "additionalProperties": false,
+      "properties": {
+        "shoulder": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the shoulder joint is exposed or covered by intact fabric." },
+        "elbow": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the elbow joint is exposed or covered by intact fabric." },
+        "wrist": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the wrist joint is exposed or covered by intact fabric." },
+        "knee": { "type": "string", "enum": ["exposed", "covered"], "description": "Whether the knee joint is exposed or covered by intact fabric." }
+      }
+    }
+  }
+}

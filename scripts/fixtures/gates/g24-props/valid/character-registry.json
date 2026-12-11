@@ -1,0 +1,12 @@
+{
+  "_about": {
+    "what": "The character registry fixture for the g24 props gate.",
+    "why": "The gate must prove that a prop and its owner are real ids.",
+    "how": "Used by node scripts/gates/g24-props.mjs --test.",
+    "next": "Keep the prop token and the person in the same fixture."
+  },
+  "characters": {
+    "mara": { "name": "Mara", "kind": "person" },
+    "brass-key": { "name": "the brass key", "kind": "prop" }
+  }
+}

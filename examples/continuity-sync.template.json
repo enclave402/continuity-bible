@@ -126,12 +126,12 @@
       "kind": "check"
     },
     {
-      "source": "scripts/character-registry.v1.schema.json",
+      "source": "schemas/character-registry.v1.schema.json",
       "target": "scripts/continuity-bible/character-registry.v1.schema.json",
       "kind": "schema"
     },
     {
-      "source": "scripts/character-registry.v2.schema.json",
+      "source": "schemas/character-registry.v2.schema.json",
       "target": "scripts/continuity-bible/character-registry.v2.schema.json",
       "kind": "schema"
     },
@@ -141,12 +141,12 @@
       "kind": "check"
     },
     {
-      "source": "scripts/continuity-cards.v1.schema.json",
+      "source": "schemas/continuity-cards.v1.schema.json",
       "target": "scripts/continuity-bible/continuity-cards.v1.schema.json",
       "kind": "schema"
     },
     {
-      "source": "scripts/shot-sheet.v1.schema.json",
+      "source": "schemas/shot-sheet.v1.schema.json",
       "target": "scripts/continuity-bible/shot-sheet.v1.schema.json",
       "kind": "schema"
     },
@@ -196,17 +196,17 @@
       "kind": "check"
     },
     {
-      "source": "scripts/scene.v1.schema.json",
+      "source": "schemas/scene.v1.schema.json",
       "target": "scripts/continuity-bible/scene.v1.schema.json",
       "kind": "schema"
     },
     {
-      "source": "scripts/edition.v1.schema.json",
+      "source": "schemas/edition.v1.schema.json",
       "target": "scripts/continuity-bible/edition.v1.schema.json",
       "kind": "schema"
     },
     {
-      "source": "scripts/variants.v1.schema.json",
+      "source": "schemas/variants.v1.schema.json",
       "target": "scripts/continuity-bible/variants.v1.schema.json",
       "kind": "schema"
     },
@@ -231,17 +231,17 @@
       "kind": "check"
     },
     {
-      "source": "scripts/wardrobe-and-props.v1.schema.json",
+      "source": "schemas/wardrobe-and-props.v1.schema.json",
       "target": "scripts/continuity-bible/wardrobe-and-props.v1.schema.json",
       "kind": "schema"
     },
     {
-      "source": "scripts/prop-index.v1.schema.json",
+      "source": "schemas/prop-index.v1.schema.json",
       "target": "scripts/continuity-bible/prop-index.v1.schema.json",
       "kind": "schema"
     },
     {
-      "source": "scripts/signature-lock.v1.schema.json",
+      "source": "schemas/signature-lock.v1.schema.json",
       "target": "scripts/continuity-bible/signature-lock.v1.schema.json",
       "kind": "schema"
     },
@@ -256,7 +256,7 @@
       "kind": "check"
     },
     {
-      "source": "scripts/visual-continuity.v1.schema.json",
+      "source": "schemas/visual-continuity.v1.schema.json",
       "target": "scripts/continuity-bible/visual-continuity.v1.schema.json",
       "kind": "schema"
     },
@@ -266,7 +266,7 @@
       "kind": "check"
     },
     {
-      "source": "scripts/art-manifest-slot.v1.schema.json",
+      "source": "schemas/art-manifest-slot.v1.schema.json",
       "target": "scripts/continuity-bible/art-manifest-slot.v1.schema.json",
       "kind": "schema"
     },
@@ -301,12 +301,12 @@
       "kind": "check"
     },
     {
-      "source": "scripts/film-terms.v1.schema.json",
+      "source": "schemas/film-terms.v1.schema.json",
       "target": "scripts/continuity-bible/film-terms.v1.schema.json",
       "kind": "schema"
     },
     {
-      "source": "scripts/film-presets.v1.schema.json",
+      "source": "schemas/film-presets.v1.schema.json",
       "target": "scripts/continuity-bible/film-presets.v1.schema.json",
       "kind": "schema"
     },
@@ -364,6 +364,91 @@
       "source": "scripts/dialogue-framework/prompt-engine.mjs",
       "target": "scripts/continuity-bible/prompt-engine.mjs",
       "kind": "check"
+    },
+    {
+      "source": "core/hash.mjs",
+      "target": "scripts/continuity-bible/core/hash.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "core/canon.mjs",
+      "target": "scripts/continuity-bible/core/canon.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "core/index.mjs",
+      "target": "scripts/continuity-bible/core/index.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "core/compose.mjs",
+      "target": "scripts/continuity-bible/core/compose.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "core/spine.mjs",
+      "target": "scripts/continuity-bible/core/spine.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "core/registry.mjs",
+      "target": "scripts/continuity-bible/core/registry.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "core/receipts.mjs",
+      "target": "scripts/continuity-bible/core/receipts.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "core/store.mjs",
+      "target": "scripts/continuity-bible/core/store.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "core/journal.mjs",
+      "target": "scripts/continuity-bible/core/journal.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "core/gaps.mjs",
+      "target": "scripts/continuity-bible/core/gaps.mjs",
+      "kind": "check"
+    },
+    {
+      "source": "schemas/continuity/base.v1.schema.json",
+      "target": "scripts/continuity-bible/base.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "schemas/continuity/facts.v1.schema.json",
+      "target": "scripts/continuity-bible/facts.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "schemas/continuity/knowledge.v1.schema.json",
+      "target": "scripts/continuity-bible/knowledge.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "schemas/continuity/proposal.v1.schema.json",
+      "target": "scripts/continuity-bible/proposal.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "schemas/continuity/props.v1.schema.json",
+      "target": "scripts/continuity-bible/props.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "schemas/continuity/timeline.v1.schema.json",
+      "target": "scripts/continuity-bible/timeline.v1.schema.json",
+      "kind": "schema"
+    },
+    {
+      "source": "schemas/continuity/world-entry.v1.schema.json",
+      "target": "scripts/continuity-bible/world-entry.v1.schema.json",
+      "kind": "schema"
     }
   ]
 }

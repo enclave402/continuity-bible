@@ -38,7 +38,7 @@ test("atomicWriteJsonVerified detects concurrent modification via SHA-256 and cl
   assert.throws(() => atomicWriteJsonVerified(target, { a: 3 }, staleHash), /file changed on disk during write/);
   const leftovers = fs.readdirSync(dir).filter((f) => f.endsWith(".tmp"));
   assert.deepEqual(leftovers, []);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("classifyFailure groups errors by config-driven reach rules", () => {

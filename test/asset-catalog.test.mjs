@@ -93,7 +93,7 @@ test("searchBeforeRender separates approved references from rejected assets and 
     const lines = fs.readFileSync(logPath, "utf8").trim().split("\n");
     assert.equal(lines.length, 1);
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
 
@@ -120,6 +120,6 @@ test("postRenderCheck blocks exact SHA-256 duplicates and flags perceptually sim
 
     assert.equal(hammingHex("0000", "000f"), 4);
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });

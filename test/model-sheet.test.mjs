@@ -36,7 +36,7 @@ function run(plant) {
   const dir = copyRepo();
   editJson(dir, "character-registry.json", (r) => plant(r.characters["alex-rivera"], r));
   const r = check(dir);
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   return r;
 }
 
@@ -133,7 +133,7 @@ test("a character with explicit height and image_generation_considerations passe
 });
 
 test("a four-digit era passes, a two-digit era fails, and always passes", () => {
-  const schema = JSON.parse(fs.readFileSync(path.resolve("scripts/character-registry.v1.schema.json"), "utf8"));
+  const schema = JSON.parse(fs.readFileSync(path.resolve("schemas/character-registry.v1.schema.json"), "utf8"));
   const scope = { type: "string", pattern: "^(always|era:[0-9]{4})$" };
   assert.ok(schema.$defs?.character_spine || schema.properties?.characters, "registry schema holds character definitions");
   assert.deepEqual(validate(scope, "era:1999"), []);

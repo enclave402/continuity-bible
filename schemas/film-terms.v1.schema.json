@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/narrative-token-ssot/blob/main/schemas/film-terms.v1.schema.json",
+  "title": "Film terms glossary, version 1",
+  "description": "What this is: the shape of the film terms glossary, scripts/film-terms.v1.json. Why it exists: so every glossary entry has the same parts, and a missing part fails at once. How to use it: scripts/film-glossary.mjs checks the glossary against it. Next step: read docs/3-reference/FILM-TERMS-GLOSSARY.md, the page built from the glossary. Keys starting with _ are notes and are never checked.",
+  "type": "object",
+  "required": ["groups", "ask", "terms"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string", "description": "The link to this schema, so editors can check the file as you type." },
+    "groups": {
+      "type": "object",
+      "description": "The groups of terms, keyed by one capital letter, in page order.",
+      "patternProperties": { "^[A-Z]$": { "type": "object", "required": ["name", "task"], "additionalProperties": false, "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "The group's name in plain words." },
+        "also_called": { "type": "string", "description": "The trade words for the group, for search." },
+        "task": { "type": "string", "minLength": 1, "description": "The task that researched, or will research, this group." },
+        "needs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Optional parts every term of this group must have, such as tokens for the color words. scripts/film-glossary.mjs checks them." }
+      } } },
+      "additionalProperties": false
+    },
+    "reviewed": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "The date the entries were last reviewed. The glossary page prints it as last_reviewed." },
+    "covers": {
+      "type": "object",
+      "description": "Which schema blocks must name a term on every field: schema file to a list of dotted paths, plus exempt keys.",
+      "properties": { "exempt": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Field keys that need no term, such as id." } },
+      "additionalProperties": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Dotted paths in that schema file, such as scenes.*.shots[].camera." }
+    },
+    "status_words": { "type": "object", "description": "What each status word on a term means.", "additionalProperties": { "type": "string", "minLength": 1 } },
+    "ask": {
+      "type": "object",
+      "description": "The questions the guided mode asks, in order, one list per step: film, scene, shot and overlay.",
+      "required": ["film", "scene", "shot", "overlay"],
+      "additionalProperties": false,
+      "properties": {
+        "film": { "$ref": "#/$defs/questions" },
+        "scene": { "$ref": "#/$defs/questions" },
+        "shot": { "$ref": "#/$defs/questions" },
+        "overlay": { "$ref": "#/$defs/questions" }
+      }
+    },
+    "terms": {
+      "type": "object",
+      "description": "One entry per term, keyed by its id: lower-case words joined by hyphens. Schema fields name an id with x-term.",
+      "patternProperties": { "^[a-z0-9]+(-[a-z0-9]+)*$": { "$ref": "#/$defs/term" } },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "questions": {
+      "type": "array",
+      "description": "Questions in the order they are asked.",
+      "items": { "type": "object", "required": ["field", "term", "q"], "additionalProperties": false, "properties": {
+        "field": { "type": "string", "minLength": 1, "description": "The field the answer fills, as a dotted path inside the block being planned." },
+        "term": { "type": "string", "minLength": 1, "description": "The id of the term whose plain words and safe value are shown first." },
+        "q": { "type": "string", "minLength": 1, "description": "The question, in plain words." },
+        "optional": { "type": "boolean", "description": "True when Enter leaves the field out instead of taking the safe value." },
+        "when": { "type": "object", "description": "Ask only if this holds: { field, in } or { field, not_in } or { field, set }, or { any: [ ... ] }." },
+        "default_when": { "type": "array", "description": "A better safe answer when another field already says something, checked in order: { field, in, value }.", "items": { "type": "object", "required": ["field", "in", "value"], "additionalProperties": false, "properties": {
+          "field": { "type": "string", "minLength": 1, "description": "The field to look at, in the same block." },
+          "in": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Words that field may hold, lower case." },
+          "value": { "description": "The safe answer to offer when it holds." }
+        } } }
+      } }
+    },
+    "term": {
+      "type": "object",
+      "required": ["name", "group", "plain", "does_to_picture", "when_to_pick", "safe_default", "sketch", "sketch_shows", "mistakes", "source", "source_keys", "status", "task"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "The term as a heading, with its short trade forms." },
+        "group": { "type": "string", "pattern": "^[A-Z]$", "description": "A key of groups." },
+        "also_called": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Other words for the same thing, lower case, for search and for natural answers." },
+        "plain": { "type": "string", "minLength": 1, "description": "What it means, in plain words. A field that uses this term starts its description with this sentence." },
+        "does_to_picture": { "type": "string", "minLength": 1, "description": "What it does to the picture." },
+        "when_to_pick": { "type": "string", "minLength": 1, "description": "When to pick it." },
+        "safe_default": { "type": "string", "minLength": 1, "description": "What to type when you are not sure, in words." },
+        "feels_like": { "type": "string", "minLength": 1, "description": "For time terms: how long or how fast it feels, in everyday terms." },
+        "feels_to_watch": { "type": "string", "minLength": 1, "description": "For time, editing and scale terms: how the choice feels to a viewer, in one plain sentence or two. Timing is felt more than it is seen (COA-72). Groups E to G need it." },
+        "tokens": { "type": "string", "minLength": 1, "description": "For color and light words: how the choice maps to your project's design tokens. The bible stores token names, never color codes (ADR-009)." },
+        "sketch": { "type": "string", "pattern": "^docs/3-reference/assets/film-terms/[a-z0-9-]+\\.svg$", "description": "Path of the small diagram, from the repo root." },
+        "sketch_shows": { "type": "string", "minLength": 1, "description": "What the diagram shows. It is the picture's alt text." },
+        "mistakes": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "minLength": 1 }, "description": "Two mistakes beginners make." },
+        "source": { "type": "string", "minLength": 1, "description": "What the entry was checked against, in words. UNVERIFIED and the task name when nothing was checked yet." },
+        "source_keys": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Keys of research/SOURCES.json behind the entry." },
+        "status": { "type": "string", "enum": ["sourced", "sourced-in-part", "unverified", "repo-rule"], "description": "How far the entry is checked. status_words says what each word means." },
+        "task": { "type": "string", "minLength": 1, "description": "The task that wrote the entry or will check it." },
+        "value": { "type": "string", "minLength": 1, "description": "For a term that is one choice of a field: what the field gets when you pick it." },
+        "says": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Plain phrases that mean this choice, lower case, for natural answers." },
+        "safe_value": { "description": "The safe value as the field takes it: a number or a word.", "anyOf": [{ "type": "number" }, { "type": "string", "minLength": 1 }] },
+        "unit": { "type": "string", "enum": ["fps", "x", "s", "mm", "m", "deg", "share", "px", "wps"], "description": "The unit of a number field: fps, x (times real speed), s, mm, m, deg, share (0 to 1 of the frame), px, wps." },
+        "down_is_minus": { "type": "boolean", "description": "True when the word down makes the number negative." },
+        "form": { "type": "string", "minLength": 1, "description": "An example of the written form, for a field with a set pattern." },
+        "choices": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 }, "description": "For a field with a short list of allowed words: each word and what it means." },
+        "answers": { "type": "object", "description": "Plain phrases a beginner might type, and the value each one means.", "additionalProperties": { "anyOf": [{ "type": "number" }, { "type": "string", "minLength": 1 }] } },
+        "answers_note": { "type": "string", "minLength": 1, "description": "A warning shown when one of the answers is used, such as that it is a rough guess." },
+        "clashes": { "type": "array", "description": "Choices that do not fit another field, such as daylight in a night scene. The gate prints a gap for each.", "items": { "type": "object", "required": ["regimes", "times", "note"], "additionalProperties": false, "properties": {
+          "regimes": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The choices of this field that clash." },
+          "times": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Words in the scene's time_of_day they clash with, lower case." },
+          "note": { "type": "string", "minLength": 1, "description": "What is wrong and what fits, in plain words. It follows the choice, as in: day-hard is daylight, but ..." }
+        } } },
+        "warn": { "type": "array", "description": "Warnings for a number that is allowed but often a mistake.", "items": { "type": "object", "required": ["note"], "additionalProperties": false, "properties": {
+          "below": { "type": "number", "description": "Warn when the number is below this." },
+          "above": { "type": "number", "description": "Warn when the number is above this." },
+          "note": { "type": "string", "minLength": 1, "description": "The warning, in plain words. It follows the number, as in: 6 looks like ..." },
+          "confirm": { "type": "boolean", "description": "True when the guided mode asks before it keeps the number, and the gate prints a gap." }
+        } } }
+      }
+    }
+  }
+}

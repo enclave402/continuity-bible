@@ -50,7 +50,7 @@ test("from a linked worktree, the gate loads the main worktree's private terms a
 
   fs.appendFileSync(path.join(wt, "story.md"), `Then ${TERM} walked in.\n`);
   const hit = gate(wt);
-  fs.rmSync(main, { recursive: true, force: true });
+  fs.rmSync(main, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   assert.equal(hit.status, 1);
   assert.match(hit.stderr, /story\.md:2: private-term #2/);
   assert.equal((hit.stdout + hit.stderr).includes(TERM), false, "the gate never prints a private term");
@@ -64,14 +64,14 @@ test("a worktree's own .private-terms wins over the main one, and PRIVATE_TERMS_
   const own = path.join(main, "elsewhere.txt");
   fs.writeFileSync(own, "qqxa\nqqxb\nqqxc\n");
   assert.match(gate(wt, { PRIVATE_TERMS_FILE: own }).stdout, /3 private term\(s\) from PRIVATE_TERMS_FILE\)/);
-  fs.rmSync(main, { recursive: true, force: true });
+  fs.rmSync(main, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test("with no private terms file anywhere, the gate says so instead of passing silently", () => {
   const { main, wt } = makeRepo();
   fs.rmSync(path.join(main, ".private-terms"));
   const r = gate(wt);
-  fs.rmSync(main, { recursive: true, force: true });
+  fs.rmSync(main, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /0 private term\(s\) \(no private terms file found\)\)/);
 });

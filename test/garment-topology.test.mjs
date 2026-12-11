@@ -34,9 +34,9 @@ test("garment_topology Python unit tests pass", () => {
 
 test("garment_topology schemas accept valid contracts and reject incomplete ones", () => {
   const contract = readFixture("yellow-tracksuit-contract.json");
-  const v2Schema = readJson(path.join(ROOT, "scripts/character-registry.v2.schema.json"));
-  const v1Schema = readJson(path.join(ROOT, "scripts/character-registry.v1.schema.json"));
-  const wpSchema = readJson(path.join(ROOT, "scripts/wardrobe-and-props.v1.schema.json"));
+  const v2Schema = readJson(path.join(ROOT, "schemas/character-registry.v2.schema.json"));
+  const v1Schema = readJson(path.join(ROOT, "schemas/character-registry.v1.schema.json"));
+  const wpSchema = readJson(path.join(ROOT, "schemas/wardrobe-and-props.v1.schema.json"));
 
   assert.deepEqual(validate(v2Schema.$defs.garment_topology, contract), []);
   assert.deepEqual(validate(v1Schema.$defs.garment_topology, contract), []);

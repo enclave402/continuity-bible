@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enclave402/narrative-token-ssot/blob/main/schemas/continuity-cards.v1.schema.json",
+  "title": "Continuity cards, version 1",
+  "description": "What this is: Continuity cards, version 1. Why it exists: one schema has one home. How to use it: validate a record against it. Next step: run npm run verify.",
+  "type": "object",
+  "required": [
+    "story_days",
+    "cards"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Field $schema. What it holds."
+    },
+    "story_days": {
+      "type": "object",
+      "description": "The days inside the story, in order, keyed by a short id (day-1). A scene header names one of them.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One line a person reads: The night of the text."
+          },
+          "weather": {
+            "type": "string",
+            "description": "The day's weather, carried into every scene of the day unless a scene header says otherwise."
+          }
+        },
+        "description": "Field additionalProperties. What it holds."
+      }
+    },
+    "cards": {
+      "type": "object",
+      "description": "One card per character per story day: cards.<registry id>.<story day>.",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z0-9][a-z0-9-]*$": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "wardrobe": {
+                "description": "Expected one line of text or an object of layers (outer, top, bottom, shoes; any other key is kept). A layer whose value is none is left out. Required unless the surface says otherwise.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Field anyOf. What it holds."
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string",
+                      "description": "Field additionalProperties. What it holds."
+                    },
+                    "description": "Field anyOf. What it holds."
+                  }
+                ]
+              },
+              "hair": {
+                "type": "string",
+                "description": "How the hair is worn today (pinned up, loose, under a cap). Who the character is, hair colour included, belongs in the registry's look form."
+              },
+              "accessories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Field items. What it holds."
+                },
+                "description": "Worn things: a pendant, glasses, a watch on the left wrist. Carried until a change takes one off."
+              },
+              "marks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Field items. What it holds."
+                },
+                "description": "Injuries, dirt, wet, smudged makeup: anything on the body that must stay until a change says it is gone. Marks that end a day and are missing from the next day's card are reported."
+              },
+              "carries": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Field items. What it holds."
+                },
+                "description": "Registry ids of props (kind prop) the character has with them today: in hand, pocket or bag. A shot may show in hand only what is carried at that moment."
+              }
+            },
+            "description": "Field additionalProperties. What it holds."
+          },
+          "description": "Field ^[a z0 9][a z0 9 ]*$. What it holds."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "continuity/props@1",
+  "schemaVersion": 1,
+  "_about": {
+    "what": "The tracked props of the worked example story and who holds each one.",
+    "why": "A prop that changes hands without a record breaks the next scene and the next picture.",
+    "how": "Read it through core/spine.mjs readProps, or check it with node scripts/gates/g24-props.mjs.",
+    "next": "Add the next prop record through core/store.mjs, then run verify."
+  },
+  "props": [
+    {
+      "id": "cracked-phone",
+      "owner": "alex-rivera",
+      "state": "held",
+      "role": "The phone that carries the read receipt the story turns on.",
+      "evidence": [
+        {
+          "path": "examples/story/scenes.json",
+          "lines": "18-22"
+        }
+      ]
+    },
+    {
+      "id": "brass-key",
+      "owner": "morgan-chen",
+      "state": "held",
+      "role": "The workshop key {{morgan-chen}} carries; a tracked object listed by id, never by name in prose.",
+      "evidence": [
+        {
+          "path": "examples/story/scenes.json",
+          "lines": "77-97"
+        }
+      ]
+    }
+  ]
+}

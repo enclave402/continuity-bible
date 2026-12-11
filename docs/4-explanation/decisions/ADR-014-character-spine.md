@@ -31,7 +31,7 @@ The repo had the pieces but not the whole. On 2026-11-29 a count of `character-r
 
 ## Decision
 
-1. Each entry may hold a `spine` (schema: `$defs.character_spine` in `scripts/character-registry.v1.schema.json`). It has fixed parts: `identity`, `body`, `marks`, `devices`, `base_figure`, `wardrobe`, `never` and `reference_pack`. Allowed words live in the schema, labels and the body map in `scripts/character-spine.config.json`.
+1. Each entry may hold a `spine` (schema: `$defs.character_spine` in `schemas/character-registry.v1.schema.json`). It has fixed parts: `identity`, `body`, `marks`, `devices`, `base_figure`, `wardrobe`, `never` and `reference_pack`. Allowed words live in the schema, labels and the body map in `scripts/character-spine.config.json`.
 2. While an entry has a spine, the old fields `born`, `ages`, `height` and `turnaround` may not sit beside it. Ages are worked out from the birth date.
 3. A registry turns the spine on with `spine_policy.required_for`. `spine_policy.pending` lists entries still without one, each with a reason, and may only shrink.
 4. The base figure always wears a plain layer that covers the genitals and nipples. The gate fails a mark that the chosen layer would hide.

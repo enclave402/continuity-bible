@@ -253,15 +253,25 @@ export function runCheck(repo, cfg, { updateBaseline = false, writeNewBaseline =
   const base = readBaseline(repo, cfg) || { parts: {} };
   const baseParts = { ...base.parts };
   const byFile = new Map(results.map((r) => [r.file, r]));
+  // A pure move is not an edit. Match a baselined path that is gone to one current path with the same content hash,
+  // so a schema that moved to its one home is not treated as a new, unexplained file.
+  const moved = new Map();
+  for (const [file, hash] of Object.entries(baseParts)) {
+    if (byFile.has(file)) continue;
+    const match = results.find((r) => r.hash === hash && !baseParts[r.file] && !moved.has(r.file));
+    if (match) moved.set(file, match.file);
+  }
   const keep = {};
   for (const [file, hash] of Object.entries(baseParts)) {
-    const r = byFile.get(file);
+    const target = moved.get(file) || file;
+    const r = byFile.get(target);
     if (!r) { if (!updateBaseline) errors.push(`${cfg.baseline}: lists ${file}, which is gone or out of scope. Next step: run node scripts/check-self-explaining.mjs --update-baseline.`); continue; }
-    if (!r.problems.length) { if (!updateBaseline) errors.push(`${file}: now passes, but ${cfg.baseline} still lists it. Next step: run node scripts/check-self-explaining.mjs --update-baseline.`); continue; }
-    keep[file] = hash;
+    if (!r.problems.length) { if (!updateBaseline && !moved.has(file)) errors.push(`${file}: now passes, but ${cfg.baseline} still lists it. Next step: run node scripts/check-self-explaining.mjs --update-baseline.`); continue; }
+    keep[target] = r.hash;
   }
+  const baselinedAt = new Map([...moved].map(([oldName, newName]) => [newName, baseParts[oldName]]));
   for (const r of failing) {
-    const baseHash = baseParts[r.file];
+    const baseHash = baseParts[r.file] ?? baselinedAt.get(r.file);
     if (baseHash === undefined) for (const p of r.problems) errors.push(`${r.file}: ${p}`);
     else if (cfg.changed_parts_must_pass && baseHash !== r.hash) for (const p of r.problems) errors.push(`${r.file}: changed since the baseline, so it must now explain itself; it ${p}`);
   }
@@ -269,6 +279,7 @@ export function runCheck(repo, cfg, { updateBaseline = false, writeNewBaseline =
     if (!m.fixed_by && fs.existsSync(path.join(repo, m.path))) errors.push(`${m.path}: its name is known to mislead (${m.why}). Next step: rename it or rewrite its header, then record how in "fixed_by" in the config.`);
   }
   if (updateBaseline) writeBaseline(repo, cfg, keep);
+  if (updateBaseline && moved.size) writeBaseline(repo, cfg, keep);
   const stats = { parts: results.length, passing: results.length - failing.length, baselined: Object.keys(updateBaseline ? keep : baseParts).length };
   return { errors, results, stats };
 }

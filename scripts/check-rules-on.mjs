@@ -16,8 +16,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { gapVerdict } from "../core/gaps.mjs";
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const SCHEMA_FILE = path.join(HERE, "visual-continuity.v1.schema.json");
+const SCHEMA_DIRS = [path.resolve(HERE), path.resolve(HERE, "..", "schemas"), path.resolve(HERE, "..", "..", "schemas")];
+function resolveSchema(name) { return SCHEMA_DIRS.map((dir) => path.join(dir, name)).find((file) => fs.existsSync(file)) || path.join(SCHEMA_DIRS[0], name); }
+
+export const SCHEMA_FILE = resolveSchema("visual-continuity.v1.schema.json");
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -90,16 +95,15 @@ export function checkRulesOn({ manifest, manifestFile = "visual-continuity.json"
       gapCount += 1;
 
       const label = `${id} ${gap.rule}`;
-      if (gap.until < today) fail(`[EXPIRED] ${label}: the gap was open until ${gap.until}, and today is ${today}. Fix: fill the misses until the count is 0, then delete the gap.`);
       if (!counts) {
+        if (gap.until < today) fail(`[EXPIRED] ${label}: the gap was open until ${gap.until}, and today is ${today}. Fix: fill the misses until the count is 0, then delete the gap.`);
         lines.push(`[NOT_COUNTED] ${label}: ${gap.count} misses allowed until ${gap.until}. No counts were passed, so only the date and shape were checked. Fix: run the story engine's check, which counts.`);
         continue;
       }
       const found = counts[id]?.[gap.rule] ?? 0;
-      if (found > gap.count) fail(`[ROSE] ${label}: ${found} misses, up from ${gap.count}. A gap can only shrink. Fix: fill the ${found - gap.count} new misses the engine listed.`);
-      else if (found === 0) fail(`[CLOSED] ${label}: no misses are left. Fix: delete this gap.`);
-      else if (found < gap.count) fail(`[SHRANK] ${label}: ${found} misses, down from ${gap.count}. Fix: set its count to ${found}, so it cannot grow back.`);
-      else lines.push(`[GAP] ${label}: ${found} misses, open until ${gap.until}. Why: ${gap.reason}`);
+      const verdict = gapVerdict({ gap, found, today, label });
+      if (verdict.fail) fail(verdict.fail);
+      else lines.push(verdict.line);
     }
 
     if (!counts) continue;

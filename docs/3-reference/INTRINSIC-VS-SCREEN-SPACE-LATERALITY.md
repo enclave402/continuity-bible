@@ -75,7 +75,7 @@ $$\text{Screen Wrist} = \begin{cases}
 
 ## 4. Self-Announcing Schema Specification
 
-Every prop definition announces its own purpose. It also gives its transform rule. The file is [`scripts/wardrobe-and-props.v1.schema.json`](../../scripts/wardrobe-and-props.v1.schema.json):
+Every prop definition announces its own purpose. It also gives its transform rule. The file is [`schemas/wardrobe-and-props.v1.schema.json`](../../schemas/wardrobe-and-props.v1.schema.json):
 
 ```json
 {

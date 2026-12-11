@@ -1,0 +1,18 @@
+{
+  "_about": {
+    "what": "An invalid props fixture for the g24 props gate.",
+    "why": "The gate must reject a prop with no named owner.",
+    "how": "Used by node scripts/gates/g24-props.mjs --test.",
+    "next": "The valid folder holds the same record with a real owner."
+  },
+  "schema": "continuity/props@1",
+  "schemaVersion": 1,
+  "props": [
+    {
+      "id": "brass-key",
+      "owner": "",
+      "state": "held",
+      "evidence": [{ "path": "evidence.md", "lines": "1-4" }]
+    }
+  ]
+}

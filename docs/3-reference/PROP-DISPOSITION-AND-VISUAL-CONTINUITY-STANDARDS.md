@@ -5,13 +5,29 @@ triadic_leg: diataxis
 diataxis_mode: lookup
 canonical_path: docs/3-reference/PROP-DISPOSITION-AND-VISUAL-CONTINUITY-STANDARDS.md
 status: active
+last_reviewed: 2026-12-11
+canonical: true
+---
+
+**What this is:** the rules for where a prop sits and how it is drawn.
+**Why it exists:** a prop in the wrong hand or slot breaks the next scene and the next picture.
+**How to use it:** read the rule, then check the prop with the named gate.
+**Next step:** run npm run check:props.
+
+---
+title: Prop disposition and visual continuity
+doc_id: ref-prop-disposition-and-visual-continuity
+triadic_leg: diataxis
+diataxis_mode: lookup
+canonical_path: docs/3-reference/PROP-DISPOSITION-AND-VISUAL-CONTINUITY-STANDARDS.md
+status: active
 last_reviewed: 2026-10-22
 canonical: true
 ---
 
 # Prop disposition and visual continuity
 
-This page is the lookup for objects and clothes in the public example. The commands are in [How to track props and wardrobe](../2-how-to/HOW-TO-TRACK-PROPS-AND-WARDROBE.md). The shape of the checklist is `scripts/prop-index.v1.schema.json`. The commercial story is not in this repository, and this page does not copy it.
+This page is the lookup for objects and clothes in the public example. The commands are in [How to track props and wardrobe](../2-how-to/HOW-TO-TRACK-PROPS-AND-WARDROBE.md). The shape of the checklist is `schemas/prop-index.v1.schema.json`. The commercial story is not in this repository, and this page does not copy it.
 
 ## Two ways to list the same objects
 

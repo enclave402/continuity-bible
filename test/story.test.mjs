@@ -28,7 +28,7 @@ function editJson(dir, rel, fn) { const f = path.join(dir, rel); const j = JSON.
 /** Plant one or more problems in a temp copy, run a command, clean up, return the result. */
 function planted(plant, run = (dir) => story(dir, "list", STORY)) {
   const dir = copyRepo();
-  try { plant(dir); return run(dir); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  try { plant(dir); return run(dir); } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 }); }
 }
 const retire = (j, slug) => { j.order = j.order.filter((s) => s !== slug); j.retired = [...(j.retired || []), slug]; };
 // no machine-wide hooks in the fixture (an empty hooks folder), and none of the GIT_* variables a running hook exports
@@ -171,7 +171,7 @@ test("built output equals source: retiring a spread without rebuilding fails wit
     const b2 = story(dir, "build", STORY);
     assert.match(b2.stdout, /story: removed examples\/story\/built\/jordan-first\.txt: no edition of that name/);
     assert.equal(gate(dir, "check-story-built").status, 0);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 }); }
 });
 
 test("every picture is accounted for: a missing picture, an unparked one, a parked one that is loaded or gone, a parked entry without a reason", () => {
@@ -210,7 +210,7 @@ test("--park writes the parked list for every picture nothing loads and keeps th
     const noReason = node(dir, "check-story-art.mjs", [STORY, "--park"]);
     assert.equal(noReason.status, 2);
     assert.match(noReason.stderr, /--park needs --reason/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 }); }
 });
 
 test("a retirement is never a deletion: a retired spread's picture that is gone fails, and only the owner's note under removed lets it go", () => {
@@ -238,7 +238,7 @@ test("a retirement is never a deletion: a retired spread's picture that is gone 
     editJson(dir, PARKED, (j) => { j.removed[1].note = ""; });
     r = gate(dir, "check-story-retired");
     assert.match(r.stderr, /parked-art\.json: removed\[1\] \(main_the-porch\.png\) has no note\. Fix: say in one line why it was removed, and who decided/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 }); }
 });
 
 test("in a git checkout: a picture added but not tracked fails, a deletion staged or not fails without a note, and passes with one", () => {
@@ -276,7 +276,7 @@ test("in a git checkout: a picture added but not tracked fails, a deletion stage
     assert.match(r.stdout, /1 picture\(s\) removed with a note, 1 deletion\(s\) in git/);
     const all = story(dir, "check", STORY);
     assert.equal(all.status, 0, all.stderr);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 }); }
 });
 
 test("telling the same story in a third order is one new file: the records do not change, the numbers follow the order", () => {
@@ -294,5 +294,5 @@ test("telling the same story in a third order is one new file: the records do no
     assert.equal(story(dir, "check", STORY).status, 0);
     assert.match(fs.readFileSync(path.join(dir, STORY, "built/jordan-first.txt"), "utf8"), /=== SPREAD 1 OF 5 ===\nPART: Part one: six hours\nTITLE: Read at 11:52\n/);
     assert.equal(fs.readFileSync(path.join(dir, SCENES), "utf8"), before, "no record changed");
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 }); }
 });

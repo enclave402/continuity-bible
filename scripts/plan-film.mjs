@@ -26,11 +26,11 @@ import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
-import { continuityStories, globToRegExp, loadRegistry, readJson, registryPath, surfacesOf, validate, writeJsonLike } from "./lib.mjs";
+import { continuityStories, globToRegExp, loadRegistry, readJson, registryPath, surfacesOf, validate, writeJsonLike, resolveSchema } from "./lib.mjs";
 import { applyPresets, chainAt, describeShot, explainSchemaProblem, glossaryLink, loadFilm, lookupTerms, matchPresets, normalize, parseAnswer, parsePath, termCard, termFields, tokenizeNames, GLOSSARY_PAGE } from "./film-terms.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const SHEET_SCHEMA = readJson(path.join(HERE, "shot-sheet.v1.schema.json"));
+const SHEET_SCHEMA = readJson(resolveSchema("shot-sheet.v1.schema.json"));
 const BASE = { film: "$", scene: "$.scenes.x", shot: "$.scenes.x.shots[0]", overlay: "$.scenes.x.shots[0].overlays[0]" };
 const MAX_TRIES = 3;
 // the shortest time any caption stays up, even a short one: the DCMP Captioning Key asks for at least 1 second and 10

@@ -71,5 +71,5 @@ test("CLI --in-place builds derived fields and --check catches hand edits", () =
   const failTampered = spawnSync(process.execPath, ["scripts/build-derived-fields.mjs", "--input", file, "--check"], { encoding: "utf8" });
   assert.equal(failTampered.status, 1);
 
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
